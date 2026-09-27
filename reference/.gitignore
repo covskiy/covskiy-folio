@@ -1,0 +1,6 @@
+node_modules/
+dist/
+*.log
+smoke/
+smoke-case/
+smoke-works/
