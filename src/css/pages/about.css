@@ -1,0 +1,10 @@
+@layer pages {
+  .prose {
+    max-width: 60ch;
+    padding: var(--space-l) var(--space-m);
+  }
+
+  .prose p {
+    color: var(--color-muted);
+  }
+}

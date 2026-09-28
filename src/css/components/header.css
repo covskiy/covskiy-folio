@@ -1,0 +1,18 @@
+@layer components {
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+    padding: 0 var(--space-m);
+  }
+
+  .site-header nav {
+    display: flex;
+    gap: var(--space-m);
+  }
+
+  .wordmark {
+    font-weight: 600;
+  }
+}

@@ -1,0 +1,18 @@
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    --color-paper: #faf9f6;
+    --color-ink: #1c1a18;
+    --color-muted: #6f6a64;
+    --color-line: #e2ded8;
+
+    --font-body: system-ui, sans-serif;
+
+    --space-s: 12px;
+    --space-m: 24px;
+    --space-l: 48px;
+
+    --header-h: 64px;
+  }
+}

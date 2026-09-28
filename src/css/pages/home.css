@@ -1,0 +1,14 @@
+@layer pages {
+  .hero {
+    display: grid;
+    align-content: center;
+    min-height: calc(100dvh - var(--header-h));
+    padding: 0 var(--space-m);
+  }
+
+  .hero h1 {
+    max-width: 16ch;
+    font-size: clamp(2rem, 6vw, 4.5rem);
+    text-wrap: balance;
+  }
+}

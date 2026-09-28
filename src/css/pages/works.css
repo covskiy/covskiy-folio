@@ -1,0 +1,17 @@
+@layer pages {
+  .works-list {
+    display: grid;
+    gap: var(--space-m);
+    padding: var(--space-l) var(--space-m);
+    list-style: none;
+  }
+
+  .works-card {
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .works-card p {
+    color: var(--color-muted);
+  }
+}

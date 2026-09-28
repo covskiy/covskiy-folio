@@ -1,0 +1,34 @@
+{
+  "name": "constant-folio",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "typecheck": "tsc",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.0",
+    "oxfmt": "^0.70.0",
+    "oxlint": "^1.85.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.3.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}": [
+      "oxfmt",
+      "oxlint --fix"
+    ],
+    "*.{json,jsonc,css,html,md}": [
+      "oxfmt"
+    ]
+  }
+}
