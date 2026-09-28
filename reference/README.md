@@ -31,7 +31,7 @@ src/js/kit/                        переиспользуемые модули
                                    gallery-webgl, works, about, preloader…)
 src/js/pages/                      точки входа: home.js, common.js (внутр. страницы)
 src/styles/                        tokens.css + base.css
-public/astro/                      МЕДИА ОРИГИНАЛА — под копирайтом, заменить!
+public/astro/                      МЕДИА ОРИГИНАЛА !
 scripts/gen-works-html.mjs         генератор works.html + works/*.html
 scripts/works-data.json            данные кейсов (источник истины для works)
 scripts/smoke.mjs, check-*.mjs     смоук и чек-листы поведения
