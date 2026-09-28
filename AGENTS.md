@@ -41,6 +41,12 @@ MPA: корневые `*.html` (корень = URL-структура, вход�
 6. `<link>` в HTML не добавлять: CSS подключается импортами из TS, Vite сам
    собирает бандл в порядке импортов.
 
+Debug-подсветка границ компонентов (свойства, не влияющие на layout) живёт
+в `src/css/debug.css`: токен-выключатель `--debug-animation` + keyframes.
+Подключается в `common.ts` только в dev (`import.meta.env.DEV` — Vite
+вырезает ветку из прод-бандла). Подписка в компонентах:
+`animation: var(--debug-animation);`.
+
 ## Команды
 
 - `npm run dev` — dev-сервер; `npm run build` — `tsc && vite build`.

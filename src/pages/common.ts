@@ -5,6 +5,12 @@ import "../css/base.css";
 import "../css/components/header.css";
 import "../css/components/footer.css";
 
+// Debug-подсветка границ. Vite заменяет import.meta.env.DEV константой на
+// этапе сборки: в prod ветка мертва и импорт выпадает из бандла целиком.
+if (import.meta.env.DEV) {
+  import("../css/debug.css");
+}
+
 const path = location.pathname;
 const isActive = (href: string | null): boolean => {
   if (!href) return false;

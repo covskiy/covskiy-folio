@@ -5,6 +5,9 @@
     justify-content: space-between;
     height: var(--header-h);
     padding: 0 var(--space-m);
+
+    /* токен объявлен в dev-only debug.css; в проде var() не определён — анимации нет */
+    animation: var(--debug-animation);
   }
 
   .site-header nav {
