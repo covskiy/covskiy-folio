@@ -1,18 +1,64 @@
+/* Семантика: роли и назначения, собранные из констант (constants.css).
+   Сырых значений здесь нет — только ссылки на константы. Слои ниже
+   (base, components, pages) используют только эти имена. */
 @layer tokens {
   :root {
-    color-scheme: light;
+    /* ── Поверхности и текст документа ── */
+    --color-paper: var(--c-paper);
+    --color-ink: var(--c-coal);
+    --color-muted: var(--c-stone);
+    --color-line: var(--c-linen);
 
-    --color-paper: #faf9f6;
-    --color-ink: #1c1a18;
-    --color-muted: #6f6a64;
-    --color-line: #e2ded8;
+    /* ── Краска шапки ──
+       Статичный маппинг «шапка по умолчанию поверх тёмной секции».
+       Перекрашивание по секциям при скролле будет менять эти переменные
+       точечно на шапке, не трогая :root. */
+    --header-bg: var(--c-ink);
+    --header-text: var(--c-milk);
+    --header-border: var(--c-border);
+    --header-progress: var(--c-bronze);
 
-    --font-body: system-ui, sans-serif;
+    /* Гарнитура эталона: пока шрифты не подключены, стек проваливается
+       в system-ui; при подключении @font-face подхватится сам. */
+    --font-body: var(--font-archivo);
 
-    --space-s: 12px;
-    --space-m: 24px;
-    --space-l: 48px;
+    /* Дисплейная гарнитура: логотип и вертикальные подписи рельса. */
+    --font-display: var(--font-playfair);
 
-    --header-h: 64px;
+    /* ── Ритм: крупные шаги ──
+       12/24/48px на холсте 1440 (коэффициенты — px макета ÷ 10, см.
+       constants.css); --vg из эталона ≡ --space-l. */
+    --space-s: calc(1.2 * var(--scale));
+    --space-m: calc(2.4 * var(--scale));
+    --space-l: calc(4.8 * var(--scale));
+
+    /* ── Типографика: базовая лестница (14/16/18/20/24px на холсте 1440) ── */
+    --text-sm: calc(1.4 * var(--scale));
+    --text-base: calc(1.6 * var(--scale));
+    --text-lg: calc(1.8 * var(--scale));
+    --text-xl: calc(2 * var(--scale));
+    --text-2xl: calc(2.4 * var(--scale));
+
+    /* Размеры конкретных секций эталона — включать по мере сборки
+       страниц: hero-имя, слот года в рельсе, крупный текст списков,
+       портрет, строки клиентов. */
+    --name-fs: calc(18.1 * var(--scale));
+    --year-slot: calc(18.1 * var(--scale));
+    --list-fs: calc(6.4 * var(--scale));
+    --display-fs: calc(3.2 * var(--scale));
+    --cta-fs: calc(2.3 * var(--scale));
+    --portrait-w: calc(29.4 * var(--scale));
+    --portrait-h: calc(39.2 * var(--scale));
+    --client-row-height: calc(5.04 * var(--scale));
+
+    /* ── Каркас шапки ──
+       Толщина полосы шапки (в оригинале рельс md:w-16, 64px на холсте
+       1440): топ-бар на мобиле берёт её как высоту, рельс на десктопе —
+       как ширину; ориентация — забота components/header.css, поэтому в
+       имени нет ни h, ни w. Кратна --spacing, как и весь каркас: иконка
+       ×8, логотип ×15 — под TODO svg-иконку в index.html. */
+    --header-strip: calc(var(--spacing) * 16);
+    --header-logo: calc(var(--spacing) * 15);
+    --header-icon: calc(var(--spacing) * 8);
   }
 }

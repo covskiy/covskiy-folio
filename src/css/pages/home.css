@@ -2,8 +2,14 @@
   .hero {
     display: grid;
     align-content: center;
-    min-height: calc(100dvh - var(--header-h));
     padding: 0 var(--space-m);
+    /* сцена во всю высоту окна; на мобиле из неё вычитается топ-бар шапки */
+    min-height: calc(100dvh - var(--header-strip));
+
+    @media (min-width: 768px) {
+      /* на десктопе шапка — рельс слева: по вертикали ничего не вычитаем */
+      min-height: 100dvh;
+    }
   }
 
   .hero h1 {

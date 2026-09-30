@@ -1,21 +1,147 @@
 @layer components {
-  .site-header {
+  /* Шапка: мобайл — топ-бар, десктоп — вертикальный рельс.
+     Ориентация — структура и живёт здесь (медиа-запрос ниже); толщина
+     полосы — --header-strip, токен без ориентации в имени. */
+  header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 110;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: var(--header-h);
-    padding: 0 var(--space-m);
+    height: var(--header-strip);
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
+    background: var(--header-bg);
+    color: var(--header-text);
+    border-bottom: 1px solid var(--header-border);
+    /* перекраска по секциям при скролле меняет краски токенов на шапке */
+    transition:
+      background-color 0.5s var(--ease-out),
+      color 0.5s var(--ease-out),
+      border-color 0.5s var(--ease-out);
 
-    /* токен объявлен в dev-only debug.css; в проде var() не определён — анимации нет */
-    animation: var(--debug-animation);
+    @media (min-width: 768px) {
+      inset: 0 auto 0 0;
+      height: auto;
+      /* высоту топ-бара сбросить: рельс растягивается по inset */
+      width: var(--header-strip);
+      flex-direction: column;
+      justify-content: flex-start;
+      /* 52px эталона: воздух под ячейкой меню; gap действует между
+         всеми детьми рельса, остаток места делят auto-маржины имени */
+      gap: calc(var(--spacing) * 13);
+      padding: 0;
+      border-bottom: none;
+      border-right: 1px solid var(--header-border);
+    }
+
+    /* DEBUG */
+    /* animation: var(--debug-animation); */
   }
 
-  .site-header nav {
-    display: flex;
-    gap: var(--space-m);
+  /* серифный логотип — только в мобильном топ-баре; svg-иконка рельса
+     под TODO в index.html */
+  .header-logo {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
   }
 
-  .wordmark {
-    font-weight: 600;
+  .header-logo sup {
+    font-size: 0.35em;
+  }
+
+  .menu-toggle {
+    width: auto;
+    padding: 0;
+    flex-shrink: 0;
+
+    @media (min-width: 768px) {
+      /* в оригинале md:h-16 + w-full: квадратная ячейка во всю рельсу */
+      width: 100%;
+      height: var(--header-strip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--header-border);
+    }
+
+    svg {
+      width: var(--header-icon);
+      height: var(--header-icon);
+    }
+  }
+
+  .rail-text,
+  .rail-name,
+  .rail-year {
+    display: none;
+
+    @media (min-width: 768px) {
+      display: block;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      /* вертикальный текст читается снизу вверх */
+    }
+  }
+
+  .rail-text,
+  .rail-year {
+    @media (min-width: 768px) {
+      font-size: calc(1.1 * var(--scale));
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  }
+
+  .rail-name {
+    @media (min-width: 768px) {
+      font-family: var(--font-display);
+      font-size: calc(1.2 * var(--scale));
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-top: auto;
+      /* висит по центру рельса между текстом и годом */
+      margin-bottom: auto;
+    }
+  }
+
+  .rail-year {
+    @media (min-width: 768px) {
+      /* gap на края контейнера не действует — нижний воздух года это маржин */
+      margin-bottom: var(--spacing);
+    }
+  }
+
+  /* прогресс скролла: на мобиле — линия под нижним краем бара,
+     на десктопе — тонкая полоска у левого края рельса */
+  .rail-progress {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    height: 1px;
+    /* волосяная линия — исключение из scale-правила */
+    background: var(--header-progress);
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+
+    @media (min-width: 768px) {
+      bottom: auto;
+      top: 0;
+      width: calc(0.3 * var(--scale));
+      height: 100dvh;
+      transform: scaleY(0);
+      transform-origin: top;
+    }
   }
 }

@@ -6,27 +6,59 @@
     <title>Constant — Portfolio</title>
     <meta name="description" content="Portfolio of Constant — selected works." />
   </head>
+
   <body data-page="home">
-    <header class="site-header">
+    <header>
+      <a class="header-logo" href="/" aria-label="Covskiy — home">
+        <!--TODO сделать svg иконку-->
+        Covskiy<sup>™</sup>
+      </a>
+
+      <button
+        class="menu-toggle"
+        data-menu-toggle
+        type="button"
+        disabled
+        aria-expanded="false"
+        aria-label="Open menu"
+      >
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect y="15" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="lower" y="22" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="upper" y="8" width="32" height="2" fill="currentColor"></rect>
+        </svg>
+      </button>
+
+      <span class="rail-text">Folio — Edition</span>
+      <span class="rail-name">Covskiy™</span>
+      <span class="rail-year">©2026</span>
+      <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
+    </header>
+
+    <nav class="site-navbar" style="display: none">
       <a class="wordmark" href="/">Constant™</a>
       <nav aria-label="Main">
         <a href="/">Home</a>
         <a href="/works.html">Works</a>
         <a href="/about.html">About</a>
       </nav>
-    </header>
+    </nav>
 
-    <main>
-      <section class="hero">
-        <h1>Selected works, experiments and notes.</h1>
-        <p>Placeholder hero — replace with your content.</p>
-      </section>
-    </main>
+    <div id="story-telling" style="margin-left: 100px">
+      <main>
+        <section class="hero">
+          <h1>Selected works, experiments and notes.</h1>
+          <p>Placeholder hero — replace with your content.</p>
+        </section>
+      </main>
 
-    <footer class="site-footer">
-      <p>© <span data-year>2026</span> Constant</p>
-      <a href="mailto:hi@example.com">hi@example.com</a>
-    </footer>
+      <footer class="site-footer">
+        <p>© <span data-year>2026</span> Constant</p>
+        <a href="mailto:hi@example.com">hi@example.com</a>
+      </footer>
+    </div>
+
+    <div id="page-transition"></div>
 
     <script type="module" src="/src/pages/home.ts"></script>
   </body>
