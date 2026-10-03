@@ -1,0 +1,379 @@
+@layer pages {
+  /* Dev-only страница выбора акцента «раскалённый металл» (dev/palette.html).
+     После выбора пары кандидаты переезжают в constants.css как
+     --c-ember-deep / --c-ember-glow, а страница удаляется целиком. */
+
+  /* Кандидаты — справочник на время жизни страницы. Пара выбрана
+     2026-10-03: deep-5 (#c2410c) + glow-4 (#f97316) — они уже переехали
+     в constants.css (--c-ember-deep / --c-ember-glow) и роли tokens.css
+     (--color-accent, --header-progress). */
+  body[data-page="palette"] {
+    /* Тлеющие тона (светлые секции): от глубокого к яркому. */
+    --cand-deep-1: #9a3412;
+    --cand-deep-2: #a63c1e;
+    --cand-deep-3: #b45309;
+    --cand-deep-4: #b05a34;
+    --cand-deep-5: #c2410c;
+
+    /* Раскалённый глоу (тёмные секции): от приглушённого к яркому. */
+    --cand-glow-1: #d97706;
+    --cand-glow-2: #e8590c;
+    --cand-glow-3: #ea580c;
+    --cand-glow-4: #f97316;
+  }
+
+  /* Модификаторы строк/рельсов: один хелпер на кандидата. */
+  .palette-acc-d1 {
+    --accent: var(--cand-deep-1);
+  }
+  .palette-acc-d2 {
+    --accent: var(--cand-deep-2);
+  }
+  .palette-acc-d3 {
+    --accent: var(--cand-deep-3);
+  }
+  .palette-acc-d4 {
+    --accent: var(--cand-deep-4);
+  }
+  .palette-acc-d5 {
+    --accent: var(--cand-deep-5);
+  }
+  .palette-acc-g1 {
+    --accent: var(--cand-glow-1);
+  }
+  .palette-acc-g2 {
+    --accent: var(--cand-glow-2);
+  }
+  .palette-acc-g3 {
+    --accent: var(--cand-glow-3);
+  }
+  .palette-acc-g4 {
+    --accent: var(--cand-glow-4);
+  }
+
+  /* ── Каркас: мобайл — панели в столбик, десктоп — две колонки
+     справа от рельса шапки ── */
+  .palette {
+    display: grid;
+    grid-template-columns: 1fr;
+    /* топ-бар шапки зафиксирован сверху */
+    padding-top: var(--header-strip);
+  }
+
+  @media (min-width: 768px) {
+    .palette {
+      grid-template-columns: 1fr 1fr;
+      padding-top: 0;
+      padding-left: var(--header-strip);
+    }
+  }
+
+  .palette-page-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Панели: «бумага» и «горн» ── */
+  .palette-panel {
+    padding: var(--space-m);
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .palette-panel {
+      padding: var(--space-l);
+    }
+  }
+
+  /* Волосяные рамки панели: светлые на бумаге, тёмные в горне. */
+  .palette-panel--paper {
+    --panel-line: var(--color-line);
+    /* Пара-фаворит из обсуждения: deep-1 + glow-2. Вступ и карточки
+       показывают её в контексте, строки — всех кандидатов. */
+    --accent-intro: var(--cand-deep-1);
+
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .palette-panel--forge {
+    --panel-line: var(--c-border);
+    --accent-intro: var(--cand-glow-2);
+
+    background: var(--color-ink);
+    color: var(--color-milk);
+  }
+
+  .palette-eyebrow {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+  }
+
+  .palette-panel--forge .palette-eyebrow,
+  .palette-panel--forge .palette-contrast,
+  .palette-panel--forge .palette-card-meta {
+    /* приглушённый текст на тёмном: линейный серо-бежевый читается
+       как «дым», отдельного семантического токена пока нет */
+    color: var(--color-line);
+  }
+
+  .palette-title {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-tight);
+    margin: var(--space-s) 0;
+  }
+
+  .palette-title em,
+  .palette-sample-title em {
+    font-style: normal;
+  }
+
+  .palette-title em {
+    color: var(--accent-intro);
+  }
+
+  .palette-lede {
+    font-size: var(--text-lg);
+    max-width: calc(58 * var(--scale));
+    margin-bottom: var(--space-l);
+  }
+
+  /* ── Карточки-образцы: акцент в роли тегов и заливки обложки ── */
+  .palette-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+    margin-bottom: var(--space-l);
+  }
+
+  .palette-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    border: 1px solid var(--panel-line);
+    padding: var(--space-m);
+  }
+
+  .palette-card-cover {
+    height: calc(9 * var(--scale));
+    border: 1px solid var(--panel-line);
+    /* акцент в разбавке: как будут выглядеть обложки-иллюстрации */
+    background: color-mix(in srgb, var(--accent-intro) 16%, transparent);
+  }
+
+  .palette-card-tags {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .palette-card-tags code {
+    color: var(--accent-intro);
+  }
+
+  .palette-card-tags code + code {
+    margin-left: var(--space-s);
+  }
+
+  .palette-card-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .palette-card-meta {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  /* ── Образцы рельса: настоящий размер шапки с прогресс-полоской
+     слева, по одному на glow-кандидата. Только десктоп — на мобиле
+     прогресс живёт в топ-баре. ── */
+  .palette-rails {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .palette-rails {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-m);
+      margin-bottom: var(--space-l);
+    }
+  }
+
+  .palette-rail-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .palette-rail {
+    position: relative;
+    display: block;
+    width: var(--header-strip);
+    height: calc(18 * var(--scale));
+    background: var(--header-bg);
+    border-right: 1px solid var(--header-border);
+  }
+
+  /* прогресс-полоска рельса: ширина как в components/header.css */
+  .palette-rail::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(0.3 * var(--scale));
+    height: 65%;
+    background: var(--accent);
+  }
+
+  /* ── Строки кандидатов: одинаковые образцы, меняется только
+     --accent ── */
+  .palette-row {
+    display: grid;
+    grid-template-columns: calc(14 * var(--scale)) minmax(0, 1fr);
+    gap: var(--space-m);
+    padding-block: var(--space-m);
+    border-top: 1px solid var(--panel-line);
+  }
+
+  @media (max-width: 767px) {
+    .palette-row {
+      grid-template-columns: 1fr;
+    }
+
+    /* карточки в столбик: три колонки на 390px тесны, а длинный тег
+       в коде даёт горизонтальный overflow */
+    .palette-cards {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .palette-meta {
+    /* столбик: чип, под ним хекс, под ним контраст — ровная вертикаль
+       вместо переносов внутри узкой колонки */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-s);
+  }
+
+  .palette-chip {
+    flex-shrink: 0;
+    width: calc(5 * var(--scale));
+    height: calc(5 * var(--scale));
+    background: var(--accent);
+    border: 1px solid var(--panel-line);
+  }
+
+  .palette-hex {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .palette-contrast {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .palette-sample-title {
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .palette-sample-title em {
+    color: var(--accent);
+  }
+
+  .palette-sample-text {
+    font-size: var(--text-base);
+    max-width: calc(52 * var(--scale));
+  }
+
+  .palette-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .palette-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    margin-top: var(--space-s);
+  }
+
+  .palette-btn {
+    flex-shrink: 0;
+    background: var(--accent);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 5);
+    font-size: var(--text-sm);
+  }
+
+  /* метка кнопки: на светлом — бумага, на тёмном — уголь */
+  .palette-panel--paper .palette-btn {
+    color: var(--color-paper);
+  }
+
+  .palette-panel--forge .palette-btn {
+    color: var(--color-ink);
+  }
+
+  .palette-rule {
+    flex: 1;
+    min-width: calc(6 * var(--scale));
+    height: 1px; /* волосяная линия — исключение из scale-правила */
+    background: var(--accent);
+  }
+
+  .palette-progress {
+    flex: 1.4;
+    min-width: calc(8 * var(--scale));
+    height: 1px;
+    background: var(--panel-line);
+  }
+
+  .palette-progress-fill {
+    display: block;
+    width: 62%;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  /* Статичный снимок прогресса на настоящем рельсе: 35% заливки,
+     как при скролле. Страница без JS, поэтому transform без анимации.
+     Шапка лежит вне .palette, поэтому якоримся на data-page страницы. */
+  body[data-page="palette"] .rail-progress {
+    transform: scaleY(0.35);
+  }
+
+  @media (max-width: 767px) {
+    body[data-page="palette"] .rail-progress {
+      transform: scaleX(0.35);
+    }
+  }
+
+  /* ── Подвал-примечание ── */
+  .palette-note {
+    grid-column: 1 / -1;
+    padding: var(--space-m);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    background: var(--color-paper);
+  }
+}
