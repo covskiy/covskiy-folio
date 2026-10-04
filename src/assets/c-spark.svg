@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Covskiy — «C» с искрой (запасной знак)</title>
+  <!-- Кольцо с разрывом в верхнем правом секторе, в разрыве — искра.
+       Кольцо красится через currentColor: при инлайне в разметку
+       наследует цвет текста, в <img> будет чёрным. Искра — deep-акцент
+       #c2410c; на тёмных секциях заменить на glow #f97316 (или перевести
+       fill на var(--color-accent-hot) и красить из CSS). Применение пока
+       не решено — файл в запасе. -->
+  <circle fill="none" stroke="currentColor" stroke-width="4.5" cx="16" cy="17" r="10" stroke-dasharray="47.1 15.7" />
+  <circle fill="#c2410c" cx="23.2" cy="9.4" r="2.2" />
+</svg>
