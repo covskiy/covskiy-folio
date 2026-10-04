@@ -128,6 +128,29 @@
     vertical-align: top;
   }
 
+  /* На мобиле строка складывается в столбик: nowrap у года держит колонку
+       широкой, и таблица вылезает за экран (горизонталка — нарушение
+       чек-листа). Табличная семантика остаётся в DOM. */
+  @media (max-width: 767px) {
+    .career-table,
+    .career-table tbody,
+    .career-table tr,
+    .career-year,
+    .career-role {
+      display: block;
+    }
+
+    .career-year {
+      padding-bottom: 0;
+      border-bottom: 0;
+      white-space: normal;
+    }
+
+    .career-role {
+      padding-top: var(--space-s);
+    }
+  }
+
   .career-position {
     display: block;
     font-size: var(--text-lg);

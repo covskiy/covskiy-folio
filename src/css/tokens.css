@@ -80,6 +80,10 @@
     --client-row-height: calc(5.04 * var(--scale));
     /* Имя в hero about: меньше hero-имени home (эталон 8.6 против 18.1). */
     --about-name-fs: calc(8.6 * var(--scale));
+    /* Заголовок футера: name-fs для «СВЯЗАТЬСЯ» одним словом шире эталонного
+       «Next chapter» в две строки — наезжает на nav в правом верхнем углу;
+       своя ступень в 14 юнитов. */
+    --footer-title-fs: calc(14 * var(--scale));
     /* Кегль home-списка работ: Russo One шире serif эталона, «Печатный
        конвейер» не влезает в его колонку 61.2u на --list-fs 6.4u —
        список живёт в колонке 72u на своём кегле (см. PROGRESS, грабли). */
@@ -93,6 +97,7 @@
       --name-fs: calc(4.6 * var(--scale));
       --about-name-fs: calc(7 * var(--scale));
       --work-item-fs: calc(2.6 * var(--scale));
+      --footer-title-fs: calc(4.6 * var(--scale));
     }
 
     /* ── Каркас шапки ──

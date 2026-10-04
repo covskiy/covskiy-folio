@@ -54,10 +54,12 @@
         <!-- Статика Фазы 2: одна колонка карточек. Горизонтальный
              виртуальный драйв (works.js) наденется в Фазе 5. -->
         <section class="panel panel--cream works-panel" data-section="works" aria-label="Работы">
-          <header class="works-head">
+          <!-- не <header>: теговый селектор header в header.css делает
+               его фиксированной шапкой -->
+          <div class="works-head">
             <h1 class="works-title">Работы</h1>
             <p class="works-count" aria-label="Три проекта">(03)</p>
-          </header>
+          </div>
 
           <ul class="works-list">
             <li class="works-card">

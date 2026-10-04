@@ -7,7 +7,7 @@
   .footer-title {
     font-family: var(--font-display);
     font-weight: var(--font-weight-display);
-    font-size: var(--name-fs);
+    font-size: var(--footer-title-fs);
     line-height: 1;
     letter-spacing: -0.02em;
     text-transform: uppercase;
@@ -33,6 +33,13 @@
     font-size: var(--text-2xl);
     font-weight: var(--font-weight-medium);
     line-height: 1.2;
+  }
+
+  .footer-email {
+    @media (min-width: 768px) {
+      /* почта — главное действие футера, эталон поднимает её кегль */
+      font-size: var(--display-fs);
+    }
   }
 
   .footer-hint {
@@ -67,12 +74,12 @@
   }
 
   @media (min-width: 768px) {
-    /* Десктоп: раскладка по углам сцены (эталон клеит абсолютами),
-       отступы — от краёв паддинг-бокса панели */
+    /* Нижние абсолюты сидят выше нижней строки (та живёт в потоке и
+       занимает ~90px от низа сцены вместе с паддингом панели) */
     .footer-where {
       position: absolute;
       right: calc(6.4 * var(--scale));
-      bottom: var(--space-l);
+      bottom: calc(var(--space-l) + 8 * var(--scale));
       text-align: right;
       white-space: nowrap;
     }
@@ -87,7 +94,7 @@
     .footer-contact {
       position: absolute;
       left: calc(12.8 * var(--scale));
-      bottom: var(--space-l);
+      bottom: calc(var(--space-l) + 8 * var(--scale));
       margin-top: 0;
     }
 
