@@ -1,30 +1,15 @@
 @layer pages {
-  /* Контейнер истории (главы home): на десктопе отступ под рельс
-     шапки, на мобиле рельс — топ-бар и контент начинается под ним. */
-  .story {
-    @media (min-width: 768px) {
-      padding-left: var(--header-strip);
-    }
-  }
-
-  /* Hero home: тёмная секция-«горн», первый экран. Композиция эталона:
-     тэглайн прижат к верху, дисплейный заголовок — к низу, строка
-     меты под ним. Акцент тёмной секции ремапится на глоу точечно,
-     как на шапке. */
+  /* Hero home: сцена «горн», первый экран. Композиция эталона: тэглайн
+     прижат кверху, дисплейный заголовок — к низу, строка меты под ним.
+     Поверхность, цвет и ремап акцента на глоу даёт panel--forge, вёрстка
+     сцены — .panel; здесь только композиция hero. */
   .hero {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100dvh - var(--header-strip));
     /* на мобиле контент начинается под фиксированным топ-баром */
     padding: var(--header-strip) var(--space-m) var(--space-m);
-    background: var(--color-forge);
-    color: var(--color-milk);
-    --color-accent: var(--color-accent-hot);
 
     @media (min-width: 768px) {
       /* на десктопе шапка — рельс слева: по вертикали ничего не вычитаем,
          тэглайн садится на высоту 8.4 юнита, как у эталона */
-      min-height: 100dvh;
       padding-top: calc(8.4 * var(--scale));
     }
   }
@@ -79,5 +64,184 @@
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--color-line); /* приглушённый «дым» на тёмном */
+  }
+
+  /* ── Глава 02 — работы ──
+     Список названий крупным дисплеем (образец — панель Chapter II
+     эталона): строка со стрелкой и волосяной линией снизу. Hover-линии
+     и слот превью появятся в Фазе 3 вместе с владельцами. */
+  .work-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    width: min(100%, calc(72 * var(--scale)));
+    margin-top: var(--space-l);
+
+    @media (min-width: 768px) {
+      /* список крупнее узкой колонки эталона: Russo One шире её serif,
+         кегль и ширину подогнали под «Печатный конвейер» (--work-item-fs) */
+      align-self: flex-end;
+    }
+  }
+
+  .work-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.25 * var(--scale));
+    font-size: var(--work-item-fs);
+  }
+
+  .work-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: calc(0.625 * var(--scale)) 0;
+    border-bottom: 1px solid var(--color-line); /* в эталоне линию рисует reveal */
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .work-item-text {
+    white-space: nowrap;
+  }
+
+  .work-arrow {
+    width: calc(5.6 * var(--scale));
+    height: calc(5.6 * var(--scale));
+    flex-shrink: 0;
+
+    @media (max-width: 767px) {
+      /* на мобиле стрелки нет и в эталоне — строка короче без неё */
+      display: none;
+    }
+  }
+
+  .works-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-m);
+    margin-top: auto; /* низ сцены */
+    padding-top: var(--space-l);
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .work-note {
+    max-width: calc(29.4 * var(--scale));
+    font-size: calc(1.1 * var(--scale));
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+
+  .work-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+    font-size: var(--cta-fs);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .arrow-icon {
+    width: calc(2.4 * var(--scale));
+    height: calc(2.4 * var(--scale));
+  }
+
+  /* ── Глава 03 — услуги ──
+     Голова: номер главы, подпись и PWA-питч display-строкой (слайд 1
+     REF_NOTES). Ряд карточек — слайд 2: номер сверху, название и описание
+     прижаты к низу, волосяные разделители на тёмном. */
+  .services-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+  }
+
+  .services-head-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+  }
+
+  .services-display {
+    max-width: calc(63.6 * var(--scale));
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.3;
+
+    @media (min-width: 768px) {
+      font-size: var(--display-fs);
+    }
+  }
+
+  .services-row {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-l);
+
+    @media (min-width: 768px) {
+      /* карточки растягиваются по остатку сцены, как панель эталона */
+      flex-direction: row;
+      align-items: stretch;
+      margin-top: auto;
+    }
+  }
+
+  .service-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* номер сверху, текст снизу */
+    gap: var(--space-m);
+    padding: var(--space-l) 0;
+    border-top: 1px solid var(--color-line-dark);
+
+    @media (min-width: 768px) {
+      gap: 0;
+      width: calc(40 * var(--scale));
+      padding: var(--space-l);
+      border-top: 0;
+      border-left: 1px solid var(--color-line-dark);
+    }
+  }
+
+  .service-num {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(7 * var(--scale));
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+
+    @media (min-width: 768px) {
+      font-size: calc(9 * var(--scale));
+    }
+  }
+
+  .service-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--display-fs);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .service-desc {
+    font-size: var(--text-sm);
+    line-height: 1.3;
+
+    @media (min-width: 768px) {
+      font-size: var(--text-base);
+    }
   }
 }

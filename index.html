@@ -51,7 +51,7 @@
 
     <div class="story" id="story-telling">
       <main>
-        <section class="hero">
+        <section class="panel panel--forge hero" data-section="home-hero" aria-label="Интро">
           <p class="hero-tagline">
             Fullstack-разработчик — закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js.
           </p>
@@ -68,6 +68,129 @@
           <div class="hero-meta">
             <span class="hero-scroll">Листай вниз ↓</span>
             <span class="hero-year">©<span data-year>2026</span></span>
+          </div>
+        </section>
+
+        <!-- Глава 02 — работы: список-ссылки по образцу панели Chapter II
+             эталона. Hover-линии и слот превью появятся вместе с владельцами
+             в Фазе 3; имена короткие, полные названия — на /works. -->
+        <section
+          class="panel panel--paper works-panel"
+          data-section="home-works"
+          aria-label="Работы"
+        >
+          <p class="panel-label">Глава 02</p>
+
+          <div class="work-col">
+            <p class="mini-label">Работы</p>
+            <ul class="work-list">
+              <li>
+                <a class="work-item" href="/works.html">
+                  <span class="work-item-text">Обход</span>
+                  <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                    <path
+                      d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a class="work-item" href="/works.html">
+                  <span class="work-item-text">Печатный конвейер</span>
+                  <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                    <path
+                      d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <a class="work-item" href="/works.html">
+                  <span class="work-item-text">Этот сайт</span>
+                  <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                    <path
+                      d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
+                      fill="currentColor"
+                    />
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="works-foot">
+            <p class="work-note">Концепты и разборы — без NDA-скринов, детали по запросу.</p>
+            <a class="work-more" href="/works.html">
+              Все работы
+              <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M16.175 13H4V11H16.175L10.575 5.4L12 4L20 12L12 20L10.575 18.6L16.175 13Z"
+                  fill="currentColor"
+                />
+              </svg>
+            </a>
+          </div>
+        </section>
+
+        <!-- Глава 03 — услуги: PWA-питч display-строкой (слайд 1 REF_NOTES),
+             четыре карточки — слайд 2. Фоны карточек и Three.js-сцена —
+             слоты будущих фаз. -->
+        <section
+          class="panel panel--forge services-panel"
+          data-section="home-services"
+          aria-label="Услуги"
+        >
+          <div class="services-head">
+            <p class="panel-label">Глава 03</p>
+
+            <div class="services-head-bottom">
+              <p class="mini-label">Что я делаю?</p>
+              <p class="services-display">
+                PWA-разработка: веб-приложение, которое ведёт себя как нативное — устанавливается на
+                телефон, работает офлайн, шлёт пуши. Без публикации в сторах и без отдельной команды
+                под мобильную разработку.
+              </p>
+            </div>
+          </div>
+
+          <div class="services-row">
+            <article class="service-item">
+              <p class="service-num">01</p>
+              <p class="service-title">Frontend</p>
+              <p class="service-desc">
+                Интерфейсы, с которыми взаимодействует пользователь. Вёрстка, логика на клиенте,
+                анимации — всё, что видно в браузере и должно работать быстро и без сюрпризов.
+              </p>
+            </article>
+
+            <article class="service-item">
+              <p class="service-num">02</p>
+              <p class="service-title">Backend</p>
+              <p class="service-desc">
+                Серверная часть, которую не видно, но без которой ничего не работает. API, базы
+                данных, бизнес-логика, деплой — данные не теряются, сервис не ложится под нагрузкой.
+              </p>
+            </article>
+
+            <article class="service-item">
+              <p class="service-num">03</p>
+              <p class="service-title">Интеграция нейросетей</p>
+              <p class="service-desc">
+                Встраиваю LLM в рабочие процессы: чат-боты поддержки, генерация контента, анализ
+                документов, автоматизация рутины. Конкретная задача с измеримым результатом.
+              </p>
+            </article>
+
+            <article class="service-item">
+              <p class="service-num">04</p>
+              <p class="service-title">Telegram-боты и Mini App</p>
+              <p class="service-desc">
+                Продукт внутри мессенджера, где уже сидит ваша аудитория. Бот для уведомлений и
+                сценариев, Mini App — полноценный интерфейс без установки приложения.
+              </p>
+            </article>
           </div>
         </section>
       </main>
