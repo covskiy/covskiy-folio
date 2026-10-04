@@ -39,23 +39,21 @@
     /* animation: var(--debug-animation); */
   }
 
-  /* серифный логотип — только в мобильном топ-баре; svg-иконка рельса
-     под TODO в index.html */
+  /* серифный логотип — только в мобильном топ-баре: контурная наковальня
+     (тот же контур, что favicon, но currentColor). Высота — слот иконки:
+     бар выше не даёт, --header-logo остаётся под будущие сценарии */
   .header-logo {
     display: inline-flex;
-    align-items: baseline;
-    gap: 0.3em;
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    line-height: 1;
+    align-items: center;
 
     @media (min-width: 768px) {
       display: none;
     }
   }
 
-  .header-logo sup {
-    font-size: 0.35em;
+  .header-logo svg {
+    width: var(--header-icon);
+    height: var(--header-icon);
   }
 
   .menu-toggle {

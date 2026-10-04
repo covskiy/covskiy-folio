@@ -1,0 +1,70 @@
+@layer components {
+  /* Каркас истории: контент страницы (панели + футер) сдвинут от левого
+     края под вертикальный рельс шапки. На мобиле рельс — топ-бар, очистку
+     верха делает паддинг первой панели, поэтому сдвиг только по горизонтали. */
+  .story {
+    @media (min-width: 768px) {
+      padding-left: var(--header-strip);
+    }
+  }
+
+  /* Сцена-секция: полный фон на весь экран. Статика Фазы 2 — вертикальный
+     поток сцен; в Фазах 3/5 поверх потоков home/works наденутся
+     горизонтальные истории (пин + трек), вёрстка секций к тому готова:
+     фон, минимальная высота экрана и внутренние отступы уже «панельные».
+     overflow не режем, пока нет трека — случайно вылезший nowrap-текст
+     должен быть виден, а не спрятан. */
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    /* мобайл: верхняя очистка под фиксированный топ-бар;
+       низ — общий ритм --space-l, десктоп перекрывает верх сам */
+    padding: var(--header-strip) var(--space-m) var(--space-l);
+
+    @media (min-width: 768px) {
+      padding-top: var(--space-l);
+    }
+  }
+
+  /* Поверхности сцен: светлые — «бумага мастера», тёмные — «горн».
+     Тёмные ремапят акцент на раскалённый глоу точечно, как шапка. */
+  .panel--paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .panel--cream {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  .panel--forge {
+    background: var(--color-forge);
+    color: var(--color-milk);
+    --color-accent: var(--color-accent-hot);
+  }
+
+  .panel--forge-deep {
+    background: var(--color-forge-deep);
+    color: var(--color-milk);
+    --color-accent: var(--color-accent-hot);
+  }
+
+  /* Заголовочная пара секций: номер главы + служебная подпись. */
+  .panel-label {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--text-lg);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .mini-label {
+    font-size: calc(1.1 * var(--scale));
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+}

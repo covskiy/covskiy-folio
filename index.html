@@ -14,8 +14,17 @@
   <body data-page="home">
     <header>
       <a class="header-logo" href="/" aria-label="Covskiy — home">
-        <!--TODO сделать svg иконку-->
-        Covskiy<sup>™</sup>
+        <!-- Контурная наковальня (контур favicon.svg): currentColor,
+             чтобы перекрашиваться красками шапки по секциям. -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+          />
+        </svg>
       </a>
 
       <button
@@ -24,7 +33,7 @@
         type="button"
         disabled
         aria-expanded="false"
-        aria-label="Open menu"
+        aria-label="Открыть меню"
       >
         <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <rect y="15" width="32" height="2" fill="currentColor"></rect>
@@ -34,19 +43,11 @@
       </button>
 
       <span class="rail-text">Folio — Edition</span>
-      <span class="rail-name">Covskiy™</span>
+      <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
+      <a class="rail-name" href="/">Covskiy™</a>
       <span class="rail-year">©2026</span>
       <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
     </header>
-
-    <nav class="site-navbar" style="display: none">
-      <a class="wordmark" href="/">Constant™</a>
-      <nav aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/works.html">Works</a>
-        <a href="/about.html">About</a>
-      </nav>
-    </nav>
 
     <div class="story" id="story-telling">
       <main>
@@ -71,9 +72,37 @@
         </section>
       </main>
 
-      <footer class="site-footer">
-        <p>© <span data-year>2026</span> Covskiy™</p>
-        <a href="mailto:hi@example.com">hi@example.com</a>
+      <footer
+        class="panel panel--forge-deep contact-footer"
+        id="contact"
+        data-section="home-footer"
+        aria-label="Контакты"
+      >
+        <p class="footer-where">Код — мой металл: идеи находят здесь форму</p>
+
+        <div class="footer-heading">
+          <h2 class="footer-title">Связаться</h2>
+        </div>
+
+        <div class="footer-contact">
+          <p class="mini-label">Контакты</p>
+          <a class="footer-email" href="mailto:hi@example.com">hi@example.com</a>
+          <!-- ⟨telegram-ник⟩ и почта — плейсхолдеры, заменить на настоящие -->
+          <a class="footer-link" href="https://t.me/username" target="_blank" rel="noreferrer">
+            Telegram — @username
+          </a>
+          <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Разделы">
+          <a href="/works.html">Работы</a>
+          <a href="/about.html">Обо мне</a>
+        </nav>
+
+        <div class="footer-bottom">
+          <p>© <span data-year>2026</span> — Covskiy™</p>
+          <p>Folio — Edition</p>
+        </div>
       </footer>
     </div>
 

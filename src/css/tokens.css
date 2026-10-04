@@ -5,15 +5,23 @@
   :root {
     /* ── Поверхности и текст документа ── */
     --color-paper: var(--c-paper);
+    --color-cream: var(--c-cream); /* фон works-страницы */
     --color-ink: var(--c-coal);
     --color-muted: var(--c-stone);
     --color-line: var(--c-linen);
+    /* Волосяные линии на тёмных секциях (услуги, таблица опыта, футер). */
+    --color-line-dark: var(--c-border);
+    /* Тёплый металлический полутон: диагонали обложек-плейсхолдеров. */
+    --color-bronze: var(--c-bronze);
     /* Текст на тёмных секциях: молочный на угле/чернилах. Шапка берёт
        тот же маппинг через --header-text. */
     --color-milk: var(--c-milk);
     /* Фон тёмной секции-«горна» (home hero и будущие тёмные главы).
        Не путать с --color-ink: тот — цвет основного текста на светлом. */
     --color-forge: var(--c-ink);
+    /* Фон футера-контакта: ступень глубже forge (пара panel--dark /
+       panel--coal эталона) — «подвал кузни» темнее горна. */
+    --color-forge-deep: var(--c-coal);
 
     /* ── Акцент ──
        «Раскалённый металл»: на светлой бумаге металл тлеет (deep).
@@ -70,13 +78,21 @@
     --portrait-w: calc(29.4 * var(--scale));
     --portrait-h: calc(39.2 * var(--scale));
     --client-row-height: calc(5.04 * var(--scale));
+    /* Имя в hero about: меньше hero-имени home (эталон 8.6 против 18.1). */
+    --about-name-fs: calc(8.6 * var(--scale));
+    /* Кегль home-списка работ: Russo One шире serif эталона, «Печатный
+       конвейер» не влезает в его колонку 61.2u на --list-fs 6.4u —
+       список живёт в колонке 72u на своём кегле (см. PROGRESS, грабли). */
+    --work-item-fs: calc(5 * var(--scale));
 
     /* Мобильные коэффициенты семантики: у эталона --name-fs на мобиле
        18.1 → 9, но Russo One заметно шире эталонного serif — «РАЗРАБОТКА»
-       не влезает в 390px даже на 9 юнитах; 4.6 влезает с запасом
+       не влезает в 390px даже на 9 юнитах эталона; 4.6 влезает с запасом
        (проверено на свотч-странице и hero). */
     @media (max-width: 767px) {
       --name-fs: calc(4.6 * var(--scale));
+      --about-name-fs: calc(7 * var(--scale));
+      --work-item-fs: calc(2.6 * var(--scale));
     }
 
     /* ── Каркас шапки ──

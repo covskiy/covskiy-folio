@@ -12,6 +12,7 @@ import "../css/constants.css";
 import "../css/tokens.css";
 import "../css/base.css";
 import "../css/components/header.css";
+import "../css/components/panel.css";
 import "../css/components/footer.css";
 
 // Debug-подсветка границ. Vite заменяет import.meta.env.DEV константой на
