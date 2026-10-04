@@ -1,17 +1,115 @@
 @layer pages {
+  /* works: одна колонка карточек на креме (эталонный фон works-страницы).
+     Ширина колонки — как у списка-кейса эталона (61.2u); горизонтальную
+     геометрию заменит виртуальный драйв в Фазе 5. */
+  .works-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-s);
+  }
+
+  .works-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(5.4 * var(--scale));
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .works-count {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(3.5 * var(--scale));
+    line-height: 1;
+  }
+
   .works-list {
-    display: grid;
-    gap: var(--space-m);
-    padding: var(--space-l) var(--space-m);
-    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    width: min(100%, calc(61.2 * var(--scale)));
+    margin-top: var(--space-l);
   }
 
   .works-card {
-    padding-top: var(--space-s);
-    border-top: 1px solid var(--color-line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
   }
 
-  .works-card p {
+  .works-card-link {
+    display: block;
+    overflow: hidden;
+  }
+
+  .works-card-media {
+    display: block;
+    aspect-ratio: 4 / 3;
+  }
+
+  /* Плейсхолдер в приёме эталона (work-placeholder): нейтральное поле с
+     диагональю — реальные обложки кейсов придут позже */
+  .works-card-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    rect {
+      fill: var(--color-line);
+    }
+
+    path {
+      fill: none;
+      stroke: var(--color-bronze);
+    }
+  }
+
+  .works-card-caption {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-m);
+  }
+
+  .works-card-num {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(5.4 * var(--scale));
+    line-height: 1;
+  }
+
+  .works-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.4 * var(--scale));
+    min-width: 0;
+  }
+
+  .works-card-cat {
+    font-size: calc(1.1 * var(--scale));
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+
+  .works-card-name {
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+  }
+
+  .works-request {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    margin-top: var(--space-l);
+  }
+
+  .works-request-text {
+    max-width: calc(29.4 * var(--scale));
+    font-size: var(--text-sm);
+    line-height: 1.4;
     color: var(--color-muted);
   }
 }

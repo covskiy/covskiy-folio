@@ -4,46 +4,184 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Works — Constant</title>
-    <meta name="description" content="Selected works by Constant." />
+    <title>Covskiy™ — Работы</title>
+    <meta
+      name="description"
+      content="Кейсы Covskiy™: PWA для полевой работы, печатный конвейер с QR-маркировкой, этот сайт. Полные разборы — по запросу."
+    />
   </head>
+
   <body data-page="works">
-    <header class="site-header">
-      <a class="wordmark" href="/">Constant™</a>
-      <nav aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/works.html">Works</a>
-        <a href="/about.html">About</a>
-      </nav>
+    <header>
+      <a class="header-logo" href="/" aria-label="Covskiy — home">
+        <!-- Контурная наковальня (контур favicon.svg): currentColor,
+             чтобы перекрашиваться красками шапки по секциям. -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+          />
+        </svg>
+      </a>
+
+      <button
+        class="menu-toggle"
+        data-menu-toggle
+        type="button"
+        disabled
+        aria-expanded="false"
+        aria-label="Открыть меню"
+      >
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect y="15" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="lower" y="22" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="upper" y="8" width="32" height="2" fill="currentColor"></rect>
+        </svg>
+      </button>
+
+      <span class="rail-text">Folio — Edition</span>
+      <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
+      <a class="rail-name" href="/">Covskiy™</a>
+      <span class="rail-year">©2026</span>
+      <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
     </header>
 
-    <main>
-      <ul class="works-list">
-        <li class="works-card">
-          <a href="#">
-            <h2>Project One</h2>
-            <p>Identity — 2026</p>
-          </a>
-        </li>
-        <li class="works-card">
-          <a href="#">
-            <h2>Project Two</h2>
-            <p>Web — 2025</p>
-          </a>
-        </li>
-        <li class="works-card">
-          <a href="#">
-            <h2>Project Three</h2>
-            <p>Editorial — 2025</p>
-          </a>
-        </li>
-      </ul>
-    </main>
+    <div class="story">
+      <main>
+        <!-- Статика Фазы 2: одна колонка карточек. Горизонтальный
+             виртуальный драйв (works.js) наденется в Фазе 5. -->
+        <section class="panel panel--cream works-panel" data-section="works" aria-label="Работы">
+          <header class="works-head">
+            <h1 class="works-title">Работы</h1>
+            <p class="works-count" aria-label="Три проекта">(03)</p>
+          </header>
 
-    <footer class="site-footer">
-      <p>© <span data-year>2026</span> Constant</p>
-      <a href="mailto:hi@example.com">hi@example.com</a>
-    </footer>
+          <ul class="works-list">
+            <li class="works-card">
+              <!-- ⟨категория·год⟩ — факты на уточнение; обложка —
+                   плейсхолдер, визуалы кейсов появятся позже (концепт-экран
+                   PWA, схема конвейера с QR, скрин сайта) -->
+              <a
+                class="works-card-link"
+                href="#"
+                aria-label="Обход: мобильный учёт показаний — разбор по запросу"
+              >
+                <span class="works-card-media" aria-hidden="true">
+                  <svg
+                    class="works-card-cover"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                </span>
+              </a>
+              <div class="works-card-caption">
+                <p class="works-card-num" aria-hidden="true">01.</p>
+                <div class="works-card-meta">
+                  <p class="works-card-cat">PWA · ⟨год⟩</p>
+                  <h2 class="works-card-name">Обход: мобильный учёт показаний</h2>
+                </div>
+              </div>
+            </li>
+
+            <li class="works-card">
+              <a
+                class="works-card-link"
+                href="#"
+                aria-label="Печатный конвейер: от квитанции до конверта — разбор по запросу"
+              >
+                <span class="works-card-media" aria-hidden="true">
+                  <svg
+                    class="works-card-cover"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                </span>
+              </a>
+              <div class="works-card-caption">
+                <p class="works-card-num" aria-hidden="true">02.</p>
+                <div class="works-card-meta">
+                  <p class="works-card-cat">Автоматизация · ⟨год⟩</p>
+                  <h2 class="works-card-name">Печатный конвейер: от квитанции до конверта</h2>
+                </div>
+              </div>
+            </li>
+
+            <li class="works-card">
+              <a class="works-card-link" href="#" aria-label="Этот сайт — разбор по запросу">
+                <span class="works-card-media" aria-hidden="true">
+                  <svg
+                    class="works-card-cover"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                </span>
+              </a>
+              <div class="works-card-caption">
+                <p class="works-card-num" aria-hidden="true">03.</p>
+                <div class="works-card-meta">
+                  <p class="works-card-cat">Веб · ⟨год⟩</p>
+                  <h2 class="works-card-name">Этот сайт</h2>
+                </div>
+              </div>
+            </li>
+          </ul>
+
+          <div class="works-request">
+            <p class="mini-label">Кейсы по запросу</p>
+            <p class="works-request-text">
+              Полные разборы, экраны и материалы — по запросу: напишите в Telegram или на почту.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer
+        class="panel panel--forge-deep contact-footer"
+        id="contact"
+        data-section="works-footer"
+        aria-label="Контакты"
+      >
+        <p class="footer-where">Код — мой металл: идеи находят здесь форму</p>
+
+        <div class="footer-heading">
+          <h2 class="footer-title">Связаться</h2>
+        </div>
+
+        <div class="footer-contact">
+          <p class="mini-label">Контакты</p>
+          <a class="footer-email" href="mailto:hi@example.com">hi@example.com</a>
+          <a class="footer-link" href="https://t.me/username" target="_blank" rel="noreferrer">
+            Telegram — @username
+          </a>
+          <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Разделы">
+          <a href="/">Главная</a>
+          <a href="/about.html">Обо мне</a>
+        </nav>
+
+        <div class="footer-bottom">
+          <p>© <span data-year>2026</span> — Covskiy™</p>
+          <p>Folio — Edition</p>
+        </div>
+      </footer>
+    </div>
 
     <script type="module" src="/src/pages/works.ts"></script>
   </body>
