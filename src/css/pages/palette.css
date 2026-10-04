@@ -107,7 +107,9 @@
     --panel-line: var(--c-border);
     --accent-intro: var(--cand-glow-2);
 
-    background: var(--color-ink);
+    /* фон тёмной секции — общий с hero home (--color-forge, #262220);
+       раньше тут был --color-ink (#1c1a18, цвет текста) — панель темнила */
+    background: var(--color-forge);
     color: var(--color-milk);
   }
 
