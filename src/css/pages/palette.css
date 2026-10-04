@@ -367,6 +367,95 @@
     }
   }
 
+  /* ── Фаза 1: фавиконка ──
+     Кандидаты одной формой на бумаге и в горне (currentColor), искра
+     берёт акцент строки: на тёмном ремапится на глоу, как в шапке.
+     Размеры 64/32/16 px макета — крайний правый читается во вкладке. */
+  .palette-favicons {
+    grid-column: 1 / -1;
+    --panel-line: var(--color-line);
+    --accent-intro: var(--color-accent);
+
+    padding: var(--space-m);
+  }
+
+  @media (min-width: 768px) {
+    .palette-favicons {
+      padding: var(--space-l);
+    }
+  }
+
+  /* Символы кандидатов: техника <use> — каждая форма описана один раз */
+  .fav-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .fav-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(calc(24 * var(--scale)), 1fr));
+    gap: var(--space-m);
+    padding: var(--space-m);
+    border: 1px solid var(--panel-line);
+  }
+
+  .fav-strip--paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .fav-strip--forge {
+    background: var(--color-forge);
+    color: var(--color-milk);
+    /* тёмная секция: точечный ремап акцента на глоу */
+    --color-accent: var(--color-accent-hot);
+  }
+
+  .fav-cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    min-width: 0;
+  }
+
+  .fav-sizes {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-s);
+  }
+
+  .fav-ico--64 {
+    width: calc(6.4 * var(--scale));
+    height: calc(6.4 * var(--scale));
+  }
+
+  .fav-ico--32 {
+    width: calc(3.2 * var(--scale));
+    height: calc(3.2 * var(--scale));
+  }
+
+  .fav-ico--16 {
+    width: calc(1.6 * var(--scale));
+    height: calc(1.6 * var(--scale));
+  }
+
+  .fav-spark {
+    fill: var(--color-accent);
+  }
+
+  .fav-name {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .fav-strip--forge .fav-name {
+    /* приглушённый текст на тёмном — «дым», как в панели свотчей */
+    color: var(--color-line);
+  }
+
   /* ── Подвал-примечание ── */
   .palette-note {
     grid-column: 1 / -1;

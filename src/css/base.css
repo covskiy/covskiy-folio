@@ -17,6 +17,19 @@
     text-decoration: none;
   }
 
+  /* Типографский проход Фазы 1: UA-вес и UA-размер заголовков — тоже
+     «мнение браузера». Размер, семейство и вес задаёт компонент;
+     display-контексты берут --font-weight-display (faux bold у
+     одновесной Russo One запрещён), обычным хватает унаследованных 400. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font: inherit;
+  }
+
   button {
     font: inherit;
     color: inherit;

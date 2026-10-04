@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Свотчи акцента — dev</title>
+    <title>Свотчи акцента и фавиконки — dev</title>
     <meta
       name="description"
-      content="Dev-only страница выбора акцента «раскалённый металл»: кандидаты на бумаге и в горне."
+      content="Dev-only страница выбора акцента «раскалённый металл» и фавиконки: кандидаты на бумаге и в горне."
     />
     <meta name="robots" content="noindex" />
   </head>
@@ -37,7 +37,7 @@
     </header>
 
     <main class="palette">
-      <h1 class="palette-page-title">Свотчи акцента «раскалённый металл»</h1>
+      <h1 class="palette-page-title">Свотчи: акцент «раскалённый металл» и фавиконка</h1>
 
       <!-- Панель «бумага»: тлеющие тона на светлом фоне.
            Образцы в строках одинаковы по тексту — меняется только цвет,
@@ -301,6 +301,157 @@
             </div>
           </div>
         </article>
+      </section>
+
+      <!-- Фаза 1: кандидаты фавиконки. Приём свотчей: одна и та же
+           форма на бумаге и в горне, в трёх размерах — крайний правый
+           16px и есть настоящий размер вкладки. Контурная иконка
+           пользователя показана как есть: favicon не наследует
+           currentColor страницы, при экспорте цвет фиксируется. -->
+      <section class="palette-favicons">
+        <p class="palette-eyebrow">Фаза 1 — фавиконка · кандидаты</p>
+        <h2 class="palette-title">Клеймо <em>в 16 пикселях</em></h2>
+        <p class="palette-lede">
+          Наковальня уже назначена лого шапки — фавиконка с ней держит единую айдентику. Размеры
+          слева направо: 64 · 32 · 16 px макета; правый чип — реальный размер во вкладке браузера.
+        </p>
+
+        <!-- Символы кандидатов: fill/stroke через currentColor — форма
+             перекрашивается фоном строки. Искра — точка акцента. -->
+        <svg class="fav-defs" aria-hidden="true">
+          <symbol id="fav-anvil" viewBox="0 0 32 32">
+            <path
+              fill="currentColor"
+              d="M2 6h16c5.5 0 10.5 1 12 2.5-1.5 1.5-6.5 2.5-12 2.5h-.5v6H21c1.5 0 2.7.9 3.2 2.2l1.5 4.2c.5 1.4-.5 2.6-1.9 2.6H6.7c-1.4 0-2.4-1.2-1.9-2.6l1.5-4.2C6.8 17.9 8 17 9.5 17h3v-6H2Z"
+            />
+          </symbol>
+          <symbol id="fav-anvil-spark" viewBox="0 0 32 32">
+            <path
+              fill="currentColor"
+              transform="translate(1.4 5.2) scale(0.91)"
+              d="M2 6h16c5.5 0 10.5 1 12 2.5-1.5 1.5-6.5 2.5-12 2.5h-.5v6H21c1.5 0 2.7.9 3.2 2.2l1.5 4.2c.5 1.4-.5 2.6-1.9 2.6H6.7c-1.4 0-2.4-1.2-1.9-2.6l1.5-4.2C6.8 17.9 8 17 9.5 17h3v-6H2Z"
+            />
+            <circle class="fav-spark" cx="26" cy="4.5" r="2.2" />
+          </symbol>
+          <symbol id="fav-c-spark" viewBox="0 0 32 32">
+            <!-- «C»: кольцо с разрывом в верхнем правом секторе; в гапе — искра -->
+            <circle
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4.5"
+              cx="16"
+              cy="17"
+              r="10"
+              stroke-dasharray="47.1 15.7"
+            />
+            <circle class="fav-spark" cx="23.2" cy="9.4" r="2.2" />
+          </symbol>
+          <symbol id="fav-anvil-user" viewBox="0 0 24 24">
+            <title>Anvil — иконка пользователя (src/assets/anvil_sm.svg)</title>
+            <path
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+            />
+          </symbol>
+        </svg>
+
+        <div class="fav-strip fav-strip--paper">
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 32 32"><use href="#fav-anvil" /></svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 32 32"><use href="#fav-anvil" /></svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 32 32"><use href="#fav-anvil" /></svg>
+            </div>
+            <p class="fav-name">Наковальня-силуэт</p>
+          </article>
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 32 32">
+                <use href="#fav-anvil-spark" />
+              </svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 32 32">
+                <use href="#fav-anvil-spark" />
+              </svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 32 32">
+                <use href="#fav-anvil-spark" />
+              </svg>
+            </div>
+            <p class="fav-name">Наковальня + искра</p>
+          </article>
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 32 32"><use href="#fav-c-spark" /></svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 32 32"><use href="#fav-c-spark" /></svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 32 32"><use href="#fav-c-spark" /></svg>
+            </div>
+            <p class="fav-name">Covskiy — «C» + искра</p>
+          </article>
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 24 24">
+                <use href="#fav-anvil-user" />
+              </svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 24 24">
+                <use href="#fav-anvil-user" />
+              </svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 24 24">
+                <use href="#fav-anvil-user" />
+              </svg>
+            </div>
+            <p class="fav-name">Контур — src/assets/anvil_sm.svg</p>
+          </article>
+        </div>
+
+        <div class="fav-strip fav-strip--forge">
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 32 32"><use href="#fav-anvil" /></svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 32 32"><use href="#fav-anvil" /></svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 32 32"><use href="#fav-anvil" /></svg>
+            </div>
+            <p class="fav-name">Наковальня-силуэт</p>
+          </article>
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 32 32">
+                <use href="#fav-anvil-spark" />
+              </svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 32 32">
+                <use href="#fav-anvil-spark" />
+              </svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 32 32">
+                <use href="#fav-anvil-spark" />
+              </svg>
+            </div>
+            <p class="fav-name">Наковальня + искра</p>
+          </article>
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 32 32"><use href="#fav-c-spark" /></svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 32 32"><use href="#fav-c-spark" /></svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 32 32"><use href="#fav-c-spark" /></svg>
+            </div>
+            <p class="fav-name">Covskiy — «C» + искра</p>
+          </article>
+          <article class="fav-cell">
+            <div class="fav-sizes">
+              <svg class="fav-ico fav-ico--64" viewBox="0 0 24 24">
+                <use href="#fav-anvil-user" />
+              </svg>
+              <svg class="fav-ico fav-ico--32" viewBox="0 0 24 24">
+                <use href="#fav-anvil-user" />
+              </svg>
+              <svg class="fav-ico fav-ico--16" viewBox="0 0 24 24">
+                <use href="#fav-anvil-user" />
+              </svg>
+            </div>
+            <p class="fav-name">Контур — src/assets/anvil_sm.svg</p>
+          </article>
+        </div>
       </section>
 
       <p class="palette-note">

@@ -1,3 +1,11 @@
+// Шрифтовая пара Фазы 1 (выбор 2026-10-04 на dev/palette.html, см.
+// PROGRESS.md): акцидентная Russo One + текстовая Onest. Обе OFL,
+// self-host через npm; index.css несёт все сабсеты с unicode-range —
+// кириллица подгружается сама, лишние сабсеты браузер не качает.
+// Вес display фиксирует --font-weight-display (faux bold запрещён).
+import "@fontsource/russo-one";
+import "@fontsource-variable/onest";
+
 import "../css/layers.css";
 import "../css/reset.css";
 import "../css/constants.css";

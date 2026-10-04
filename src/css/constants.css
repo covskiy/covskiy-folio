@@ -32,10 +32,12 @@
     --c-ember-glow: #f97316;
 
     /* ── Гарнитуры ──
-       Свободные аналоги шрифтов эталона (PP — коммерческие), пока
-       не подключены: стеки проваливаются в системные. */
-    --font-archivo: "Archivo", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
-    --font-playfair: "Playfair Display", Georgia, "Times New Roman", serif;
+       Пара Фазы 1, выбрана на dev/palette.html 2026-10-04: акцидентная
+       Russo One (одновесная, «штамповка») + текстовая Onest (variable,
+       100–900). Обе OFL, self-host через npm (@fontsource в common.ts);
+       кириллица нативная. Роли — в tokens.css. */
+    --font-russo-one: "Russo One", "Arial Black", ui-sans-serif, sans-serif;
+    --font-onest: "Onest Variable", system-ui, ui-sans-serif, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     /* ── Шаг сетки оригинала ──
