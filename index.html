@@ -1,10 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Constant — Portfolio</title>
-    <meta name="description" content="Portfolio of Constant — selected works." />
+    <title>Covskiy™ — Fullstack-разработчик</title>
+    <meta
+      name="description"
+      content="Портфолио fullstack-разработчика Covskiy™: PWA и offline-first, фронтенд на React и GSAP, бэкенд на Node.js."
+    />
   </head>
 
   <body data-page="home">
@@ -44,16 +47,31 @@
       </nav>
     </nav>
 
-    <div id="story-telling" style="margin-left: 100px">
+    <div class="story" id="story-telling">
       <main>
         <section class="hero">
-          <h1>Selected works, experiments and notes.</h1>
-          <p>Placeholder hero — replace with your content.</p>
+          <p class="hero-tagline">
+            Fullstack-разработчик — закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js.
+          </p>
+
+          <h1 class="hero-title" aria-label="E-commerce разработка в экосистеме JavaScript">
+            <!-- Первая строка — слот под SVG-надпись: с Фазы 3 здесь
+                 вектор (обводки Russo One) для интро-анимаций
+                 (REF_NOTES, глава 1). Пока живой текст той же формы. -->
+            <span class="hero-title-row" aria-hidden="true">E-commerce</span>
+            <span class="hero-title-row" aria-hidden="true">разработка</span>
+            <span class="hero-title-part" aria-hidden="true">в экосистеме JavaScript</span>
+          </h1>
+
+          <div class="hero-meta">
+            <span class="hero-scroll">Листай вниз ↓</span>
+            <span class="hero-year">©<span data-year>2026</span></span>
+          </div>
         </section>
       </main>
 
       <footer class="site-footer">
-        <p>© <span data-year>2026</span> Constant</p>
+        <p>© <span data-year>2026</span> Covskiy™</p>
         <a href="mailto:hi@example.com">hi@example.com</a>
       </footer>
     </div>
