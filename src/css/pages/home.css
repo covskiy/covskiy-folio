@@ -107,12 +107,12 @@
   }
 
   .work-item {
+    position: relative; /* якорь линий-разделителей */
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-m);
     padding: calc(0.625 * var(--scale)) 0;
-    border-bottom: 1px solid var(--color-line); /* в эталоне линию рисует reveal */
     font-family: var(--font-display);
     font-weight: var(--font-weight-display);
     letter-spacing: -0.02em;
@@ -122,16 +122,106 @@
 
   .work-item-text {
     white-space: nowrap;
+    /* затемнение соседей на ховере ведёт work-hover.ts */
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  /* Разделители списка вместо border: reveal списка тянет scaleX у
+     data-work-line, hover пункта — своя линия (work-hover.ts). Без JS
+     линия видима: старт-состояние только под scripting. */
+  .work-line,
+  .work-hover-line {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px; /* волосяная линия — исключение из scale-правила */
+    transform-origin: left;
+  }
+
+  .work-line {
+    background: var(--color-line);
+  }
+
+  .work-hover-line {
+    background: var(--color-ink);
+    transform: scaleX(0);
+  }
+
+  @media (scripting: enabled) {
+    .work-line {
+      transform: scaleX(0);
+    }
   }
 
   .work-arrow {
     width: calc(5.6 * var(--scale));
     height: calc(5.6 * var(--scale));
     flex-shrink: 0;
+    /* стрелка появляется на ховере пункта (work-hover.ts), без JS видна */
+    transition: opacity 0.3s var(--ease-out);
+
+    @media (scripting: enabled) {
+      opacity: 0;
+    }
 
     @media (max-width: 767px) {
       /* на мобиле стрелки нет и в эталоне — строка короче без неё */
       display: none;
+    }
+  }
+
+  /* ── Слот hover-превью (work-hover.ts): placeholder + слот на кейс.
+     Обложки-плейсхолдеры — той же диагональю, что на /works. На мобиле
+     и без JS слот скрыт — интерактивного владельца нет. ── */
+  .work-preview {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 401 / 225;
+
+    @media (scripting: enabled) and (min-width: 768px) {
+      display: block;
+      position: absolute;
+      /* левая половина кадра, над строкой-примечанием works-foot */
+      bottom: calc(var(--space-l) + 9 * var(--scale));
+      left: calc(var(--header-strip) + var(--space-m));
+      width: calc(40.1 * var(--scale));
+    }
+  }
+
+  .work-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.3s var(--ease-out);
+  }
+
+  .work-preview-image {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0);
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  .work-preview-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    rect {
+      fill: var(--color-line);
+    }
+
+    path {
+      fill: none;
+      stroke: var(--color-bronze);
     }
   }
 

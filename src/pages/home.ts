@@ -4,6 +4,7 @@ import { initPreloader } from "../anim/preloader";
 import { initHorizontalStory } from "../anim/horizontal-story";
 import { initScrollLineReveals } from "../anim/reveals";
 import { initFooterReveal } from "../anim/footer-reveal";
+import { initWorkHover } from "../anim/work-hover";
 import { prefersReducedMotion } from "../anim/motion";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { safeRefresh } from "../anim/lenis";
@@ -31,6 +32,11 @@ const bootStory = () => {
     cleanups.push(
       initScrollLineReveals(panel, { containerAnimation: () => storyApi.containerAnimation }),
     );
+  }
+
+  const works = story.querySelector<HTMLElement>("[data-section='home-works']");
+  if (works) {
+    cleanups.push(initWorkHover(works, { containerAnimation: () => storyApi.containerAnimation }));
   }
 
   const footer = story.querySelector<HTMLElement>("[data-section='home-footer']");

@@ -118,8 +118,9 @@
           </section>
 
           <!-- Глава 02 — работы: список-ссылки по образцу панели Chapter II
-             эталона. Hover-линии и слот превью появятся вместе с владельцами
-             в Фазе 3; имена короткие, полные названия — на /works. -->
+               эталона. Владелец поведения — anim/work-hover.ts: reveal
+               списка, hover-линии, слот превью (обложки-плейсхолдеры до
+               появления настоящих). Имена короткие, полные — на /works. -->
           <section
             class="panel panel--paper works-panel"
             data-section="home-works"
@@ -130,48 +131,124 @@
 
             <div class="work-col">
               <p class="mini-label" data-reveal-line>Работы</p>
-              <ul class="work-list">
+              <ul class="work-list" data-work-list>
                 <li>
-                  <a class="work-item" href="/works.html">
-                    <span class="work-item-text">Обход</span>
-                    <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                  <a class="work-item" href="/works.html" data-work-item-index="0">
+                    <span class="work-item-text" data-work-item-text-wrap>Обход</span>
+                    <svg
+                      class="work-arrow"
+                      data-work-item-arrow
+                      viewBox="0 0 56 56"
+                      fill="none"
+                      aria-hidden="true"
+                    >
                       <path
                         d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
                         fill="currentColor"
                       />
                     </svg>
+                    <!-- линии-разделители вместо border: reveal тянет
+                         scaleX (data-work-line), hover — своя линия -->
+                    <span class="work-line" data-work-line aria-hidden="true"></span>
+                    <span class="work-hover-line" data-work-hover-line aria-hidden="true"></span>
                   </a>
                 </li>
                 <li>
-                  <a class="work-item" href="/works.html">
-                    <span class="work-item-text">Печатный конвейер</span>
-                    <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                  <a class="work-item" href="/works.html" data-work-item-index="1">
+                    <span class="work-item-text" data-work-item-text-wrap>Печатный конвейер</span>
+                    <svg
+                      class="work-arrow"
+                      data-work-item-arrow
+                      viewBox="0 0 56 56"
+                      fill="none"
+                      aria-hidden="true"
+                    >
                       <path
                         d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
                         fill="currentColor"
                       />
                     </svg>
+                    <span class="work-line" data-work-line aria-hidden="true"></span>
+                    <span class="work-hover-line" data-work-hover-line aria-hidden="true"></span>
                   </a>
                 </li>
                 <li>
-                  <a class="work-item" href="/works.html">
-                    <span class="work-item-text">Этот сайт</span>
-                    <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                  <a class="work-item" href="/works.html" data-work-item-index="2">
+                    <span class="work-item-text" data-work-item-text-wrap>Этот сайт</span>
+                    <svg
+                      class="work-arrow"
+                      data-work-item-arrow
+                      viewBox="0 0 56 56"
+                      fill="none"
+                      aria-hidden="true"
+                    >
                       <path
                         d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
                         fill="currentColor"
                       />
                     </svg>
+                    <span class="work-line" data-work-line aria-hidden="true"></span>
+                    <span class="work-hover-line" data-work-hover-line aria-hidden="true"></span>
                   </a>
                 </li>
               </ul>
+            </div>
+
+            <!-- Слот hover-превью: placeholder + по слоту на кейс.
+                 Обложки-плейсхолдеры — той же диагональю, что на /works;
+                 меняются на настоящие обложки, когда появятся. -->
+            <div class="work-preview" data-work-preview aria-hidden="true">
+              <span class="work-placeholder" data-work-placeholder>
+                <svg
+                  class="work-preview-cover"
+                  viewBox="0 0 401 300"
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <rect width="401" height="300"></rect>
+                  <path d="M0 0L401 300"></path>
+                </svg>
+              </span>
+              <span class="work-preview-image" data-work-image="0">
+                <svg
+                  class="work-preview-cover"
+                  viewBox="0 0 401 300"
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <rect width="401" height="300"></rect>
+                  <path d="M0 0L401 300"></path>
+                </svg>
+              </span>
+              <span class="work-preview-image" data-work-image="1">
+                <svg
+                  class="work-preview-cover"
+                  viewBox="0 0 401 300"
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <rect width="401" height="300"></rect>
+                  <path d="M0 0L401 300"></path>
+                </svg>
+              </span>
+              <span class="work-preview-image" data-work-image="2">
+                <svg
+                  class="work-preview-cover"
+                  viewBox="0 0 401 300"
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <rect width="401" height="300"></rect>
+                  <path d="M0 0L401 300"></path>
+                </svg>
+              </span>
             </div>
 
             <div class="works-foot">
               <p class="work-note" data-reveal-line>
                 Концепты и разборы — без NDA-скринов, детали по запросу.
               </p>
-              <a class="work-more" href="/works.html">
+              <a class="work-more" href="/works.html" data-to-link-underline>
                 Все работы
                 <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
