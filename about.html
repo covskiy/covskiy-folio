@@ -50,6 +50,59 @@
       <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
     </header>
 
+    <!-- Полноэкранное меню: <dialog> без JS просто не открывается.
+         Владелец — anim/menu.ts, стили — components/menu.css; тоггл
+         выше disabled до page-ready. -->
+    <dialog class="menu" data-menu aria-label="Навигация по сайту">
+      <div class="menu-reveal" data-menu-panel>
+        <button
+          class="menu-close"
+          type="button"
+          data-menu-close
+          data-from-link-underline
+          aria-label="Закрыть меню"
+        >
+          <span data-line>Закрыть</span>
+        </button>
+        <div class="menu-band">
+          <div class="menu-band-inner">
+            <nav class="menu-nav" aria-label="Разделы">
+              <a data-nav-item href="/">
+                <span class="menu-num" data-menu-num><span data-line>01.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Главная</span></span>
+              </a>
+              <a data-nav-item href="/about.html">
+                <span class="menu-num" data-menu-num><span data-line>02.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Обо мне</span></span>
+              </a>
+              <a data-nav-item href="/works.html">
+                <span class="menu-num" data-menu-num><span data-line>03.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
+              </a>
+              <a data-nav-item href="mailto:hi@example.com">
+                <span class="menu-num" data-menu-num><span data-line>04.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
+              </a>
+            </nav>
+            <nav class="menu-social" aria-label="Контакты">
+              <a
+                data-social-link
+                data-to-link-underline
+                href="https://t.me/username"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span data-line>Telegram — @username</span>
+              </a>
+              <a data-social-link data-to-link-underline href="mailto:hi@example.com">
+                <span data-line>hi@example.com</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
     <div class="story">
       <main>
         <!-- Обо мне: полная версия (вынос глав 1 и 3 REF_NOTES) — био,
@@ -58,6 +111,9 @@
         <section
           class="panel panel--paper about-hero"
           data-section="about-hero"
+          data-header-bg="var(--color-paper)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
           aria-label="Обо мне"
         >
           <div class="about-hero-grid">
@@ -100,6 +156,9 @@
         <section
           class="panel panel--cream about-prose"
           data-section="about-prose"
+          data-header-bg="var(--color-cream)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
           aria-label="Путь"
         >
           <p class="about-lead" data-reveal-line>
@@ -125,6 +184,9 @@
         <section
           class="panel panel--forge about-career"
           data-section="about-career"
+          data-header-bg="var(--color-forge)"
+          data-header-text="var(--color-milk)"
+          data-header-border="var(--color-line-dark)"
           aria-label="Опыт"
         >
           <h2 class="career-title">Опыт</h2>
@@ -195,6 +257,9 @@
         <section
           class="panel panel--cream about-formats"
           data-section="about-formats"
+          data-header-bg="var(--color-cream)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
           aria-label="Форматы сотрудничества"
         >
           <p class="mini-label" data-reveal-line>Форматы сотрудничества</p>
@@ -232,6 +297,9 @@
         <section
           class="panel panel--paper about-faq"
           data-section="about-faq"
+          data-header-bg="var(--color-paper)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
           aria-label="Частые вопросы"
         >
           <p class="mini-label" data-reveal-line>Частые вопросы</p>
@@ -298,6 +366,9 @@
         class="panel panel--forge-deep contact-footer"
         id="contact"
         data-section="about-footer"
+        data-header-bg="var(--color-forge-deep)"
+        data-header-text="var(--color-milk)"
+        data-header-border="var(--color-line-dark)"
         aria-label="Контакты"
       >
         <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
@@ -341,6 +412,9 @@
         </div>
       </footer>
     </div>
+
+    <!-- Шторка перехода между страницами: цвет пишет transition.ts -->
+    <div class="page-transition" data-page-transition></div>
 
     <script type="module" src="/src/pages/about.ts"></script>
   </body>

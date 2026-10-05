@@ -56,6 +56,59 @@
       <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
     </header>
 
+    <!-- Полноэкранное меню: <dialog> без JS просто не открывается.
+         Владелец — anim/menu.ts, стили — components/menu.css; тоггл
+         выше disabled до page-ready. -->
+    <dialog class="menu" data-menu aria-label="Навигация по сайту">
+      <div class="menu-reveal" data-menu-panel>
+        <button
+          class="menu-close"
+          type="button"
+          data-menu-close
+          data-from-link-underline
+          aria-label="Закрыть меню"
+        >
+          <span data-line>Закрыть</span>
+        </button>
+        <div class="menu-band">
+          <div class="menu-band-inner">
+            <nav class="menu-nav" aria-label="Разделы">
+              <a data-nav-item href="/">
+                <span class="menu-num" data-menu-num><span data-line>01.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Главная</span></span>
+              </a>
+              <a data-nav-item href="/about.html">
+                <span class="menu-num" data-menu-num><span data-line>02.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Обо мне</span></span>
+              </a>
+              <a data-nav-item href="/works.html">
+                <span class="menu-num" data-menu-num><span data-line>03.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
+              </a>
+              <a data-nav-item href="mailto:hi@example.com">
+                <span class="menu-num" data-menu-num><span data-line>04.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
+              </a>
+            </nav>
+            <nav class="menu-social" aria-label="Контакты">
+              <a
+                data-social-link
+                data-to-link-underline
+                href="https://t.me/username"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span data-line>Telegram — @username</span>
+              </a>
+              <a data-social-link data-to-link-underline href="mailto:hi@example.com">
+                <span data-line>hi@example.com</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
     <!-- Горизонтальная история home: pin → track → панели-кадры (владелец
          anim/horizontal-story.ts). Без JS и на мобайле поток вертикальный. -->
     <div class="story" id="story-telling" data-horizontal-story>
@@ -68,6 +121,9 @@
           <section
             class="panel panel--forge hero"
             data-section="loading"
+            data-header-bg="transparent"
+            data-header-text="var(--color-milk)"
+            data-header-border="var(--color-line-dark)"
             data-horizontal-panel
             aria-label="Интро"
           >
@@ -124,6 +180,9 @@
           <section
             class="panel panel--paper works-panel"
             data-section="home-works"
+            data-header-bg="var(--color-paper)"
+            data-header-text="var(--color-ink)"
+            data-header-border="var(--color-line-light)"
             data-horizontal-panel
             aria-label="Работы"
           >
@@ -266,6 +325,9 @@
           <section
             class="panel panel--forge services-panel"
             data-section="home-services"
+            data-header-bg="var(--color-forge)"
+            data-header-text="var(--color-milk)"
+            data-header-border="var(--color-line-dark)"
             data-horizontal-panel
             aria-label="Услуги"
           >
@@ -329,6 +391,9 @@
             class="panel panel--forge-deep contact-footer"
             id="contact"
             data-section="home-footer"
+            data-header-bg="var(--color-forge-deep)"
+            data-header-text="var(--color-milk)"
+            data-header-border="var(--color-line-dark)"
             data-horizontal-panel
             role="contentinfo"
             aria-label="Контакты"
@@ -381,7 +446,8 @@
       </div>
     </div>
 
-    <div id="page-transition"></div>
+    <!-- Шторка перехода между страницами: цвет пишет transition.ts -->
+    <div class="page-transition" data-page-transition></div>
 
     <script type="module" src="/src/pages/home.ts"></script>
   </body>

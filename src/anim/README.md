@@ -48,8 +48,18 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-work-preview`, `data-work-placeholder`, `data-work-image`                              | слот hover-превью главы 02                                            | work-hover.ts                                                         |
 | `data-horizontal-story` / `-pin` / `-track` / `-panel`                                       | home: story, обёртки пина/трекa, панели-кадры                         | horizontal-story.ts + panel.css                                       |
 | `data-year`                                                                                  | год в hero/футере                                                     | common.ts                                                             |
+| `data-header-bg` / `-text` / `-border`                                                       | секции всех страниц (значения — var()-токены)                         | header-theme.ts (тема шапки, хит-тест на скролле)                     |
+| `data-header-scroll-progress`                                                                | полоса прогресса в шапке                                              | header-theme.ts (scaleY рельс / scaleX мобайл)                        |
+| `data-menu` / `data-menu-panel`                                                              | `<dialog>` меню / клип-панель ревила                                  | menu.ts                                                               |
+| `data-menu-toggle`                                                                           | кнопка бургера (disabled до page-ready)                               | menu.ts (включение), menu-icon.ts (морф)                              |
+| `data-menu-icon-bar="lower"/"upper"`                                                         | rect'ы бургера                                                        | menu-icon.ts (split/full/collapsed, attr-твины)                       |
+| `data-menu-close`                                                                            | кнопка «Закрыть» (десктоп; на мобиле закрытие бургером)               | menu.ts                                                               |
+| `data-nav-item`                                                                              | пункты меню                                                           | menu.ts (aria-current по маршруту)                                    |
+| `data-menu-num` / `data-menu-text`                                                           | блоки пункта «номер + текст» (reveal параллельно)                     | menu.ts                                                               |
+| `data-social-link`                                                                           | соцссылки меню                                                        | menu.ts (stagger 0.1)                                                 |
+| `data-page-transition`                                                                       | шторка перехода между страницами                                      | transition.ts (cover 0.85s power1.in, pagehide-сброс безусловно)      |
 
-Таблица растёт вместе с шагами 3–5.
+Таблица растёт вместе с фазами.
 
 ## Модули
 
@@ -71,3 +81,10 @@ TODO.md («Как читать kit-модули эталона»), карта з
   пересборка по fonts.ready / load / resize
 - `work-hover.ts` — глава 02: reveal списка, hover-линии, затемнение
   соседей, слот превью; reduced не инициализирует интерактив
+- `menu-icon.ts` — морф бургера: split/full/collapsed через attr-твины
+- `menu.ts` — fullscreen-меню `<dialog>`: клип-ревил панели, stagger
+  пунктов, Escape, inert тела (кроме шапки), скролл-лок, тема меню
+- `transition.ts` — переходы «покрыть → уйти»: шторка цвета маршрута,
+  перехват внутренних кликов, pagehide-сброс безусловно (bfcache)
+- `header-theme.ts` — тема шапки по секциям (data-header-*) + линия
+  прогресса скролла; плавность — CSS transition из header.css
