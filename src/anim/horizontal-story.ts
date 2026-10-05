@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Observer } from "gsap/Observer";
 import { safeRefresh } from "./lenis";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -12,6 +13,13 @@ gsap.registerPlugin(ScrollTrigger);
     анимируемый трек — никаких fixed-секций. x: 0 → −(scrollWidth −
     viewport), scrub, ease none; параметры пина эталона: anticipatePin 1,
     invalidateOnRefresh, fastScrollEnd.
+
+    Тач-горизонталь (наш функционал, эталон гоняет пин только
+    вертикальными свайпами): свайп влево-вправо ведёт нативный скролл
+    1:1 — палец тянет трек в пине; вертикальный свайп не трогаем,
+    браузер скроллит сам (Observer без preventDefault). Инерции нет —
+    драг 1:1 (решение 2026-10-05); скролл-лок при открытом меню гасит
+    эффект сам (overflow hidden не даёт scrollBy).
 
     Значения x и end — функциональные, триггер создаётся ОДИН раз: на
     resize, fonts.ready и load достаточно ScrollTrigger.refresh() —
@@ -71,6 +79,16 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       fastScrollEnd: true,
     });
 
+    // свайп влево-вправо = скролл вверх-вниз: тянем нативную позицию 1:1
+    // (палец ведёт трек в пине), вертикальный свайп не трогаем
+    const observer = Observer.create({
+      type: "touch",
+      dragMinimum: 8,
+      onMove: (self) => {
+        if (Math.abs(self.deltaX) > Math.abs(self.deltaY)) window.scrollBy(0, -self.deltaX);
+      },
+    });
+
     let t = 0;
     const onResize = () => {
       window.clearTimeout(t);
@@ -83,6 +101,7 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       window.clearTimeout(t);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("load", safeRefresh);
+      observer.kill();
       st.kill(true, true);
       containerAnimation = null;
     };

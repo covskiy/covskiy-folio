@@ -133,6 +133,7 @@ if (import.meta.env.DEV) {
   (window as unknown as Record<string, unknown>).__anim = {
     gsap,
     ScrollTrigger,
+    Observer,
     lenis: lenisApi?.lenis ?? null,
   };
 }

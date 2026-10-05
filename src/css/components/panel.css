@@ -92,6 +92,10 @@
     [data-horizontal-pin] {
       height: 100dvh;
       overflow: hidden;
+      /* тач: вертикальный свайп — нативный скролл (он ведёт пин),
+         горизонтальный браузеру не отдаём — его ведёт Observer
+         (horizontal-story.ts), иначе жесты конфликтуют */
+      touch-action: pan-y;
     }
 
     [data-horizontal-track] {
