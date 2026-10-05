@@ -11,8 +11,13 @@ gsap.registerPlugin(ScrollTrigger);
     Десктоп: один ScrollTrigger-пин на [data-horizontal-pin] + один
     анимируемый трек — никаких fixed-секций. x: 0 → −(scrollWidth −
     viewport), scrub, ease none; параметры пина эталона: anticipatePin 1,
-    invalidateOnRefresh, fastScrollEnd. Пересборка после fonts.ready
-    (сплиты строк шрифтом сдвигает) и по resize с debounce 150ms.
+    invalidateOnRefresh, fastScrollEnd.
+
+    Значения x и end — функциональные, триггер создаётся ОДИН раз: на
+    resize, fonts.ready и load достаточно ScrollTrigger.refresh() —
+    invalidateOnRefresh пересчитает дистанцию и спейсер. Пересоздавать
+    пин (kill + create) нельзя: повторный create надувает pin-spacer
+    (грабля Фазы 3 — спейсер 2×дистанции, скролл разваливался).
 
     Возвращает containerAnimation — на него вешаются reveal'ы панелей
     («left 80%»); reveal-модули разрешают его лениво через геттер.
@@ -25,7 +30,7 @@ export type HorizontalStory = {
   destroy: () => void;
 };
 
-/** Убирает pin-spacer, если ScrollTrigger оставил его после kill. */
+/** Убирает pin-spacer, если после kill он остался висеть. */
 function unpin(el: Element | null) {
   const spacer = el?.parentElement;
   if (!el || !spacer || !spacer.classList.contains("pin-spacer")) return;
@@ -46,61 +51,39 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
   let containerAnimation: gsap.core.Timeline | null = null;
 
   mm.add("(min-width: 768px)", () => {
+    // дистанция трека: суммарная ширина кадров минус вьюпорт; на каждом
+    // refresh пересчитывается (invalidateOnRefresh + функциональные значения)
+    const distance = () => Math.max(0, track.scrollWidth - pin.clientWidth);
+
     const timeline = gsap.timeline({ defaults: { ease: "none" } });
+    timeline.fromTo(track, { x: 0 }, { x: () => -distance() }, 0);
     containerAnimation = timeline;
 
-    let st: ScrollTrigger | null = null;
-    const build = () => {
-      st?.kill(true);
-      timeline.clear();
-      unpin(pin);
-      gsap.set(track, { clearProps: "transform" });
-      const distance = Math.max(0, track.scrollWidth - pin.clientWidth);
-      if (distance === 0) return;
-      timeline.fromTo(track, { x: 0 }, { x: -distance }, 0);
-      st = ScrollTrigger.create({
-        trigger: pin,
-        animation: timeline,
-        start: "top top",
-        end: `+=${distance}`,
-        pin: true,
-        scrub: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        fastScrollEnd: true,
-      });
-    };
-
-    build();
-    document.fonts.ready.then(() => {
-      build();
-      safeRefresh();
+    const st = ScrollTrigger.create({
+      trigger: pin,
+      animation: timeline,
+      start: "top top",
+      end: () => `+=${distance()}`,
+      pin: true,
+      scrub: true,
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      fastScrollEnd: true,
     });
-    // страховка: пересборка после полной загрузки — в dev модули и CSS
-    // доезжают позже макета, и пин, построенный на недогруженных
-    // метриках, сам не выздоровеет (прогон Фазы 3)
-    const onLoaded = () => {
-      build();
-      safeRefresh();
-    };
-    window.addEventListener("load", onLoaded);
+
     let t = 0;
     const onResize = () => {
       window.clearTimeout(t);
-      t = window.setTimeout(() => {
-        build();
-        safeRefresh();
-      }, 150);
+      t = window.setTimeout(safeRefresh, 150);
     };
     window.addEventListener("resize", onResize);
+    document.fonts.ready.then(safeRefresh);
+    window.addEventListener("load", safeRefresh);
     return () => {
       window.clearTimeout(t);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("load", onLoaded);
-      st?.kill(true);
-      timeline.clear();
-      unpin(pin);
-      gsap.set(track, { clearProps: "transform" });
+      window.removeEventListener("load", safeRefresh);
+      st.kill(true, true);
       containerAnimation = null;
     };
   });
@@ -113,6 +96,7 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
     },
     destroy: () => {
       mm.revert();
+      unpin(pin);
       safeRefresh();
     },
   };

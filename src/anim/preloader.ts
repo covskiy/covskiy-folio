@@ -43,6 +43,9 @@ const CFG = {
 export function initPreloader({
   onScrollUnlock,
 }: { onScrollUnlock?: () => void } = {}): () => void {
+  (window as unknown as Record<string, unknown>).__preloaderInitCount =
+    (((window as unknown as Record<string, unknown>).__preloaderInitCount as number | undefined) ??
+      0) + 1;
   const section = document.querySelector<HTMLElement>("[data-section='loading']");
   const header = document.querySelector<HTMLElement>("[data-intro-header]");
   if (!section || !header) {
@@ -64,6 +67,19 @@ export function initPreloader({
   markIntroStart();
   const splits: SplitType[] = [];
   const scale = mobileScale();
+  // предохранитель: колбэк разблокировки обязан выстрелить один раз.
+  // Без него хвост мета-строк, дожимающийся внутри того же таймлайна,
+  // сдвигает его длительность и GSAP дожигает колбэк повторно
+  // (каскад: bootStory ×2 → два пина → спейсер ×2, грабля Фазы 3).
+  let unlocked = false;
+  const unlockOnce = () => {
+    if (unlocked) return;
+    unlocked = true;
+    finalizeDom(section);
+    markIntroDone();
+    onScrollUnlock?.();
+    markPageReady();
+  };
   const line = section.querySelector<HTMLElement>("[data-loading-base-overlay]");
   const scene = section.querySelector<HTMLElement>("[data-loading-scene]");
   const rows = [...section.querySelectorAll<HTMLElement>("[data-name-line-text]")];
@@ -179,16 +195,7 @@ export function initPreloader({
   // 4) слова доехали — страница готова: замок открывается, bootStory
   //    (шаг 4) стартует по onScrollUnlock; хвосты мета добираются сами
   const readyAt = nameStart + nameTl.duration();
-  tl.call(
-    () => {
-      finalizeDom(section);
-      markIntroDone();
-      onScrollUnlock?.();
-      markPageReady();
-    },
-    undefined,
-    `scene+=${readyAt}`,
-  );
+  tl.call(unlockOnce, undefined, `scene+=${readyAt}`);
 
   return () => {
     markIntroDone();
@@ -199,8 +206,11 @@ export function initPreloader({
   };
 }
 
-/** Финальное состояние hero: machinery убрано, всё видно. Снапит и
-    хвосты, которые ещё летели (как finalizeDom эталона). */
+/** Финальное состояние hero: machinery убрано, заголовок и тэглайн
+    на месте. Хвост мета-строк НЕ трогаем: он ещё летит внутри этого же
+    таймлайна — killTweensOf вырвал бы живые твины, таймлайн ужался бы и
+    GSAP дожигал бы колбэк разблокировки второй раз (грабля Фазы 3).
+    Твины меты сами доезжают до целевого состояния. */
 function finalizeDom(section: HTMLElement) {
   const scene = section.querySelector<HTMLElement>("[data-loading-scene]");
   const line = section.querySelector<HTMLElement>("[data-loading-base-overlay]");
@@ -214,10 +224,6 @@ function finalizeDom(section: HTMLElement) {
   if (tagline) gsap.set(tagline, { opacity: 1 });
   for (const el of section.querySelectorAll<HTMLElement>("[data-hero-meta]")) {
     gsap.set(el, { opacity: 1 });
-  }
-  for (const el of section.querySelectorAll<HTMLElement>("[data-line]")) {
-    gsap.killTweensOf(el);
-    gsap.set(el, { clearProps: "willChange,transform", opacity: 1, yPercent: 0 });
   }
 }
 
