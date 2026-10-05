@@ -62,18 +62,20 @@ if (!reduced) {
   cleanups.push(onScrollLockChange(setScrollLocked), destroy);
 }
 
-// Гейты на внутренних страницах открываются сразу: прелоадер живет
-// только на home (шаг 3 — там гейты ведутся из preloader.ts).
-// Шапка доезжает fade'ом: 0.8s power3.out — параметр эталона для
-// страниц без прелоадера.
-markIntroStart();
-markIntroDone();
-markPageReady();
+// Гейты на внутренних страницах открываются сразу: прелоадер живёт
+// только на home — там гейтами и fade'ом шапки (2.5s / delay 0.5)
+// ведёт preloader.ts (инициализация в home.ts). Внутренние страницы
+// доезжают fade'ом 0.8s power3.out — параметр эталона.
+if (document.body.dataset.page !== "home") {
+  markIntroStart();
+  markIntroDone();
+  markPageReady();
 
-const header = document.querySelector<HTMLElement>("[data-intro-header]");
-if (header) {
-  if (reduced) gsap.set(header, { opacity: 1 });
-  else gsap.to(header, { opacity: 1, duration: 0.8, ease: "power3.out" });
+  const header = document.querySelector<HTMLElement>("[data-intro-header]");
+  if (header) {
+    if (reduced) gsap.set(header, { opacity: 1 });
+    else gsap.to(header, { opacity: 1, duration: 0.8, ease: "power3.out" });
+  }
 }
 
 // Подчёркивания: CSS-стейт-машина без GSAP, на всех страницах.

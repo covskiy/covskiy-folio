@@ -39,6 +39,10 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-name-heading` / `data-name-line-text`                  | слова заголовков: about-имя, футер «Связаться» (+ hero home с шага 3) | about-hero.ts, footer-reveal.ts (строки скрыты CSS)                   |
 | `data-char-line-heading`                                     | заголовок футера                                                      | footer-reveal.ts                                                      |
 | `data-footer-contact`                                        | блок контактов футера                                                 | footer-reveal.ts (открывает в хвост слов)                             |
+| `data-section="loading"`                                     | hero home (он же прелоадер)                                           | preloader.ts                                                          |
+| `data-loading-scene` + `data-scene-duration`                 | слот сцены прелоадера (сек)                                           | preloader.ts (сейчас спиннер, позже сцена пользователя)               |
+| `data-loading-base-overlay`                                  | ember-линия-прогресс внизу hero                                       | preloader.ts                                                          |
+| `data-loading-tagline` / `data-hero-meta`                    | тэглайн и мета hero                                                   | preloader.ts (строки скрыты CSS)                                      |
 | `data-year`                                                  | год в hero/футере                                                     | common.ts                                                             |
 
 Таблица растёт вместе с шагами 3–5.
@@ -56,3 +60,5 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - `underline.ts` — стейт-машина подчёркиваний (без GSAP)
 - `footer-reveal.ts` — слова заголовка футера + контакт в хвост слов
 - `about-hero.ts` — слова имени about + label/intro по формуле эталона
+- `preloader.ts` — гейт фаз + вход hero: сцена-слот → handoff → слова
+  заголовка → тэглайн → мета; reduced пропускает интро целиком

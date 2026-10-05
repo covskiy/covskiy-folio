@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Прелоадер играет с топа: реставрацию скролла отключаем и прыгаем
+      // наверх до первой отрисовки (приём эталона).
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
+    </script>
     <title>Covskiy™ — Fullstack-разработчик</title>
     <meta
       name="description"
@@ -52,23 +58,53 @@
 
     <div class="story" id="story-telling">
       <main>
-        <section class="panel panel--forge hero" data-section="home-hero" aria-label="Интро">
-          <p class="hero-tagline">
+        <!-- Интро = прелоадер (эталон: loading-секция и есть первый
+             экран). Ember-линия и слот сцены — machinery входа; слова
+             заголовка, тэглайн и мета — фирменный handoff. Стили —
+             pages/home.css, владелец — anim/preloader.ts. -->
+        <section class="panel panel--forge hero" data-section="loading" aria-label="Интро">
+          <!-- ember-линия: стирается поперёк за время сцены и гаснет
+               (адаптация base-overlay эталона — шторы-покрытия у нас нет) -->
+          <div class="loading-line" data-loading-base-overlay aria-hidden="true"></div>
+
+          <!-- слот сцены прелоадера: сейчас условный спиннер-искра,
+               позже — анимированная сцена (REF_NOTES, глава 1); duration
+               читает preloader.ts. Виден только при включённом JS и
+               без reduced-motion (стили в home.css). -->
+          <div
+            class="loading-scene"
+            data-loading-scene
+            data-scene-duration="1.6"
+            aria-hidden="true"
+          >
+            <span class="loading-spark"></span>
+          </div>
+
+          <p class="hero-tagline" data-loading-tagline>
             Fullstack-разработчик — закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js.
           </p>
 
-          <h1 class="hero-title" aria-label="E-commerce разработка в экосистеме JavaScript">
-            <!-- Первая строка — слот под SVG-надпись: с Фазы 3 здесь
-                 вектор (обводки Russo One) для интро-анимаций
-                 (REF_NOTES, глава 1). Пока живой текст той же формы. -->
-            <span class="hero-title-row" aria-hidden="true">E-commerce</span>
-            <span class="hero-title-row" aria-hidden="true">разработка</span>
-            <span class="hero-title-part" aria-hidden="true">в экосистеме JavaScript</span>
+          <h1
+            class="hero-title"
+            data-name-heading
+            aria-label="E-commerce разработка в экосистеме JavaScript"
+          >
+            <!-- Строки — слоты слов для прелоадера (data-name-line-text).
+                 Первая строка — слот под SVG-надпись: вектор (обводки
+                 Russo One) готовится в Inkscape, интеграция по готовности;
+                 пока живой текст той же формы. -->
+            <span class="hero-title-row" data-name-line-text aria-hidden="true">E-commerce</span>
+            <span class="hero-title-row" data-name-line-text aria-hidden="true">разработка</span>
+            <span class="hero-title-part" data-name-line-text aria-hidden="true"
+              >в экосистеме JavaScript</span
+            >
           </h1>
 
-          <div class="hero-meta">
-            <span class="hero-scroll">Листай вниз ↓</span>
-            <span class="hero-year">©<span data-year>2026</span></span>
+          <div class="hero-meta" data-hero-meta>
+            <span class="line-mask"><span data-line>Листай вниз ↓</span></span>
+            <span class="line-mask"
+              ><span data-line>©<span data-year>2026</span></span></span
+            >
           </div>
         </section>
 

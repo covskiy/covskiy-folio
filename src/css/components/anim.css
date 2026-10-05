@@ -134,5 +134,12 @@
     [data-footer-contact] {
       opacity: 0;
     }
+
+    /* прелоадер-блоки hero home: тэглайн и мета раскрывает
+       revealLines из preloader.ts (контейнеры, строки — в масках) */
+    [data-loading-tagline],
+    [data-hero-meta] {
+      opacity: 0;
+    }
   }
 }
