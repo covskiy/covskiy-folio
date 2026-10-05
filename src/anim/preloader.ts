@@ -212,6 +212,13 @@ export function initPreloader({
     GSAP дожигал бы колбэк разблокировки второй раз (грабля Фазы 3).
     Твины меты сами доезжают до целевого состояния. */
 function finalizeDom(section: HTMLElement) {
+  // Тема hero становится непрозрачной: transparent нужна только
+  // прелоадеру (шапка fade'ом проявляется поверх hero). Без этого при
+  // горизонтальном уходе панели её тёмный фон просвечивает сквозь
+  // прозрачную шапку — первый кадр выглядит лежащим ПОВЕРХ рельса,
+  // тогда как остальные проходят под ним (находка пользователя).
+  // forge совпадает с фоном hero — на первом экране вид не меняется.
+  section.dataset.headerBg = "var(--color-forge)";
   const scene = section.querySelector<HTMLElement>("[data-loading-scene]");
   const line = section.querySelector<HTMLElement>("[data-loading-base-overlay]");
   const rows = [...section.querySelectorAll<HTMLElement>("[data-name-line-text]")];
