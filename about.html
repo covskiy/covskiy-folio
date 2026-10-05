@@ -103,314 +103,325 @@
       </div>
     </dialog>
 
-    <div class="story">
-      <main>
-        <!-- Обо мне: полная версия (вынос глав 1 и 3 REF_NOTES) — био,
-             проза, таблица опыта, форматы, FAQ. Портрет — слот с
-             плейсхолдером, ассет ⟨…⟩. -->
-        <section
-          class="panel panel--paper about-hero"
-          data-section="about-hero"
-          data-header-bg="var(--color-paper)"
-          data-header-text="var(--color-ink)"
-          data-header-border="var(--color-line-light)"
-          aria-label="Обо мне"
-        >
-          <div class="about-hero-grid">
-            <div class="about-hero-copy">
-              <!-- слова имени ведёт about-hero.ts (формула хвоста слов) -->
-              <h1 class="about-name" data-name-heading aria-label="Covskiy">
-                <span data-name-line-text aria-hidden="true">Covskiy</span>
-              </h1>
+    <!-- Горизонтальная история about (решение 2026-10-05): 6 кадров —
+         hero → проза → опыт → форматы → FAQ → футер-контакт (как на
+         home, футер — последний кадр трека). Владелец —
+         anim/horizontal-story.ts. Без JS и на мобайле поток вертикальный. -->
+    <div class="story" data-horizontal-story>
+      <div data-horizontal-pin>
+        <main data-horizontal-track>
+          <!-- Обо мне: полная версия (вынос глав 1 и 3 REF_NOTES) — био,
+               проза, таблица опыта, форматы, FAQ. Портрет — слот с
+               плейсхолдером, ассет ⟨…⟩. -->
+          <section
+            class="panel panel--paper about-hero"
+            data-section="about-hero"
+            data-header-bg="var(--color-paper)"
+            data-header-text="var(--color-ink)"
+            data-header-border="var(--color-line-light)"
+            data-horizontal-panel
+            aria-label="Обо мне"
+          >
+            <div class="about-hero-grid">
+              <div class="about-hero-copy">
+                <!-- слова имени ведёт about-hero.ts (формула хвоста слов) -->
+                <h1 class="about-name" data-name-heading aria-label="Covskiy">
+                  <span data-name-line-text aria-hidden="true">Covskiy</span>
+                </h1>
 
-              <div class="about-hero-meta">
-                <p class="mini-label" data-reveal-line>Обо мне</p>
-                <p class="about-intro" data-reveal-line>
-                  Я закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js. Делаю мобильные
-                  PWA с подходом offline-first — приложение работает и без сети, и загружается
-                  мгновенно. Нужно быстро проверить идею — соберу MVP и доведу до релиза: от ТЗ до
-                  запуска. Хочется добавить «умных» функций — встрою нейросети прямо в процессы:
-                  чат-бот, автоответы, генерация контента под вашу задачу. Довожу vibe-code проекты
-                  до рабочего состояния.
+                <div class="about-hero-meta">
+                  <p class="mini-label" data-reveal-line>Обо мне</p>
+                  <p class="about-intro" data-reveal-line>
+                    Я закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js. Делаю
+                    мобильные PWA с подходом offline-first — приложение работает и без сети, и
+                    загружается мгновенно. Нужно быстро проверить идею — соберу MVP и доведу до
+                    релиза: от ТЗ до запуска. Хочется добавить «умных» функций — встрою нейросети
+                    прямо в процессы: чат-бот, автоответы, генерация контента под вашу задачу.
+                    Довожу vibe-code проекты до рабочего состояния.
+                  </p>
+                </div>
+              </div>
+
+              <div class="about-portrait" data-reveal-image-shell aria-hidden="true">
+                <span class="about-portrait-shade" data-reveal-image-overlay></span>
+                <span class="about-portrait-frame" data-reveal-image>
+                  <svg
+                    class="about-portrait-cover"
+                    viewBox="0 0 636 900"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="636" height="900"></rect>
+                    <path d="M0 0L636 900"></path>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <section
+            class="panel panel--cream about-prose"
+            data-section="about-prose"
+            data-header-bg="var(--color-cream)"
+            data-header-text="var(--color-ink)"
+            data-header-border="var(--color-line-light)"
+            data-horizontal-panel
+            aria-label="Путь"
+          >
+            <p class="about-lead" data-reveal-line>
+              За десять лет прошёл путь от «а почему у меня не центрируется» до проектирования
+              архитектуры платёжной платформы.
+            </p>
+            <div class="about-cols">
+              <p data-reveal-line>
+                Писал на jQuery, когда это было нормой, мигрировал с него, когда стало болью.
+                Собирал дизайн-системы, тащил TypeScript в легаси, проводил собеседования и
+                менторил.
+              </p>
+              <p data-reveal-line>
+                Сейчас на фрилансе — помогаю бизнесу превращать идеи в работающий код: от аудита и
+                рефакторинга до сборки продукта с нуля, без прослойки в виде менеджеров.
+              </p>
+            </div>
+          </section>
+
+          <!-- Опыт: настоящий <table> вместо div+role эталона — маскам
+               reveal'ов сейчас взяться неоткуда, семантика бесплатно.
+               Эмодзи-маркеры ролей из REF_NOTES не тащим: палитру держат
+               поверхности секций. -->
+          <section
+            class="panel panel--forge about-career"
+            data-section="about-career"
+            data-header-bg="var(--color-forge)"
+            data-header-text="var(--color-milk)"
+            data-header-border="var(--color-line-dark)"
+            data-horizontal-panel
+            aria-label="Опыт"
+          >
+            <h2 class="career-title">Опыт</h2>
+
+            <table class="career-table">
+              <tbody>
+                <tr>
+                  <th class="career-year" scope="row">Июнь 2025 — сейчас</th>
+                  <td class="career-role">
+                    <span class="career-position">Независимый разработчик</span>
+                    <span class="career-company">Фриланс</span>
+                    <ul class="career-stack">
+                      <li>Next.js</li>
+                      <li>Node.js</li>
+                      <li>Headless CMS</li>
+                      <li>TypeScript-миграции</li>
+                      <li>Аудит производительности</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="career-year" scope="row">Март 2022 — май 2025</th>
+                  <td class="career-role">
+                    <span class="career-position">Tech Lead</span>
+                    <span class="career-company">FinStack</span>
+                    <ul class="career-stack">
+                      <li>React</li>
+                      <li>TypeScript</li>
+                      <li>Zustand</li>
+                      <li>GitHub Actions</li>
+                      <li>Менторинг</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="career-year" scope="row">Август 2019 — февраль 2022</th>
+                  <td class="career-role">
+                    <span class="career-position">Senior JavaScript Developer</span>
+                    <span class="career-company">DataPulse</span>
+                    <ul class="career-stack">
+                      <li>Vue</li>
+                      <li>Node.js</li>
+                      <li>Express</li>
+                      <li>D3.js</li>
+                      <li>WebSocket</li>
+                    </ul>
+                  </td>
+                </tr>
+                <tr>
+                  <th class="career-year" scope="row">Июль 2016 — июль 2019</th>
+                  <td class="career-role">
+                    <span class="career-position">Junior → Middle Frontend</span>
+                    <span class="career-company">Nexora</span>
+                    <ul class="career-stack">
+                      <li>jQuery → React</li>
+                      <li>Gulp</li>
+                      <li>Pug</li>
+                      <li>SCSS</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <p class="career-note">❋ Таймлайн ролей и проектов, из которых сложился мой подход.</p>
+          </section>
+
+          <section
+            class="panel panel--cream about-formats"
+            data-section="about-formats"
+            data-header-bg="var(--color-cream)"
+            data-header-text="var(--color-ink)"
+            data-header-border="var(--color-line-light)"
+            data-horizontal-panel
+            aria-label="Форматы сотрудничества"
+          >
+            <p class="mini-label" data-reveal-line>Форматы сотрудничества</p>
+
+            <div class="formats-grid">
+              <article class="format-item">
+                <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
+                <p class="format-desc" data-reveal-line>
+                  Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу —
+                  иду чинить или дорабатывать. Без бюрократии, но с честным отчётом по часам; ставка
+                  зависит от стека и состояния проекта.
+                </p>
+              </article>
+
+              <article class="format-item">
+                <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
+                <p class="format-desc" data-reveal-line>
+                  Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
+                  составляем ТЗ. Дальше работа идёт атомарными задачами короткими итерациями — вы
+                  видите прогресс и корректируете курс.
+                </p>
+              </article>
+
+              <article class="format-item">
+                <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
+                <p class="format-desc" data-reveal-line>
+                  Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
+                  приехать в Екатеринбург: NDA перед началом, обсуждение ключевых решений, показ
+                  промежуточного результата.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <section
+            class="panel panel--paper about-faq"
+            data-section="about-faq"
+            data-header-bg="var(--color-paper)"
+            data-header-text="var(--color-ink)"
+            data-header-border="var(--color-line-light)"
+            data-horizontal-panel
+            aria-label="Частые вопросы"
+          >
+            <p class="mini-label" data-reveal-line>Частые вопросы</p>
+
+            <div class="faq-list">
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Как формируется стоимость?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Два варианта. Для мелких правок и поддержки — почасовая ставка, объём фиксируем до
+                  начала работ. Для проектов с нуля — оценка по этапам после ТЗ: видно, за что
+                  платите, и можно остановиться на любом этапе.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Что если я не разбираюсь в технологиях?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Не нужно. Вы описываете проблему на языке бизнеса — «клиенты уходят на этапе
+                  оплаты», «менеджеры тонут в рутине», «нужно приложение для курьеров». Я перевожу
+                  это в техническое решение и объясняю без жаргона.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Что будет с кодом после завершения работы?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Код, доступы, документация передаются вам: репозиторий, серверы, ключи. Никаких
+                  «чёрных ящиков»; при необходимости проведу передачу знаний вашей команде.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>
+                  А если в процессе окажется сложнее, чем мы думали?
+                </h3>
+                <p class="faq-a" data-reveal-line>
+                  Такое бывает. Останавливаюсь, объясняю, что изменилось, и предлагаю варианты:
+                  упростить, разбить на этапы, скорректировать срок. Сюрпризов в счёте задним числом
+                  не бывает.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Работаете с чужим кодом?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Да: аудит, рефакторинг, миграции, доработка легаси. Сначала разберусь, что и
+                  почему написано именно так, потом предложу, что улучшить. Переписывать всё с нуля
+                  ради переписывания не буду.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Подписываете NDA?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Да, готов подписать до того, как увижу код или данные. Для крупных проектов это
+                  стандартная часть первой встречи; если своего шаблона нет — предложу свой.
                 </p>
               </div>
             </div>
+          </section>
 
-            <div class="about-portrait" data-reveal-image-shell aria-hidden="true">
-              <span class="about-portrait-shade" data-reveal-image-overlay></span>
-              <span class="about-portrait-frame" data-reveal-image>
-                <svg
-                  class="about-portrait-cover"
-                  viewBox="0 0 636 900"
-                  preserveAspectRatio="none"
-                  focusable="false"
-                >
-                  <rect width="636" height="900"></rect>
-                  <path d="M0 0L636 900"></path>
-                </svg>
-              </span>
-            </div>
-          </div>
-        </section>
-
-        <section
-          class="panel panel--cream about-prose"
-          data-section="about-prose"
-          data-header-bg="var(--color-cream)"
-          data-header-text="var(--color-ink)"
-          data-header-border="var(--color-line-light)"
-          aria-label="Путь"
-        >
-          <p class="about-lead" data-reveal-line>
-            За десять лет прошёл путь от «а почему у меня не центрируется» до проектирования
-            архитектуры платёжной платформы.
-          </p>
-          <div class="about-cols">
-            <p data-reveal-line>
-              Писал на jQuery, когда это было нормой, мигрировал с него, когда стало болью. Собирал
-              дизайн-системы, тащил TypeScript в легаси, проводил собеседования и менторил.
-            </p>
-            <p data-reveal-line>
-              Сейчас на фрилансе — помогаю бизнесу превращать идеи в работающий код: от аудита и
-              рефакторинга до сборки продукта с нуля, без прослойки в виде менеджеров.
-            </p>
-          </div>
-        </section>
-
-        <!-- Опыт: настоящий <table> вместо div+role эталона — маскам
-             reveal'ов сейчас взяться неоткуда, семантика бесплатно.
-             Эмодзи-маркеры ролей из REF_NOTES не тащим: палитру держат
-             поверхности секций. -->
-        <section
-          class="panel panel--forge about-career"
-          data-section="about-career"
-          data-header-bg="var(--color-forge)"
-          data-header-text="var(--color-milk)"
-          data-header-border="var(--color-line-dark)"
-          aria-label="Опыт"
-        >
-          <h2 class="career-title">Опыт</h2>
-
-          <table class="career-table">
-            <tbody>
-              <tr>
-                <th class="career-year" scope="row">Июнь 2025 — сейчас</th>
-                <td class="career-role">
-                  <span class="career-position">Независимый разработчик</span>
-                  <span class="career-company">Фриланс</span>
-                  <ul class="career-stack">
-                    <li>Next.js</li>
-                    <li>Node.js</li>
-                    <li>Headless CMS</li>
-                    <li>TypeScript-миграции</li>
-                    <li>Аудит производительности</li>
-                  </ul>
-                </td>
-              </tr>
-              <tr>
-                <th class="career-year" scope="row">Март 2022 — май 2025</th>
-                <td class="career-role">
-                  <span class="career-position">Tech Lead</span>
-                  <span class="career-company">FinStack</span>
-                  <ul class="career-stack">
-                    <li>React</li>
-                    <li>TypeScript</li>
-                    <li>Zustand</li>
-                    <li>GitHub Actions</li>
-                    <li>Менторинг</li>
-                  </ul>
-                </td>
-              </tr>
-              <tr>
-                <th class="career-year" scope="row">Август 2019 — февраль 2022</th>
-                <td class="career-role">
-                  <span class="career-position">Senior JavaScript Developer</span>
-                  <span class="career-company">DataPulse</span>
-                  <ul class="career-stack">
-                    <li>Vue</li>
-                    <li>Node.js</li>
-                    <li>Express</li>
-                    <li>D3.js</li>
-                    <li>WebSocket</li>
-                  </ul>
-                </td>
-              </tr>
-              <tr>
-                <th class="career-year" scope="row">Июль 2016 — июль 2019</th>
-                <td class="career-role">
-                  <span class="career-position">Junior → Middle Frontend</span>
-                  <span class="career-company">Nexora</span>
-                  <ul class="career-stack">
-                    <li>jQuery → React</li>
-                    <li>Gulp</li>
-                    <li>Pug</li>
-                    <li>SCSS</li>
-                  </ul>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-
-          <p class="career-note">❋ Таймлайн ролей и проектов, из которых сложился мой подход.</p>
-        </section>
-
-        <section
-          class="panel panel--cream about-formats"
-          data-section="about-formats"
-          data-header-bg="var(--color-cream)"
-          data-header-text="var(--color-ink)"
-          data-header-border="var(--color-line-light)"
-          aria-label="Форматы сотрудничества"
-        >
-          <p class="mini-label" data-reveal-line>Форматы сотрудничества</p>
-
-          <div class="formats-grid">
-            <article class="format-item">
-              <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
-              <p class="format-desc" data-reveal-line>
-                Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу — иду
-                чинить или дорабатывать. Без бюрократии, но с честным отчётом по часам; ставка
-                зависит от стека и состояния проекта.
-              </p>
-            </article>
-
-            <article class="format-item">
-              <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
-              <p class="format-desc" data-reveal-line>
-                Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
-                составляем ТЗ. Дальше работа идёт атомарными задачами короткими итерациями — вы
-                видите прогресс и корректируете курс.
-              </p>
-            </article>
-
-            <article class="format-item">
-              <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
-              <p class="format-desc" data-reveal-line>
-                Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
-                приехать в Екатеринбург: NDA перед началом, обсуждение ключевых решений, показ
-                промежуточного результата.
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section
-          class="panel panel--paper about-faq"
-          data-section="about-faq"
-          data-header-bg="var(--color-paper)"
-          data-header-text="var(--color-ink)"
-          data-header-border="var(--color-line-light)"
-          aria-label="Частые вопросы"
-        >
-          <p class="mini-label" data-reveal-line>Частые вопросы</p>
-
-          <div class="faq-list">
-            <div class="faq-item">
-              <h3 class="faq-q" data-reveal-line>Как формируется стоимость?</h3>
-              <p class="faq-a" data-reveal-line>
-                Два варианта. Для мелких правок и поддержки — почасовая ставка, объём фиксируем до
-                начала работ. Для проектов с нуля — оценка по этапам после ТЗ: видно, за что
-                платите, и можно остановиться на любом этапе.
-              </p>
-            </div>
-
-            <div class="faq-item">
-              <h3 class="faq-q" data-reveal-line>Что если я не разбираюсь в технологиях?</h3>
-              <p class="faq-a" data-reveal-line>
-                Не нужно. Вы описываете проблему на языке бизнеса — «клиенты уходят на этапе
-                оплаты», «менеджеры тонут в рутине», «нужно приложение для курьеров». Я перевожу это
-                в техническое решение и объясняю без жаргона.
-              </p>
-            </div>
-
-            <div class="faq-item">
-              <h3 class="faq-q" data-reveal-line>Что будет с кодом после завершения работы?</h3>
-              <p class="faq-a" data-reveal-line>
-                Код, доступы, документация передаются вам: репозиторий, серверы, ключи. Никаких
-                «чёрных ящиков»; при необходимости проведу передачу знаний вашей команде.
-              </p>
-            </div>
-
-            <div class="faq-item">
-              <h3 class="faq-q" data-reveal-line>
-                А если в процессе окажется сложнее, чем мы думали?
-              </h3>
-              <p class="faq-a" data-reveal-line>
-                Такое бывает. Останавливаюсь, объясняю, что изменилось, и предлагаю варианты:
-                упростить, разбить на этапы, скорректировать срок. Сюрпризов в счёте задним числом
-                не бывает.
-              </p>
-            </div>
-
-            <div class="faq-item">
-              <h3 class="faq-q" data-reveal-line>Работаете с чужим кодом?</h3>
-              <p class="faq-a" data-reveal-line>
-                Да: аудит, рефакторинг, миграции, доработка легаси. Сначала разберусь, что и почему
-                написано именно так, потом предложу, что улучшить. Переписывать всё с нуля ради
-                переписывания не буду.
-              </p>
-            </div>
-
-            <div class="faq-item">
-              <h3 class="faq-q" data-reveal-line>Подписываете NDA?</h3>
-              <p class="faq-a" data-reveal-line>
-                Да, готов подписать до того, как увижу код или данные. Для крупных проектов это
-                стандартная часть первой встречи; если своего шаблона нет — предложу свой.
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <footer
-        class="panel panel--forge-deep contact-footer"
-        id="contact"
-        data-section="about-footer"
-        data-header-bg="var(--color-forge-deep)"
-        data-header-text="var(--color-milk)"
-        data-header-border="var(--color-line-dark)"
-        aria-label="Контакты"
-      >
-        <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
-
-        <div class="footer-heading">
-          <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
-               aria-label несёт смысл, aria-hidden строка — визуальный дубль -->
-          <h2 class="footer-title" data-char-line-heading aria-label="Связаться">
-            <span data-name-line-text aria-hidden="true">Связаться</span>
-          </h2>
-        </div>
-
-        <div class="footer-contact" data-footer-contact>
-          <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
-          <p class="mini-label">
-            <span class="line-mask"><span data-line>Контакты</span></span>
-          </p>
-          <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
-            <span class="line-mask"><span data-line>hi@example.com</span></span>
-          </a>
-          <a
-            class="footer-link"
-            data-to-link-underline
-            href="https://t.me/username"
-            target="_blank"
-            rel="noreferrer"
+          <footer
+            class="panel panel--forge-deep contact-footer"
+            id="contact"
+            data-section="about-footer"
+            data-header-bg="var(--color-forge-deep)"
+            data-header-text="var(--color-milk)"
+            data-header-border="var(--color-line-dark)"
+            data-horizontal-panel
+            aria-label="Контакты"
           >
-            <span class="line-mask"><span data-line>Telegram — @username</span></span>
-          </a>
-          <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
-        </div>
-
-        <nav class="footer-nav" aria-label="Разделы">
-          <a href="/" data-to-link-underline>Главная</a>
-          <a href="/works.html" data-to-link-underline>Работы</a>
-        </nav>
-
-        <div class="footer-bottom">
-          <p>© <span data-year>2026</span> — Covskiy™</p>
-          <p>Folio — Edition</p>
-        </div>
-      </footer>
+            <p class="footer-where" data-reveal-line data-reveal-horizontal-start="left 100%">
+              Код — мой металл: идеи находят здесь форму
+            </p>
+            <div class="footer-heading">
+              <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
+                   aria-label несёт смысл, aria-hidden строка — визуальный дубль -->
+              <h2 class="footer-title" data-char-line-heading aria-label="Связаться">
+                <span data-name-line-text aria-hidden="true">Связаться</span>
+              </h2>
+            </div>
+            <div class="footer-contact" data-footer-contact>
+              <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
+              <p class="mini-label">
+                <span class="line-mask"><span data-line>Контакты</span></span>
+              </p>
+              <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
+                <span class="line-mask"><span data-line>hi@example.com</span></span>
+              </a>
+              <a
+                class="footer-link"
+                data-to-link-underline
+                href="https://t.me/username"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span class="line-mask"><span data-line>Telegram — @username</span></span>
+              </a>
+              <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
+            </div>
+            <nav class="footer-nav" aria-label="Разделы">
+              <a href="/" data-to-link-underline>Главная</a>
+              <a href="/works.html" data-to-link-underline>Работы</a>
+            </nav>
+            <div class="footer-bottom">
+              <p>© <span data-year>2026</span> — Covskiy™</p>
+              <p>Folio — Edition</p>
+            </div>
+          </footer>
+        </main>
+      </div>
     </div>
 
     <!-- Шторка перехода между страницами: цвет пишет transition.ts -->

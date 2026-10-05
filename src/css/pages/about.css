@@ -212,12 +212,34 @@
     color: var(--color-muted);
   }
 
-  /* ── FAQ: открытые пары, волосяные линии между вопросами ── */
+  /* ── FAQ: открытые пары, волосяные линии между вопросами ──
+     В горизонтальном кадре 6 пар в один столбец не влезают в 100dvh —
+     на десктопе раскладываем 3+3; мобайл и no-JS остаются колонкой. */
   .faq-list {
     display: flex;
     flex-direction: column;
     max-width: calc(80.2 * var(--scale));
     margin-top: var(--space-l);
+
+    @media (scripting: enabled) and (min-width: 768px) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0 var(--space-l);
+      max-width: none;
+      align-content: start;
+
+      /* линии только между строками сетки (пары 3–6), внутри колонки
+         их нет */
+      .faq-item + .faq-item {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .faq-item:nth-child(n + 3) {
+        padding-top: var(--space-l);
+        border-top: 1px solid var(--color-line);
+      }
+    }
   }
 
   .faq-item + .faq-item {

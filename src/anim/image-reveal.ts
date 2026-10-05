@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { prefersReducedMotion } from "./motion";
+import { pastHorizontalStart } from "./container-start";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -102,19 +103,23 @@ export function initScrollImageReveals(
     primePair(pair.overlay, pair.wrapper, opts);
     gsap.set(pair.wrapper, { opacity: 1 });
     let fired = false;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      tweens.push(playPair(pair.overlay, pair.wrapper, opts));
+    };
     triggers.push(
       ScrollTrigger.create({
         containerAnimation: ca,
         trigger: pair.wrapper,
         start,
         once: true,
-        onEnter: () => {
-          if (fired) return;
-          fired = true;
-          tweens.push(playPair(pair.overlay, pair.wrapper, opts));
-        },
+        onEnter: fire,
       }),
     );
+    // первый кадр истории: элемент уже на линии старта, CA-триггер сам
+    // не выстрелит (контейнер ещё не двигался) — раскрываем сразу
+    if (ca && pastHorizontalStart(pair.wrapper, start)) fire();
   };
 
   const mm = gsap.matchMedia();

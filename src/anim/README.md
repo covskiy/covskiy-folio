@@ -46,7 +46,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-work-list`, `data-work-item-index`, `data-work-item-text-wrap`, `data-work-item-arrow` | список главы 02 home                                                  | work-hover.ts                                                         |
 | `data-work-line` / `data-work-hover-line`                                                    | линии-разделители / hover-линии пунктов                               | work-hover.ts (CSS-старт под scripting)                               |
 | `data-work-preview`, `data-work-placeholder`, `data-work-image`                              | слот hover-превью главы 02                                            | work-hover.ts                                                         |
-| `data-horizontal-story` / `-pin` / `-track` / `-panel`                                       | home: story, обёртки пина/трекa, панели-кадры                         | horizontal-story.ts + panel.css                                       |
+| `data-horizontal-story` / `-pin` / `-track` / `-panel`                                       | home и about: story, обёртки пина/трекa, панели-кадры                 | horizontal-story.ts + panel.css (пин, тач-свайп, touch-action pan-y)  |
 | `data-year`                                                                                  | год в hero/футере                                                     | common.ts                                                             |
 | `data-header-bg` / `-text` / `-border`                                                       | секции всех страниц (значения — var()-токены)                         | header-theme.ts (тема шапки, хит-тест на скролле)                     |
 | `data-header-scroll-progress`                                                                | полоса прогресса в шапке                                              | header-theme.ts (scaleY рельс / scaleX мобайл)                        |
@@ -72,13 +72,16 @@ TODO.md («Как читать kit-модули эталона»), карта з
   в пине containerAnimation «left 80%», вертикально «top 80%»
 - `image-reveal.ts` — playImageReveal / initScrollImageReveals (§2)
 - `underline.ts` — стейт-машина подчёркиваний (без GSAP)
+- `container-start.ts` — «элемент уже на линии старта CA-триггера»
+  (первый кадр истории): раскрывать немедленно
 - `footer-reveal.ts` — слова заголовка футера + контакт в хвост слов
 - `about-hero.ts` — слова имени about + label/intro по формуле эталона
 - `preloader.ts` — гейт фаз + вход hero: сцена-слот → handoff → слова
   заголовка → тэглайн → мета; reduced пропускает интро целиком
-- `horizontal-story.ts` — пин + трек home: x 0 → −overflow, scrub, ease
-  none; containerAnimation для reveal'ов панелей; мобайл вертикален;
-  пересборка по fonts.ready / load / resize
+- `horizontal-story.ts` — пин + трек home и about: x 0 → −overflow,
+  scrub, ease none; containerAnimation для reveal'ов панелей; мобайл
+  вертикален; тач-свайп влево-вправо ведёт скролл 1:1 (Observer, без
+  инерции); пересборка по fonts.ready / load / resize
 - `work-hover.ts` — глава 02: reveal списка, hover-линии, затемнение
   соседей, слот превью; reduced не инициализирует интерактив
 - `menu-icon.ts` — морф бургера: split/full/collapsed через attr-твины

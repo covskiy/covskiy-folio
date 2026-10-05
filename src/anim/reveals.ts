@@ -3,6 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type SplitType from "split-type";
 import { prefersReducedMotion, mobileScale } from "./motion";
 import { revealLines } from "./lines";
+import { pastHorizontalStart } from "./container-start";
 import type { RevealLinesOptions } from "./lines";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -48,17 +49,22 @@ export function initScrollLineReveals(
 
   const arm = (el: HTMLElement, stOpts: ScrollTrigger.Vars) => {
     let fired = false;
+    const fire = () => {
+      if (fired) return;
+      fired = true;
+      el.setAttribute("data-line-ready", "");
+      tweens.push(revealLines([el], { scale: mobileScale(), ...opts, splitCollector: splits }));
+    };
     const st = ScrollTrigger.create({
       ...stOpts,
       trigger: el,
       once: true,
-      onEnter: () => {
-        if (fired) return;
-        fired = true;
-        el.setAttribute("data-line-ready", "");
-        tweens.push(revealLines([el], { scale: mobileScale(), ...opts, splitCollector: splits }));
-      },
+      onEnter: fire,
     });
+    // первый кадр истории: элемент уже на линии старта, CA-триггер сам
+    // не выстрелит (контейнер ещё не двигался) — раскрываем сразу
+    if (stOpts.containerAnimation && pastHorizontalStart(el, String(stOpts.start ?? "left 80%")))
+      fire();
     return st;
   };
 
