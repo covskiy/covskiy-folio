@@ -8,9 +8,10 @@
 Личное портфолио. Vite 8 + TypeScript (strict-набор из шаблона, noEmit) + GSAP.
 MPA: корневые `*.html` (корень = URL-структура, входы сборки собираются в
 `vite.config.ts` из файловой системы). JS: `src/pages/common.ts` — общий boot
-(импортируют все страницы), `src/pages/<page>.ts` — page-специфика. CSS: слои
-`reset, tokens, base, components, pages` (порядок объявлен в `src/css/layers.css`);
-классы — для стилей, `data-*` — для JS-хуков.
+(импортируют все страницы), `src/pages/<page>.ts` — page-специфика; анимации —
+модули `src/anim/` (словарь `data-*`-хуков и правила — `src/anim/README.md`).
+CSS: слои `reset, tokens, base, components, pages` (порядок объявлен в
+`src/css/layers.css`); классы — для стилей, `data-*` — для JS-хуков.
 
 ## Стили (CSS)
 
@@ -109,5 +110,6 @@ feat: preloader с прогрессом загрузки медиа
 
 - Линтер/форматтер — Oxc (oxlint, oxfmt), не ESLint/Prettier — правила и
   миграции искать в их терминах.
-- GSAP ещё не в зависимостях; при старте анимаций `npm i gsap`.
+- Анимации (Фаза 3): gsap (+ ScrollTrigger, Observer), SplitType (разбиение
+  строк/слов) и Lenis (плавный скролл) — в зависимостях с 2026-10-05.
 - Документация и комментарии в проекте — на русском.

@@ -1,6 +1,6 @@
 // Шрифтовая пара Фазы 1 (выбор 2026-10-04 на dev/palette.html, см.
 // PROGRESS.md): акцидентная Russo One + текстовая Onest. Обе OFL,
-// self-host через npm; index.css несёт все сабсеты с unicode-range —
+// self-host через npm; index.css несет все сабсеты с unicode-range —
 // кириллица подгружается сама, лишние сабсеты браузер не качает.
 // Вес display фиксирует --font-weight-display (faux bold запрещён).
 import "@fontsource/russo-one";
@@ -14,12 +14,21 @@ import "../css/base.css";
 import "../css/components/header.css";
 import "../css/components/panel.css";
 import "../css/components/footer.css";
+import "../css/components/anim.css";
 
-// Debug-подсветка границ. Vite заменяет import.meta.env.DEV константой на
-// этапе сборки: в prod ветка мертва и импорт выпадает из бандла целиком.
-if (import.meta.env.DEV) {
-  import("../css/debug.css");
-}
+// GSAP-каркас Фазы 3: регистрация плагинов — один раз здесь. Observer
+// нужен драйву works в Фазе 5; регистрация бесплатна, ставим сразу
+// (по TODO Фазы 3). Модули — в src/anim/, словарь data-хуков — в
+// src/anim/README.md.
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Observer } from "gsap/Observer";
+import { createLenis } from "../anim/lenis";
+import { prefersReducedMotion } from "../anim/motion";
+import { onScrollLockChange } from "../anim/scroll-lock";
+import { markIntroDone, markIntroStart, markPageReady } from "../anim/gate";
+
+gsap.registerPlugin(ScrollTrigger, Observer);
 
 const path = location.pathname;
 const isActive = (href: string | null): boolean => {
@@ -34,3 +43,43 @@ for (const link of document.querySelectorAll<HTMLAnchorElement>("header nav a"))
 
 const year = document.querySelector<HTMLElement>("[data-year]");
 if (year) year.textContent = String(new Date().getFullYear());
+
+// Протокол teardown: каждый анимационный модуль возвращает функцию
+// уборки; pagehide без bfcache-persisted прогоняет все. Возврат по
+// bfcache (persisted) состояние не трогает — страница оживает как была.
+const cleanups: Array<() => void> = [];
+
+// Lenis: плавный скролл на всех страницах. Под reduced-motion не
+// создаём вовсе — нативный скролл (решение Фазы 3, см. PROGRESS.md).
+// Home стартует заблокированным: прелоадер держит страницу до конца
+// интро и открывает замок сам (scroll-lock.ts — единый владелец).
+const reduced = prefersReducedMotion();
+if (!reduced) {
+  const { setScrollLocked, destroy } = createLenis({
+    startScrollLocked: document.body.dataset.page === "home",
+  });
+  cleanups.push(onScrollLockChange(setScrollLocked), destroy);
+}
+
+// Гейты на внутренних страницах открываются сразу: прелоадер живет
+// только на home (шаг 3 — там гейты ведутся из preloader.ts).
+// Шапка доезжает fade'ом: 0.8s power3.out — параметр эталона для
+// страниц без прелоадера.
+markIntroStart();
+markIntroDone();
+markPageReady();
+
+const header = document.querySelector<HTMLElement>("[data-intro-header]");
+if (header) {
+  if (reduced) gsap.set(header, { opacity: 1 });
+  else gsap.to(header, { opacity: 1, duration: 0.8, ease: "power3.out" });
+}
+
+window.addEventListener(
+  "pagehide",
+  (e) => {
+    if (e.persisted) return;
+    for (const fn of cleanups) fn();
+  },
+  { once: true },
+);
