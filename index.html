@@ -202,25 +202,39 @@
         data-section="home-footer"
         aria-label="Контакты"
       >
-        <p class="footer-where">Код — мой металл: идеи находят здесь форму</p>
+        <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
 
         <div class="footer-heading">
-          <h2 class="footer-title">Связаться</h2>
+          <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
+               aria-label несёт смысл, aria-hidden строка — визуальный дубль -->
+          <h2 class="footer-title" data-char-line-heading aria-label="Связаться">
+            <span data-name-line-text aria-hidden="true">Связаться</span>
+          </h2>
         </div>
 
-        <div class="footer-contact">
-          <p class="mini-label">Контакты</p>
-          <a class="footer-email" href="mailto:hi@example.com">hi@example.com</a>
-          <!-- ⟨telegram-ник⟩ и почта — плейсхолдеры, заменить на настоящие -->
-          <a class="footer-link" href="https://t.me/username" target="_blank" rel="noreferrer">
-            Telegram — @username
+        <div class="footer-contact" data-footer-contact>
+          <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
+          <p class="mini-label">
+            <span class="line-mask"><span data-line>Контакты</span></span>
+          </p>
+          <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
+            <span class="line-mask"><span data-line>hi@example.com</span></span>
+          </a>
+          <a
+            class="footer-link"
+            data-to-link-underline
+            href="https://t.me/username"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span class="line-mask"><span data-line>Telegram — @username</span></span>
           </a>
           <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
         </div>
 
         <nav class="footer-nav" aria-label="Разделы">
-          <a href="/works.html">Работы</a>
-          <a href="/about.html">Обо мне</a>
+          <a href="/works.html" data-to-link-underline>Работы</a>
+          <a href="/about.html" data-to-link-underline>Обо мне</a>
         </nav>
 
         <div class="footer-bottom">

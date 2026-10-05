@@ -27,6 +27,7 @@ import { createLenis } from "../anim/lenis";
 import { prefersReducedMotion } from "../anim/motion";
 import { onScrollLockChange } from "../anim/scroll-lock";
 import { markIntroDone, markIntroStart, markPageReady } from "../anim/gate";
+import { initFromUnderlines, initToUnderlines } from "../anim/underline";
 
 gsap.registerPlugin(ScrollTrigger, Observer);
 
@@ -74,6 +75,9 @@ if (header) {
   if (reduced) gsap.set(header, { opacity: 1 });
   else gsap.to(header, { opacity: 1, duration: 0.8, ease: "power3.out" });
 }
+
+// Подчёркивания: CSS-стейт-машина без GSAP, на всех страницах.
+cleanups.push(initFromUnderlines(document), initToUnderlines(document));
 
 window.addEventListener(
   "pagehide",

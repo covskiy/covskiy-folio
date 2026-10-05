@@ -62,11 +62,14 @@
         >
           <div class="about-hero-grid">
             <div class="about-hero-copy">
-              <h1 class="about-name">Covskiy</h1>
+              <!-- слова имени ведёт about-hero.ts (формула хвоста слов) -->
+              <h1 class="about-name" data-name-heading aria-label="Covskiy">
+                <span data-name-line-text aria-hidden="true">Covskiy</span>
+              </h1>
 
               <div class="about-hero-meta">
-                <p class="mini-label">Обо мне</p>
-                <p class="about-intro">
+                <p class="mini-label" data-reveal-line>Обо мне</p>
+                <p class="about-intro" data-reveal-line>
                   Я закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js. Делаю мобильные
                   PWA с подходом offline-first — приложение работает и без сети, и загружается
                   мгновенно. Нужно быстро проверить идею — соберу MVP и доведу до релиза: от ТЗ до
@@ -77,16 +80,19 @@
               </div>
             </div>
 
-            <div class="about-portrait" aria-hidden="true">
-              <svg
-                class="about-portrait-cover"
-                viewBox="0 0 636 900"
-                preserveAspectRatio="none"
-                focusable="false"
-              >
-                <rect width="636" height="900"></rect>
-                <path d="M0 0L636 900"></path>
-              </svg>
+            <div class="about-portrait" data-reveal-image-shell aria-hidden="true">
+              <span class="about-portrait-shade" data-reveal-image-overlay></span>
+              <span class="about-portrait-frame" data-reveal-image>
+                <svg
+                  class="about-portrait-cover"
+                  viewBox="0 0 636 900"
+                  preserveAspectRatio="none"
+                  focusable="false"
+                >
+                  <rect width="636" height="900"></rect>
+                  <path d="M0 0L636 900"></path>
+                </svg>
+              </span>
             </div>
           </div>
         </section>
@@ -96,16 +102,16 @@
           data-section="about-prose"
           aria-label="Путь"
         >
-          <p class="about-lead">
+          <p class="about-lead" data-reveal-line>
             За десять лет прошёл путь от «а почему у меня не центрируется» до проектирования
             архитектуры платёжной платформы.
           </p>
           <div class="about-cols">
-            <p>
+            <p data-reveal-line>
               Писал на jQuery, когда это было нормой, мигрировал с него, когда стало болью. Собирал
               дизайн-системы, тащил TypeScript в легаси, проводил собеседования и менторил.
             </p>
-            <p>
+            <p data-reveal-line>
               Сейчас на фрилансе — помогаю бизнесу превращать идеи в работающий код: от аудита и
               рефакторинга до сборки продукта с нуля, без прослойки в виде менеджеров.
             </p>
@@ -191,12 +197,12 @@
           data-section="about-formats"
           aria-label="Форматы сотрудничества"
         >
-          <p class="mini-label">Форматы сотрудничества</p>
+          <p class="mini-label" data-reveal-line>Форматы сотрудничества</p>
 
           <div class="formats-grid">
             <article class="format-item">
-              <h3 class="format-title">Текучка и небольшие фичи</h3>
-              <p class="format-desc">
+              <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
+              <p class="format-desc" data-reveal-line>
                 Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу — иду
                 чинить или дорабатывать. Без бюрократии, но с честным отчётом по часам; ставка
                 зависит от стека и состояния проекта.
@@ -204,8 +210,8 @@
             </article>
 
             <article class="format-item">
-              <h3 class="format-title">Проект с нуля</h3>
-              <p class="format-desc">
+              <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
+              <p class="format-desc" data-reveal-line>
                 Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
                 составляем ТЗ. Дальше работа идёт атомарными задачами короткими итерациями — вы
                 видите прогресс и корректируете курс.
@@ -213,8 +219,8 @@
             </article>
 
             <article class="format-item">
-              <h3 class="format-title">Коммуникация и встречи</h3>
-              <p class="format-desc">
+              <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
+              <p class="format-desc" data-reveal-line>
                 Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
                 приехать в Екатеринбург: NDA перед началом, обсуждение ключевых решений, показ
                 промежуточного результата.
@@ -228,12 +234,12 @@
           data-section="about-faq"
           aria-label="Частые вопросы"
         >
-          <p class="mini-label">Частые вопросы</p>
+          <p class="mini-label" data-reveal-line>Частые вопросы</p>
 
           <div class="faq-list">
             <div class="faq-item">
-              <h3 class="faq-q">Как формируется стоимость?</h3>
-              <p class="faq-a">
+              <h3 class="faq-q" data-reveal-line>Как формируется стоимость?</h3>
+              <p class="faq-a" data-reveal-line>
                 Два варианта. Для мелких правок и поддержки — почасовая ставка, объём фиксируем до
                 начала работ. Для проектов с нуля — оценка по этапам после ТЗ: видно, за что
                 платите, и можно остановиться на любом этапе.
@@ -241,8 +247,8 @@
             </div>
 
             <div class="faq-item">
-              <h3 class="faq-q">Что если я не разбираюсь в технологиях?</h3>
-              <p class="faq-a">
+              <h3 class="faq-q" data-reveal-line>Что если я не разбираюсь в технологиях?</h3>
+              <p class="faq-a" data-reveal-line>
                 Не нужно. Вы описываете проблему на языке бизнеса — «клиенты уходят на этапе
                 оплаты», «менеджеры тонут в рутине», «нужно приложение для курьеров». Я перевожу это
                 в техническое решение и объясняю без жаргона.
@@ -250,16 +256,18 @@
             </div>
 
             <div class="faq-item">
-              <h3 class="faq-q">Что будет с кодом после завершения работы?</h3>
-              <p class="faq-a">
+              <h3 class="faq-q" data-reveal-line>Что будет с кодом после завершения работы?</h3>
+              <p class="faq-a" data-reveal-line>
                 Код, доступы, документация передаются вам: репозиторий, серверы, ключи. Никаких
                 «чёрных ящиков»; при необходимости проведу передачу знаний вашей команде.
               </p>
             </div>
 
             <div class="faq-item">
-              <h3 class="faq-q">А если в процессе окажется сложнее, чем мы думали?</h3>
-              <p class="faq-a">
+              <h3 class="faq-q" data-reveal-line>
+                А если в процессе окажется сложнее, чем мы думали?
+              </h3>
+              <p class="faq-a" data-reveal-line>
                 Такое бывает. Останавливаюсь, объясняю, что изменилось, и предлагаю варианты:
                 упростить, разбить на этапы, скорректировать срок. Сюрпризов в счёте задним числом
                 не бывает.
@@ -267,8 +275,8 @@
             </div>
 
             <div class="faq-item">
-              <h3 class="faq-q">Работаете с чужим кодом?</h3>
-              <p class="faq-a">
+              <h3 class="faq-q" data-reveal-line>Работаете с чужим кодом?</h3>
+              <p class="faq-a" data-reveal-line>
                 Да: аудит, рефакторинг, миграции, доработка легаси. Сначала разберусь, что и почему
                 написано именно так, потом предложу, что улучшить. Переписывать всё с нуля ради
                 переписывания не буду.
@@ -276,8 +284,8 @@
             </div>
 
             <div class="faq-item">
-              <h3 class="faq-q">Подписываете NDA?</h3>
-              <p class="faq-a">
+              <h3 class="faq-q" data-reveal-line>Подписываете NDA?</h3>
+              <p class="faq-a" data-reveal-line>
                 Да, готов подписать до того, как увижу код или данные. Для крупных проектов это
                 стандартная часть первой встречи; если своего шаблона нет — предложу свой.
               </p>
@@ -292,24 +300,39 @@
         data-section="about-footer"
         aria-label="Контакты"
       >
-        <p class="footer-where">Код — мой металл: идеи находят здесь форму</p>
+        <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
 
         <div class="footer-heading">
-          <h2 class="footer-title">Связаться</h2>
+          <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
+               aria-label несёт смысл, aria-hidden строка — визуальный дубль -->
+          <h2 class="footer-title" data-char-line-heading aria-label="Связаться">
+            <span data-name-line-text aria-hidden="true">Связаться</span>
+          </h2>
         </div>
 
-        <div class="footer-contact">
-          <p class="mini-label">Контакты</p>
-          <a class="footer-email" href="mailto:hi@example.com">hi@example.com</a>
-          <a class="footer-link" href="https://t.me/username" target="_blank" rel="noreferrer">
-            Telegram — @username
+        <div class="footer-contact" data-footer-contact>
+          <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
+          <p class="mini-label">
+            <span class="line-mask"><span data-line>Контакты</span></span>
+          </p>
+          <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
+            <span class="line-mask"><span data-line>hi@example.com</span></span>
+          </a>
+          <a
+            class="footer-link"
+            data-to-link-underline
+            href="https://t.me/username"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span class="line-mask"><span data-line>Telegram — @username</span></span>
           </a>
           <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
         </div>
 
         <nav class="footer-nav" aria-label="Разделы">
-          <a href="/">Главная</a>
-          <a href="/works.html">Работы</a>
+          <a href="/" data-to-link-underline>Главная</a>
+          <a href="/works.html" data-to-link-underline>Работы</a>
         </nav>
 
         <div class="footer-bottom">

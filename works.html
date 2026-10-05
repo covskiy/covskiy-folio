@@ -58,8 +58,13 @@
           <!-- не <header>: теговый селектор header в header.css делает
                его фиксированной шапкой -->
           <div class="works-head">
-            <h1 class="works-title">Работы</h1>
-            <p class="works-count" aria-label="Три проекта">(03)</p>
+            <!-- ручные маски строк (anim.css .line-mask): owner — reveals.ts -->
+            <h1 class="works-title" data-reveal-line>
+              <span class="line-mask"><span data-line>Работы</span></span>
+            </h1>
+            <p class="works-count" data-reveal-line aria-label="Три проекта">
+              <span class="line-mask"><span data-line>(03)</span></span>
+            </p>
           </div>
 
           <ul class="works-list">
@@ -72,23 +77,26 @@
                 href="#"
                 aria-label="Обход: мобильный учёт показаний — разбор по запросу"
               >
-                <span class="works-card-media" aria-hidden="true">
-                  <svg
-                    class="works-card-cover"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
+                <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
+                  <span class="works-card-shade" data-reveal-image-overlay></span>
+                  <span class="works-card-frame" data-reveal-image>
+                    <svg
+                      class="works-card-cover"
+                      viewBox="0 0 401 300"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="300"></rect>
+                      <path d="M0 0L401 300"></path>
+                    </svg>
+                  </span>
                 </span>
               </a>
               <div class="works-card-caption">
-                <p class="works-card-num" aria-hidden="true">01.</p>
+                <p class="works-card-num" data-reveal-line aria-hidden="true">01.</p>
                 <div class="works-card-meta">
-                  <p class="works-card-cat">PWA · ⟨год⟩</p>
-                  <h2 class="works-card-name">Обход: мобильный учёт показаний</h2>
+                  <p class="works-card-cat" data-reveal-line>PWA · ⟨год⟩</p>
+                  <h2 class="works-card-name" data-reveal-line>Обход: мобильный учёт показаний</h2>
                 </div>
               </div>
             </li>
@@ -99,54 +107,62 @@
                 href="#"
                 aria-label="Печатный конвейер: от квитанции до конверта — разбор по запросу"
               >
-                <span class="works-card-media" aria-hidden="true">
-                  <svg
-                    class="works-card-cover"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
+                <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
+                  <span class="works-card-shade" data-reveal-image-overlay></span>
+                  <span class="works-card-frame" data-reveal-image>
+                    <svg
+                      class="works-card-cover"
+                      viewBox="0 0 401 300"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="300"></rect>
+                      <path d="M0 0L401 300"></path>
+                    </svg>
+                  </span>
                 </span>
               </a>
               <div class="works-card-caption">
-                <p class="works-card-num" aria-hidden="true">02.</p>
+                <p class="works-card-num" data-reveal-line aria-hidden="true">02.</p>
                 <div class="works-card-meta">
-                  <p class="works-card-cat">Автоматизация · ⟨год⟩</p>
-                  <h2 class="works-card-name">Печатный конвейер: от квитанции до конверта</h2>
+                  <p class="works-card-cat" data-reveal-line>Автоматизация · ⟨год⟩</p>
+                  <h2 class="works-card-name" data-reveal-line>
+                    Печатный конвейер: от квитанции до конверта
+                  </h2>
                 </div>
               </div>
             </li>
 
             <li class="works-card">
               <a class="works-card-link" href="#" aria-label="Этот сайт — разбор по запросу">
-                <span class="works-card-media" aria-hidden="true">
-                  <svg
-                    class="works-card-cover"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
+                <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
+                  <span class="works-card-shade" data-reveal-image-overlay></span>
+                  <span class="works-card-frame" data-reveal-image>
+                    <svg
+                      class="works-card-cover"
+                      viewBox="0 0 401 300"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="300"></rect>
+                      <path d="M0 0L401 300"></path>
+                    </svg>
+                  </span>
                 </span>
               </a>
               <div class="works-card-caption">
-                <p class="works-card-num" aria-hidden="true">03.</p>
+                <p class="works-card-num" data-reveal-line aria-hidden="true">03.</p>
                 <div class="works-card-meta">
-                  <p class="works-card-cat">Веб · ⟨год⟩</p>
-                  <h2 class="works-card-name">Этот сайт</h2>
+                  <p class="works-card-cat" data-reveal-line>Веб · ⟨год⟩</p>
+                  <h2 class="works-card-name" data-reveal-line>Этот сайт</h2>
                 </div>
               </div>
             </li>
           </ul>
 
           <div class="works-request">
-            <p class="mini-label">Кейсы по запросу</p>
-            <p class="works-request-text">
+            <p class="mini-label" data-reveal-line>Кейсы по запросу</p>
+            <p class="works-request-text" data-reveal-line>
               Полные разборы, экраны и материалы — по запросу: напишите в Telegram или на почту.
             </p>
           </div>
@@ -159,24 +175,39 @@
         data-section="works-footer"
         aria-label="Контакты"
       >
-        <p class="footer-where">Код — мой металл: идеи находят здесь форму</p>
+        <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
 
         <div class="footer-heading">
-          <h2 class="footer-title">Связаться</h2>
+          <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
+               aria-label несёт смысл, aria-hidden строка — визуальный дубль -->
+          <h2 class="footer-title" data-char-line-heading aria-label="Связаться">
+            <span data-name-line-text aria-hidden="true">Связаться</span>
+          </h2>
         </div>
 
-        <div class="footer-contact">
-          <p class="mini-label">Контакты</p>
-          <a class="footer-email" href="mailto:hi@example.com">hi@example.com</a>
-          <a class="footer-link" href="https://t.me/username" target="_blank" rel="noreferrer">
-            Telegram — @username
+        <div class="footer-contact" data-footer-contact>
+          <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
+          <p class="mini-label">
+            <span class="line-mask"><span data-line>Контакты</span></span>
+          </p>
+          <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
+            <span class="line-mask"><span data-line>hi@example.com</span></span>
+          </a>
+          <a
+            class="footer-link"
+            data-to-link-underline
+            href="https://t.me/username"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span class="line-mask"><span data-line>Telegram — @username</span></span>
           </a>
           <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
         </div>
 
         <nav class="footer-nav" aria-label="Разделы">
-          <a href="/">Главная</a>
-          <a href="/about.html">Обо мне</a>
+          <a href="/" data-to-link-underline>Главная</a>
+          <a href="/about.html" data-to-link-underline>Обо мне</a>
         </nav>
 
         <div class="footer-bottom">

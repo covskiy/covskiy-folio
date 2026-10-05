@@ -27,13 +27,21 @@ TODO.md («Как читать kit-модули эталона»), карта з
 
 ## Словарь data-*
 
-| Хук                 | Где                     | Владелец                                                   |
-| ------------------- | ----------------------- | ---------------------------------------------------------- |
-| `data-intro-header` | `<header>` всех страниц | common.ts — fade 0.8s (на home с шага 3 — прелоадер, 2.5s) |
-| `data-line-ready`   | состояние, ставит JS    | CSS-правило снимает opacity (anim.css)                     |
-| `data-year`         | год в hero/футере       | common.ts                                                  |
+| Хук                                                          | Где                                                                   | Владелец                                                              |
+| ------------------------------------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `data-intro-header`                                          | `<header>` всех страниц                                               | common.ts — fade 0.8s (на home с шага 3 — прелоадер, 2.5s)            |
+| `data-reveal-line`                                           | текстовые блоки reveal'ов                                             | reveals.ts (+`data-reveal-horizontal-start` — оверрайд старта в пине) |
+| `data-line`                                                  | строка внутри `.line-mask`                                            | lines.ts (ручные маски), footer-reveal.ts                             |
+| `data-line-ready`                                            | состояние, ставит JS                                                  | CSS-правило снимает opacity (anim.css)                                |
+| `data-reveal-image-shell` / `-overlay` / `data-reveal-image` | обложки works, портрет about                                          | image-reveal.ts                                                       |
+| `data-to-link-underline` / `data-from-link-underline`        | текстовые ссылки                                                      | underline.ts (CSS-стейт-машина, keyframes в anim.css)                 |
+| `data-underline-phase` / `data-underline-filled`             | состояния, ставит JS                                                  | anim.css читает (анимация ::after)                                    |
+| `data-name-heading` / `data-name-line-text`                  | слова заголовков: about-имя, футер «Связаться» (+ hero home с шага 3) | about-hero.ts, footer-reveal.ts (строки скрыты CSS)                   |
+| `data-char-line-heading`                                     | заголовок футера                                                      | footer-reveal.ts                                                      |
+| `data-footer-contact`                                        | блок контактов футера                                                 | footer-reveal.ts (открывает в хвост слов)                             |
+| `data-year`                                                  | год в hero/футере                                                     | common.ts                                                             |
 
-Таблица растёт вместе с шагами 2–5.
+Таблица растёт вместе с шагами 3–5.
 
 ## Модули
 
@@ -41,3 +49,10 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - `gate.ts` — три фазы интро: intro-start → intro-done → page-ready
 - `scroll-lock.ts` — overflow-замок html/body + pub/sub
 - `lenis.ts` — createLenis (autoRaf + ScrollTrigger.update), safeRefresh
+- `lines.ts` — SplitType + маски: revealLines / hideLines (дефолты §1)
+- `reveals.ts` — initScrollLineReveals: ScrollTrigger once, matchMedia 768,
+  в пине containerAnimation «left 80%», вертикально «top 80%»
+- `image-reveal.ts` — playImageReveal / initScrollImageReveals (§2)
+- `underline.ts` — стейт-машина подчёркиваний (без GSAP)
+- `footer-reveal.ts` — слова заголовка футера + контакт в хвост слов
+- `about-hero.ts` — слова имени about + label/intro по формуле эталона
