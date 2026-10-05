@@ -67,4 +67,45 @@
     text-transform: uppercase;
     line-height: 1.4;
   }
+
+  /* ── Горизонтальная история home (Фаза 3, owner — anim/horizontal-story.ts) ──
+     Панели становятся кадрами трека: колонка по умолчанию (вертикальный
+     поток статики), ряд — только при включённом JS на десктопе. Без JS
+     и на мобайле страница живёт вертикально, как в Фазе 2. */
+  @media (scripting: enabled) {
+    [data-horizontal-track] {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+  }
+
+  @media (scripting: enabled) and (min-width: 768px) {
+    /* фон панелей заходит под рельс: story отдаёт свой сдвиг, clearance
+       переезжает в паддинг панелей (у эталона — pl-16 внутри панелей).
+       +--space-m сохраняет прежнюю позицию контента (было: сдвиг story
+       + паддинг панели), пер панели подгоняется по месту. */
+    .story[data-horizontal-story] {
+      padding-left: 0;
+    }
+
+    [data-horizontal-pin] {
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    [data-horizontal-track] {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      height: 100dvh;
+    }
+
+    [data-horizontal-panel] {
+      height: 100dvh;
+      min-height: 0;
+      width: 100%;
+      flex-shrink: 0;
+      padding-left: calc(var(--header-strip) + var(--space-m));
+    }
+  }
 }

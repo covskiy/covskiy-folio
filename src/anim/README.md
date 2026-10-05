@@ -43,6 +43,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-loading-scene` + `data-scene-duration`                 | слот сцены прелоадера (сек)                                           | preloader.ts (сейчас спиннер, позже сцена пользователя)               |
 | `data-loading-base-overlay`                                  | ember-линия-прогресс внизу hero                                       | preloader.ts                                                          |
 | `data-loading-tagline` / `data-hero-meta`                    | тэглайн и мета hero                                                   | preloader.ts (строки скрыты CSS)                                      |
+| `data-horizontal-story` / `-pin` / `-track` / `-panel`       | home: story, обёртки пина/трекa, панели-кадры                         | horizontal-story.ts + panel.css                                       |
 | `data-year`                                                  | год в hero/футере                                                     | common.ts                                                             |
 
 Таблица растёт вместе с шагами 3–5.
@@ -62,3 +63,5 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - `about-hero.ts` — слова имени about + label/intro по формуле эталона
 - `preloader.ts` — гейт фаз + вход hero: сцена-слот → handoff → слова
   заголовка → тэглайн → мета; reduced пропускает интро целиком
+- `horizontal-story.ts` — пин + трек home: x 0 → −overflow, scrub, ease
+  none; containerAnimation для reveal'ов панелей; мобайл вертикален

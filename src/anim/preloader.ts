@@ -209,13 +209,15 @@ function finalizeDom(section: HTMLElement) {
   if (scene) scene.style.display = "none";
   if (line) line.style.display = "none";
   gsap.set(rows, { opacity: 1, clearProps: "transform" });
-  if (tagline) gsap.set(tagline, { opacity: 1, clearProps: "opacity" });
+  // Контейнерам opacity остаётся инлайном: clearProps вернул бы
+  // CSS-старт (opacity 0 в anim.css), у этих хуков нет data-line-ready.
+  if (tagline) gsap.set(tagline, { opacity: 1 });
   for (const el of section.querySelectorAll<HTMLElement>("[data-hero-meta]")) {
-    gsap.set(el, { opacity: 1, clearProps: "opacity" });
+    gsap.set(el, { opacity: 1 });
   }
   for (const el of section.querySelectorAll<HTMLElement>("[data-line]")) {
     gsap.killTweensOf(el);
-    gsap.set(el, { clearProps: "willChange,transform,opacity", opacity: 1, yPercent: 0 });
+    gsap.set(el, { clearProps: "willChange,transform", opacity: 1, yPercent: 0 });
   }
 }
 

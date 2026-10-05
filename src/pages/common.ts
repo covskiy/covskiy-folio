@@ -55,11 +55,12 @@ const cleanups: Array<() => void> = [];
 // Home стартует заблокированным: прелоадер держит страницу до конца
 // интро и открывает замок сам (scroll-lock.ts — единый владелец).
 const reduced = prefersReducedMotion();
+let lenisApi: ReturnType<typeof createLenis> | null = null;
 if (!reduced) {
-  const { setScrollLocked, destroy } = createLenis({
+  lenisApi = createLenis({
     startScrollLocked: document.body.dataset.page === "home",
   });
-  cleanups.push(onScrollLockChange(setScrollLocked), destroy);
+  cleanups.push(onScrollLockChange(lenisApi.setScrollLocked), lenisApi.destroy);
 }
 
 // Гейты на внутренних страницах открываются сразу: прелоадер живёт
@@ -80,6 +81,18 @@ if (document.body.dataset.page !== "home") {
 
 // Подчёркивания: CSS-стейт-машина без GSAP, на всех страницах.
 cleanups.push(initFromUnderlines(document), initToUnderlines(document));
+
+// Отладочный доступ для сверок поведения — как window.__kw у эталона:
+// в консоли/тестах можно крутить timeScale, дёргать lenis.scrollTo.
+// В конце файла: lenisApi к этому моменту объявлен. Vite вырезает
+// ветку из прод-бандла.
+if (import.meta.env.DEV) {
+  (window as unknown as Record<string, unknown>).__anim = {
+    gsap,
+    ScrollTrigger,
+    lenis: lenisApi?.lenis ?? null,
+  };
+}
 
 window.addEventListener(
   "pagehide",

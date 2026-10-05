@@ -56,228 +56,248 @@
       <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
     </header>
 
-    <div class="story" id="story-telling">
-      <main>
-        <!-- Интро = прелоадер (эталон: loading-секция и есть первый
+    <!-- Горизонтальная история home: pin → track → панели-кадры (владелец
+         anim/horizontal-story.ts). Без JS и на мобайле поток вертикальный. -->
+    <div class="story" id="story-telling" data-horizontal-story>
+      <div data-horizontal-pin>
+        <main data-horizontal-track>
+          <!-- Интро = прелоадер (эталон: loading-секция и есть первый
              экран). Ember-линия и слот сцены — machinery входа; слова
              заголовка, тэглайн и мета — фирменный handoff. Стили —
              pages/home.css, владелец — anim/preloader.ts. -->
-        <section class="panel panel--forge hero" data-section="loading" aria-label="Интро">
-          <!-- ember-линия: стирается поперёк за время сцены и гаснет
+          <section
+            class="panel panel--forge hero"
+            data-section="loading"
+            data-horizontal-panel
+            aria-label="Интро"
+          >
+            <!-- ember-линия: стирается поперёк за время сцены и гаснет
                (адаптация base-overlay эталона — шторы-покрытия у нас нет) -->
-          <div class="loading-line" data-loading-base-overlay aria-hidden="true"></div>
+            <div class="loading-line" data-loading-base-overlay aria-hidden="true"></div>
 
-          <!-- слот сцены прелоадера: сейчас условный спиннер-искра,
+            <!-- слот сцены прелоадера: сейчас условный спиннер-искра,
                позже — анимированная сцена (REF_NOTES, глава 1); duration
                читает preloader.ts. Виден только при включённом JS и
                без reduced-motion (стили в home.css). -->
-          <div
-            class="loading-scene"
-            data-loading-scene
-            data-scene-duration="1.6"
-            aria-hidden="true"
-          >
-            <span class="loading-spark"></span>
-          </div>
+            <div
+              class="loading-scene"
+              data-loading-scene
+              data-scene-duration="1.6"
+              aria-hidden="true"
+            >
+              <span class="loading-spark"></span>
+            </div>
 
-          <p class="hero-tagline" data-loading-tagline>
-            Fullstack-разработчик — закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js.
-          </p>
+            <p class="hero-tagline" data-loading-tagline>
+              Fullstack-разработчик — закрываю весь стек: фронтенд на React и GSAP, бэкенд на
+              Node.js.
+            </p>
 
-          <h1
-            class="hero-title"
-            data-name-heading
-            aria-label="E-commerce разработка в экосистеме JavaScript"
-          >
-            <!-- Строки — слоты слов для прелоадера (data-name-line-text).
+            <h1
+              class="hero-title"
+              data-name-heading
+              aria-label="E-commerce разработка в экосистеме JavaScript"
+            >
+              <!-- Строки — слоты слов для прелоадера (data-name-line-text).
                  Первая строка — слот под SVG-надпись: вектор (обводки
                  Russo One) готовится в Inkscape, интеграция по готовности;
                  пока живой текст той же формы. -->
-            <span class="hero-title-row" data-name-line-text aria-hidden="true">E-commerce</span>
-            <span class="hero-title-row" data-name-line-text aria-hidden="true">разработка</span>
-            <span class="hero-title-part" data-name-line-text aria-hidden="true"
-              >в экосистеме JavaScript</span
-            >
-          </h1>
+              <span class="hero-title-row" data-name-line-text aria-hidden="true">E-commerce</span>
+              <span class="hero-title-row" data-name-line-text aria-hidden="true">разработка</span>
+              <span class="hero-title-part" data-name-line-text aria-hidden="true"
+                >в экосистеме JavaScript</span
+              >
+            </h1>
 
-          <div class="hero-meta" data-hero-meta>
-            <span class="line-mask"><span data-line>Листай вниз ↓</span></span>
-            <span class="line-mask"
-              ><span data-line>©<span data-year>2026</span></span></span
-            >
-          </div>
-        </section>
+            <div class="hero-meta" data-hero-meta>
+              <span class="line-mask"><span data-line>Листай вниз ↓</span></span>
+              <span class="line-mask"
+                ><span data-line>©<span data-year>2026</span></span></span
+              >
+            </div>
+          </section>
 
-        <!-- Глава 02 — работы: список-ссылки по образцу панели Chapter II
+          <!-- Глава 02 — работы: список-ссылки по образцу панели Chapter II
              эталона. Hover-линии и слот превью появятся вместе с владельцами
              в Фазе 3; имена короткие, полные названия — на /works. -->
-        <section
-          class="panel panel--paper works-panel"
-          data-section="home-works"
-          aria-label="Работы"
-        >
-          <p class="panel-label">Глава 02</p>
+          <section
+            class="panel panel--paper works-panel"
+            data-section="home-works"
+            data-horizontal-panel
+            aria-label="Работы"
+          >
+            <p class="panel-label" data-reveal-line>Глава 02</p>
 
-          <div class="work-col">
-            <p class="mini-label">Работы</p>
-            <ul class="work-list">
-              <li>
-                <a class="work-item" href="/works.html">
-                  <span class="work-item-text">Обход</span>
-                  <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
-                    <path
-                      d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </a>
-              </li>
-              <li>
-                <a class="work-item" href="/works.html">
-                  <span class="work-item-text">Печатный конвейер</span>
-                  <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
-                    <path
-                      d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </a>
-              </li>
-              <li>
-                <a class="work-item" href="/works.html">
-                  <span class="work-item-text">Этот сайт</span>
-                  <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
-                    <path
-                      d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                </a>
-              </li>
-            </ul>
-          </div>
+            <div class="work-col">
+              <p class="mini-label" data-reveal-line>Работы</p>
+              <ul class="work-list">
+                <li>
+                  <a class="work-item" href="/works.html">
+                    <span class="work-item-text">Обход</span>
+                    <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                      <path
+                        d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </a>
+                </li>
+                <li>
+                  <a class="work-item" href="/works.html">
+                    <span class="work-item-text">Печатный конвейер</span>
+                    <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                      <path
+                        d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </a>
+                </li>
+                <li>
+                  <a class="work-item" href="/works.html">
+                    <span class="work-item-text">Этот сайт</span>
+                    <svg class="work-arrow" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+                      <path
+                        d="M38 12H18V16H31.2L14 33.2L16.8 36L34 18.8V32H38V12Z"
+                        fill="currentColor"
+                      />
+                    </svg>
+                  </a>
+                </li>
+              </ul>
+            </div>
 
-          <div class="works-foot">
-            <p class="work-note">Концепты и разборы — без NDA-скринов, детали по запросу.</p>
-            <a class="work-more" href="/works.html">
-              Все работы
-              <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M16.175 13H4V11H16.175L10.575 5.4L12 4L20 12L12 20L10.575 18.6L16.175 13Z"
-                  fill="currentColor"
-                />
-              </svg>
-            </a>
-          </div>
-        </section>
+            <div class="works-foot">
+              <p class="work-note" data-reveal-line>
+                Концепты и разборы — без NDA-скринов, детали по запросу.
+              </p>
+              <a class="work-more" href="/works.html">
+                Все работы
+                <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M16.175 13H4V11H16.175L10.575 5.4L12 4L20 12L12 20L10.575 18.6L16.175 13Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </a>
+            </div>
+          </section>
 
-        <!-- Глава 03 — услуги: PWA-питч display-строкой (слайд 1 REF_NOTES),
+          <!-- Глава 03 — услуги: PWA-питч display-строкой (слайд 1 REF_NOTES),
              четыре карточки — слайд 2. Фоны карточек и Three.js-сцена —
              слоты будущих фаз. -->
-        <section
-          class="panel panel--forge services-panel"
-          data-section="home-services"
-          aria-label="Услуги"
-        >
-          <div class="services-head">
-            <p class="panel-label">Глава 03</p>
-
-            <div class="services-head-bottom">
-              <p class="mini-label">Что я делаю?</p>
-              <p class="services-display">
-                PWA-разработка: веб-приложение, которое ведёт себя как нативное — устанавливается на
-                телефон, работает офлайн, шлёт пуши. Без публикации в сторах и без отдельной команды
-                под мобильную разработку.
-              </p>
-            </div>
-          </div>
-
-          <div class="services-row">
-            <article class="service-item">
-              <p class="service-num">01</p>
-              <p class="service-title">Frontend</p>
-              <p class="service-desc">
-                Интерфейсы, с которыми взаимодействует пользователь. Вёрстка, логика на клиенте,
-                анимации — всё, что видно в браузере и должно работать быстро и без сюрпризов.
-              </p>
-            </article>
-
-            <article class="service-item">
-              <p class="service-num">02</p>
-              <p class="service-title">Backend</p>
-              <p class="service-desc">
-                Серверная часть, которую не видно, но без которой ничего не работает. API, базы
-                данных, бизнес-логика, деплой — данные не теряются, сервис не ложится под нагрузкой.
-              </p>
-            </article>
-
-            <article class="service-item">
-              <p class="service-num">03</p>
-              <p class="service-title">Интеграция нейросетей</p>
-              <p class="service-desc">
-                Встраиваю LLM в рабочие процессы: чат-боты поддержки, генерация контента, анализ
-                документов, автоматизация рутины. Конкретная задача с измеримым результатом.
-              </p>
-            </article>
-
-            <article class="service-item">
-              <p class="service-num">04</p>
-              <p class="service-title">Telegram-боты и Mini App</p>
-              <p class="service-desc">
-                Продукт внутри мессенджера, где уже сидит ваша аудитория. Бот для уведомлений и
-                сценариев, Mini App — полноценный интерфейс без установки приложения.
-              </p>
-            </article>
-          </div>
-        </section>
-      </main>
-
-      <footer
-        class="panel panel--forge-deep contact-footer"
-        id="contact"
-        data-section="home-footer"
-        aria-label="Контакты"
-      >
-        <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
-
-        <div class="footer-heading">
-          <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
-               aria-label несёт смысл, aria-hidden строка — визуальный дубль -->
-          <h2 class="footer-title" data-char-line-heading aria-label="Связаться">
-            <span data-name-line-text aria-hidden="true">Связаться</span>
-          </h2>
-        </div>
-
-        <div class="footer-contact" data-footer-contact>
-          <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
-          <p class="mini-label">
-            <span class="line-mask"><span data-line>Контакты</span></span>
-          </p>
-          <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
-            <span class="line-mask"><span data-line>hi@example.com</span></span>
-          </a>
-          <a
-            class="footer-link"
-            data-to-link-underline
-            href="https://t.me/username"
-            target="_blank"
-            rel="noreferrer"
+          <section
+            class="panel panel--forge services-panel"
+            data-section="home-services"
+            data-horizontal-panel
+            aria-label="Услуги"
           >
-            <span class="line-mask"><span data-line>Telegram — @username</span></span>
-          </a>
-          <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
-        </div>
+            <div class="services-head">
+              <p class="panel-label" data-reveal-line>Глава 03</p>
 
-        <nav class="footer-nav" aria-label="Разделы">
-          <a href="/works.html" data-to-link-underline>Работы</a>
-          <a href="/about.html" data-to-link-underline>Обо мне</a>
-        </nav>
+              <div class="services-head-bottom">
+                <p class="mini-label" data-reveal-line>Что я делаю?</p>
+                <p class="services-display" data-reveal-line>
+                  PWA-разработка: веб-приложение, которое ведёт себя как нативное — устанавливается
+                  на телефон, работает офлайн, шлёт пуши. Без публикации в сторах и без отдельной
+                  команды под мобильную разработку.
+                </p>
+              </div>
+            </div>
 
-        <div class="footer-bottom">
-          <p>© <span data-year>2026</span> — Covskiy™</p>
-          <p>Folio — Edition</p>
-        </div>
-      </footer>
+            <div class="services-row">
+              <article class="service-item">
+                <p class="service-num" data-reveal-line>01</p>
+                <p class="service-title" data-reveal-line>Frontend</p>
+                <p class="service-desc" data-reveal-line>
+                  Интерфейсы, с которыми взаимодействует пользователь. Вёрстка, логика на клиенте,
+                  анимации — всё, что видно в браузере и должно работать быстро и без сюрпризов.
+                </p>
+              </article>
+
+              <article class="service-item">
+                <p class="service-num" data-reveal-line>02</p>
+                <p class="service-title" data-reveal-line>Backend</p>
+                <p class="service-desc" data-reveal-line>
+                  Серверная часть, которую не видно, но без которой ничего не работает. API, базы
+                  данных, бизнес-логика, деплой — данные не теряются, сервис не ложится под
+                  нагрузкой.
+                </p>
+              </article>
+
+              <article class="service-item">
+                <p class="service-num" data-reveal-line>03</p>
+                <p class="service-title" data-reveal-line>Интеграция нейросетей</p>
+                <p class="service-desc" data-reveal-line>
+                  Встраиваю LLM в рабочие процессы: чат-боты поддержки, генерация контента, анализ
+                  документов, автоматизация рутины. Конкретная задача с измеримым результатом.
+                </p>
+              </article>
+
+              <article class="service-item">
+                <p class="service-num" data-reveal-line>04</p>
+                <p class="service-title" data-reveal-line>Telegram-боты и Mini App</p>
+                <p class="service-desc" data-reveal-line>
+                  Продукт внутри мессенджера, где уже сидит ваша аудитория. Бот для уведомлений и
+                  сценариев, Mini App — полноценный интерфейс без установки приложения.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Футер-контакт — последний кадр истории (как home-footer
+             эталона); внутри main теряет роль contentinfo — возвращаем
+             явно. main и обёртки истории закрываются после него. -->
+          <footer
+            class="panel panel--forge-deep contact-footer"
+            id="contact"
+            data-section="home-footer"
+            data-horizontal-panel
+            role="contentinfo"
+            aria-label="Контакты"
+          >
+            <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
+
+            <div class="footer-heading">
+              <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
+               aria-label несёт смысл, aria-hidden строка — визуальный дубль -->
+              <h2 class="footer-title" data-char-line-heading aria-label="Связаться">
+                <span data-name-line-text aria-hidden="true">Связаться</span>
+              </h2>
+            </div>
+
+            <div class="footer-contact" data-footer-contact>
+              <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
+              <p class="mini-label">
+                <span class="line-mask"><span data-line>Контакты</span></span>
+              </p>
+              <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
+                <span class="line-mask"><span data-line>hi@example.com</span></span>
+              </a>
+              <a
+                class="footer-link"
+                data-to-link-underline
+                href="https://t.me/username"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span class="line-mask"><span data-line>Telegram — @username</span></span>
+              </a>
+              <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
+            </div>
+
+            <nav class="footer-nav" aria-label="Разделы">
+              <a href="/works.html" data-to-link-underline>Работы</a>
+              <a href="/about.html" data-to-link-underline>Обо мне</a>
+            </nav>
+
+            <div class="footer-bottom">
+              <p>© <span data-year>2026</span> — Covskiy™</p>
+              <p>Folio — Edition</p>
+            </div>
+          </footer>
+        </main>
+      </div>
     </div>
 
     <div id="page-transition"></div>
