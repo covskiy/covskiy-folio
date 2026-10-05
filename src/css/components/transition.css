@@ -1,0 +1,17 @@
+@layer components {
+  /* Шторка перехода между страницами — владелец anim/transition.ts.
+     Семантика эталона «покрыть → уйти» (notes/animations.md §7):
+     WebGL-диссолв заменён цветной шторкой (решение Фазы 4), тайминг
+     тот же — 0.85s power1.in ведёт transition.ts. Цвет фона JS пишет
+     перед каждым cover из карты маршрутов; CSS-старт opacity 0 —
+     свежая страница и страница без JS шторки не показывают.
+     z-120 — над шапкой (110) и меню (90); клики сквозь неё мимо. */
+  .page-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    pointer-events: none;
+    opacity: 0;
+    background: var(--color-cream); /* fallback карты маршрутов */
+  }
+}
