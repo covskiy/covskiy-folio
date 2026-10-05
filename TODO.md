@@ -136,20 +136,22 @@ GSAP-хуки не ломаются при перекраске.
 
 ## Фаза 3 — GSAP: вход и первые анимации
 
-- [ ] `npm i gsap` + регистрация плагинов (ScrollTrigger, Observer) в
+- [x] `npm i gsap` + регистрация плагинов (ScrollTrigger, Observer) в
       common.ts.
-- [ ] Модуль-обёртка для reveal'ов по образцу `reference/khanhnguyen/src/js/
-kit/scroll-reveals.js` (+ `image-reveal.js`, `lines.js`, `underline.js`).
-      Параметры (durations, stagger, ease) брать из эталона — они сняты с
-      оригинала.
-- [ ] Прелоадер по образцу `kit/preloader.js` и `kit/gate.js`: гейт фаз
-      (loading → интро) — фирменный приём оригинала.
-- [ ] Решение про Lenis (smooth scroll): у оригинала он везде; для фолио
-      нужен ли — решить до reveal'ов, ScrollTrigger дружит с ним через
-      scrollerProxy (см. `kit/lenis-setup.js`).
-- [ ] Cleanup: каждый анимационный модуль возвращает teardown (паттерн
-      pagehide-протокола из `kit/gate.js`) — иначе bfcache-возвраты будут
-      глючить.
+- [x] Модуль-обёртка для reveal'ов (порт kit: scroll-reveals, image-reveal,
+      lines, underline) — `src/anim/`, словарь хуков `src/anim/README.md`.
+      Параметры взяты из эталона целиком.
+- [x] Прелоадер (порт kit/preloader.js + gate.js): гейт фаз
+      (loading → интро); сцена — слот с duration, сейчас спиннер-искра
+      (заменяется пользователем), обводки «E-commerce» — слот держит текст.
+- [x] Lenis взят (решение 2026-10-05, до reveal'ов): autoRaf + связка со
+      ScrollTrigger, под reduced-motion не создаётся; scrollerProxy не нужен.
+- [x] Cleanup: каждый модуль возвращает teardown, pagehide-протокол в
+      common.ts (bfcache-возвраты состояние не трогают).
+
+**Вне чек-листа, вошло в фазу (решение в чате 2026-10-05):** горизонтальная
+история home (пин + трек, футер последним кадром) и hover-линии/превью
+главы работ.
 
 **Грабли из итерации 1 (важно):** если таймлайн «замерз» без ошибок —
 первым делом проверить rAF: окклюдированная вкладка in-app браузера не тикает

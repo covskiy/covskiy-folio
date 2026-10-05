@@ -27,24 +27,27 @@ TODO.md («Как читать kit-модули эталона»), карта з
 
 ## Словарь data-*
 
-| Хук                                                          | Где                                                                   | Владелец                                                              |
-| ------------------------------------------------------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `data-intro-header`                                          | `<header>` всех страниц                                               | common.ts — fade 0.8s (на home с шага 3 — прелоадер, 2.5s)            |
-| `data-reveal-line`                                           | текстовые блоки reveal'ов                                             | reveals.ts (+`data-reveal-horizontal-start` — оверрайд старта в пине) |
-| `data-line`                                                  | строка внутри `.line-mask`                                            | lines.ts (ручные маски), footer-reveal.ts                             |
-| `data-line-ready`                                            | состояние, ставит JS                                                  | CSS-правило снимает opacity (anim.css)                                |
-| `data-reveal-image-shell` / `-overlay` / `data-reveal-image` | обложки works, портрет about                                          | image-reveal.ts                                                       |
-| `data-to-link-underline` / `data-from-link-underline`        | текстовые ссылки                                                      | underline.ts (CSS-стейт-машина, keyframes в anim.css)                 |
-| `data-underline-phase` / `data-underline-filled`             | состояния, ставит JS                                                  | anim.css читает (анимация ::after)                                    |
-| `data-name-heading` / `data-name-line-text`                  | слова заголовков: about-имя, футер «Связаться» (+ hero home с шага 3) | about-hero.ts, footer-reveal.ts (строки скрыты CSS)                   |
-| `data-char-line-heading`                                     | заголовок футера                                                      | footer-reveal.ts                                                      |
-| `data-footer-contact`                                        | блок контактов футера                                                 | footer-reveal.ts (открывает в хвост слов)                             |
-| `data-section="loading"`                                     | hero home (он же прелоадер)                                           | preloader.ts                                                          |
-| `data-loading-scene` + `data-scene-duration`                 | слот сцены прелоадера (сек)                                           | preloader.ts (сейчас спиннер, позже сцена пользователя)               |
-| `data-loading-base-overlay`                                  | ember-линия-прогресс внизу hero                                       | preloader.ts                                                          |
-| `data-loading-tagline` / `data-hero-meta`                    | тэглайн и мета hero                                                   | preloader.ts (строки скрыты CSS)                                      |
-| `data-horizontal-story` / `-pin` / `-track` / `-panel`       | home: story, обёртки пина/трекa, панели-кадры                         | horizontal-story.ts + panel.css                                       |
-| `data-year`                                                  | год в hero/футере                                                     | common.ts                                                             |
+| Хук                                                                                          | Где                                                                   | Владелец                                                              |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `data-intro-header`                                                                          | `<header>` всех страниц                                               | common.ts — fade 0.8s (на home с шага 3 — прелоадер, 2.5s)            |
+| `data-reveal-line`                                                                           | текстовые блоки reveal'ов                                             | reveals.ts (+`data-reveal-horizontal-start` — оверрайд старта в пине) |
+| `data-line`                                                                                  | строка внутри `.line-mask`                                            | lines.ts (ручные маски), footer-reveal.ts                             |
+| `data-line-ready`                                                                            | состояние, ставит JS                                                  | CSS-правило снимает opacity (anim.css)                                |
+| `data-reveal-image-shell` / `-overlay` / `data-reveal-image`                                 | обложки works, портрет about                                          | image-reveal.ts                                                       |
+| `data-to-link-underline` / `data-from-link-underline`                                        | текстовые ссылки                                                      | underline.ts (CSS-стейт-машина, keyframes в anim.css)                 |
+| `data-underline-phase` / `data-underline-filled`                                             | состояния, ставит JS                                                  | anim.css читает (анимация ::after)                                    |
+| `data-name-heading` / `data-name-line-text`                                                  | слова заголовков: about-имя, футер «Связаться» (+ hero home с шага 3) | about-hero.ts, footer-reveal.ts (строки скрыты CSS)                   |
+| `data-char-line-heading`                                                                     | заголовок футера                                                      | footer-reveal.ts                                                      |
+| `data-footer-contact`                                                                        | блок контактов футера                                                 | footer-reveal.ts (открывает в хвост слов)                             |
+| `data-section="loading"`                                                                     | hero home (он же прелоадер)                                           | preloader.ts                                                          |
+| `data-loading-scene` + `data-scene-duration`                                                 | слот сцены прелоадера (сек)                                           | preloader.ts (сейчас спиннер, позже сцена пользователя)               |
+| `data-loading-base-overlay`                                                                  | ember-линия-прогресс внизу hero                                       | preloader.ts                                                          |
+| `data-loading-tagline` / `data-hero-meta`                                                    | тэглайн и мета hero                                                   | preloader.ts (строки скрыты CSS)                                      |
+| `data-work-list`, `data-work-item-index`, `data-work-item-text-wrap`, `data-work-item-arrow` | список главы 02 home                                                  | work-hover.ts                                                         |
+| `data-work-line` / `data-work-hover-line`                                                    | линии-разделители / hover-линии пунктов                               | work-hover.ts (CSS-старт под scripting)                               |
+| `data-work-preview`, `data-work-placeholder`, `data-work-image`                              | слот hover-превью главы 02                                            | work-hover.ts                                                         |
+| `data-horizontal-story` / `-pin` / `-track` / `-panel`                                       | home: story, обёртки пина/трекa, панели-кадры                         | horizontal-story.ts + panel.css                                       |
+| `data-year`                                                                                  | год в hero/футере                                                     | common.ts                                                             |
 
 Таблица растёт вместе с шагами 3–5.
 
@@ -64,4 +67,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - `preloader.ts` — гейт фаз + вход hero: сцена-слот → handoff → слова
   заголовка → тэглайн → мета; reduced пропускает интро целиком
 - `horizontal-story.ts` — пин + трек home: x 0 → −overflow, scrub, ease
-  none; containerAnimation для reveal'ов панелей; мобайл вертикален
+  none; containerAnimation для reveal'ов панелей; мобайл вертикален;
+  пересборка по fonts.ready / load / resize
+- `work-hover.ts` — глава 02: reveal списка, hover-линии, затемнение
+  соседей, слот превью; reduced не инициализирует интерактив
