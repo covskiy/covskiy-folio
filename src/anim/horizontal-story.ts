@@ -76,6 +76,14 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       build();
       safeRefresh();
     });
+    // страховка: пересборка после полной загрузки — в dev модули и CSS
+    // доезжают позже макета, и пин, построенный на недогруженных
+    // метриках, сам не выздоровеет (прогон Фазы 3)
+    const onLoaded = () => {
+      build();
+      safeRefresh();
+    };
+    window.addEventListener("load", onLoaded);
     let t = 0;
     const onResize = () => {
       window.clearTimeout(t);
@@ -88,6 +96,7 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
     return () => {
       window.clearTimeout(t);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("load", onLoaded);
       st?.kill(true);
       timeline.clear();
       unpin(pin);

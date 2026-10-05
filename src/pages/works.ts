@@ -13,7 +13,12 @@ const section = document.querySelector<HTMLElement>("[data-section='works']");
 if (section) cleanups.push(initScrollLineReveals(section));
 
 const footer = document.querySelector<HTMLElement>("[data-section='works-footer']");
-if (footer) cleanups.push(initFooterReveal(footer));
+if (footer) {
+  // footer-where — общий reveal (старт «top 95%»: элемент живёт у низа
+  // футера и линии «top 80%» не достигает); заголовок и контактные
+  // маски ведёт footer-reveal (двойной армировки нет)
+  cleanups.push(initScrollLineReveals(footer, { start: "top 95%" }), initFooterReveal(footer));
+}
 
 cleanups.push(initScrollImageReveals(document.body));
 

@@ -333,7 +333,11 @@
             role="contentinfo"
             aria-label="Контакты"
           >
-            <p class="footer-where" data-reveal-line>Код — мой металл: идеи находят здесь форму</p>
+            <!-- footer-where сидит у низа кадра: в пине ему нужен ранний
+                 старт (как у эталона), иначе триггер «left 80%» не выстрелит -->
+            <p class="footer-where" data-reveal-line data-reveal-horizontal-start="left 100%">
+              Код — мой металл: идеи находят здесь форму
+            </p>
 
             <div class="footer-heading">
               <!-- слова заголовка ведёт footer-reveal.ts; строка скрыта CSS,
