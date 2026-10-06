@@ -8,6 +8,7 @@ import { initWorkHover } from "../anim/work-hover";
 import { prefersReducedMotion } from "../anim/motion";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { safeRefresh } from "../anim/lenis";
+import { tabletNoticeMq } from "../anim/tablet-orientation-notice";
 
 const cleanups: Array<() => void> = [];
 
@@ -52,16 +53,40 @@ const bootStory = () => {
 if (prefersReducedMotion()) {
   bootStory();
 } else {
-  // Прелоадер держит страницу до конца интро: overflow-замок ставится
-  // здесь, Lenis уже создан заблокированным в common.ts (единый
-  // владелец замка — scroll-lock.ts).
-  setScrollLocked(true);
-  initPreloader({
-    onScrollUnlock: () => {
-      setScrollLocked(false);
-      bootStory();
-    },
-  });
+  const startIntro = () => {
+    // Поворот из портрета отпускает общий замок раньше интро (это делает
+    // notice-модуль при выходе из портрета) — интро всегда стартует под
+    // своим замком, иначе историю можно проскроллить до готовности
+    // страницы. Lenis в common.ts уже создан заблокированным на home;
+    // здесь замок перевзводится и для пути «ждали портрет → повернули»
+    // (единый владелец замка — scroll-lock.ts).
+    setScrollLocked(true);
+    initPreloader({
+      onScrollUnlock: () => {
+        // Поворот обратно в портрет под конец интро: замок остаётся
+        // на notice — снимет сам notice-модуль при выходе из портрета.
+        if (!tabletNoticeMq.matches) setScrollLocked(false);
+        bootStory();
+      },
+    });
+  };
+
+  if (tabletNoticeMq.matches) {
+    // Планшетный notice закрыл экран: интро под него не сжигаем — оно
+    // стартует с нуля, когда viewport станет доступен (поворот в
+    // ландшафт). page-ready (и с ним меню) ждут того же момента.
+    // Сознательное отличие от эталона: тот проигрывает интро под
+    // notice впустую (см. PROGRESS.md, отличия от эталона).
+    const onUsable = (e: MediaQueryListEvent): void => {
+      if (e.matches) return;
+      tabletNoticeMq.removeEventListener("change", onUsable);
+      startIntro();
+    };
+    tabletNoticeMq.addEventListener("change", onUsable);
+    cleanups.push(() => tabletNoticeMq.removeEventListener("change", onUsable));
+  } else {
+    startIntro();
+  }
 }
 
 window.addEventListener(
