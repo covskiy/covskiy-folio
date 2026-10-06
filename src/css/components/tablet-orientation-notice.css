@@ -1,0 +1,67 @@
+/* Планшетный notice «поверните экран» — порт TabletOrientationNotice
+   эталона. Показ/скрытие — чистый CSS: заглушка видна только в портрете
+   планшетного диапазона 768–1024px (тот же media-query, на который
+   подписан anim/tablet-orientation-notice.ts); JS элемент не трогает,
+   он только держит замок скролла. Значения — 1:1 из классов эталона:
+   его Tailwind скейлит все spacing-утилиты (--spacing = 0.4 ед.) и
+   --text-base (1.6 ед.), поэтому здесь они в единицах --scale. */
+@layer components {
+  .tablet-orientation-notice {
+    position: fixed;
+    inset: 0;
+    z-index: 120; /* над шапкой (110) и меню (90); шторка перехода — тоже 120, но позже в DOM */
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding-inline: calc(var(--spacing) * 8);
+    background: var(--color-notice-bg);
+    color: var(--color-paper);
+    text-align: center;
+  }
+
+  @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    .tablet-orientation-notice {
+      display: flex;
+    }
+  }
+
+  .tablet-orientation-notice-inner {
+    /* У эталона arbitrary rem (max-w-[32rem]) — единственный размер,
+       который не скейлится: фикс 512px на любом планшете. */
+    max-width: 32rem;
+  }
+
+  .tablet-orientation-notice-icon {
+    display: flex;
+    width: calc(var(--spacing) * 24);
+    height: calc(var(--spacing) * 24);
+    margin-inline: auto;
+    margin-bottom: calc(var(--spacing) * 8);
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-bronze); /* волосяная рамка — исключение из --scale */
+    border-radius: 9999px;
+  }
+
+  .tablet-orientation-notice-icon svg {
+    width: calc(var(--spacing) * 12);
+    height: calc(var(--spacing) * 12);
+  }
+
+  .tablet-orientation-notice-title {
+    /* У эталона font-serif (PP Editorial Old); наша display-пара — Russo One. */
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--display-fs);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .tablet-orientation-notice-text {
+    margin-top: calc(var(--spacing) * 5);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--leading-tight);
+    color: var(--color-notice-sub);
+  }
+}

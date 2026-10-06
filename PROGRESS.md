@@ -476,3 +476,20 @@ scroll-reveals, прелоадер-гейт, решение про Lenis, teardo
   без guard'а не раскрывается никогда (портрет about). Guard в reveals
   и image-reveal: элемент на линии старта при армировании → сразу.
 - Observer добавлен в dev-ручку __anim.
+
+### Дополнение Фазы 4 (2026-10-06, планшетная заглушка)
+
+- **Tablet-orientation-notice** — в слепке reference функционал был
+  упущен; восстановлен по чанку эталона (notes/chunks/
+  TabletOrientationNotice…js — скачан раньше, но не сопоставлен) и по
+  живому сайту через socks5-прокси (разметка, SVG-иконка, инлайн-CSS).
+  В портрете 768–1024px CSS показывает оверлей «Поверните экран»
+  (components/tablet-orientation-notice.css; touch-детекта нет, как у
+  эталона), anim/tablet-orientation-notice.ts держит общий замок
+  скролла — scroll-lock.ts, Lenis доезжает по подписке. Значения 1:1:
+  spacing-утилиты и --text-base у эталона скейлятся (--spacing = 0.4
+  ед., --text-base = 1.6 ед. — подтверждено в его скомпилированном CSS),
+  только max-w 32rem — фикс. Кегль заголовка — наш --display-fs вместо
+  его serif (та же подмена, что везде). Инициализация в common.ts после
+  блока Lenis; guard на отсутствие разметки (dev/palette). Живой прогон
+  на планшете — за пользователем.

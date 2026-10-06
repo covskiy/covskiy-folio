@@ -17,6 +17,7 @@ import "../css/components/footer.css";
 import "../css/components/anim.css";
 import "../css/components/menu.css";
 import "../css/components/transition.css";
+import "../css/components/tablet-orientation-notice.css";
 
 // GSAP-каркас Фазы 3: регистрация плагинов — один раз здесь. Observer
 // нужен драйву works в Фазе 5; регистрация бесплатна, ставим сразу
@@ -32,6 +33,7 @@ import { markIntroDone, markIntroStart, markPageReady, onIntroDone } from "../an
 import { initFromUnderlines, initToUnderlines } from "../anim/underline";
 import { initPageTransitions } from "../anim/transition";
 import { initFullscreenMenu } from "../anim/menu";
+import { initTabletOrientationNotice } from "../anim/tablet-orientation-notice";
 import { initHeaderTheme, initHeaderScrollProgress } from "../anim/header-theme";
 import { setSplit, setFullState, morphIntroToFull } from "../anim/menu-icon";
 
@@ -68,6 +70,13 @@ if (!reduced) {
   });
   cleanups.push(onScrollLockChange(lenisApi.setScrollLocked), lenisApi.destroy);
 }
+
+// Планшетный notice «поверните экран»: в портрете 768–1024px CSS
+// показывает заглушку, модуль держит замок скролла. После блока Lenis —
+// чтобы стартовая блокировка на планшете доезжала до его подписки на
+// замок. undefined — на страницах без разметки notice (dev/palette).
+const tabletNoticeCleanup = initTabletOrientationNotice();
+if (tabletNoticeCleanup) cleanups.push(tabletNoticeCleanup);
 
 // Гейты на внутренних страницах открываются сразу: прелоадер живёт
 // только на home — там гейтами и fade'ом шапки (2.5s / delay 0.5)
