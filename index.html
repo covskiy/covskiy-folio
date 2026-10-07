@@ -401,11 +401,13 @@
                 <!-- CSS 3D-сцена телефона (порт reference/phone3d без
                    three.js): владелец anim/phone-scene.ts. Слои
                    трансформаций разведены, чтобы твины не конфликтовали:
-                   rig — наклон за курсором, float — покачивание, phone —
-                   интро. В DOM текст выше сцены (семантика), на десктопе
-                   порядок меняет CSS. -->
+                   stage — fade интро (autoAlpha; вне 3D-цепочки, чтобы
+                   opacity не схлопывал preserve-3d), rig — наклон за
+                   курсором, float — покачивание, phone — интро. В DOM
+                   текст выше сцены (семантика), на десктопе порядок
+                   меняет CSS. -->
                 <div class="phone-scene" data-phone-scene aria-hidden="true">
-                  <div class="phone-stage">
+                  <div class="phone-stage" data-phone-stage>
                     <div class="phone-rig" data-phone-rig>
                       <div class="phone-float" data-phone-float>
                         <div class="phone" data-phone>

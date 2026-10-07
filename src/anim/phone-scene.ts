@@ -10,16 +10,27 @@ gsap.registerPlugin(ScrollTrigger);
     затем покачивание в покое и наклон за курсором.
 
     Слои трансформаций разведены по элементам (см. разметку сцены):
-    [data-phone-rig] — tilt (rotationX/Y), [data-phone-float] — idle-
-    покачивание (yPercent), [data-phone] — интро (yPercent/scale/rotationY).
-    CSS-дефолт — финальный кадр: стартовые состояния выставляет таймлайн
-    (fromTo с immediateRender), no-JS и reduced-motion видят собранный
-    телефон.
+    [data-phone-stage] — fade интро (autoAlpha), [data-phone-rig] — tilt
+    (rotationX/Y), [data-phone-float] — idle-покачивание (yPercent),
+    [data-phone] — интро (yPercent/scale/rotationY). Fade живёт на stage,
+    а не на phone: opacity < 1 на элементе с preserve-3d принудительно
+    даёт transform-style: flat (grouping property), грани схлопываются в
+    плоскость телефона, и при rotationY −90° эта плоскость лежит ребром —
+    фаза всплытия становится невидимой. Stage сам по себе flat (на нём
+    perspective, а не preserve-3d), 3D-цепочка rig → float → phone при
+    фейде не разрывается. CSS-дефолт — финальный кадр: стартовые
+    состояния выставляет таймлайн (fromTo с immediateRender), no-JS и
+    reduced-motion видят собранный телефон.
 
-    Десктоп (≥768): старт по containerAnimation истории («left 75%» —
-    тексты слайда успевают раскрыться раньше, на «left 80%»); onLeaveBack
-    отматывает интро — при возврате оно проигрывается заново. Мобайл:
-    вертикальный триггер «top 75%», без tilt. reduced-motion: модуль не
+    Триггера разведены (десктоп ≥768 и мобайл симметрично): вход — по
+    линии «left 75%» (тексты слайда успевают раскрыться раньше, на
+    «left 80%»), сброс — по отдельной линии полного ухода из вьюпорта
+    («left 100%»—«right 0%», вертикально «top bottom»—«bottom top»),
+    она же владеет bob. На линии входа гаснуть нельзя: при возврате там
+    ещё четверть видимости, а при въезде сцены с той стороны onEnter не
+    стреляет — поэтому уход вперёд интро не сбрасывает, при возврате
+    телефон въезжает собранным и заново играет только вход вперёд.
+    Мобайл: та же схема вертикально, без tilt. reduced-motion: модуль не
     инициализируется вовсе. */
 
 const APPEAR_DUR = 0.95; // всплытие снизу, сек (демо)
@@ -31,7 +42,7 @@ const TILT_Y = 9; // лимит наклона по горизонтали, ° (
 const TILT_DUR = 0.45; // ≈ экспоненциальное сглаживание демо (k=6.5/с)
 const BOB_SPEED = 1.35; // цикл покачивания, рад/с (демо)
 const BOB_AMP = 1.7; // амплитуда покачивания, % высоты телефона (демо)
-const INTRO_RISE = -30; // стартовая высота интро, % высоты (демо: −0.62/2.1)
+const INTRO_RISE = 30; // стартовая высота интро, % высоты (демо: −0.62/2.1)
 const INTRO_SCALE = 0.88; // стартовый масштаб (демо)
 const SHADOW_SCALE = 1.31; // тень крупнее, пока телефон низко (демо)
 const SHADOW_OPACITY = 0.75; // и бледнее; финал — 0.62 в CSS
@@ -46,6 +57,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
   const scene = scope.querySelector<HTMLElement>("[data-phone-scene]");
   if (!scene || prefersReducedMotion()) return () => {};
 
+  const stage = scene.querySelector<HTMLElement>("[data-phone-stage]");
   const rig = scene.querySelector<HTMLElement>("[data-phone-rig]");
   const float = scene.querySelector<HTMLElement>("[data-phone-float]");
   const phone = scene.querySelector<HTMLElement>("[data-phone]");
@@ -64,9 +76,10 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
   tickClock();
   const clockTimer = window.setInterval(tickClock, 30_000);
 
-  // Интро собирается на брейкпоинт и остаётся запаузенным: триггер даёт
-  // play(), уход назад отматывает progress(0). fromTo-твины на позиции 0
-  // с immediateRender ставят стартовые состояния сразу при сборке.
+  // Интро собирается на брейкпоинт и остаётся запаузенным: триггер входа
+  // даёт play(), триггер видимости возвращает progress(0) — но только при
+  // полном уходе сцены назад. fromTo-твины на позиции 0 с immediateRender
+  // ставят стартовые состояния сразу при сборке.
   const buildIntro = (withNudge: boolean) => {
     const tl = gsap.timeline({ paused: true, defaults: { ease: "power2.out" } });
     tl.fromTo(
@@ -75,6 +88,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       { yPercent: 0, scale: 1, duration: APPEAR_DUR },
       0,
     );
+    if (stage) tl.fromTo(stage, { autoAlpha: 0 }, { autoAlpha: 1, duration: APPEAR_DUR }, 0);
     tl.to(phone, { rotationY: 0, duration: SPIN_DUR, ease: SPIN_EASE }, SPIN_DELAY);
     if (shadow)
       tl.fromTo(
@@ -118,13 +132,24 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       containerAnimation: ca ?? undefined,
       start: "left 75%",
       onEnter: () => intro.play(),
-      onLeaveBack: () => intro.pause(0),
-      onToggle: (self) => bob.paused(!self.isActive),
     });
 
     // Скролл уже за линией старта (восстановление позиции, jump): интро
     // не догонит — сразу финальный кадр.
     if (st.progress > 0) intro.progress(1);
+
+    // Линия полного ухода сцены (форма — как у work-hover): пока сцена
+    // хоть на пиксель видна, триггер активен — на нём держатся bob и
+    // сброс. Сброс только при уходе назад: на линии входа сцена ещё
+    // четверть видна, а при въезде с той стороны onEnter не стреляет.
+    const stView = ScrollTrigger.create({
+      trigger: scene,
+      containerAnimation: ca ?? undefined,
+      start: ca ? "left 100%" : "top bottom",
+      end: ca ? "right 0%" : "bottom top",
+      onToggle: (self) => bob.paused(!self.isActive),
+      onLeaveBack: () => intro.pause(0),
+    });
 
     // Tilt за курсором — только при настоящем ховере, тач не дёргает сцену.
     const listeners: Array<() => void> = [];
@@ -159,6 +184,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
 
     return () => {
       st.kill();
+      stView.kill();
       intro.kill();
       bob.kill();
       for (const fn of listeners) fn();
@@ -173,12 +199,20 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       trigger: scene,
       start: "top 75%",
       onEnter: () => intro.play(),
-      onLeaveBack: () => intro.pause(0),
-      onToggle: (self) => bob.paused(!self.isActive),
     });
     if (st.progress > 0) intro.progress(1);
+    // Вертикальное окно видимости: bob при любой видимости сцены, сброс
+    // — только когда она целиком ушла вниз («top 75%» ещё видна).
+    const stView = ScrollTrigger.create({
+      trigger: scene,
+      start: "top bottom",
+      end: "bottom top",
+      onToggle: (self) => bob.paused(!self.isActive),
+      onLeaveBack: () => intro.pause(0),
+    });
     return () => {
       st.kill();
+      stView.kill();
       intro.kill();
       bob.kill();
     };

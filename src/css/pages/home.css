@@ -359,7 +359,7 @@
      перед/зад, бока и крышки короче на радиус — на глубине 2.9 ед. стыки
      не видны. */
   .phone-scene {
-    --phone-h: calc(56 * var(--scale));
+    --phone-h: calc(50 * var(--scale));
     --phone-w: calc(var(--phone-h) / 2.1);
     --phone-d: calc(var(--phone-w) * 0.11);
     --phone-r: calc(var(--phone-w) * 0.055);
@@ -374,8 +374,12 @@
     perspective: calc(110 * var(--scale));
   }
 
-  /* Обёртки-слои: tilt и покачивание живут на своих элементах, интро —
-     на самом телефоне; GSAP пишет transform, preserve-3d не трогает. */
+  /* Обёртки-слои: каждый твин — на своём элементе, чтобы не перетирать
+     друг другу инлайн-стили: stage — fade интро (autoAlpha), rig — tilt,
+     float — покачивание, phone — интро-трансформ; GSAP пишет transform,
+     preserve-3d не трогает. Fade не на phone: opacity < 1 на элементе с
+     preserve-3d принудительно даёт flat (grouping property) — при
+     rotationY −90° корпус схлопывался в ребро и всплытие не было видно. */
   .phone-rig,
   .phone-float {
     width: 100%;
