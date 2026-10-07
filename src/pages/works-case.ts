@@ -3,9 +3,11 @@ import "../css/pages/works-case.css";
 import { initWorkDetailPage } from "../anim/works-detail";
 
 // Кейс works/<case>: общий boot (шапка/меню/переходы) + входной
-// reveal-таймлайн. Секция скроллится внутренне (data-lenis-prevent),
-// поэтому других scroll-модулей странице не нужно. Разметка страницы
-// генерируется (scripts/gen-works.mjs), данные — scripts/works-data.json.
+// reveal-таймлайн. Смена фигур галереи при скролле — чистый CSS
+// (sticky-stack, works-case.css), JS для неё не нужен. Секция
+// скроллится внутренне (data-lenis-prevent), других scroll-модулей
+// странице не требуется. Разметка генерируется (scripts/gen-works.mjs),
+// данные — scripts/works-data.json.
 const cleanups: Array<() => void> = [];
 
 cleanups.push(initWorkDetailPage());

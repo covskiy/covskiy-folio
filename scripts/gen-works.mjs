@@ -12,13 +12,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(readFileSync(join(root, "scripts", "works-data.json"), "utf8"));
 
 // ссылки «следующий проект» должны указывать на существующий кейс;
-// тон плейсхолдера — из палитры components/work-cover.css
+// тона плейсхолдеров — из палитры components/work-cover.css
 const TONES = new Set(["linen", "bronze", "ink"]);
 for (const [id, d] of Object.entries(data)) {
   if (!data[d.next]) throw new Error(`works-data.json: ${id}.next → неизвестный кейс "${d.next}"`);
   if (!TONES.has(d.tone)) {
     throw new Error(
       `works-data.json: ${id}.tone → "${d.tone}", ждётся один из: ${[...TONES].join(", ")}`,
+    );
+  }
+  if (!Array.isArray(d.figures) || d.figures.length === 0 || d.figures.some((t) => !TONES.has(t))) {
+    throw new Error(
+      `works-data.json: ${id}.figures → непустой массив тонов (${[...TONES].join(", ")})`,
     );
   }
 }
@@ -56,6 +61,27 @@ const detailRows = (d) => {
 // как у эталона): цвет перехода — paper кейсов
 const nextLink = (d) =>
   `<a class="case-next-link" href="/works/${d.next}.html" data-work-detail-reveal data-transition-color="#faf9f6">${data[d.next].shortTitle}</a>`;
+
+// лента галереи: по фигуре-плейсхолдеру на тон из figures (первая — hero,
+// по конвенции совпадает с tone карточки). Ленту ведёт anim/case-gallery.ts
+const figuresLoop = (d) =>
+  d.figures
+    .map(
+      (t) => `<figure class="case-fig">
+                <div class="case-fig-media">
+                  <svg
+                    class="work-cover work-cover--${t}"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                </div>
+              </figure>`,
+    )
+    .join("\n              ");
 
 // ── Общая обвязка страницы: шапка, меню, планшетный notice ──
 // Синхронизирована с works.html (там комментарии — источник правды);
@@ -258,25 +284,14 @@ ${CHROME}
           </div>
 
           <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
-            <!-- Слот галереи: фигуры-плейсхолдеры до реальных визуалов,
-                 тон — поле «tone» works-data.json (components/work-cover.css);
-                 hero-фигура — первой. Обёртку ведёт reveal-таймлайн
-                 (fade 0.72 @0.04), WebGL-галерея эталона — опционально
-                 в самом конце (см. TODO Фаза 5). -->
+            <!-- Лента галереи: фигуры-плейсхолдеры по тонам figures из
+                 works-data.json (components/work-cover.css), hero — первой.
+                 Обёртку ведёт reveal-таймлайн (fade 0.72 @0.04), ленту —
+                 case-gallery.ts (scrub по внутреннему скроллу секции);
+                 WebGL-волна эталона — опционально в самом конце
+                 (см. TODO Фаза 5). -->
             <div class="case-gallery-content" data-lenis-gallery-content>
-              <figure class="case-fig">
-                <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--${d.tone}"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
-                </div>
-              </figure>
+              ${figuresLoop(d)}
             </div>
 
             <div class="case-next case-next--mobile">

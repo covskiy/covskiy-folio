@@ -2,8 +2,8 @@
   /* Кейс-страница works/<case> (порт wdc-блока эталона, variant="page").
      Секция — весь экран со ВНУТРЕННИМ скроллом: сама страница не
      скроллится, перехват колеса Lenis гасит data-lenis-prevent (шапка
-     с темой paper стоит поверх). Десктоп — две колонки (copy |
-     sticky-галерея), мобайл — стек. Хуки и reveal-таймлайн —
+     с темой paper стоит поверх). Десктоп — две колонки (copy | лента
+     галереи со sticky-фигурами), мобайл — стек. Хуки и reveal-таймлайн —
      anim/works-detail.ts; разметка генерируется (scripts/gen-works.mjs). */
   .case-page {
     position: relative;
@@ -263,18 +263,32 @@
       font-size: calc(4.5 * var(--scale));
     }
 
-    .case-gallery {
-      position: sticky;
-      top: 0;
-      height: 100dvh;
-      max-height: 100dvh;
-      align-self: start;
-      overflow: hidden;
-    }
-
     .case-gallery-content {
       gap: var(--space-m);
       padding: 0;
+    }
+  }
+
+  /* ── Смена фигур галереи при скролле (чистый CSS, sticky-stack) ──
+     Фигуры ленты высотой в экран и position: sticky: секция скроллится
+     внутренне, каждая фигура прилипает к верху колонки, следующая
+     наезжает на неё — кадры сменяются без JS (и без скриптов тоже,
+     reduced не требуется — прокрутку ведёт сам человек). Место под
+     WebGL-волну эталона остаётся: канвас ляжет на ту же ленту. */
+  @media (min-width: 768px) {
+    .case-gallery-content {
+      gap: 0;
+    }
+
+    .case-fig {
+      position: sticky;
+      top: 0;
+      flex-shrink: 0;
+      height: 100dvh;
+    }
+
+    .case-fig-media {
+      height: 100%;
     }
   }
 
