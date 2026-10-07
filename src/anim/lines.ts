@@ -47,11 +47,15 @@ function withScale(opts: RevealLinesOptions) {
   };
 }
 
-/** Окно-маска вокруг строки: overflow:hidden + компенсация выносов
-    (padding/margin), чтобы хвосты букв не резались краем окна. */
+/** Окно-маска вокруг строки: overflow:hidden + вертикальный запас
+    (padding/margin 0.12em), чтобы верх диакритики (Ё/Й) и хвосты
+    выносов не резались краем окна при плотном интерлиньяже (кейсы,
+    line-height 0.9). Горизонталь не компенсируем: сужение бокса
+    может перевернуть уже разбитую строку. */
 function maskLine(line: HTMLElement) {
   const mask = document.createElement("span");
-  mask.style.cssText = "display:block;overflow:hidden;width:100%;contain:paint";
+  mask.style.cssText =
+    "display:block;overflow:hidden;width:100%;contain:paint;padding:0.12em 0;margin:-0.12em 0";
   line.replaceWith(mask);
   mask.appendChild(line);
 }
