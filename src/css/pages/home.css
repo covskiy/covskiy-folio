@@ -1,12 +1,4 @@
 @layer pages {
-  /* Горизонтальный кадр услуг: четыре карточки в ряд шире вьюпорта —
-     панель едет по контенту (у эталона тот же приём: width max-content). */
-  @media (scripting: enabled) and (min-width: 768px) {
-    [data-section="home-services"] {
-      width: max-content;
-    }
-  }
-
   /* Hero home: сцена «горн», первый экран. Композиция эталона: тэглайн
      прижат кверху, дисплейный заголовок — к низу, строка меты под ним.
      Поверхность, цвет и ремап акцента на глоу даёт panel--forge, вёрстка
@@ -251,13 +243,26 @@
     height: calc(2.4 * var(--scale));
   }
 
-  /* ── Глава 03 — услуги ──
-     Голова: номер главы, подпись и PWA-питч display-строкой (слайд 1
-     REF_NOTES). Ряд карточек — слайд 2: номер сверху, название и описание
-     прижаты к низу, волосяные разделители на тёмном. */
+  /* ── Глава 03 — услуги: два кадра-слайда ──
+     Слайд 1 — номер главы, подпись и PWA-питч display-строкой (слайд 1
+     REF_NOTES). Слайд 2 — четыре карточки сеткой 2×2: номер сверху,
+     название и описание прижаты к низу, волосяные разделители на тёмном.
+     В горизонтальной истории (scripting + ≥768) панель разворачивается
+     в ряд кадров и едет по контенту (width max-content, как у эталона);
+     мобайл и no-JS — прежний вертикальный поток. */
   .services-head {
     display: flex;
     flex-direction: column;
+    gap: var(--space-l);
+  }
+
+  /* Тело слайда 1: под лейблом главы, по центру остатка кадра.
+     На мобиле — колонка (текст, ниже иллюстрация), на десктопе — ряд. */
+  .services-head-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
     gap: var(--space-l);
   }
 
@@ -282,13 +287,6 @@
     display: flex;
     flex-direction: column;
     margin-top: var(--space-l);
-
-    @media (min-width: 768px) {
-      /* карточки растягиваются по остатку сцены, как панель эталона */
-      flex-direction: row;
-      align-items: stretch;
-      margin-top: auto;
-    }
   }
 
   .service-item {
@@ -298,13 +296,51 @@
     gap: var(--space-m);
     padding: var(--space-l) 0;
     border-top: 1px solid var(--color-line-dark);
+  }
 
-    @media (min-width: 768px) {
+  /* Сетка 2×2: правая колонка — линия слева, нижний ряд — линия сверху. */
+  @media (min-width: 768px) {
+    .services-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 1fr;
+      margin-top: 0;
+    }
+
+    .service-item {
       gap: 0;
-      width: calc(40 * var(--scale));
       padding: var(--space-l);
       border-top: 0;
+    }
+
+    .service-item:nth-child(even) {
       border-left: 1px solid var(--color-line-dark);
+    }
+
+    .service-item:nth-child(n + 3) {
+      border-top: 1px solid var(--color-line-dark);
+    }
+  }
+
+  @media (scripting: enabled) and (min-width: 768px) {
+    [data-section="home-services"] {
+      width: max-content;
+      /* слайды бок о бок; стык добирает левый отступ кадра до полного:
+         8.8 у панели (рельс + поле) = 2.4 хвостовых + 6.4 стыка */
+      flex-direction: row;
+      column-gap: var(--header-strip);
+    }
+
+    /* Каждый слайд — ровно кадр без рельса и полей панели. */
+    .services-head,
+    .services-row {
+      width: calc(100vw - var(--header-strip) - 2 * var(--space-m));
+      margin-top: 0;
+    }
+
+    .services-head-body {
+      flex-direction: row;
+      align-items: center;
     }
   }
 
