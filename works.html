@@ -167,10 +167,13 @@
               <!-- ⟨категория·год⟩ — факты на уточнение; обложка —
                    плейсхолдер, визуалы кейсов появятся позже (концепт-экран
                    PWA, схема конвейера с QR, скрин сайта) -->
+              <!-- карточки ведут на кейс-страницы (works/<case>.html,
+                   генератор — scripts/gen-works.mjs): шторку красит
+                   карта маршрутов transition.ts (#faf9f6) -->
               <a
                 class="works-card-link"
-                href="#"
-                aria-label="Обход: мобильный учёт показаний — разбор по запросу"
+                href="/works/meter-reading.html"
+                aria-label="Обход: мобильный учёт показаний — кейс"
               >
                 <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
                   <span class="works-card-shade" data-reveal-image-overlay></span>
@@ -199,8 +202,8 @@
             <li class="works-card">
               <a
                 class="works-card-link"
-                href="#"
-                aria-label="Печатный конвейер: от квитанции до конверта — разбор по запросу"
+                href="/works/print-pipeline.html"
+                aria-label="Печатный конвейер: от квитанции до конверта — кейс"
               >
                 <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
                   <span class="works-card-shade" data-reveal-image-overlay></span>
@@ -229,7 +232,7 @@
             </li>
 
             <li class="works-card">
-              <a class="works-card-link" href="#" aria-label="Этот сайт — разбор по запросу">
+              <a class="works-card-link" href="/works/this-site.html" aria-label="Этот сайт — кейс">
                 <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
                   <span class="works-card-shade" data-reveal-image-overlay></span>
                   <span class="works-card-frame" data-reveal-image>
