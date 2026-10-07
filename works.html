@@ -140,8 +140,12 @@
 
     <div class="story">
       <main>
-        <!-- Статика Фазы 2: одна колонка карточек. Горизонтальный
-             виртуальный драйв (works.js) наденется в Фазе 5. -->
+        <!-- Трек works (Фаза 5): виртуальный горизонтальный драйв
+             (anim/works.ts, порт kit/works.js). Колонка — дефолт
+             (мобайл / без JS / reduced); ряд включается только при
+             scripting + движении (works.css). Хуки драйва:
+             data-works-viewport/-track/-card/-card-transform; head вне
+             трека — стоит на месте, едут только карточки. -->
         <section
           class="panel panel--cream works-panel"
           data-section="works"
@@ -153,116 +157,138 @@
           <!-- не <header>: теговый селектор header в header.css делает
                его фиксированной шапкой -->
           <div class="works-head">
-            <!-- ручные маски строк (anim.css .line-mask): owner — reveals.ts -->
-            <h1 class="works-title" data-reveal-line>
+            <!-- ручные маски строк (anim.css .line-mask): owner —
+                 каскад reveal'ов в anim/works.ts -->
+            <h1 class="works-title" data-works-title data-reveal-line>
               <span class="line-mask"><span data-line>Работы</span></span>
             </h1>
-            <p class="works-count" data-reveal-line aria-label="Три проекта">
+            <p class="works-count" data-works-count data-reveal-line aria-label="Три проекта">
               <span class="line-mask"><span data-line>(03)</span></span>
             </p>
           </div>
 
-          <ul class="works-list">
-            <li class="works-card">
-              <!-- ⟨категория·год⟩ — факты на уточнение; обложка —
-                   плейсхолдер, визуалы кейсов появятся позже (концепт-экран
-                   PWA, схема конвейера с QR, скрин сайта) -->
-              <!-- карточки ведут на кейс-страницы (works/<case>.html,
-                   генератор — scripts/gen-works.mjs): шторку красит
-                   карта маршрутов transition.ts (#faf9f6) -->
-              <a
-                class="works-card-link"
-                href="/works/meter-reading.html"
-                aria-label="Обход: мобильный учёт показаний — кейс"
-              >
-                <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
-                  <span class="works-card-shade" data-reveal-image-overlay></span>
-                  <span class="works-card-frame" data-reveal-image>
-                    <svg
-                      class="works-card-cover"
-                      viewBox="0 0 401 300"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="300"></rect>
-                      <path d="M0 0L401 300"></path>
-                    </svg>
-                  </span>
-                </span>
-              </a>
-              <div class="works-card-caption">
-                <p class="works-card-num" data-reveal-line aria-hidden="true">01.</p>
-                <div class="works-card-meta">
-                  <p class="works-card-cat" data-reveal-line>PWA · ⟨год⟩</p>
-                  <h2 class="works-card-name" data-reveal-line>Обход: мобильный учёт показаний</h2>
+          <div class="works-viewport" data-works-viewport>
+            <ul class="works-track" data-works-track aria-label="Проекты">
+              <li class="works-card" data-works-card>
+                <!-- ⟨категория·год⟩ — факты на уточнение; обложка —
+                     плейсхолдер, визуалы кейсов появятся позже (концепт-экран
+                     PWA, схема конвейера с QR, скрин сайта) -->
+                <!-- карточки ведут на кейс-страницы (works/<case>.html,
+                     генератор — scripts/gen-works.mjs): шторку красит
+                     карта маршрутов transition.ts (#faf9f6).
+                     works-card-transform — слой 3D-наклона драйва -->
+                <div class="works-card-transform" data-works-card-transform>
+                  <a
+                    class="works-card-link"
+                    href="/works/meter-reading.html"
+                    aria-label="Обход: мобильный учёт показаний — кейс"
+                  >
+                    <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
+                      <span class="works-card-shade" data-reveal-image-overlay></span>
+                      <span class="works-card-frame" data-reveal-image>
+                        <svg
+                          class="works-card-cover"
+                          viewBox="0 0 401 300"
+                          preserveAspectRatio="none"
+                          focusable="false"
+                        >
+                          <rect width="401" height="300"></rect>
+                          <path d="M0 0L401 300"></path>
+                        </svg>
+                      </span>
+                    </span>
+                  </a>
+                  <div class="works-card-caption">
+                    <p class="works-card-num" data-reveal-line aria-hidden="true">01.</p>
+                    <div class="works-card-meta">
+                      <p class="works-card-cat" data-reveal-line>PWA · ⟨год⟩</p>
+                      <h2 class="works-card-name" data-reveal-line>
+                        Обход: мобильный учёт показаний
+                      </h2>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </li>
+              </li>
 
-            <li class="works-card">
-              <a
-                class="works-card-link"
-                href="/works/print-pipeline.html"
-                aria-label="Печатный конвейер: от квитанции до конверта — кейс"
-              >
-                <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
-                  <span class="works-card-shade" data-reveal-image-overlay></span>
-                  <span class="works-card-frame" data-reveal-image>
-                    <svg
-                      class="works-card-cover"
-                      viewBox="0 0 401 300"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="300"></rect>
-                      <path d="M0 0L401 300"></path>
-                    </svg>
-                  </span>
-                </span>
-              </a>
-              <div class="works-card-caption">
-                <p class="works-card-num" data-reveal-line aria-hidden="true">02.</p>
-                <div class="works-card-meta">
-                  <p class="works-card-cat" data-reveal-line>Автоматизация · ⟨год⟩</p>
-                  <h2 class="works-card-name" data-reveal-line>
-                    Печатный конвейер: от квитанции до конверта
-                  </h2>
+              <li class="works-card" data-works-card>
+                <div class="works-card-transform" data-works-card-transform>
+                  <a
+                    class="works-card-link"
+                    href="/works/print-pipeline.html"
+                    aria-label="Печатный конвейер: от квитанции до конверта — кейс"
+                  >
+                    <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
+                      <span class="works-card-shade" data-reveal-image-overlay></span>
+                      <span class="works-card-frame" data-reveal-image>
+                        <svg
+                          class="works-card-cover"
+                          viewBox="0 0 401 300"
+                          preserveAspectRatio="none"
+                          focusable="false"
+                        >
+                          <rect width="401" height="300"></rect>
+                          <path d="M0 0L401 300"></path>
+                        </svg>
+                      </span>
+                    </span>
+                  </a>
+                  <div class="works-card-caption">
+                    <p class="works-card-num" data-reveal-line aria-hidden="true">02.</p>
+                    <div class="works-card-meta">
+                      <p class="works-card-cat" data-reveal-line>Автоматизация · ⟨год⟩</p>
+                      <h2 class="works-card-name" data-reveal-line>
+                        Печатный конвейер: от квитанции до конверта
+                      </h2>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </li>
+              </li>
 
-            <li class="works-card">
-              <a class="works-card-link" href="/works/this-site.html" aria-label="Этот сайт — кейс">
-                <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
-                  <span class="works-card-shade" data-reveal-image-overlay></span>
-                  <span class="works-card-frame" data-reveal-image>
-                    <svg
-                      class="works-card-cover"
-                      viewBox="0 0 401 300"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="300"></rect>
-                      <path d="M0 0L401 300"></path>
-                    </svg>
-                  </span>
-                </span>
-              </a>
-              <div class="works-card-caption">
-                <p class="works-card-num" data-reveal-line aria-hidden="true">03.</p>
-                <div class="works-card-meta">
-                  <p class="works-card-cat" data-reveal-line>Веб · ⟨год⟩</p>
-                  <h2 class="works-card-name" data-reveal-line>Этот сайт</h2>
+              <li class="works-card" data-works-card>
+                <div class="works-card-transform" data-works-card-transform>
+                  <a
+                    class="works-card-link"
+                    href="/works/this-site.html"
+                    aria-label="Этот сайт — кейс"
+                  >
+                    <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
+                      <span class="works-card-shade" data-reveal-image-overlay></span>
+                      <span class="works-card-frame" data-reveal-image>
+                        <svg
+                          class="works-card-cover"
+                          viewBox="0 0 401 300"
+                          preserveAspectRatio="none"
+                          focusable="false"
+                        >
+                          <rect width="401" height="300"></rect>
+                          <path d="M0 0L401 300"></path>
+                        </svg>
+                      </span>
+                    </span>
+                  </a>
+                  <div class="works-card-caption">
+                    <p class="works-card-num" data-reveal-line aria-hidden="true">03.</p>
+                    <div class="works-card-meta">
+                      <p class="works-card-cat" data-reveal-line>Веб · ⟨год⟩</p>
+                      <h2 class="works-card-name" data-reveal-line>Этот сайт</h2>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </li>
-          </ul>
+              </li>
 
-          <div class="works-request">
-            <p class="mini-label" data-reveal-line>Кейсы по запросу</p>
-            <p class="works-request-text" data-reveal-line>
-              Полные разборы, экраны и материалы — по запросу: напишите в Telegram или на почту.
-            </p>
+              <!-- «Кейсы по запросу» — замыкающий пункт трека: новые
+                   карточки встраиваются перед ним, композиция трека
+                   не меняется -->
+              <li class="works-request">
+                <p class="mini-label" data-reveal-line>Кейсы по запросу</p>
+                <p class="works-request-text" data-reveal-line>
+                  Полные разборы, экраны и материалы — по запросу: напишите в Telegram или на почту.
+                </p>
+              </li>
+
+              <!-- хвост трека для драйва: добор до полного экрана -->
+              <li class="works-track-spacer" aria-hidden="true"></li>
+            </ul>
           </div>
         </section>
       </main>

@@ -1,7 +1,9 @@
 @layer pages {
-  /* works: одна колонка карточек на креме (эталонный фон works-страницы).
-     Ширина колонки — как у списка-кейса эталона (61.2u); горизонтальную
-     геометрию заменит виртуальный драйв в Фазе 5. */
+  /* works: карточки в треке драйва (anim/works.ts). По умолчанию —
+     вертикальная колонка (мобайл / без JS / reduced — правило «страница
+     целая»); десктопная горизонтальная геометрия включается только при
+     scripting + движении. Ширина трека — max-content, как у
+     services-панели home. */
   .works-head {
     display: flex;
     align-items: baseline;
@@ -24,15 +26,20 @@
     line-height: 1;
   }
 
-  .works-list {
+  .works-track {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-l);
     width: min(100%, calc(61.2 * var(--scale)));
-    margin-top: var(--space-l);
   }
 
-  .works-card {
+  /* хвост трека нужен только горизонтальному ряду */
+  .works-track-spacer {
+    display: none;
+  }
+
+  .works-card-transform {
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -99,11 +106,12 @@
     line-height: 1.2;
   }
 
+  /* «Кейсы по запросу» — замыкающий пункт трека: на мобайле идёт за
+     карточками (тот же gap), на десктопе едет в ряде последним */
   .works-request {
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
-    margin-top: var(--space-l);
   }
 
   .works-request-text {
@@ -111,5 +119,86 @@
     font-size: var(--text-sm);
     line-height: 1.4;
     color: var(--color-muted);
+  }
+
+  /* ── Десктопная геометрия драйва ──
+     Включается только при JS и отсутствии reduced: иначе страница
+     остаётся вертикальной колонкой. Координаты head/viewport — от
+     секции (секция уже сдвинута .story на рельс 6.4u): 6.4u внутри
+     секции = 12.8u от края viewport, как left-8rem у эталона. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .works-panel {
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .works-head {
+      position: absolute;
+      left: calc(6.4 * var(--scale));
+      right: calc(6.4 * var(--scale));
+      top: var(--space-l);
+      z-index: 2;
+      justify-content: space-between;
+    }
+
+    .works-title {
+      font-size: calc(12.8 * var(--scale));
+    }
+
+    .works-count {
+      font-size: calc(12.8 * var(--scale));
+    }
+
+    .works-viewport {
+      position: absolute;
+      inset-inline: 0;
+      bottom: var(--space-l);
+    }
+
+    .works-track {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: var(--space-m);
+      width: max-content;
+      padding-inline-start: calc(6.4 * var(--scale));
+    }
+
+    /* Карточка 40u: адаптация эталонных 29.4u (там 5 карточек) под наши
+       три — иначе трек не переполняет viewport и драйву некуда ехать;
+       вместе с request-пунктом даёт диапазон ~300px на 1440 (~278px у
+       эталона). Aspect 4/3 сохранён — плейсхолдер 401×300 ложится ровно. */
+    .works-card {
+      width: calc(40 * var(--scale));
+      flex-shrink: 0;
+    }
+
+    .works-card-transform {
+      gap: calc(1.6 * var(--scale));
+    }
+
+    .works-card-num {
+      font-size: calc(4.5 * var(--scale));
+      line-height: 1.2;
+    }
+
+    .works-card-name {
+      font-size: var(--text-base);
+    }
+
+    .works-request {
+      width: calc(30 * var(--scale));
+      flex-shrink: 0;
+    }
+
+    .works-request-text {
+      max-width: none;
+    }
+
+    .works-track-spacer {
+      display: block;
+      flex-shrink: 0;
+      width: calc(2.5 * var(--scale));
+    }
   }
 }
