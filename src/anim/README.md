@@ -63,6 +63,8 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-work-detail-back` / `-line` / `-reveal`                                                | ссылка «Назад» / линии таблицы / reveal-элементы кейса                | works-detail.ts; старт-состояние — pages/works-case.css (scripting)   |
 | `data-lenis-gallery-content`                                                                 | обёртка галереи кейса (fade 0.72 @0.04; слот под WebGL-опыт)          | works-detail.ts                                                       |
 | `data-lenis-prevent`                                                                         | секция кейса: внутренний скролл без перехвата Lenis                   | lenis (нативная поддержка атрибута)                                   |
+| `data-works-viewport` / `-track` / `-card` / `-card-transform`                               | трек works + карточки (transform-слой — 3D-наклон)                    | works.ts — initTrackDrive (wheel ×1.05, lean, тач 1:1)                |
+| `data-works-title` / `-count`                                                                | заголовок и счётчик works                                             | works.ts — каскад по загрузке (0.45 / i·0.2 / 1.0)                    |
 
 Таблица растёт вместе с фазами.
 
@@ -99,3 +101,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - `works-detail.ts` — кейс-страница works/<case>: reveal-таймлайн
   загрузки (порт initWorkDetailPage); разметка генерируется
   scripts/gen-works.mjs из scripts/works-data.json
+- `works.ts` — страница works: каскад reveal'ов по загрузке (title
+  0.45 / карточки i·0.2 / count 1.0) + виртуальный драйв трека
+  (wheel → addDelta ×1.05, visualLerp, 3D-lean по скорости; тач-свайп
+  1:1 без инерции; wheel в capture-фазе с edge-passthrough к футеру)

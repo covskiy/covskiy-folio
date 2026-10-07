@@ -131,6 +131,13 @@
       height: 100dvh;
       min-height: 0;
       overflow: hidden;
+      /* 3D-сцена драйва (perspective эталона): значения из DRIVE
+         дублируются здесь — CSS владеет сценой, модуль только
+         трансформами. touch-action: вертикальный свайп — нативный
+         скролл страницы, горизонтальный уходит драйву (Observer). */
+      perspective: 1000px;
+      perspective-origin: 50% 38%;
+      touch-action: pan-y;
     }
 
     .works-head {
@@ -154,6 +161,8 @@
       position: absolute;
       inset-inline: 0;
       bottom: var(--space-l);
+      perspective: 1000px;
+      perspective-origin: 50% 42%;
     }
 
     .works-track {
@@ -162,6 +171,8 @@
       gap: var(--space-m);
       width: max-content;
       padding-inline-start: calc(6.4 * var(--scale));
+      transform-style: preserve-3d;
+      will-change: transform;
     }
 
     /* Карточка 40u: адаптация эталонных 29.4u (там 5 карточек) под наши
@@ -171,10 +182,17 @@
     .works-card {
       width: calc(40 * var(--scale));
       flex-shrink: 0;
+      transform-style: preserve-3d;
     }
 
+    /* слой 3D-наклона: origin по оптической оси вьюпорта (50% 42%),
+       backface hidden — наклоняемые карточки не выворачиваются */
     .works-card-transform {
       gap: calc(1.6 * var(--scale));
+      transform-origin: 50% 42%;
+      transform-style: preserve-3d;
+      backface-visibility: hidden;
+      will-change: transform;
     }
 
     .works-card-num {
