@@ -1,0 +1,43 @@
+@layer components {
+  /* Плейсхолдер обложки кейса: поле + диагональ (приём эталона
+     work-placeholder). Живёт на трёх страницах (карточки works, hero
+     кейс-страницы, слот hover-превью home) — поэтому здесь, в
+     components. Тональные варианты различают кейсы, пока нет реальных
+     обложек: смена кадров драйва видна без вглядывания. Когда обложки
+     появятся, блок удаляется целиком вместе с svg-заглушками. */
+  .work-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    rect {
+      fill: var(--color-line);
+    }
+
+    path {
+      fill: none;
+      stroke: var(--color-bronze);
+    }
+  }
+
+  /* светлая жесть / бронза / уголь — соседние карточки контрастны */
+  .work-cover--bronze {
+    rect {
+      fill: var(--color-bronze);
+    }
+
+    path {
+      stroke: var(--color-line);
+    }
+  }
+
+  .work-cover--ink {
+    rect {
+      fill: var(--color-forge);
+    }
+
+    path {
+      stroke: var(--color-milk);
+    }
+  }
+}

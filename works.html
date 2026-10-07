@@ -171,8 +171,9 @@
             <ul class="works-track" data-works-track aria-label="Проекты">
               <li class="works-card" data-works-card>
                 <!-- ⟨категория·год⟩ — факты на уточнение; обложка —
-                     плейсхолдер, визуалы кейсов появятся позже (концепт-экран
-                     PWA, схема конвейера с QR, скрин сайта) -->
+                     тональный плейсхолдер (components/work-cover.css:
+                     светлый linen / бронза / уголь — кейсы различимы,
+                     пока нет реальных обложек) -->
                 <!-- карточки ведут на кейс-страницы (works/<case>.html,
                      генератор — scripts/gen-works.mjs): шторку красит
                      карта маршрутов transition.ts (#faf9f6).
@@ -187,7 +188,7 @@
                       <span class="works-card-shade" data-reveal-image-overlay></span>
                       <span class="works-card-frame" data-reveal-image>
                         <svg
-                          class="works-card-cover"
+                          class="work-cover work-cover--linen"
                           viewBox="0 0 401 300"
                           preserveAspectRatio="none"
                           focusable="false"
@@ -221,7 +222,7 @@
                       <span class="works-card-shade" data-reveal-image-overlay></span>
                       <span class="works-card-frame" data-reveal-image>
                         <svg
-                          class="works-card-cover"
+                          class="work-cover work-cover--bronze"
                           viewBox="0 0 401 300"
                           preserveAspectRatio="none"
                           focusable="false"
@@ -255,7 +256,7 @@
                       <span class="works-card-shade" data-reveal-image-overlay></span>
                       <span class="works-card-frame" data-reveal-image>
                         <svg
-                          class="works-card-cover"
+                          class="work-cover work-cover--ink"
                           viewBox="0 0 401 300"
                           preserveAspectRatio="none"
                           focusable="false"

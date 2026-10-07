@@ -13,6 +13,7 @@ import "../css/tokens.css";
 import "../css/base.css";
 import "../css/components/header.css";
 import "../css/components/panel.css";
+import "../css/components/work-cover.css";
 import "../css/components/footer.css";
 import "../css/components/anim.css";
 import "../css/components/menu.css";

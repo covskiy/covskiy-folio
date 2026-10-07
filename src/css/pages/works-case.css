@@ -208,22 +208,9 @@
     overflow: hidden;
   }
 
-  /* Плейсхолдер в приёме карточек works (диагональ): реальные визуалы
-     кейса лягут на то же место (обёртка .case-fig-media готова) */
-  .case-cover {
-    display: block;
-    width: 100%;
-    height: auto;
-
-    rect {
-      fill: var(--color-line);
-    }
-
-    path {
-      fill: none;
-      stroke: var(--color-bronze);
-    }
-  }
+  /* Плейсхолдер фигуры — общий блок components/work-cover.css: тон
+     кейса пишет генератор (поле works-data.json «tone»), чтобы hero
+     перекликался со своей карточкой на works */
 
   @media (min-width: 768px) {
     .case-page {

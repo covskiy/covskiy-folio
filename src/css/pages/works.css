@@ -55,23 +55,6 @@
     aspect-ratio: 4 / 3;
   }
 
-  /* Плейсхолдер в приёме эталона (work-placeholder): нейтральное поле с
-     диагональю — реальные обложки кейсов придут позже */
-  .works-card-cover {
-    display: block;
-    width: 100%;
-    height: 100%;
-
-    rect {
-      fill: var(--color-line);
-    }
-
-    path {
-      fill: none;
-      stroke: var(--color-bronze);
-    }
-  }
-
   .works-card-caption {
     display: flex;
     align-items: baseline;

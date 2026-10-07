@@ -11,9 +11,16 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const data = JSON.parse(readFileSync(join(root, "scripts", "works-data.json"), "utf8"));
 
-// ссылки «следующий проект» должны указывать на существующий кейс
+// ссылки «следующий проект» должны указывать на существующий кейс;
+// тон плейсхолдера — из палитры components/work-cover.css
+const TONES = new Set(["linen", "bronze", "ink"]);
 for (const [id, d] of Object.entries(data)) {
   if (!data[d.next]) throw new Error(`works-data.json: ${id}.next → неизвестный кейс "${d.next}"`);
+  if (!TONES.has(d.tone)) {
+    throw new Error(
+      `works-data.json: ${id}.tone → "${d.tone}", ждётся один из: ${[...TONES].join(", ")}`,
+    );
+  }
 }
 
 const mask = (text) => `<span class="line-mask"><span data-line>${text}</span></span>`;
@@ -251,7 +258,8 @@ ${CHROME}
           </div>
 
           <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
-            <!-- Слот галереи: фигуры-плейсхолдеры до реальных визуалов;
+            <!-- Слот галереи: фигуры-плейсхолдеры до реальных визуалов,
+                 тон — поле «tone» works-data.json (components/work-cover.css);
                  hero-фигура — первой. Обёртку ведёт reveal-таймлайн
                  (fade 0.72 @0.04), WebGL-галерея эталона — опционально
                  в самом конце (см. TODO Фаза 5). -->
@@ -259,7 +267,7 @@ ${CHROME}
               <figure class="case-fig">
                 <div class="case-fig-media">
                   <svg
-                    class="case-cover"
+                    class="work-cover work-cover--${d.tone}"
                     viewBox="0 0 401 300"
                     preserveAspectRatio="none"
                     focusable="false"

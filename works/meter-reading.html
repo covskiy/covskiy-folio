@@ -243,7 +243,8 @@
           </div>
 
           <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
-            <!-- Слот галереи: фигуры-плейсхолдеры до реальных визуалов;
+            <!-- Слот галереи: фигуры-плейсхолдеры до реальных визуалов,
+                 тон — поле «tone» works-data.json (components/work-cover.css);
                  hero-фигура — первой. Обёртку ведёт reveal-таймлайн
                  (fade 0.72 @0.04), WebGL-галерея эталона — опционально
                  в самом конце (см. TODO Фаза 5). -->
@@ -251,7 +252,7 @@
               <figure class="case-fig">
                 <div class="case-fig-media">
                   <svg
-                    class="case-cover"
+                    class="work-cover work-cover--linen"
                     viewBox="0 0 401 300"
                     preserveAspectRatio="none"
                     focusable="false"

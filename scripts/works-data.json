@@ -9,7 +9,8 @@
     "preview": null,
     "description": "Кейс Covskiy™: PWA «Обход» — мобильный учёт показаний для полевой работы.",
     "overview": "⟨Обзор кейса: 2–3 предложения — задача, решение, результат. Черновики текстов ведутся в reference/REF_NOTES.md⟩",
-    "next": "print-pipeline"
+    "next": "print-pipeline",
+    "tone": "linen"
   },
   "print-pipeline": {
     "title": "Печатный конвейер: от квитанции до конверта",
@@ -21,7 +22,8 @@
     "preview": null,
     "description": "Кейс Covskiy™: печатный конвейер с QR-маркировкой — от квитанции до конверта.",
     "overview": "⟨Обзор кейса: 2–3 предложения — задача, решение, результат. Черновики текстов ведутся в reference/REF_NOTES.md⟩",
-    "next": "this-site"
+    "next": "this-site",
+    "tone": "bronze"
   },
   "this-site": {
     "title": "Этот сайт",
@@ -33,6 +35,7 @@
     "preview": null,
     "description": "Кейс Covskiy™: этот сайт — портфолио на Vite + TypeScript + GSAP.",
     "overview": "⟨Обзор кейса — текст появляется в Фазе 6–7; слот держит место⟩",
-    "next": "meter-reading"
+    "next": "meter-reading",
+    "tone": "ink"
   }
 }
