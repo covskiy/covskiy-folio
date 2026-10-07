@@ -1,0 +1,321 @@
+@layer pages {
+  /* Кейс-страница works/<case> (порт wdc-блока эталона, variant="page").
+     Секция — весь экран со ВНУТРЕННИМ скроллом: сама страница не
+     скроллится, перехват колеса Lenis гасит data-lenis-prevent (шапка
+     с темой paper стоит поверх). Десктоп — две колонки (copy |
+     sticky-галерея), мобайл — стек. Хуки и reveal-таймлайн —
+     anim/works-detail.ts; разметка генерируется (scripts/gen-works.mjs). */
+  .case-page {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .case-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-l);
+    padding: calc(var(--header-strip) + var(--space-m)) var(--space-m) var(--space-l);
+  }
+
+  .case-head {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-s);
+  }
+
+  .case-back {
+    display: inline-flex;
+    max-width: 100%;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .case-back:hover {
+    opacity: 0.7;
+  }
+
+  /* стрелка и текст — одна строка внутри маски */
+  .case-back .line-mask > [data-line] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.6 * var(--scale));
+  }
+
+  .case-back svg {
+    width: calc(1.6 * var(--scale));
+    height: auto;
+  }
+
+  /* Заголовок и обзор без ручных масок: строки режет SplitType
+     (revert после reveal) — длинные русские названия переносятся */
+  .case-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(5.4 * var(--scale));
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .case-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+  }
+
+  .case-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .case-label {
+    font-size: calc(1.1 * var(--scale));
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .case-text {
+    min-width: 0;
+    font-size: var(--text-base);
+    line-height: 1.4;
+  }
+
+  .case-table {
+    min-width: 0;
+  }
+
+  .case-tr {
+    position: relative;
+    display: flex;
+    gap: var(--space-m);
+    padding: calc(1 * var(--scale)) 0;
+    font-size: var(--text-base);
+    line-height: 1.4;
+  }
+
+  /* волосяные линии таблицы: их ведёт таймлайн (scaleX 0.9 @0.08);
+     старт scaleX(0) — под scripting, чтобы без JS таблица была цела */
+  .case-line {
+    position: absolute;
+    inset-inline: 0;
+    height: 1px; /* волосяная линия — исключение из scale-правила */
+    background: var(--color-line-light);
+    pointer-events: none;
+  }
+
+  .case-tr .case-line:first-child {
+    top: 0;
+  }
+
+  .case-tr .case-line:last-child {
+    bottom: 0;
+  }
+
+  .case-td {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .case-scope {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(0.4 * var(--scale));
+    list-style: none;
+  }
+
+  .case-live {
+    display: inline-flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+  }
+
+  .case-live:hover {
+    opacity: 0.8;
+  }
+
+  .case-live .line-mask > [data-line] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.6 * var(--scale));
+  }
+
+  .case-live svg {
+    width: calc(1.6 * var(--scale));
+    height: auto;
+  }
+
+  /* «Следующий проект»: на мобайле живёт в хвосте галереи,
+     на десктопе — внизу copy-колонки (justify-content: space-between) */
+  .case-next--desktop {
+    display: none;
+  }
+
+  .case-next--mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m) var(--space-l);
+  }
+
+  .case-next-link {
+    min-width: 0;
+    font-family: var(--font-body);
+    font-size: calc(4.1 * var(--scale));
+    line-height: 1.2;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .case-next-link:hover {
+    opacity: 0.8;
+  }
+
+  .case-gallery {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .case-gallery-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: 0 var(--space-m);
+  }
+
+  .case-fig {
+    position: relative;
+    width: 100%;
+  }
+
+  .case-fig-media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Плейсхолдер в приёме карточек works (диагональ): реальные визуалы
+     кейса лягут на то же место (обёртка .case-fig-media готова) */
+  .case-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+
+    rect {
+      fill: var(--color-line);
+    }
+
+    path {
+      fill: none;
+      stroke: var(--color-bronze);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .case-page {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+
+    .case-copy {
+      min-height: 100dvh;
+      justify-content: space-between;
+      padding: var(--space-l) calc(var(--header-strip) + var(--space-l)) var(--space-l)
+        var(--space-l);
+    }
+
+    .case-title {
+      font-size: calc(9 * var(--scale));
+    }
+
+    .case-row {
+      flex-direction: row;
+      gap: var(--space-m);
+    }
+
+    .case-label {
+      width: calc(18.8 * var(--scale));
+      flex-shrink: 0;
+    }
+
+    .case-text {
+      font-size: var(--text-base);
+    }
+
+    .case-next--desktop {
+      display: flex;
+      flex-direction: row;
+      gap: var(--space-m);
+    }
+
+    .case-next--desktop .case-label {
+      padding-top: calc(0.5 * var(--scale));
+    }
+
+    .case-next--mobile {
+      display: none;
+    }
+
+    .case-next-link {
+      min-width: 0;
+      flex: 1;
+      font-size: calc(4.5 * var(--scale));
+    }
+
+    .case-gallery {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      max-height: 100dvh;
+      align-self: start;
+      overflow: hidden;
+    }
+
+    .case-gallery-content {
+      gap: var(--space-m);
+      padding: 0;
+    }
+  }
+
+  /* ── Преревил до JS (порт .work-detail-page-initial эталона) ──
+     Под scripting контент спрятан до таймлайна works-detail.ts;
+     без JS и под reduced — виден (правило «страница целая»).
+     Линии таблицы у эталона прячутся безусловно — у нас под scripting
+     и с reduced-оверрайдом, как все старт-состояния. */
+  @media (scripting: enabled) {
+    .case-page [data-work-detail-reveal],
+    .case-page [data-work-detail-back] {
+      opacity: 0;
+    }
+
+    .case-page [data-work-detail-line] {
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-page [data-work-detail-reveal],
+    .case-page [data-work-detail-back] {
+      opacity: 1;
+    }
+
+    .case-page [data-work-detail-line] {
+      transform: scaleX(1);
+    }
+  }
+}

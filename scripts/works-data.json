@@ -1,0 +1,38 @@
+{
+  "meter-reading": {
+    "title": "Обход: мобильный учёт показаний",
+    "shortTitle": "Обход",
+    "category": "PWA",
+    "year": "⟨год⟩",
+    "client": "⟨клиент⟩",
+    "scope": ["⟨роль⟩"],
+    "preview": null,
+    "description": "Кейс Covskiy™: PWA «Обход» — мобильный учёт показаний для полевой работы.",
+    "overview": "⟨Обзор кейса: 2–3 предложения — задача, решение, результат. Черновики текстов ведутся в reference/REF_NOTES.md⟩",
+    "next": "print-pipeline"
+  },
+  "print-pipeline": {
+    "title": "Печатный конвейер: от квитанции до конверта",
+    "shortTitle": "Печатный конвейер",
+    "category": "Автоматизация",
+    "year": "⟨год⟩",
+    "client": "⟨клиент⟩",
+    "scope": ["⟨роль⟩"],
+    "preview": null,
+    "description": "Кейс Covskiy™: печатный конвейер с QR-маркировкой — от квитанции до конверта.",
+    "overview": "⟨Обзор кейса: 2–3 предложения — задача, решение, результат. Черновики текстов ведутся в reference/REF_NOTES.md⟩",
+    "next": "this-site"
+  },
+  "this-site": {
+    "title": "Этот сайт",
+    "shortTitle": "Этот сайт",
+    "category": "Веб",
+    "year": "2026",
+    "client": "⟨клиент⟩",
+    "scope": ["⟨роль⟩"],
+    "preview": null,
+    "description": "Кейс Covskiy™: этот сайт — портфолио на Vite + TypeScript + GSAP.",
+    "overview": "⟨Обзор кейса — текст появляется в Фазе 6–7; слот держит место⟩",
+    "next": "meter-reading"
+  }
+}

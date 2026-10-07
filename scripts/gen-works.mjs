@@ -1,0 +1,296 @@
+// Генератор кейс-страниц works/<case>.html из scripts/works-data.json.
+// Запуск: npm run gen:works (или node scripts/gen-works.mjs).
+// Тексты и факты кейсов ведутся в works-data.json (черновики — в
+// reference/REF_NOTES.md); works.html генератор НЕ трогает — карточки
+// там правятся руками. Сгенерированные страницы коммитятся.
+// Образец структуры — reference/scripts/gen-works-html.mjs эталона.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const data = JSON.parse(readFileSync(join(root, "scripts", "works-data.json"), "utf8"));
+
+// ссылки «следующий проект» должны указывать на существующий кейс
+for (const [id, d] of Object.entries(data)) {
+  if (!data[d.next]) throw new Error(`works-data.json: ${id}.next → неизвестный кейс "${d.next}"`);
+}
+
+const mask = (text) => `<span class="line-mask"><span data-line>${text}</span></span>`;
+const td = (text) => `<p class="case-td" data-work-detail-reveal>${mask(text)}</p>`;
+const LINE = `<span class="case-line" data-work-detail-line aria-hidden="true"></span>`;
+// строка таблицы: опциональные волосяные линии сверху/снизу
+const tr = (cells, { top = false, bottom = false } = {}) =>
+  `<div class="case-tr">${top ? LINE : ""}${cells}${bottom ? LINE : ""}</div>`;
+
+const BACK_SVG = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 3 5.5 8l5 5" stroke="currentColor" stroke-width="1.2"/></svg>`;
+const LIVE_SVG = `<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.2"/></svg>`;
+
+const previewCell = (url) =>
+  `<a class="case-live" href="${url}" target="_blank" rel="noopener noreferrer" data-work-detail-reveal><span class="line-mask"><span data-line>Открыть ${LIVE_SVG}</span></span></a>`;
+
+// таблица деталей: Клиент / Год / (Превью, если есть) / Роль
+const detailRows = (d) => {
+  const rows = [
+    tr(td("Клиент") + td(d.client), { top: true, bottom: true }),
+    tr(td("Год") + td(d.year), { bottom: true }),
+  ];
+  if (d.preview) rows.push(tr(td("Превью") + previewCell(d.preview), { bottom: true }));
+  rows.push(
+    tr(
+      td("Роль") +
+        `<ul class="case-scope">${d.scope.map((s) => `<li data-work-detail-reveal>${mask(s)}</li>`).join("")}</ul>`,
+    ),
+  );
+  return rows.join("\n              ");
+};
+
+// «следующий проект» — на кейс-странице ссылка (не переключатель панелей,
+// как у эталона): цвет перехода — paper кейсов
+const nextLink = (d) =>
+  `<a class="case-next-link" href="/works/${d.next}.html" data-work-detail-reveal data-transition-color="#faf9f6">${data[d.next].shortTitle}</a>`;
+
+// ── Общая обвязка страницы: шапка, меню, планшетный notice ──
+// Синхронизирована с works.html (там комментарии — источник правды);
+// правки шапки/меню делать в ОБОИХ местах или перенести в генератор.
+const CHROME = `
+    <!-- data-intro-header: шапка доезжает fade'ом 0.8s (common.ts) -->
+    <header data-intro-header>
+      <a class="header-logo" href="/" aria-label="Covskiy — home">
+        <!-- Контурная наковальня (контур favicon.svg): currentColor,
+             чтобы перекрашиваться красками шапки по секциям. -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+          />
+        </svg>
+      </a>
+
+      <button
+        class="menu-toggle"
+        data-menu-toggle
+        type="button"
+        disabled
+        aria-expanded="false"
+        aria-label="Открыть меню"
+      >
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect y="15" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="lower" y="22" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="upper" y="8" width="32" height="2" fill="currentColor"></rect>
+        </svg>
+      </button>
+
+      <span class="rail-text">Folio — Edition</span>
+      <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
+      <a class="rail-name" href="/">Covskiy™</a>
+      <span class="rail-year">©2026</span>
+      <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
+    </header>
+
+    <!-- Полноэкранное меню: <dialog> без JS просто не открывается.
+         Владелец — anim/menu.ts, стили — components/menu.css; тоггл
+         выше disabled до page-ready. -->
+    <dialog class="menu" data-menu aria-label="Навигация по сайту">
+      <div class="menu-reveal" data-menu-panel>
+        <button
+          class="menu-close"
+          type="button"
+          data-menu-close
+          data-from-link-underline
+          aria-label="Закрыть меню"
+        >
+          <span data-line>Закрыть</span>
+        </button>
+        <div class="menu-band">
+          <div class="menu-band-inner">
+            <nav class="menu-nav" aria-label="Разделы">
+              <a data-nav-item href="/">
+                <span class="menu-num" data-menu-num><span data-line>01.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Главная</span></span>
+              </a>
+              <a data-nav-item href="/about.html">
+                <span class="menu-num" data-menu-num><span data-line>02.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Обо мне</span></span>
+              </a>
+              <a data-nav-item href="/works.html">
+                <span class="menu-num" data-menu-num><span data-line>03.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
+              </a>
+              <a data-nav-item href="mailto:hi@example.com">
+                <span class="menu-num" data-menu-num><span data-line>04.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
+              </a>
+            </nav>
+            <nav class="menu-social" aria-label="Контакты">
+              <a
+                data-social-link
+                data-to-link-underline
+                href="https://t.me/username"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span data-line>Telegram — @username</span>
+              </a>
+              <a data-social-link data-to-link-underline href="mailto:hi@example.com">
+                <span data-line>hi@example.com</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Планшетный notice «поверните экран»: показывает CSS по media-query
+         (768–1024px, portrait); замок скролла держит
+         anim/tablet-orientation-notice.ts. -->
+    <div class="tablet-orientation-notice" role="status" aria-live="polite">
+      <div class="tablet-orientation-notice-inner">
+        <div class="tablet-orientation-notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path
+              d="M13 12H35C36.6569 12 38 13.3431 38 15V33C38 34.6569 36.6569 36 35 36H13C11.3431 36 10 34.6569 10 33V15C10 13.3431 11.3431 12 13 12Z"
+              stroke="currentColor"
+              stroke-width="2"
+            ></path>
+            <path
+              d="M17 8L13 12L17 16"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M31 40L35 36L31 32"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+        <p class="tablet-orientation-notice-title">Поверните экран</p>
+        <p class="tablet-orientation-notice-text">
+          Для лучшего просмотра поверните планшет горизонтально.
+        </p>
+      </div>
+    </div>
+`;
+
+const casePage = (id, d) => `<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Covskiy™ — ${d.title}</title>
+    <meta
+      name="description"
+      content="${d.description}"
+    />
+  </head>
+
+  <body data-page="works-case">
+${CHROME}
+    <div class="story">
+      <main>
+        <!-- Кейс (порт эталона, variant="page"): секция со ВНУТРЕННИМ
+             скроллом (data-lenis-prevent гасит перехват Lenis), reveal-
+             таймлайн ведёт anim/works-detail.ts, стили —
+             pages/works-case.css. Заголовок/обзор/next-link — без ручных
+             масок: строки режет SplitType (переносы длинных названий). -->
+        <section
+          class="case-page"
+          data-section="work-detail"
+          data-work-detail-panel
+          data-work-detail-variant="page"
+          data-work-detail-id="${id}"
+          data-header-bg="var(--color-paper)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
+          data-lenis-prevent
+          aria-label="${d.title} — кейс"
+        >
+          <div class="case-copy">
+            <div class="case-head">
+              <!-- Back ведёт на список работ (карточки живут там); у
+                   эталона Back → home, т.к. его кейс-страницы — для
+                   шаринга поверх панелей -->
+              <a
+                class="case-back"
+                href="/works.html"
+                data-work-detail-back
+                data-transition-color="#edeae6"
+              >
+                <span class="line-mask"><span data-line>${BACK_SVG} Назад</span></span>
+              </a>
+              <h1 class="case-title" data-work-detail-reveal>${d.title}</h1>
+            </div>
+
+            <div class="case-info">
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>${mask("Обзор")}</p>
+                <p class="case-text" data-work-detail-reveal>${d.overview}</p>
+              </div>
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>${mask("Детали")}</p>
+                <div class="case-table">
+              ${detailRows(d)}
+                </div>
+              </div>
+            </div>
+
+            <div class="case-next case-next--desktop">
+              <p class="case-label" data-work-detail-reveal>${mask("Следующий проект")}</p>
+              ${nextLink(d)}
+            </div>
+          </div>
+
+          <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
+            <!-- Слот галереи: фигуры-плейсхолдеры до реальных визуалов;
+                 hero-фигура — первой. Обёртку ведёт reveal-таймлайн
+                 (fade 0.72 @0.04), WebGL-галерея эталона — опционально
+                 в самом конце (см. TODO Фаза 5). -->
+            <div class="case-gallery-content" data-lenis-gallery-content>
+              <figure class="case-fig">
+                <div class="case-fig-media">
+                  <svg
+                    class="case-cover"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                </div>
+              </figure>
+            </div>
+
+            <div class="case-next case-next--mobile">
+              <p class="case-label" data-work-detail-reveal>${mask("Следующий проект")}</p>
+              ${nextLink(d)}
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Шторка перехода между страницами: цвет пишет transition.ts -->
+    <div class="page-transition" data-page-transition></div>
+
+    <script type="module" src="/src/pages/works-case.ts"></script>
+  </body>
+</html>
+`;
+
+mkdirSync(join(root, "works"), { recursive: true });
+for (const [id, d] of Object.entries(data)) {
+  const file = join(root, "works", `${id}.html`);
+  writeFileSync(file, casePage(id, d));
+  console.log(`works/${id}.html written, ${casePage(id, d).length} bytes`);
+}

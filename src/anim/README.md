@@ -58,6 +58,11 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-menu-num` / `data-menu-text`                                                           | блоки пункта «номер + текст» (reveal параллельно)                     | menu.ts                                                               |
 | `data-social-link`                                                                           | соцссылки меню                                                        | menu.ts (stagger 0.1)                                                 |
 | `data-page-transition`                                                                       | шторка перехода между страницами                                      | transition.ts (cover 0.85s power1.in, pagehide-сброс безусловно)      |
+| `data-transition-color`                                                                      | ссылки с явным цветом шторки                                          | transition.ts (иначе цвет из карты маршрутов)                         |
+| `data-work-detail-panel` / `-variant="page"` / `-id`                                         | секция кейс-страницы works/<case>.html                                | works-detail.ts (reveal-таймлайн загрузки)                            |
+| `data-work-detail-back` / `-line` / `-reveal`                                                | ссылка «Назад» / линии таблицы / reveal-элементы кейса                | works-detail.ts; старт-состояние — pages/works-case.css (scripting)   |
+| `data-lenis-gallery-content`                                                                 | обёртка галереи кейса (fade 0.72 @0.04; слот под WebGL-опыт)          | works-detail.ts                                                       |
+| `data-lenis-prevent`                                                                         | секция кейса: внутренний скролл без перехвата Lenis                   | lenis (нативная поддержка атрибута)                                   |
 
 Таблица растёт вместе с фазами.
 
@@ -91,3 +96,6 @@ TODO.md («Как читать kit-модули эталона»), карта з
   перехват внутренних кликов, pagehide-сброс безусловно (bfcache)
 - `header-theme.ts` — тема шапки по секциям (data-header-*) + линия
   прогресса скролла; плавность — CSS transition из header.css
+- `works-detail.ts` — кейс-страница works/<case>: reveal-таймлайн
+  загрузки (порт initWorkDetailPage); разметка генерируется
+  scripts/gen-works.mjs из scripts/works-data.json
