@@ -397,6 +397,61 @@
                     и без отдельной команды под мобильную разработку.
                   </p>
                 </div>
+
+                <!-- CSS 3D-сцена телефона (порт reference/phone3d без
+                   three.js): владелец anim/phone-scene.ts. Слои
+                   трансформаций разведены, чтобы твины не конфликтовали:
+                   rig — наклон за курсором, float — покачивание, phone —
+                   интро. В DOM текст выше сцены (семантика), на десктопе
+                   порядок меняет CSS. -->
+                <div class="phone-scene" data-phone-scene aria-hidden="true">
+                  <div class="phone-stage">
+                    <div class="phone-rig" data-phone-rig>
+                      <div class="phone-float" data-phone-float>
+                        <div class="phone" data-phone>
+                          <div class="phone-face phone-front">
+                            <div class="phone-screen">
+                              <div class="ps-status">
+                                <span class="ps-time" data-phone-clock>9:41</span>
+                                <span class="ps-battery"></span>
+                              </div>
+                              <div class="ps-header">
+                                <p class="ps-title">Показания</p>
+                                <p class="ps-sub">Лицевой счёт №4821</p>
+                              </div>
+                              <div class="ps-card">
+                                <p class="ps-label">Электроэнергия</p>
+                                <p class="ps-value">4 512 <span>кВт·ч</span></p>
+                                <p class="ps-delta">−3% к прошлому месяцу</p>
+                              </div>
+                              <div class="ps-card">
+                                <p class="ps-label">Холодная вода</p>
+                                <p class="ps-value">128 <span>м³</span></p>
+                                <p class="ps-delta">+1% к прошлому месяцу</p>
+                              </div>
+                              <div class="ps-cta">Передать показания</div>
+                            </div>
+                          </div>
+                          <div class="phone-face phone-back">
+                            <div class="phone-island">
+                              <span class="phone-lens"></span>
+                              <span class="phone-lens"></span>
+                            </div>
+                          </div>
+                          <div class="phone-face phone-side phone-side--r">
+                            <span class="phone-btn phone-btn--vol-up"></span>
+                            <span class="phone-btn phone-btn--vol-down"></span>
+                            <span class="phone-btn phone-btn--power"></span>
+                          </div>
+                          <div class="phone-face phone-side phone-side--l"></div>
+                          <div class="phone-face phone-cap phone-cap--t"></div>
+                          <div class="phone-face phone-cap phone-cap--b"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="phone-shadow" data-phone-shadow></div>
+                </div>
               </div>
             </div>
 

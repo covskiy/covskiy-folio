@@ -5,6 +5,7 @@ import { initHorizontalStory } from "../anim/horizontal-story";
 import { initScrollLineReveals } from "../anim/reveals";
 import { initFooterReveal } from "../anim/footer-reveal";
 import { initWorkHover } from "../anim/work-hover";
+import { initPhoneScene } from "../anim/phone-scene";
 import { prefersReducedMotion } from "../anim/motion";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { safeRefresh } from "../anim/lenis";
@@ -38,6 +39,13 @@ const bootStory = () => {
   const works = story.querySelector<HTMLElement>("[data-section='home-works']");
   if (works) {
     cleanups.push(initWorkHover(works, { containerAnimation: () => storyApi.containerAnimation }));
+  }
+
+  const services = story.querySelector<HTMLElement>("[data-section='home-services']");
+  if (services) {
+    cleanups.push(
+      initPhoneScene(services, { containerAnimation: () => storyApi.containerAnimation }),
+    );
   }
 
   const footer = story.querySelector<HTMLElement>("[data-section='home-footer']");

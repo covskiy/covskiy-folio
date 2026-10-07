@@ -26,3 +26,6 @@ reference/
 *.njsproj
 *.sln
 *.sw?
+
+# session artifacts of AI tooling
+.zcode/

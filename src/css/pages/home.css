@@ -342,6 +342,349 @@
       flex-direction: row;
       align-items: center;
     }
+
+    /* DOM держит текст первым (семантика); на десктопе сцена левее. */
+    .phone-scene {
+      order: -1;
+    }
+  }
+
+  /* ── Сцена телефона (слайд 1 главы 03) ──
+     CSS 3D без three.js: perspective на stage, preserve-3d по цепочке
+     rig → float → phone, шесть граней собирают корпус в пропорциях демо
+     reference/phone3d (1 : 2.1 : 0.11, радиус ≈ 0.055 ширины). Дефолтное
+     состояние CSS — финальный кадр «экраном к пользователю»: стартовые
+     состояния выставляет phone-scene.ts, no-JS и reduced-motion видят
+     собранный телефон. Скругление корпуса имитируется: радиус несут
+     перед/зад, бока и крышки короче на радиус — на глубине 2.9 ед. стыки
+     не видны. */
+  .phone-scene {
+    --phone-h: calc(56 * var(--scale));
+    --phone-w: calc(var(--phone-h) / 2.1);
+    --phone-d: calc(var(--phone-w) * 0.11);
+    --phone-r: calc(var(--phone-w) * 0.055);
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .phone-stage {
+    /* запас ширины на размах tilt, чтобы грани не резались соседями */
+    width: calc(var(--phone-w) + 8 * var(--scale));
+    height: var(--phone-h);
+    perspective: calc(110 * var(--scale));
+  }
+
+  /* Обёртки-слои: tilt и покачивание живут на своих элементах, интро —
+     на самом телефоне; GSAP пишет transform, preserve-3d не трогает. */
+  .phone-rig,
+  .phone-float {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+
+  .phone-float {
+    display: grid;
+    place-items: center;
+  }
+
+  .phone {
+    position: relative;
+    width: var(--phone-w);
+    height: var(--phone-h);
+    transform-style: preserve-3d;
+  }
+
+  .phone-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+
+  .phone-front {
+    transform: translateZ(calc(var(--phone-d) / 2));
+    border-radius: var(--phone-r);
+    background: linear-gradient(
+      150deg,
+      var(--color-phone-edge),
+      var(--color-phone-body) 35%,
+      color-mix(in srgb, var(--color-phone-body), black 20%)
+    );
+  }
+
+  /* Блик стекла поверх экрана — диагональ под ключевой свет. */
+  .phone-front::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--phone-w) * 0.05);
+    border-radius: calc(var(--phone-r) * 0.75);
+    background: linear-gradient(
+      115deg,
+      transparent 40%,
+      rgba(255, 255, 255, 0.07) 46%,
+      rgba(255, 255, 255, 0.01) 56%,
+      transparent 62%
+    );
+  }
+
+  .phone-screen {
+    position: absolute;
+    inset: calc(var(--phone-w) * 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: calc(var(--phone-r) * 0.75);
+    /* обои «раскалённый металл»: тлеющее пятно у нижнего края */
+    background:
+      radial-gradient(
+        circle at 50% 88%,
+        color-mix(in srgb, var(--color-accent-hot) 30%, transparent),
+        transparent 55%
+      ),
+      linear-gradient(180deg, var(--color-forge), var(--color-forge-deep));
+    color: var(--color-milk);
+  }
+
+  /* Точка фронтальной камеры — «дырка» в матрице сверху по центру. */
+  .phone-screen::before {
+    content: "";
+    position: absolute;
+    top: calc(1 * var(--scale));
+    left: calc(50% - 0.55 * var(--scale));
+    width: calc(1.1 * var(--scale));
+    height: calc(1.1 * var(--scale));
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2a3a44, #04070a 70%);
+  }
+
+  /* ── Псевдо-UI экрана: концепт-экран PWA (показания счётчиков) ── */
+  .ps-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(1 * var(--scale)) calc(1.8 * var(--scale)) 0;
+    font-family: var(--font-body);
+    font-size: calc(1.3 * var(--scale));
+    font-weight: var(--font-weight-medium);
+    font-feature-settings: "tnum";
+  }
+
+  .ps-battery {
+    width: calc(2.4 * var(--scale));
+    height: calc(1.2 * var(--scale));
+    padding: calc(0.15 * var(--scale));
+    border: 1px solid color-mix(in srgb, var(--color-milk), transparent 40%);
+    border-radius: calc(0.3 * var(--scale));
+    background: linear-gradient(var(--color-milk), var(--color-milk)) 0 0 / 70% 100% no-repeat
+      content-box;
+  }
+
+  .ps-header {
+    margin-top: calc(3.4 * var(--scale));
+    padding: 0 calc(1.8 * var(--scale));
+  }
+
+  .ps-title {
+    font-family: var(--font-display);
+    font-size: calc(2.4 * var(--scale));
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .ps-sub {
+    margin-top: calc(0.4 * var(--scale));
+    font-size: calc(1.1 * var(--scale));
+    color: var(--color-muted);
+  }
+
+  .ps-card {
+    margin: calc(1.6 * var(--scale)) calc(1.8 * var(--scale)) 0;
+    padding: calc(1.4 * var(--scale)) calc(1.6 * var(--scale));
+    border: 1px solid color-mix(in srgb, var(--color-line-dark), transparent 40%);
+    border-radius: calc(1.2 * var(--scale));
+    background: color-mix(in srgb, var(--color-forge-deep), transparent 35%);
+  }
+
+  .ps-label {
+    font-size: calc(1.1 * var(--scale));
+    color: var(--color-muted);
+  }
+
+  .ps-value {
+    margin-top: calc(0.4 * var(--scale));
+    font-family: var(--font-display);
+    font-size: calc(2.4 * var(--scale));
+    line-height: 1.2;
+  }
+
+  .ps-value span {
+    font-family: var(--font-body);
+    font-size: calc(1.2 * var(--scale));
+    color: var(--color-muted);
+  }
+
+  .ps-delta {
+    margin-top: calc(0.4 * var(--scale));
+    font-size: calc(1 * var(--scale));
+    color: var(--color-accent); /* внутри panel--forge это раскалённый глоу */
+  }
+
+  .ps-cta {
+    margin: auto calc(1.8 * var(--scale)) calc(2 * var(--scale));
+    padding: calc(1.2 * var(--scale)) 0;
+    border-radius: calc(2 * var(--scale));
+    background: linear-gradient(180deg, var(--color-phone-copper-hi), var(--color-phone-copper));
+    color: var(--color-forge-deep);
+    font-size: calc(1.3 * var(--scale));
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+  }
+
+  /* Спинка: остров камер и две линзы — виден, пока телефон ребром. */
+  .phone-back {
+    transform: rotateY(180deg) translateZ(calc(var(--phone-d) / 2));
+    border-radius: var(--phone-r);
+    background: linear-gradient(
+      210deg,
+      var(--color-phone-edge),
+      var(--color-phone-body) 40%,
+      color-mix(in srgb, var(--color-phone-body), black 25%)
+    );
+  }
+
+  /* Остров 0.3×0.62 ширины, центр на 0.62 ширины вверх от середины
+     (позиции демо) — все смещения в долях --phone-w, переживают тюнинг
+     высоты телефона. */
+  .phone-island {
+    position: absolute;
+    top: calc(50% - var(--phone-w) * 0.93);
+    left: calc(50% - var(--phone-w) * 0.39);
+    width: calc(var(--phone-w) * 0.3);
+    height: calc(var(--phone-w) * 0.62);
+    border-radius: calc(var(--phone-w) * 0.09);
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-phone-edge), black 25%),
+      color-mix(in srgb, var(--color-phone-body), black 15%)
+    );
+  }
+
+  .phone-lens {
+    position: absolute;
+    top: calc(var(--phone-w) * 0.075);
+    left: calc(50% - var(--phone-w) * 0.085);
+    width: calc(var(--phone-w) * 0.17);
+    height: calc(var(--phone-w) * 0.17);
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 32%, #5b7686, #223140 28%, #0a1017 60%, #000 85%);
+    box-shadow:
+      inset 0 0 0 calc(0.5 * var(--scale)) rgba(0, 0, 0, 0.55),
+      inset 0 0 calc(0.6 * var(--scale)) rgba(255, 255, 255, 0.12);
+  }
+
+  .phone-lens + .phone-lens {
+    top: calc(var(--phone-w) * 0.375);
+  }
+
+  /* Бока и крышки: уже корпуса на радиус, чтобы не торчать из
+     скруглённых углов. Кнопкам нужен preserve-3d — иначе их translateZ
+     сплющится в плоскость грани. */
+  .phone-side {
+    top: var(--phone-r);
+    bottom: var(--phone-r);
+    left: calc(50% - var(--phone-d) / 2);
+    width: var(--phone-d);
+    transform-style: preserve-3d;
+    background: linear-gradient(
+      180deg,
+      var(--color-phone-edge),
+      color-mix(in srgb, var(--color-phone-body), black 15%)
+    );
+  }
+
+  .phone-side--r {
+    transform: rotateY(90deg) translateZ(calc(var(--phone-w) / 2));
+  }
+
+  .phone-side--l {
+    transform: rotateY(-90deg) translateZ(calc(var(--phone-w) / 2));
+    filter: brightness(0.72); /* левая грань в тени */
+  }
+
+  .phone-cap {
+    left: var(--phone-r);
+    right: var(--phone-r);
+    top: calc(50% - var(--phone-d) / 2);
+    height: var(--phone-d);
+    background: color-mix(in srgb, var(--color-phone-body), black 25%);
+  }
+
+  .phone-cap--t {
+    transform: rotateX(90deg) translateZ(calc(var(--phone-h) / 2));
+  }
+
+  .phone-cap--b {
+    transform: rotateX(-90deg) translateZ(calc(var(--phone-h) / 2));
+  }
+
+  /* Медные кнопки правого ребра: громкость ± и питание (позиции —
+     доли ширины из демо), выступают наружу translateZ от грани. */
+  .phone-btn {
+    position: absolute;
+    left: calc(50% - var(--phone-d) * 0.35);
+    width: calc(var(--phone-d) * 0.7);
+    border-radius: calc(0.5 * var(--scale));
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-phone-copper), black 35%),
+      var(--color-phone-copper) 30%,
+      var(--color-phone-copper-hi) 60%,
+      color-mix(in srgb, var(--color-phone-copper), black 20%)
+    );
+    transform: translateZ(calc(var(--phone-d) * 0.18));
+  }
+
+  .phone-btn--vol-up {
+    top: calc(50% - var(--phone-w) * 0.73);
+    height: calc(var(--phone-w) * 0.26);
+  }
+
+  .phone-btn--vol-down {
+    top: calc(50% - var(--phone-w) * 0.43);
+    height: calc(var(--phone-w) * 0.26);
+  }
+
+  .phone-btn--power {
+    top: calc(50% + var(--phone-w) * 0.03);
+    height: calc(var(--phone-w) * 0.18);
+  }
+
+  /* Тень на «полу»: плоская, вне 3D-контекста (сестра stage); её двигает
+     только GSAP (scale/opacity в такт интро). Центровка — через
+     translate-свойство, чтобы не конфликтовать с transform-твином. */
+  .phone-shadow {
+    position: absolute;
+    bottom: calc(var(--phone-w) * -0.12);
+    left: 50%;
+    width: calc(var(--phone-w) * 1.15);
+    height: calc(var(--phone-w) * 0.17);
+    translate: -50% 0;
+    opacity: 0.62; /* финал интро; старт 0.75 ставит таймлайн */
+    background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.6), transparent 70%);
+    filter: blur(calc(0.8 * var(--scale)));
+  }
+
+  @media (max-width: 767px) {
+    .phone-scene {
+      /* мобильный холст 39 ед.: телефон чуть уже половины экрана */
+      --phone-h: calc(26 * var(--scale));
+    }
+
+    .phone-stage {
+      width: calc(var(--phone-w) + 4 * var(--scale));
+      perspective: calc(30 * var(--scale));
+    }
   }
 
   .service-num {

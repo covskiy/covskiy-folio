@@ -46,6 +46,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-work-list`, `data-work-item-index`, `data-work-item-text-wrap`, `data-work-item-arrow` | список главы 02 home                                                  | work-hover.ts                                                         |
 | `data-work-line` / `data-work-hover-line`                                                    | линии-разделители / hover-линии пунктов                               | work-hover.ts (CSS-старт под scripting)                               |
 | `data-work-preview`, `data-work-placeholder`, `data-work-image`                              | слот hover-превью главы 02                                            | work-hover.ts                                                         |
+| `data-phone-scene` / `-rig` / `-float` / `-phone` / `-shadow` / `-clock`                     | сцена телефона PWA-слайда главы 03 home (слои rig/float/phone)        | phone-scene.ts (интро, tilt, покачивание, часы статус-бара)           |
 | `data-horizontal-story` / `-pin` / `-track` / `-panel`                                       | home и about: story, обёртки пина/трекa, панели-кадры                 | horizontal-story.ts + panel.css (пин, тач-свайп, touch-action pan-y)  |
 | `data-year`                                                                                  | год в hero/футере                                                     | common.ts                                                             |
 | `data-header-bg` / `-text` / `-border`                                                       | секции всех страниц (значения — var()-токены)                         | header-theme.ts (тема шапки, хит-тест на скролле)                     |
@@ -91,6 +92,11 @@ TODO.md («Как читать kit-модули эталона»), карта з
   инерции); пересборка по fonts.ready / load / resize
 - `work-hover.ts` — глава 02: reveal списка, hover-линии, затемнение
   соседей, слот превью; reduced не инициализирует интерактив
+- `phone-scene.ts` — CSS 3D-телефон слайда PWA (глава 03 home): интро
+  (всплытие ребром → пауза → разворот back.out), tilt за курсором
+  (quickTo, лимиты 7°/9°), idle-покачивание; старт по containerAnimation
+  в пине / вертикальному триггеру на мобайле; reduced и no-JS —
+  статичный финальный кадр (CSS-дефолт)
 - `menu-icon.ts` — морф бургера: split/full/collapsed через attr-твины
 - `menu.ts` — fullscreen-меню `<dialog>`: клип-ревил панели, stagger
   пунктов, Escape, inert тела (кроме шапки), скролл-лок, тема меню

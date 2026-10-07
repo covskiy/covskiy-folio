@@ -49,6 +49,14 @@
        (--color-accent: var(--color-accent-hot)) и прогресс шапки. */
     --color-accent-hot: var(--c-ember-glow);
 
+    /* ── Сцена телефона (PWA-слайд главы 03) ──
+       Корпус, кнопки и остров камер — свои примитивы; экран и псевдо-UI
+       берут общие forge/милк/акцент, чтобы слот жил в палитре секции. */
+    --color-phone-body: var(--c-phone-body);
+    --color-phone-edge: var(--c-phone-edge);
+    --color-phone-copper: var(--c-phone-copper);
+    --color-phone-copper-hi: var(--c-phone-copper-hi);
+
     /* ── Краска шапки ──
        Статичный маппинг «шапка по умолчанию поверх тёмной секции».
        Перекрашивание по секциям при скролле будет менять эти переменные
