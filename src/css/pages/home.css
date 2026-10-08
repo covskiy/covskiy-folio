@@ -257,19 +257,42 @@
   }
 
   /* Тело слайда 1: под лейблом главы, по центру остатка кадра.
-     На мобиле — колонка (текст, ниже иллюстрация), на десктопе — ряд. */
+     На мобиле — два ряда (заголовок + телефон, ниже текст), на десктопе один ряд. */
   .services-head-body {
     display: flex;
     flex: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    row-gap: var(--space-l);
+    column-gap: 0;
+  }
+
+  .services-head-top {
+    order: 1;
+    flex: 0 1 auto;
+    align-self: stretch;
+    display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: var(--space-l);
+  }
+
+  /* Два auto-марджина делят свободу поровну —
+   лейбл к верху, «01 PWA» отцентрованы в остатке */
+  .services-head-top .panel-label {
+    margin-bottom: auto;
+  }
+
+  .services-head-top .service-title {
+    margin-bottom: auto;
   }
 
   .services-head-bottom {
     display: flex;
     flex-direction: column;
     gap: var(--space-m);
+    order: 3;
+    flex-basis: 100%;
   }
 
   .services-display {
@@ -340,12 +363,24 @@
 
     .services-head-body {
       flex-direction: row;
+      flex-wrap: nowrap;
       align-items: center;
+      column-gap: var(--space-l);
     }
 
-    /* DOM держит текст первым (семантика); на десктопе сцена левее. */
-    .phone-scene {
-      order: -1;
+    .services-head-top {
+      flex: none;
+    }
+
+    /* Одновременно прижимает top к левому краю слайда
+       и отодвигает bottom от правой его границы */
+    .services-head-top,
+    .services-head-bottom {
+      margin-right: auto;
+    }
+
+    .services-head-bottom {
+      flex-basis: auto;
     }
   }
 
@@ -365,6 +400,12 @@
     --phone-r: calc(var(--phone-w) * 0.055);
     position: relative;
     flex-shrink: 0;
+    order: 2;
+    margin-inline: auto;
+
+    @media (scripting: enabled) and (min-width: 768px) {
+      margin-inline: 0; /* auto — схема мобильной строки; кадр центрует justify-content */
+    }
   }
 
   .phone-stage {
