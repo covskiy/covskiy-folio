@@ -1,5 +1,14 @@
 {
   "editor.defaultFormatter": "oxc.oxc-vscode",
   "editor.formatOnSave": true,
-  "editor.formatOnSaveMode": "file"
+  "editor.formatOnSaveMode": "file",
+  // Настройка для HTML файлов
+  "[html]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  // Настройка для CSS файлов
+  "[css]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode"
+  },
+  "css.styleSheets": ["src/css/**/*.css"]
 }
