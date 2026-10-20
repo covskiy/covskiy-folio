@@ -1,0 +1,185 @@
+@layer pages {
+  /* ── Вступительная заставка (владелец — anim/splash/*) ──
+     Полноэкранный оверлей поверх hero: строка 1 — SVG-морф слова
+     «E-commerce» с дефисом на петле, строки 2–3 — HTML-текст.
+
+     Метрика пересчитана из эталона ./intro под единицы проекта (--scale):
+     1 интро-юнит → 3.88885 project-юнита на десктопе (композиция 93 юнита
+     = 930 px на холсте 1440) и 1.50551 на мобиле (композиция 36 юнитов
+     = 360 px на холсте 390, 92 % ширины — как min(92vw, 930px) в эталоне).
+     Кегль строки 3 в эталоне — доля ширины композиции, и она меняется
+     ступенями: 0.85 / 0.75 / 0.50. Ступеней три (767/768 и 1023/1024),
+     иначе в полосе 768–1023 композиция разойдётся с эталоном.
+
+     Оверлей без JS скрыт (нет смысла показывать декорацию, которую никто
+     не оживит); при reduced-motion — тоже. Повторный визит в сессии:
+     флаг ставит inline-скрипт в <head> до первой отрисовки, поэтому
+     оверлей не мигает. */
+
+  .splash {
+    display: none;
+    position: fixed;
+    inset: 0;
+    /* под шапкой (110) и шторкой перехода (120); над меню (90) */
+    z-index: 100;
+    pointer-events: auto;
+    color: var(--color-milk);
+    opacity: 1;
+    /* fade совпадает с FADE_MS в anim/splash/config.ts */
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  @media (scripting: enabled) {
+    .splash {
+      display: grid;
+      place-items: center;
+    }
+
+    /* Стартовые состояния сцены: строки скрыты и сдвинуты вниз, каретки
+       схлопнуты, петля дефиса не видна (иначе на первом кадре видно серую
+       направляющую). Владелец снимает состояния сам: rows.ts ставит
+       data-rows="in" и лишь потом снимает inline-стили. */
+    .splash-row {
+      opacity: 0;
+      transform: translateY(1em);
+      will-change: transform, opacity;
+    }
+
+    .splash[data-rows="in"] .splash-row {
+      opacity: 1;
+      transform: none;
+      will-change: auto;
+    }
+
+    .splash [id^="caret_"] {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      transform: scaleY(0);
+    }
+  }
+
+  /* Петля дефиса — направляющая полёта: до старта сцены её быть не должно.
+     Видимость и стиль «дефиса» включает anim/splash/dash-flight.ts. */
+  .splash [inkscape\:label="dash_trajectory"] {
+    display: none;
+  }
+
+  /* Повторный визит в сессии: заставки нет. */
+  html[data-splash="skip"] .splash {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html .splash {
+      display: none;
+    }
+  }
+
+  /* Пока играет сцена, шапка (z 110 — над оверлеем) не кликабельна. */
+  html[data-splash="play"] [data-intro-header] {
+    pointer-events: none;
+  }
+
+  /* ── Композиция ──
+     Блок по центру, строки выровнены вправо (как в эталоне). Запас справа
+     на вылет петли дефиса — композиция центрирована, края свободны. */
+  .splash-composition {
+    width: calc(36 * var(--scale));
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  @media (min-width: 768px) {
+    .splash-composition {
+      width: calc(93 * var(--scale));
+    }
+  }
+
+  /* Строка 1 — SVG-морф. Размеры заданы явно (не height:auto): аспект не
+     зависит от атрибутов width/height в копии SVG. overflow: visible —
+     петля дефиса выходит за ink-край слова, обрезать её нельзя. */
+  .splash-word {
+    width: 100%;
+  }
+
+  .splash-word svg {
+    display: block;
+    width: 100%;
+    height: calc(6.309 * var(--scale));
+    overflow: visible;
+  }
+
+  @media (min-width: 768px) {
+    .splash-word svg {
+      height: calc(16.2979 * var(--scale));
+    }
+  }
+
+  /* ── Строки 2–3 ──
+     HTML-текст шрифтом display. width: max-content + margin-right
+     компенсируют правые просветы глифа и трекинг: ink-край строки садится
+     ровно на правый край композиции (значения замерены в эталоне). */
+  .splash-row {
+    width: max-content;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    white-space: nowrap;
+    letter-spacing: 0.0615em;
+  }
+
+  /* Строка 2 — «РАЗРАБОТКА»: кегль 12.7241 юнита, базовая линия L1 → L2. */
+  [data-intro-splash-row="2"] {
+    font-size: calc(4.9255 * var(--scale));
+    line-height: 1;
+    margin-top: calc(0.8888 * var(--scale));
+    margin-right: -0.052em;
+  }
+
+  /* Строка 3 — блок «в экосистеме / Javascript»: кегль по ступеням
+     (0.85 / 0.75 / 0.50 ширины композиции), интерлиньяж 1.25 em. */
+  [data-intro-splash-row="3a"] {
+    font-size: calc(4.079 * var(--scale));
+    line-height: 1.25;
+    margin-top: calc(-0.2219 * var(--scale));
+    margin-right: -0.102em;
+    /* Раскалённый глоу: оверлей лежит вне .panel--forge, поэтому ремап
+       акцента панели к нему не применяется — значение задаём явно (как у
+       третьей строки заголовка hero). */
+    color: var(--color-accent-hot);
+  }
+
+  [data-intro-splash-row="3b"] {
+    font-size: calc(4.079 * var(--scale));
+    line-height: 1.25;
+    margin-right: -0.082em;
+    color: var(--color-accent-hot);
+  }
+
+  @media (min-width: 768px) {
+    [data-intro-splash-row="2"] {
+      font-size: calc(12.7241 * var(--scale));
+      margin-top: calc(2.296 * var(--scale));
+    }
+
+    [data-intro-splash-row="3a"],
+    [data-intro-splash-row="3b"] {
+      font-size: calc(9.2979 * var(--scale));
+    }
+
+    [data-intro-splash-row="3a"] {
+      margin-top: calc(0.6026 * var(--scale));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    [data-intro-splash-row="3a"],
+    [data-intro-splash-row="3b"] {
+      font-size: calc(6.198 * var(--scale));
+    }
+
+    [data-intro-splash-row="3a"] {
+      margin-top: calc(3.542 * var(--scale));
+    }
+  }
+}

@@ -763,59 +763,6 @@
   }
 
   /* ── Прелоадер: machinery входа (owner — anim/preloader.ts) ──
-     Слот сцены и ember-линия существуют только при включённом JS и
-     без reduced-motion: без JS странице нечего «загружать», под reduce
-     интро пропускается целиком. */
-  .loading-scene,
-  .loading-line {
-    display: none;
-  }
-
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .loading-scene {
-      display: block;
-      /* центр свободной зоны между тэглайном и заголовком */
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      translate: -50% -50%;
-    }
-
-    .loading-line {
-      display: block;
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      /* 8px макета — толщина полосы-прогресса эталона */
-      height: calc(0.8 * var(--scale));
-      background: var(--color-accent-hot);
-      /* старт-состояние: модуль стирает её scaleX 0 → 1 */
-      transform: scaleX(0);
-      transform-origin: left bottom;
-    }
-  }
-
-  /* Условный спиннер — раскалённая искра. Пульс на чистом CSS, GSAP не
-     участвует; при замене на настоящую сцену слот перезаполняется. */
-  .loading-spark {
-    display: block;
-    width: calc(1.2 * var(--scale));
-    height: calc(1.2 * var(--scale));
-    border-radius: 50%;
-    background: var(--color-accent-hot);
-    box-shadow: 0 0 calc(2.4 * var(--scale)) var(--color-accent-hot);
-    animation: spark-pulse 0.9s var(--ease-out) infinite alternate;
-  }
-
-  @keyframes spark-pulse {
-    from {
-      opacity: 0.35;
-      transform: scale(0.7);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
+     Слот сцены и ember-линия ушли в заставку (anim/splash/*) — здесь
+     остались только слова заголовка, тэглайн и мета. */
 }

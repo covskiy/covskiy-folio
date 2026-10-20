@@ -9,6 +9,18 @@
       // наверх до первой отрисовки (приём эталона).
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       window.scrollTo(0, 0);
+      // Заставка — раз за сессию браузера. Флаг ставим ДО первой отрисовки,
+      // иначе на повторном визите оверлей мигнёт. ?splash=1 — принудительный
+      // показ (мимо флага). Ключ тот же, что у anim/splash/index.ts.
+      try {
+        var forced = new URLSearchParams(location.search).get("splash") === "1";
+        if (!forced && sessionStorage.getItem("splash-seen")) {
+          document.documentElement.dataset.splash = "skip";
+        }
+      } catch (e) {
+        // хранилище недоступно (приватный режим, sandbox) — заставка покажется
+        // как при первом визите
+      }
     </script>
     <title>Covskiy™ — Fullstack-разработчик</title>
     <meta
@@ -144,15 +156,155 @@
       </div>
     </div>
 
+    <!-- Вступительная заставка: SVG-морф слова «E-commerce» с дефисом,
+         летящим по петле, и подъём строк 2–3. Владелец — anim/splash/*,
+         стили — pages/splash.css. Декорация без смысла (aria-hidden): его
+         несёт заголовок hero, который поднимается под гаснущей заставкой.
+         Слой g12 — копия из сборки эталона ./intro: каретки-плейсхолдеры
+         (fill → currentColor) и петля полёта дефиса. -->
+    <div class="splash" data-intro-splash aria-hidden="true">
+      <div class="splash-composition">
+        <div class="splash-word" data-intro-splash-word>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+            viewBox="0.314585 1.009738 23.913033 4.190822"
+          >
+            <g
+              inkscape:groupmode="layer"
+              inkscape:label="placeholder_layer"
+              id="g12"
+              style="display: inline"
+            >
+              <rect
+                inkscape:label="caret_e_1"
+                id="caret_e_1"
+                width=".5"
+                height="2.4694461"
+                x="1.043544"
+                y="2.6958359"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_c_1"
+                id="caret_c_1"
+                width=".5"
+                height="1.9050013"
+                x="5.172808"
+                y="3.2955589"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_r"
+                id="caret_r"
+                width=".5"
+                height="1.9050013"
+                x="19.0457038"
+                y="3.2602807"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_c"
+                id="caret_c"
+                width=".5"
+                height="1.9050013"
+                x="21.0490497"
+                y="3.2955589"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_m1a"
+                id="caret_m1a"
+                width=".5"
+                height="1.9050013"
+                x="11.160685"
+                y="3.2602804"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_m1b"
+                id="caret_m1b"
+                width=".5"
+                height="1.9050019"
+                x="9.2081274"
+                y="3.2602795"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_m_2a"
+                id="caret_m_2a"
+                width=".5"
+                height="1.9047932"
+                x="13.118576"
+                y="3.260266"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_m_2b"
+                id="caret_m_2b"
+                width=".5"
+                height="1.9047932"
+                x="15.0818003"
+                y="3.260266"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_o"
+                id="caret_o"
+                width=".5"
+                height="1.9402791"
+                x="7.2035145"
+                y="3.2602807"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_e_2"
+                id="caret_e_2"
+                width=".5"
+                height="1.9402791"
+                x="17.050358"
+                y="3.2602811"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <rect
+                inkscape:label="caret_e_3"
+                id="caret_e_3"
+                width=".5"
+                height="1.9402791"
+                x="23.0603955"
+                y="3.2602811"
+                style="fill: currentColor; fill-opacity: 1; stroke: none"
+              />
+              <path
+                inkscape:label="dash_trajectory"
+                id="path13"
+                d="m 4.1122407,3.9306499 c 0,0 18.8982933,0.00873 19.1981543,0 0.917223,0.00916 0.973979,-0.7963696 0.973979,-1.4526328 0,-1.1493576 -1.478121,-1.1887576 -2.423891,-1.2165866 C 18.83544,1.1724195 15.428514,2.3647133 12.071613,2.3481769 8.7147128,2.3316404 5.742774,1.5434814 3.4494469,1.5434814 c -1.5153032,0 -2.4059028,0.3753571 -2.4059028,1.1523543 0,0.7769974 0.7811198,1.2348142 1.2278563,1.2348142 0.2362062,0 1.8408403,-9.1e-5 1.8408403,-9.1e-5"
+                style="fill: none; stroke: #aeaeae; stroke-width: 0.0264583"
+              />
+            </g>
+          </svg>
+        </div>
+        <div class="splash-row" data-intro-splash-row="2" data-intro-splash-step="0">
+          РАЗРАБОТКА
+        </div>
+        <div class="splash-row" data-intro-splash-row="3a" data-intro-splash-step="1">
+          в экосистеме
+        </div>
+        <div class="splash-row" data-intro-splash-row="3b" data-intro-splash-step="1">
+          Javascript
+        </div>
+      </div>
+    </div>
+
     <!-- Горизонтальная история home: pin → track → панели-кадры (владелец
          anim/horizontal-story.ts). Без JS и на мобайле поток вертикальный. -->
     <div class="story" id="story-telling" data-horizontal-story>
       <div data-horizontal-pin>
         <main data-horizontal-track>
-          <!-- Интро = прелоадер (эталон: loading-секция и есть первый
-             экран). Ember-линия и слот сцены — machinery входа; слова
-             заголовка, тэглайн и мета — фирменный handoff. Стили —
-             pages/home.css, владелец — anim/preloader.ts. -->
+          <!-- Hero = первый экран после заставки (вступительная сцена живёт
+             отдельным оверлеем — см. .splash выше). Слова заголовка, тэглайн
+             и мета — фирменный handoff прелоадера. Стили — pages/home.css,
+             владелец — anim/preloader.ts. -->
           <section
             class="panel panel--forge hero"
             data-section="loading"
@@ -162,23 +314,6 @@
             data-horizontal-panel
             aria-label="Интро"
           >
-            <!-- ember-линия: стирается поперёк за время сцены и гаснет
-               (адаптация base-overlay эталона — шторы-покрытия у нас нет) -->
-            <div class="loading-line" data-loading-base-overlay aria-hidden="true"></div>
-
-            <!-- слот сцены прелоадера: сейчас условный спиннер-искра,
-               позже — анимированная сцена (REF_NOTES, глава 1); duration
-               читает preloader.ts. Виден только при включённом JS и
-               без reduced-motion (стили в home.css). -->
-            <div
-              class="loading-scene"
-              data-loading-scene
-              data-scene-duration="1.6"
-              aria-hidden="true"
-            >
-              <span class="loading-spark"></span>
-            </div>
-
             <p class="hero-tagline" data-loading-tagline>
               Fullstack-разработчик — закрываю весь стек: фронтенд на React и GSAP, бэкенд на
               Node.js.

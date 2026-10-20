@@ -10,6 +10,7 @@
 // после GSAP, то есть ровно тогда, когда она не нужна.
 import "./styles";
 import "../css/pages/home.css";
+import "../css/pages/splash.css";
 import { startSplash } from "../anim/splash";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { showHeroStatic } from "../anim/hero-fallback";
