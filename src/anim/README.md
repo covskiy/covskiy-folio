@@ -40,9 +40,12 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-char-line-heading`                                                                     | заголовок футера                                                      | footer-reveal.ts                                                      |
 | `data-footer-contact`                                                                        | блок контактов футера                                                 | footer-reveal.ts (открывает в хвост слов)                             |
 | `data-section="loading"`                                                                     | hero home (он же прелоадер)                                           | preloader.ts                                                          |
-| `data-loading-scene` + `data-scene-duration`                                                 | слот сцены прелоадера (сек)                                           | preloader.ts (сейчас спиннер, позже сцена пользователя)               |
-| `data-loading-base-overlay`                                                                  | ember-линия-прогресс внизу hero                                       | preloader.ts                                                          |
 | `data-loading-tagline` / `data-hero-meta`                                                    | тэглайн и мета hero                                                   | preloader.ts (строки скрыты CSS)                                      |
+| `data-intro-splash`                                                                          | оверлей вступительной заставки home (fixed, z-100, aria-hidden)       | splash/index.ts (показ, fade) + splash.css                            |
+| `data-intro-splash-word`                                                                     | контейнер SVG-морфа слова «E-commerce»                                | splash/motion.ts (поиск слоя g12 по label)                            |
+| `data-intro-splash-row="2"/"3a"/"3b"`                                                        | строки 2–3 заставки (HTML-текст)                                      | splash/rows.ts (подъём) + splash.css (кегль, отступы)                 |
+| `data-intro-splash-step="0"/"1"`                                                             | шаг подъёма строк: 0 — «РАЗРАБОТКА», 1 — блок строки 3                | splash/rows.ts                                                        |
+| `data-splash="skip"` / `data-splash="play"`                                                  | состояние заставки на `<html>`: пропуск (повторный визит) / сцена     | inline-скрипт в index.html + splash/index.ts                          |
 | `data-work-list`, `data-work-item-index`, `data-work-item-text-wrap`, `data-work-item-arrow` | список главы 02 home                                                  | work-hover.ts                                                         |
 | `data-work-line` / `data-work-hover-line`                                                    | линии-разделители / hover-линии пунктов                               | work-hover.ts (CSS-старт под scripting)                               |
 | `data-work-preview`, `data-work-placeholder`, `data-work-image`                              | слот hover-превью главы 02                                            | work-hover.ts                                                         |
@@ -72,7 +75,8 @@ TODO.md («Как читать kit-модули эталона»), карта з
 ## Модули
 
 - `motion.ts` — prefersReducedMotion, mobileScale (0.86 < 768px)
-- `gate.ts` — три фазы интро: intro-start → intro-done → page-ready
+- `gate.ts` — фазы интро: intro-start → intro-done → page-ready, плюс
+  site-ready (сайт готов принять хэнд-офф) и splash-done (заставка уходит)
 - `scroll-lock.ts` — overflow-замок html/body + pub/sub
 - `lenis.ts` — createLenis (autoRaf + ScrollTrigger.update), safeRefresh
 - `lines.ts` — SplitType + маски: revealLines / hideLines (дефолты §1)
@@ -84,8 +88,13 @@ TODO.md («Как читать kit-модули эталона»), карта з
   (первый кадр истории): раскрывать немедленно
 - `footer-reveal.ts` — слова заголовка футера + контакт в хвост слов
 - `about-hero.ts` — слова имени about + label/intro по формуле эталона
-- `preloader.ts` — гейт фаз + вход hero: сцена-слот → handoff → слова
-  заголовка → тэглайн → мета; reduced пропускает интро целиком
+- `preloader.ts` — хэнд-офф hero: слова заголовка → тэглайн → мета; старт
+  по фазе `splash-done` (заставка уходит — hero идёт под гаснущим оверлеем);
+  reduced пропускает интро целиком, но гейты открывает
+- `splash/*` — вступительная заставка home: сцена на rAF без GSAP (морф
+  «E-commerce», полёт дефиса, рост кареток, подъём строк 2–3) + политики
+  показа (сессия, reduced-motion, портретный гейт, watchdog). Данные —
+  фиксированные копии из `./intro` (генерация живёт там)
 - `horizontal-story.ts` — пин + трек home и about: x 0 → −overflow,
   scrub, ease none; containerAnimation для reveal'ов панелей; мобайл
   вертикален; тач-свайп влево-вправо ведёт скролл 1:1 (Observer, без
