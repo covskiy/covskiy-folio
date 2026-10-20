@@ -49,8 +49,12 @@ export const CARET_TIMING: Record<string, { leadMs?: number; growMs?: number }> 
 /** Округление координат при выводе `d` (погрешность ≤5e-7 единицы viewBox). */
 export const FLOAT_DIGITS = 6;
 
+/** Пауза после подъёма строк, мс: финальная композиция стоит, чтобы слоган
+    успели прочитать, — уход начинается только после неё. */
+export const HOLD_MS = 900;
+
 /** Fade оверлея заставки, мс. Заставка гаснет первой, и только после этого
     (фаза splash-done) стартует хэнд-офф hero — так оба экрана не читаются
     одновременно. Длительность дублируется в transition оверлея
     (src/css/pages/splash.css) — менять оба места. */
-export const FADE_MS = 350;
+export const FADE_MS = 600;

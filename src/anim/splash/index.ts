@@ -23,15 +23,18 @@ import { tabletNoticeMq } from "../tablet-orientation-notice";
 import { showHeroStatic } from "../hero-fallback";
 import { startScene, stopScene } from "./motion";
 import { showRows } from "./rows";
-import { FADE_MS } from "./config";
+import { FADE_MS, HOLD_MS } from "./config";
 
 /** Ключ флага «заставка уже показывалась» (sessionStorage). */
 const SESSION_KEY = "splash-seen";
 /**
  * Потолок ожидания, мс (от входа в ландшафт): если за это время сцена или
- * сайт не закончились — показываем финал и открываем страницу.
+ * сайт не закончились — показываем финал и открываем страницу. Должен
+ * перекрывать весь штатный хвост заставки: сцена 3.8 с + пауза HOLD_MS +
+ * fade FADE_MS (≈5.3 с) — иначе в деградированном пути мягкий уход
+ * обрывался бы на полпути.
  */
-const WATCHDOG_MS = 7000;
+const WATCHDOG_MS = 9000;
 
 /** Заставка уже показывалась в этой сессии браузера? */
 function seenInSession(): boolean {
@@ -69,6 +72,7 @@ export function startSplash(): () => void {
 
   let stopped = false;
   let watchdogId = 0;
+  let holdId = 0;
   let fadeId = 0;
   let mqHandler: ((e: MediaQueryListEvent) => void) | null = null;
 
@@ -130,9 +134,12 @@ export function startSplash(): () => void {
     // осталась бы мёртвой для клика после заставки.
     setSplashState("play");
     startScene(() => {
-      // Строки поднялись — гасим заставку, но не раньше, чем сайт готов
-      // принять хэнд-офф (фаза site-ready).
-      onSiteReady(() => fadeOut());
+      // Строки поднялись — держим финальную композицию (HOLD_MS), чтобы
+      // слоган успели прочитать, и только потом гасим заставку. И не раньше,
+      // чем сайт готов принять хэнд-офф (фаза site-ready).
+      holdId = window.setTimeout(() => {
+        onSiteReady(() => fadeOut());
+      }, HOLD_MS);
     });
     watchdogId = window.setTimeout(forceEnd, WATCHDOG_MS);
   };
@@ -141,6 +148,7 @@ export function startSplash(): () => void {
     if (stopped) return;
     stopped = true;
     window.clearTimeout(watchdogId);
+    window.clearTimeout(holdId);
     window.clearTimeout(fadeId);
     if (mqHandler) tabletNoticeMq.removeEventListener("change", mqHandler);
     stopScene();

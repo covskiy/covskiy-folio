@@ -25,8 +25,9 @@
     pointer-events: auto;
     color: var(--color-milk);
     opacity: 1;
-    /* fade совпадает с FADE_MS в anim/splash/config.ts */
-    transition: opacity 0.35s var(--ease-out);
+    /* fade совпадает с FADE_MS в anim/splash/config.ts; кривая — мягкий
+       уход: одинаково ровно начинается и заканчивается */
+    transition: opacity 0.6s var(--ease-in-out);
   }
 
   @media (scripting: enabled) {
