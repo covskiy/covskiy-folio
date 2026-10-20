@@ -23,7 +23,7 @@ import { tabletNoticeMq } from "../tablet-orientation-notice";
 import { showHeroStatic } from "../hero-fallback";
 import { startScene, stopScene } from "./motion";
 import { showRows } from "./rows";
-import { FADE_MS, HOLD_MS } from "./config";
+import { FADE_MS, HOLD_MS, SKIP_FADE_MS } from "./config";
 
 /** Ключ флага «заставка уже показывалась» (sessionStorage). */
 const SESSION_KEY = "splash-seen";
@@ -71,6 +71,7 @@ export function startSplash(): () => void {
   started = true;
 
   let stopped = false;
+  let ended = false;
   let watchdogId = 0;
   let holdId = 0;
   let fadeId = 0;
@@ -95,26 +96,57 @@ export function startSplash(): () => void {
 
   /** Заставка уходит: сперва fade оверлея, и только когда он снят — фаза
       splash-done: хэнд-офф hero (слова, тэглайн, шапка) стартует на пустом
-      тёмном экране. Перекрытия нет: оба экрана не читаются одновременно. */
-  const fadeOut = (): void => {
-    if (stopped) return;
+      тёмном экране. Перекрытия нет: оба экрана не читаются одновременно.
+
+      fast — короткий уход по клику «Пропустить»: длительность переопределяем
+      инлайном, а прозрачность меняем следующим кадром (смена transition и
+      значения в одном кадре transition может не подхватить). */
+  const fadeOut = (fast = false): void => {
+    if (stopped || ended) return;
+    ended = true;
     window.clearTimeout(watchdogId);
+    window.clearTimeout(holdId);
     const el = overlay();
     if (!el) {
       hideOverlay();
       markSplashDone();
       return;
     }
-    el.style.opacity = "0";
-    fadeId = window.setTimeout(() => {
-      hideOverlay();
-      markSplashDone();
-    }, FADE_MS);
+    if (fast) {
+      el.style.transitionDuration = `${SKIP_FADE_MS}ms`;
+      requestAnimationFrame(() => {
+        el.style.opacity = "0";
+      });
+    } else {
+      el.style.opacity = "0";
+    }
+    fadeId = window.setTimeout(
+      () => {
+        hideOverlay();
+        markSplashDone();
+      },
+      fast ? SKIP_FADE_MS : FADE_MS,
+    );
+  };
+
+  /** Пропуск по кнопке: сцена обрывается на финальной композиции, дальше —
+      короткий fade и штатный хэнд-офф hero.
+
+      Эстафоту отдаём только когда сайт готов принять хэнд-офф: под оверлеем
+      hero пуст (строки заголовка скрыты CSS'ом до прелоадера), и без этого
+      ожидания пользователь увидел бы «дыру» вместо следующего слайда. */
+  const skipSplash = (): void => {
+    if (stopped || ended) return;
+    window.clearTimeout(holdId);
+    stopScene();
+    showRows();
+    onSiteReady(() => fadeOut(true));
   };
 
   /** Аварийное завершение: сцена или сайт не дошли — показываем финал. */
   const forceEnd = (): void => {
-    if (stopped) return;
+    if (stopped || ended) return;
+    ended = true;
     stopScene();
     showRows();
     hideOverlay();
@@ -124,6 +156,13 @@ export function startSplash(): () => void {
     markIntroDone();
     markPageReady();
   };
+
+  // Кнопка «Пропустить» — сосед оверлея (внутрь нельзя: оверлей помечен
+  // aria-hidden, и кнопка выпала бы из дерева доступности). Показывается
+  // только пока играет сцена — состоянием html[data-splash="play"].
+  const skipBtn = document.querySelector<HTMLButtonElement>("[data-splash-skip]");
+  const onSkip = (): void => skipSplash();
+  skipBtn?.addEventListener("click", onSkip);
 
   const begin = (): void => {
     if (stopped || isSplashDone()) return;
@@ -151,6 +190,7 @@ export function startSplash(): () => void {
     window.clearTimeout(holdId);
     window.clearTimeout(fadeId);
     if (mqHandler) tabletNoticeMq.removeEventListener("change", mqHandler);
+    skipBtn?.removeEventListener("click", onSkip);
     stopScene();
     hideOverlay();
   };

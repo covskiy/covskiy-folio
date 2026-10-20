@@ -296,6 +296,14 @@
       </div>
     </div>
 
+    <!-- Кнопка «Пропустить»: сосед оверлея, а не его часть — оверлей помечен
+         aria-hidden, и кнопка внутри него выпала бы из дерева доступности.
+         Показывается только пока играет сцена (html[data-splash="play"]),
+         владелец поведения — anim/splash/index.ts. -->
+    <button class="splash-skip" type="button" data-splash-skip aria-label="Пропустить заставку">
+      Пропустить
+    </button>
+
     <!-- Горизонтальная история home: pin → track → панели-кадры (владелец
          anim/horizontal-story.ts). Без JS и на мобайле поток вертикальный. -->
     <div class="story" id="story-telling" data-horizontal-story>

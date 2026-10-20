@@ -81,6 +81,36 @@
     pointer-events: none;
   }
 
+  /* ── Кнопка «Пропустить» ──
+     Сосед оверлея (внутрь нельзя: оверлей aria-hidden, и кнопка выпала бы
+     из дерева доступности). Живёт ровно пока играет сцена: состояние
+     html[data-splash="play"] ставится при старте и снимается вместе с
+     оверлеем. На повторном визите и при reduced-motion её нет. */
+  .splash-skip {
+    display: none;
+    position: fixed;
+    right: var(--space-m);
+    bottom: var(--space-m);
+    /* над оверлеем (100), под шапкой (110) */
+    z-index: 101;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-muted);
+    transition: color 0.3s var(--ease-out);
+  }
+
+  @media (scripting: enabled) {
+    html[data-splash="play"] .splash-skip {
+      display: block;
+    }
+  }
+
+  .splash-skip:hover {
+    color: var(--color-accent-hot);
+  }
+
   /* ── Композиция ──
      Блок по центру, строки выровнены вправо (как в эталоне). Запас справа
      на вылет петли дефиса — композиция центрирована, края свободны. */
