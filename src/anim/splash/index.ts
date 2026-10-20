@@ -89,19 +89,23 @@ export function startSplash(): () => void {
     setSplashState(null);
   };
 
-  /** Заставка уходит: сперва фаза splash-done (хэнд-офф hero стартует под
-      гаснущим оверлеем), затем fade и снятие оверлея. */
+  /** Заставка уходит: сперва fade оверлея, и только когда он снят — фаза
+      splash-done: хэнд-офф hero (слова, тэглайн, шапка) стартует на пустом
+      тёмном экране. Перекрытия нет: оба экрана не читаются одновременно. */
   const fadeOut = (): void => {
     if (stopped) return;
     window.clearTimeout(watchdogId);
-    markSplashDone();
     const el = overlay();
     if (!el) {
       hideOverlay();
+      markSplashDone();
       return;
     }
     el.style.opacity = "0";
-    fadeId = window.setTimeout(hideOverlay, FADE_MS);
+    fadeId = window.setTimeout(() => {
+      hideOverlay();
+      markSplashDone();
+    }, FADE_MS);
   };
 
   /** Аварийное завершение: сцена или сайт не дошли — показываем финал. */
@@ -146,15 +150,15 @@ export function startSplash(): () => void {
   // Повторный визит в сессии: заставки нет (и не должно быть её вспышки —
   // флаг ставит inline-скрипт в head ещё до первой отрисовки).
   if (!forced() && seenInSession()) {
-    markSplashDone();
     hideOverlay();
+    markSplashDone();
     return cleanup;
   }
 
   // reduced-motion: заставки нет целиком, хэнд-офф стартует сразу.
   if (prefersReducedMotion()) {
-    markSplashDone();
     hideOverlay();
+    markSplashDone();
     return cleanup;
   }
 

@@ -26,7 +26,7 @@
     color: var(--color-milk);
     opacity: 1;
     /* fade совпадает с FADE_MS в anim/splash/config.ts */
-    transition: opacity 0.5s var(--ease-out);
+    transition: opacity 0.35s var(--ease-out);
   }
 
   @media (scripting: enabled) {
