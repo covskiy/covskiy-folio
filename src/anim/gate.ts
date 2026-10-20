@@ -2,7 +2,13 @@
     intro-done → page-ready. Подписчики, вставшие ДО открытия фазы,
     стоят в очереди и выполняются при её открытии; вставшие ПОСЛЕ —
     сразу микротаском. Благодаря этому bootStory и разблокировка
-    скролла не зависят от порядка инициализации модулей. */
+    скролла не зависят от порядка инициализации модулей.
+
+    Две фазы вступительной заставки:
+    - site-ready — сайт (чанк с GSAP) поднялся, прелоадер готов принять
+      хэнд-офф: заставка не гаснет раньше этой фазы;
+    - splash-done — заставка уходит (в начале fade-out): хэнд-офф hero
+      стартует под гаснущим оверлеем. */
 
 function makePhase() {
   let done = false;
@@ -20,12 +26,14 @@ function makePhase() {
     for (const fn of queue) fn();
     queue.length = 0;
   };
-  return { run, flush };
+  return { run, flush, isDone: () => done };
 }
 
 const introStart = makePhase();
 const introDone = makePhase();
 const pageReady = makePhase();
+const siteReady = makePhase();
+const splashDone = makePhase();
 
 export const onIntroStart = introStart.run;
 export const markIntroStart = introStart.flush;
@@ -33,3 +41,10 @@ export const onIntroDone = introDone.run;
 export const markIntroDone = introDone.flush;
 export const onPageReady = pageReady.run;
 export const markPageReady = pageReady.flush;
+export const onSiteReady = siteReady.run;
+export const markSiteReady = siteReady.flush;
+export const onSplashDone = splashDone.run;
+export const markSplashDone = splashDone.flush;
+/** Фаза splash-done уже открыта: сцене это нужно, чтобы не стартовать
+    позже watchdog'а (страховка гонки «watchdog раньше сцены»). */
+export const isSplashDone = splashDone.isDone;
