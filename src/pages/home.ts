@@ -1,116 +1,37 @@
+// Точка входа home: только стили, заставка и замок скролла — без GSAP.
+//
+// Вступительная заставка должна стартовать раньше, чем придёт бандл с
+// библиотеками: пока сцена идёт, сайт догружается. Поэтому всё, что
+// требует GSAP (шапка, меню, горизонтальная история, прелоадер), живёт
+// в home-boot.ts и грузится динамическим импортом.
+//
+// Отдельный script-тег в index.html не нужен и не помог бы: Vite сливает
+// все <script type="module"> одного HTML в один чанк — сцена стартовала бы
+// после GSAP, то есть ровно тогда, когда она не нужна.
 import "./styles";
-import "./common";
 import "../css/pages/home.css";
-import { initPreloader } from "../anim/preloader";
-import { initHorizontalStory } from "../anim/horizontal-story";
-import { initScrollLineReveals } from "../anim/reveals";
-import { initFooterReveal } from "../anim/footer-reveal";
-import { initWorkHover } from "../anim/work-hover";
-import { initPhoneScene } from "../anim/phone-scene";
-import { prefersReducedMotion } from "../anim/motion";
+import { startSplash } from "../anim/splash";
 import { setScrollLocked } from "../anim/scroll-lock";
-import { safeRefresh } from "../anim/lenis";
-import { tabletNoticeMq } from "../anim/tablet-orientation-notice";
+import { showHeroStatic } from "../anim/hero-fallback";
 
-const cleanups: Array<() => void> = [];
+// Замок с первой строки: страница под заставкой не ездит. Lenis создаётся
+// позже (в home-boot) и тоже стартует заблокированным на home.
+setScrollLocked(true);
 
-// Горизонтальная история надевается ПОСЛЕ интро: прелоадер играет в
-// первом кадре, пин собирается к моменту разблокировки скролла. Под
-// reduced-motion интро пропущено — история собирается сразу, reveal-
-// модули сами ставят видимые состояния (пин при этом линейный:
-// прокрутку ведёт пользователь, как у эталона).
-const bootStory = () => {
-  const story = document.querySelector<HTMLElement>("[data-horizontal-story]");
-  if (!story) return;
-  const storyApi = initHorizontalStory(story);
-  cleanups.push(() => storyApi.destroy());
+const stopSplash = startSplash();
 
-  // Reveal'ы панелей: в пине — на containerAnimation («left 80%»), на
-  // мобайле — вертикальные триггеры. Hero ведёт прелоадер; футер идёт
-  // общим циклом (его data-reveal-line — только footer-where), а
-  // заголовок и контактные маски ведёт footer-reveal ниже.
-  const panels = [...story.querySelectorAll<HTMLElement>("[data-horizontal-panel]")];
-  for (const panel of panels) {
-    if (panel.dataset.section === "loading") continue;
-    cleanups.push(
-      initScrollLineReveals(panel, { containerAnimation: () => storyApi.containerAnimation }),
-    );
-  }
-
-  const works = story.querySelector<HTMLElement>("[data-section='home-works']");
-  if (works) {
-    cleanups.push(initWorkHover(works, { containerAnimation: () => storyApi.containerAnimation }));
-  }
-
-  const services = story.querySelector<HTMLElement>("[data-section='home-services']");
-  if (services) {
-    cleanups.push(
-      initPhoneScene(services, { containerAnimation: () => storyApi.containerAnimation }),
-    );
-  }
-
-  const footer = story.querySelector<HTMLElement>("[data-section='home-footer']");
-  if (footer) {
-    cleanups.push(
-      initFooterReveal(footer, { containerAnimation: () => storyApi.containerAnimation }),
-    );
-  }
-
-  safeRefresh();
-};
-
-if (prefersReducedMotion()) {
-  // Reduced-motion: интро пропускается целиком, но вход всё равно идёт
-  // через прелоадер — он открывает гейты (иначе меню остаётся disabled,
-  // а page-ready не наступает) и раскрывает hero, скрытый CSS'ом.
-  initPreloader({
-    onScrollUnlock: () => {
-      if (!tabletNoticeMq.matches) setScrollLocked(false);
-      bootStory();
-    },
-  });
-} else {
-  const startIntro = () => {
-    // Поворот из портрета отпускает общий замок раньше интро (это делает
-    // notice-модуль при выходе из портрета) — интро всегда стартует под
-    // своим замком, иначе историю можно проскроллить до готовности
-    // страницы. Lenis в common.ts уже создан заблокированным на home;
-    // здесь замок перевзводится и для пути «ждали портрет → повернули»
-    // (единый владелец замка — scroll-lock.ts).
-    setScrollLocked(true);
-    initPreloader({
-      onScrollUnlock: () => {
-        // Поворот обратно в портрет под конец интро: замок остаётся
-        // на notice — снимет сам notice-модуль при выходе из портрета.
-        if (!tabletNoticeMq.matches) setScrollLocked(false);
-        bootStory();
-      },
-    });
-  };
-
-  if (tabletNoticeMq.matches) {
-    // Планшетный notice закрыл экран: интро под него не сжигаем — оно
-    // стартует с нуля, когда viewport станет доступен (поворот в
-    // ландшафт). page-ready (и с ним меню) ждут того же момента.
-    // Сознательное отличие от эталона: тот проигрывает интро под
-    // notice впустую (см. PROGRESS.md, отличия от эталона).
-    const onUsable = (e: MediaQueryListEvent): void => {
-      if (e.matches) return;
-      tabletNoticeMq.removeEventListener("change", onUsable);
-      startIntro();
-    };
-    tabletNoticeMq.addEventListener("change", onUsable);
-    cleanups.push(() => tabletNoticeMq.removeEventListener("change", onUsable));
-  } else {
-    startIntro();
-  }
-}
+void import("./home-boot").catch(() => {
+  // Чанк с GSAP не пришёл — показываем hero и открываем страницу, иначе
+  // висят и стартовые скрытия, и замок скролла.
+  showHeroStatic();
+  setScrollLocked(false);
+});
 
 window.addEventListener(
   "pagehide",
   (e) => {
     if (e.persisted) return;
-    for (const fn of cleanups) fn();
+    stopSplash();
   },
   { once: true },
 );
