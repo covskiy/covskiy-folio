@@ -150,9 +150,14 @@ export function initPreloader({
 
   // Фаза splash-done могла открыться раньше (повторный визит, skip,
   // watchdog) — тогда гейт выполнит колбэт сразу микротаском.
-  onSplashDone(() => tl.play(0));
+  let disposed = false;
+  onSplashDone(() => {
+    if (disposed) return;
+    tl.play(0);
+  });
 
   return () => {
+    disposed = true;
     markIntroDone();
     markPageReady();
     tl.kill();
