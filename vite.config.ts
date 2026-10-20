@@ -19,6 +19,9 @@ const SKIP_DIRS = new Set([
   "public",
   "scripts",
   "src",
+  // эталон заставки — отдельный репозиторий, только чтение (AGENTS.md):
+  // его страницы и инструменты не собираются в наш dist
+  "intro",
 ]);
 
 const pages: Record<string, string> = {};

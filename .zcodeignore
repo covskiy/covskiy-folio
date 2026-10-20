@@ -15,6 +15,9 @@ dist-ssr
 # подсказок нейросети — не публикуем
 reference/
 
+# эталон вступительной заставки: отдельный git-репозиторий, только чтение
+intro/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

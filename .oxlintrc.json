@@ -3,5 +3,5 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": ["reference/**", "dist/**"]
+  "ignorePatterns": ["reference/**", "dist/**", "intro/**"]
 }

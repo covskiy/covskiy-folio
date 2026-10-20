@@ -1,5 +1,5 @@
 // Форматтер Oxc (Prettier-совместимый). Стиль — дефолтный (80 символов,
 // двойные кавычки); меняем по вкусу позже.
 {
-  "ignorePatterns": ["reference/**", "dist/**", "package-lock.json"],
+  "ignorePatterns": ["reference/**", "dist/**", "intro/**", "package-lock.json"],
 }
