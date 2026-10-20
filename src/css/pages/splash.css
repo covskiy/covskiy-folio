@@ -105,11 +105,24 @@
     /* над оверлеем (100), под шапкой (110) */
     z-index: 101;
     font-family: var(--font-mono);
-    font-size: var(--text-sm);
+    /* 16px на обоих холстах: --scale относительный, это ступень лестницы
+       проекта (--text-sm → --text-base). Надпись заметнее, но остаётся
+       служебной. */
+    font-size: var(--text-base);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--color-muted);
     transition: color 0.3s var(--ease-out);
+  }
+
+  /* Телефон: зона нажатия ×2 по высоте (21px → 42px). Растёт именно зона,
+     а не кегль: 24px строки + 2×9px полей. Кнопка прижата к нижнему
+     правому углу, поля уходят вверх — палец попадает в комфортную зону,
+     а надпись не перекрывает угол заставки. */
+  @media (max-width: 767px) {
+    .splash-skip {
+      padding-block: calc(0.9 * var(--scale));
+    }
   }
 
   @media (scripting: enabled) {
