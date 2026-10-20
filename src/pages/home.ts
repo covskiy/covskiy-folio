@@ -59,7 +59,15 @@ const bootStory = () => {
 };
 
 if (prefersReducedMotion()) {
-  bootStory();
+  // Reduced-motion: интро пропускается целиком, но вход всё равно идёт
+  // через прелоадер — он открывает гейты (иначе меню остаётся disabled,
+  // а page-ready не наступает) и раскрывает hero, скрытый CSS'ом.
+  initPreloader({
+    onScrollUnlock: () => {
+      if (!tabletNoticeMq.matches) setScrollLocked(false);
+      bootStory();
+    },
+  });
 } else {
   const startIntro = () => {
     // Поворот из портрета отпускает общий замок раньше интро (это делает

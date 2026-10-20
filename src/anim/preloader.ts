@@ -53,14 +53,19 @@ export function initPreloader({
     markIntroStart();
     markIntroDone();
     markPageReady();
+    onScrollUnlock?.();
     return () => {};
   }
 
   if (prefersReducedMotion()) {
+    // reduced-motion: интро пропускается целиком, но гейты и разблокировка
+    // всё равно нужны — иначе меню остаётся disabled (menu.ts включает
+    // бургер по onIntroDone), а page-ready не наступает.
     skipToReady(section, header);
     markIntroStart();
     markIntroDone();
     markPageReady();
+    onScrollUnlock?.();
     return () => {};
   }
 
