@@ -11,6 +11,8 @@ import { markIntroDone, markIntroStart, markPageReady, onSplashDone } from "./ga
     заставку (anim/splash/*), которая играет ДО прихода GSAP и уходит
     отдельным оверлеем. Хэнд-офф hero стартует по фазе splash-done — то
     есть в начале fade заставки: hero поднимается под гаснущим оверлеем.
+    Шапка приходит тем же хэнд-оффом: на заставке её нет (бургер там всё
+    равно неактивен до готовности слайда).
 
     Ходы эталона сохранены (notes/animations.md §6): шапка 2.5s / delay 0.5 /
     power3.out; слова 1.7s / stagger 0.2 / power3.out / origin «50% 100%»;
@@ -78,15 +80,6 @@ export function initPreloader({
   const tagline = section.querySelector<HTMLElement>("[data-loading-tagline]");
   const meta = [...section.querySelectorAll<HTMLElement>("[data-hero-meta]")];
 
-  // Шапка проявляется сразу, отдельным твином: она не часть хэнд-оффа и
-  // бежит поверх идущей сцены заставки.
-  gsap.to(header, {
-    opacity: 1,
-    duration: CFG.headerFade.duration * scale,
-    delay: CFG.headerFade.delay * scale,
-    ease: CFG.headerFade.ease,
-  });
-
   const words: HTMLElement[] = [];
   for (const row of rows) {
     const split = new SplitType(row, { types: "words" });
@@ -123,6 +116,21 @@ export function initPreloader({
   );
   tl.add(nameTl, 0);
   tl.set(rows, { opacity: 1 }, 0);
+  // Шапка приходит с первым слайдом: на заставке её нет вовсе — бургер там
+  // всё равно неактивен до готовности слайда, а показывать неработающую
+  // кнопку бессмысленно. Отдельный твин внутри таймлайна: умирает вместе
+  // с ним в teardown.
+  tl.fromTo(
+    header,
+    { opacity: 0 },
+    {
+      opacity: 1,
+      duration: CFG.headerFade.duration * scale,
+      delay: CFG.headerFade.delay * scale,
+      ease: CFG.headerFade.ease,
+    },
+    0,
+  );
 
   if (tagline) {
     tl.add(
