@@ -1,18 +1,32 @@
 // Перенос данных сцены заставки из эталона ./intro (только чтение).
 // Запуск: npm run gen:splash (или node scripts/gen-splash-data.mjs).
 //
+// ВНИМАНИЕ: скрипт требует каталог ./intro — репозиторий-эталон. После
+// переноса и документирования (docs/SPLASH.md) эталон удалён, и скрипт
+// неработоспособен: данные лежат в src/anim/splash/*.ts и правятся не
+// должны (перегенерация геометрии возможна только при восстановлении
+// эталона).
+//
 // Копирует сгенерированные в эталоне файлы данных (paths, motion-tracks,
 // dash) в src/anim/splash/ как TypeScript с типами. Данные в эталоне
 // генерируются из Inkscape/SVGator (npm run paths/tracks/dash) — здесь
-// только копия: перегенерация геометрии возможна исключительно в ./intro.
-// Скрипт не входит в сборку; результат его работы коммитится.
-import { readFileSync, writeFileSync } from "node:fs";
+// только копия. Скрипт не входит в сборку; результат его работы коммитится.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const intro = join(root, "intro", "src");
 const out = join(root, "src", "anim", "splash");
+
+if (!existsSync(intro)) {
+  console.error(
+    "[gen:splash] нет каталога intro/ — репозиторий-эталон удалён после переноса.\n" +
+      "             Данные сцены лежат в src/anim/splash/*.ts и руками не правятся.\n" +
+      "             Подробности — docs/SPLASH.md.",
+  );
+  process.exit(1);
+}
 
 const read = (name) => readFileSync(join(intro, name), "utf8");
 
