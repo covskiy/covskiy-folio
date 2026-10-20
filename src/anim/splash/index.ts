@@ -1,15 +1,164 @@
-/** Вступительная заставка home: точка входа сцены.
+/**
+ * Вступительная заставка home: политики показа и fade оверлея.
+ *
+ * Сцена сама живёт в ./motion (рантайм на rAF, без GSAP), шаги подъёма
+ * строк — в ./rows. Здесь — решение «показывать или нет», портретный гейт,
+ * ожидание готовности сайта и аварийное завершение.
+ *
+ * Показы:
+ *  - раз за сессию браузера (sessionStorage, ключ splash-seen); в dev и в
+ *    проде одинаково: перезагрузка идёт без заставки, принудительный показ —
+ *    по ?splash=1;
+ *  - при prefers-reduced-motion заставки нет целиком;
+ *  - на планшете в портрете заставка не стартует (экран закрыт notice'ом) и
+ *    стартует после поворота в ландшафт.
+ *
+ * Возврат: () => void — teardown (отмена кадров, снятие слушателей, скрытие
+ * оверлея).
+ */
+import { isSplashDone, markIntroDone, markPageReady, markSplashDone, onSiteReady } from "../gate";
+import { prefersReducedMotion } from "../motion";
+import { setScrollLocked } from "../scroll-lock";
+import { tabletNoticeMq } from "../tablet-orientation-notice";
+import { showHeroStatic } from "../hero-fallback";
+import { startScene, stopScene } from "./motion";
+import { showRows } from "./rows";
+import { FADE_MS } from "./config";
 
-    Сцена переносится из ./intro (эталон, только чтение) и играет БЕЗ GSAP —
-    на собственном rAF. Модуль отвечает за политики показа (сессия,
-    reduced-motion, портретный гейт) и за fade оверлея; сама сцена живёт в
-    ./motion, шаги подъёма строк — в ./rows. */
+/** Ключ флага «заставка уже показывалась» (sessionStorage). */
+const SESSION_KEY = "splash-seen";
+/**
+ * Потолок ожидания, мс (от входа в ландшафт): если за это время сцена или
+ * сайт не закончились — показываем финал и открываем страницу.
+ */
+const WATCHDOG_MS = 7000;
 
-import { markSplashDone } from "../gate";
+/** Заставка уже показывалась в этой сессии браузера? */
+function seenInSession(): boolean {
+  try {
+    return sessionStorage.getItem(SESSION_KEY) !== null;
+  } catch {
+    // приватный режим / sandboxed iframe: хранилища нет — считаем, что не
+    // видели, и показываем заставку как при первом визите
+    return false;
+  }
+}
 
-/** Заглушка на время переноса сцены: фаза закрывается сразу, хэнд-офф
-    hero стартует без ожидания. */
+/** Запомнить показ. Ошибка хранилища не мешает сцене. */
+function markSeen(): void {
+  try {
+    sessionStorage.setItem(SESSION_KEY, "1");
+  } catch {
+    // хранилище недоступно — заставка покажется и на следующем визите
+  }
+}
+
+/** ?splash=1 — принудительный показ мимо флага сессии. */
+function forced(): boolean {
+  return new URLSearchParams(location.search).get("splash") === "1";
+}
+
+/** Заставка уже запущена (сцена идёт или ждёт ландшафта). */
+let started = false;
+
 export function startSplash(): () => void {
-  markSplashDone();
-  return () => {};
+  // Идемпотентность: точку входа зовёт и home-boot (после поворота в
+  // ландшафт) — второй вызов не должен начинать сцену заново.
+  if (started) return () => {};
+  started = true;
+
+  let stopped = false;
+  let watchdogId = 0;
+  let fadeId = 0;
+  let mqHandler: ((e: MediaQueryListEvent) => void) | null = null;
+
+  const overlay = (): HTMLElement | null =>
+    document.querySelector<HTMLElement>("[data-intro-splash]");
+
+  const hideOverlay = (): void => {
+    const el = overlay();
+    if (!el) return;
+    el.style.display = "none";
+  };
+
+  /** Заставка уходит: сперва фаза splash-done (хэнд-офф hero стартует под
+      гаснущим оверлеем), затем fade и снятие оверлея. */
+  const fadeOut = (): void => {
+    if (stopped) return;
+    window.clearTimeout(watchdogId);
+    markSplashDone();
+    const el = overlay();
+    if (!el) return;
+    el.style.opacity = "0";
+    fadeId = window.setTimeout(hideOverlay, FADE_MS);
+  };
+
+  /** Аварийное завершение: сцена или сайт не дошли — показываем финал. */
+  const forceEnd = (): void => {
+    if (stopped) return;
+    stopScene();
+    showRows();
+    hideOverlay();
+    showHeroStatic();
+    if (!tabletNoticeMq.matches) setScrollLocked(false);
+    markSplashDone();
+    markIntroDone();
+    markPageReady();
+  };
+
+  const begin = (): void => {
+    if (stopped || isSplashDone()) return;
+    markSeen();
+    setScrollLocked(true);
+    // Шапка над оверлеем (z 110 > 100) — на время сцены она не кликабельна.
+    document.documentElement.dataset.splash = "play";
+    startScene(() => {
+      // Строки поднялись — гасим заставку, но не раньше, чем сайт готов
+      // принять хэнд-офф (фаза site-ready).
+      onSiteReady(() => fadeOut());
+    });
+    watchdogId = window.setTimeout(forceEnd, WATCHDOG_MS);
+  };
+
+  const cleanup = (): void => {
+    if (stopped) return;
+    stopped = true;
+    window.clearTimeout(watchdogId);
+    window.clearTimeout(fadeId);
+    if (mqHandler) tabletNoticeMq.removeEventListener("change", mqHandler);
+    stopScene();
+    hideOverlay();
+  };
+
+  // Повторный визит в сессии: заставки нет (и не должно быть её вспышки —
+  // флаг ставит inline-скрипт в head ещё до первой отрисовки).
+  if (!forced() && seenInSession()) {
+    markSplashDone();
+    hideOverlay();
+    return cleanup;
+  }
+
+  // reduced-motion: заставки нет целиком, хэнд-офф стартует сразу.
+  if (prefersReducedMotion()) {
+    markSplashDone();
+    hideOverlay();
+    return cleanup;
+  }
+
+  // Планшет в портрете: экран закрыт notice'ом — заставка ждёт ландшафта.
+  if (tabletNoticeMq.matches) {
+    mqHandler = (e: MediaQueryListEvent): void => {
+      if (e.matches) return;
+      if (mqHandler) tabletNoticeMq.removeEventListener("change", mqHandler);
+      mqHandler = null;
+      // Старт сцены и перевзвод замка — после всех слушателей события:
+      // notice при повороте снимает замок, микротаск ставит его обратно.
+      queueMicrotask(begin);
+    };
+    tabletNoticeMq.addEventListener("change", mqHandler);
+    return cleanup;
+  }
+
+  begin();
+  return cleanup;
 }
