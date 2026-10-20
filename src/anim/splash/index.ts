@@ -75,10 +75,18 @@ export function startSplash(): () => void {
   const overlay = (): HTMLElement | null =>
     document.querySelector<HTMLElement>("[data-intro-splash]");
 
+  /** Состояние заставки на <html>: "play" — сцена идёт (шапка не кликабельна),
+      атрибут снимается вместе с оверлеем. */
+  const setSplashState = (value: "play" | null): void => {
+    if (value === null) delete document.documentElement.dataset.splash;
+    else document.documentElement.dataset.splash = value;
+  };
+
+  /** Снять оверлей и вернуть шапку к кликам. */
   const hideOverlay = (): void => {
     const el = overlay();
-    if (!el) return;
-    el.style.display = "none";
+    if (el) el.style.display = "none";
+    setSplashState(null);
   };
 
   /** Заставка уходит: сперва фаза splash-done (хэнд-офф hero стартует под
@@ -88,7 +96,10 @@ export function startSplash(): () => void {
     window.clearTimeout(watchdogId);
     markSplashDone();
     const el = overlay();
-    if (!el) return;
+    if (!el) {
+      hideOverlay();
+      return;
+    }
     el.style.opacity = "0";
     fadeId = window.setTimeout(hideOverlay, FADE_MS);
   };
@@ -111,7 +122,9 @@ export function startSplash(): () => void {
     markSeen();
     setScrollLocked(true);
     // Шапка над оверлеем (z 110 > 100) — на время сцены она не кликабельна.
-    document.documentElement.dataset.splash = "play";
+    // Атрибут снимается вместе с оверлеем (hideOverlay): иначе шапка
+    // осталась бы мёртвой для клика после заставки.
+    setSplashState("play");
     startScene(() => {
       // Строки поднялись — гасим заставку, но не раньше, чем сайт готов
       // принять хэнд-офф (фаза site-ready).
