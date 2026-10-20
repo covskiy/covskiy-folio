@@ -1,25 +1,8 @@
-// Шрифтовая пара Фазы 1 (выбор 2026-10-04 на dev/palette.html, см.
-// PROGRESS.md): акцидентная Russo One + текстовая Onest. Обе OFL,
-// self-host через npm; index.css несет все сабсеты с unicode-range —
-// кириллица подгружается сама, лишние сабсеты браузер не качает.
-// Вес display фиксирует --font-weight-display (faux bold запрещён).
-import "@fontsource/russo-one";
-import "@fontsource-variable/onest";
-
-import "../css/layers.css";
-import "../css/reset.css";
-import "../css/constants.css";
-import "../css/tokens.css";
-import "../css/base.css";
-import "../css/components/header.css";
-import "../css/components/panel.css";
-import "../css/components/work-cover.css";
-import "../css/components/footer.css";
-import "../css/components/anim.css";
-import "../css/components/menu.css";
-import "../css/components/transition.css";
-import "../css/components/tablet-orientation-notice.css";
-
+// Общий boot страницы: GSAP-каркас, шапка, меню, переходы, подчёркивания.
+// Стили и шрифты здесь НЕ подключаются — они живут в ./styles.ts
+// (статический граф каждой точки входа), иначе @font-face и слои CSS
+// приезжали бы асинхронным чанком вместе с GSAP.
+//
 // GSAP-каркас Фазы 3: регистрация плагинов — один раз здесь. Observer
 // нужен драйву works в Фазе 5; регистрация бесплатна, ставим сразу
 // (по TODO Фазы 3). Модули — в src/anim/, словарь data-хуков — в

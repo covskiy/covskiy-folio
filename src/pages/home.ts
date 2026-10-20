@@ -1,3 +1,4 @@
+import "./styles";
 import "./common";
 import "../css/pages/home.css";
 import { initPreloader } from "../anim/preloader";

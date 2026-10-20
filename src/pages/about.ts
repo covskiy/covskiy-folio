@@ -1,3 +1,4 @@
+import "./styles";
 import "./common";
 import "../css/pages/about.css";
 import { initHorizontalStory, type HorizontalStory } from "../anim/horizontal-story";

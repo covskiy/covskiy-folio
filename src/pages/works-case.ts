@@ -1,3 +1,4 @@
+import "./styles";
 import "./common";
 import "../css/pages/works-case.css";
 import { initWorkDetailPage } from "../anim/works-detail";

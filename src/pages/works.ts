@@ -1,3 +1,4 @@
+import "./styles";
 import "./common";
 import "../css/pages/works.css";
 import { initScrollLineReveals } from "../anim/reveals";
