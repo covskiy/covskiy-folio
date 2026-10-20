@@ -12,6 +12,7 @@
     "format:check": "oxfmt --check",
     "typecheck": "tsc",
     "gen:works": "node scripts/gen-works.mjs",
+    "gen:splash": "node scripts/gen-splash-data.mjs",
     "prepare": "husky"
   },
   "dependencies": {
