@@ -21,6 +21,12 @@ import { initTabletOrientationNotice } from "../anim/tablet-orientation-notice";
 import { initHeaderTheme, initHeaderScrollProgress } from "../anim/header-theme";
 import { setSplit, setFullState, morphIntroToFull } from "../anim/menu-icon";
 
+// Debug-подсветка границ. Vite заменяет import.meta.env.DEV константой на
+// этапе сборки: в prod ветка мертва и импорт выпадает из бандла целиком.
+if (import.meta.env.DEV) {
+  import("../css/debug.css");
+}
+
 gsap.registerPlugin(ScrollTrigger, Observer);
 
 const path = location.pathname;
