@@ -28,6 +28,7 @@ import { MOTION_TRACKS } from "./motion-tracks";
 import { playDashFlight, byLabel, stopDashFlight } from "./dash-flight";
 import { createGrowth } from "./caret-grow";
 import { playRows, resetRows, stopRows } from "./rows";
+import { devWarn } from "./warn";
 import { FLOAT_DIGITS, MORPH_MS, START_DELAY_MS } from "./config";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -94,14 +95,14 @@ function tokenize(d: string): { lits: string[]; nums: number[] } {
 function setupMorph(morph: MorphPair): MorphJob | null {
   const caret = byLabel(morph.caret);
   if (!caret) {
-    console.warn(`[splash] каретка ${morph.caret} не найдена — морфинг пропущен`);
+    devWarn(`[splash] каретка ${morph.caret} не найдена — морфинг пропущен`);
     return null;
   }
 
   const from = tokenize(morph.from);
   const to = tokenize(morph.to);
   if (from.lits.length !== to.lits.length || from.lits.some((s, i) => s !== to.lits[i])) {
-    console.warn(`[splash] ${morph.id}: структура from/to различается — морфинг пропущен`);
+    devWarn(`[splash] ${morph.id}: структура from/to различается — морфинг пропущен`);
     return null;
   }
 
@@ -116,7 +117,7 @@ function setupMorph(morph: MorphPair): MorphJob | null {
   if (motion) {
     const sameSize = (f: number[]): boolean => f.length === from.nums.length;
     if (!sameSize(motion.from) || !motion.frames.every(sameSize)) {
-      console.warn(
+      devWarn(
         `[splash] ${morph.id}: кадры траектории не совпадают по структуре с from/to — траектория пропущена`,
       );
     } else {

@@ -15,6 +15,7 @@
 import { DASH } from "./dash";
 import { BACK_C1, CARET_TIMING, FLIGHT_MS, FLOAT_DIGITS, GROW_MS, LEAD_MS } from "./config";
 import type { MorphJob } from "./motion";
+import { devWarn } from "./warn";
 
 const clamp01 = (t: number): number => (t < 0 ? 0 : t > 1 ? 1 : t);
 
@@ -48,7 +49,7 @@ export function createGrowth(jobs: MorphJob[]) {
     const y = Number(job.caret.getAttribute("y"));
     const h = Number(job.caret.getAttribute("height"));
     if (!Number.isFinite(y) || !Number.isFinite(h) || h <= 0) {
-      console.warn(`[splash] ${job.id}: нет габаритов каретки — рост пропущен`);
+      devWarn(`[splash] ${job.id}: нет габаритов каретки — рост пропущен`);
       continue;
     }
     const timing = CARET_TIMING[job.caretKey];

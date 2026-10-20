@@ -23,6 +23,7 @@
  */
 import { DASH } from "./dash";
 import { FLIGHT_MS } from "./config";
+import { devWarn } from "./warn";
 
 const clamp01 = (t: number): number => (t < 0 ? 0 : t > 1 ? 1 : t);
 /** Разгон и мягкое торможение к позиции покоя («прибежал и остановился»). */
@@ -66,7 +67,7 @@ export function playDashFlight(onDone: () => void, onFrame?: (t: number) => void
 
   const el = byLabel("dash_trajectory");
   if (!el) {
-    console.warn("[splash] путь dash_trajectory не найден — полёт дефиса пропущен");
+    devWarn("[splash] путь dash_trajectory не найден — полёт дефиса пропущен");
     onDone?.();
     return;
   }
