@@ -34,7 +34,7 @@
 | Объём переноса     | Рантайм + SVG + сгенерированные данные. Генераторы (`prepare-paths/tracks/dash`), SVGO-конфиг и приёмочные инструменты остаются в `./intro`                       |
 | Частота показа     | Один раз за сессию браузера (`sessionStorage`); в dev — принудительный запуск через `?splash=1`                                                                   |
 | Отладочная панель  | Не переносится (`#layer-panel`, `layer-panel.js`, кнопка рестарта)                                                                                                |
-| Ember-линия        | Живёт в оверлее заставки; из hero удаляется (`[data-loading-base-overlay]` и `.loading-line`)                                                                     |
+| Ember-линия        | Удаляется совсем: нет ни в оверлее заставки, ни в hero (`[data-loading-base-overlay]` и `.loading-line` — вон)                                                    |
 | Оверлей            | `aria-hidden="true"`, `z-index: 100` (под шапкой 110 и notice/transition 120), без JS — `display: none`; после fade — `display: none`                             |
 | Повторный визит    | Заставки нет, hero-хэнд-офф играет с t=0 (полный вход, page-ready ≈2.5 с). Мгновенный hero — отдельное решение, если понадобится                                  |
 | Данные сцены       | `paths.ts` и `motion-tracks.ts` — **статический импорт** в чанк входа: сцена играет темпом эталона, гонок нет (§2.1)                                              |
@@ -144,7 +144,7 @@ src/pages/home-boot.ts          — нынешнее тело home.ts (preloader
 | t, с    | Событие                                                                                  |
 | ------- | ---------------------------------------------------------------------------------------- |
 | 0.0     | HTML отрисован: фон hero, каретки схлопнуты (CSS), строки скрыты → тёмный экран          |
-| ~0.05   | пришёл чанк заставки → полёт дефиса (1.4 с), синхронно стирается ember-линия             |
+| ~0.05   | пришёл чанк заставки → полёт дефиса (1.4 с)                                              |
 | ~0.3    | пришёл GSAP → сайт инициализирован (`site-ready`), шапка проявляется (2.5 с / delay 0.5) |
 | ~1.4    | дефис в покое → рост кареток завершён → пауза 300 мс                                     |
 | 1.7–2.6 | морф «E-commerce» (900 мс)                                                               |
@@ -216,24 +216,24 @@ src/pages/home-boot.ts          — нынешнее тело home.ts (preloader
 
 ## 4. Правки существующих модулей
 
-| Файл                               | Что меняется                                                                                                                                                                                                                                                                                                                                                      |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html`                       | оверлей `[data-intro-splash]` (`aria-hidden="true"`, fixed, `z-index: 100`) с SVG `g12`, тремя строками и ember-линией; из hero удалены `[data-loading-scene]`, `[data-scene-duration]` и `[data-loading-base-overlay]`; в существующий inline-скрипт head добавлен `data-splash="skip"` для повторного визита; `<script src="/src/pages/home.ts">` остаётся один |
-| `src/pages/home.ts`                | вход: `./styles` + `home.css` + `splash.css` + `setScrollLocked(true)` + `startSplash()` + watchdog + `void import("./home-boot").catch(fallback)`                                                                                                                                                                                                                |
-| `src/pages/home-boot.ts`           | **новый** — нынешнее тело `home.ts` + `import "./common"` + `initPreloader()` + `markSiteReady()`; в портретном гейте после разблокировки зовёт идемпотентный `startSplash()`; отдельной reduced-ветки больше нет                                                                                                                                                 |
-| `src/pages/styles.ts`              | **новый** — импорты CSS **и `@fontsource`** из `common.ts` в порядке слоёв                                                                                                                                                                                                                                                                                        |
-| `src/pages/common.ts`              | уходят CSS- и font-импорты; `common.ts` импортируется только из `home-boot.ts` и страниц без заставки                                                                                                                                                                                                                                                             |
-| `src/anim/preloader.ts`            | слот сцены и ember-линия удалены; шапка — отдельный твин сразу; при пустой сцене `handoff = nameStart = 0`, хэнд-офф стартует по `splash-done`; reduced-ветка делает `skipToReady` + гейты + `onScrollUnlock`, а не молча выходит                                                                                                                                 |
-| `src/anim/gate.ts`                 | фазы `site-ready` / `splash-done` + геттер `isSplashDone()`                                                                                                                                                                                                                                                                                                       |
-| `src/anim/splash/*`                | **новый** — порт сцены (`index.ts`, `motion.ts`, `dash-flight.ts`, `caret-grow.ts`, `rows.ts`, `config.ts`, `paths.ts`, `motion-tracks.ts`, `dash.ts`)                                                                                                                                                                                                            |
-| `src/css/pages/splash.css`         | **новый** — оверлей, композиция, строки, ember-линия, скрытие петли до старта, `overflow: visible`                                                                                                                                                                                                                                                                |
-| `src/css/pages/home.css`           | удаляются `.loading-scene`, `.loading-spark`, keyframes `spark-pulse`, `.loading-line` (линия переехала в заставку)                                                                                                                                                                                                                                               |
-| `vite.config.ts`                   | `SKIP_DIRS` += `"intro"` (иначе `intro/tools/review/measure/measure.html` собирается как страница)                                                                                                                                                                                                                                                                |
-| `.gitignore`                       | += `intro/` (отдельный git-репо, в основной проект не коммитится)                                                                                                                                                                                                                                                                                                 |
-| `.oxlintrc.json`, `.oxfmtrc.jsonc` | `ignorePatterns` += `"intro/**"` (чужой репозиторий не линтуем и не форматируем)                                                                                                                                                                                                                                                                                  |
-| `src/anim/README.md`               | словарь `data-*`-хуков + описание модуля заставки                                                                                                                                                                                                                                                                                                                 |
-| `AGENTS.md`                        | новая схема входа (`styles.ts`, вход/бут) — правило про порядок CSS-импортов                                                                                                                                                                                                                                                                                      |
-| `PROGRESS.md`, `TODO.md`           | журнал фазы, снятие пункта «слот сцены прелоадера»                                                                                                                                                                                                                                                                                                                |
+| Файл                               | Что меняется                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                       | оверлей `[data-intro-splash]` (`aria-hidden="true"`, fixed, `z-index: 100`) с SVG `g12` и тремя строками; из hero удалены `[data-loading-scene]`, `[data-scene-duration]` и `[data-loading-base-overlay]`; в существующий inline-скрипт head добавлен `data-splash="skip"` для повторного визита; `<script src="/src/pages/home.ts">` остаётся один |
+| `src/pages/home.ts`                | вход: `./styles` + `home.css` + `splash.css` + `setScrollLocked(true)` + `startSplash()` + watchdog + `void import("./home-boot").catch(fallback)`                                                                                                                                                                                                  |
+| `src/pages/home-boot.ts`           | **новый** — нынешнее тело `home.ts` + `import "./common"` + `initPreloader()` + `markSiteReady()`; в портретном гейте после разблокировки зовёт идемпотентный `startSplash()`; отдельной reduced-ветки больше нет                                                                                                                                   |
+| `src/pages/styles.ts`              | **новый** — импорты CSS **и `@fontsource`** из `common.ts` в порядке слоёв                                                                                                                                                                                                                                                                          |
+| `src/pages/common.ts`              | уходят CSS- и font-импорты; `common.ts` импортируется только из `home-boot.ts` и страниц без заставки                                                                                                                                                                                                                                               |
+| `src/anim/preloader.ts`            | слот сцены и ember-линия удалены; шапка — отдельный твин сразу; при пустой сцене `handoff = nameStart = 0`, хэнд-офф стартует по `splash-done`; reduced-ветка делает `skipToReady` + гейты + `onScrollUnlock`, а не молча выходит                                                                                                                   |
+| `src/anim/gate.ts`                 | фазы `site-ready` / `splash-done` + геттер `isSplashDone()`                                                                                                                                                                                                                                                                                         |
+| `src/anim/splash/*`                | **новый** — порт сцены (`index.ts`, `motion.ts`, `dash-flight.ts`, `caret-grow.ts`, `rows.ts`, `config.ts`, `paths.ts`, `motion-tracks.ts`, `dash.ts`)                                                                                                                                                                                              |
+| `src/css/pages/splash.css`         | **новый** — оверлей, композиция, строки, скрытие петли до старта, `overflow: visible`                                                                                                                                                                                                                                                               |
+| `src/css/pages/home.css`           | удаляются `.loading-scene`, `.loading-spark`, keyframes `spark-pulse`, `.loading-line`                                                                                                                                                                                                                                                              |
+| `vite.config.ts`                   | `SKIP_DIRS` += `"intro"` (иначе `intro/tools/review/measure/measure.html` собирается как страница)                                                                                                                                                                                                                                                  |
+| `.gitignore`                       | += `intro/` (отдельный git-репо, в основной проект не коммитится)                                                                                                                                                                                                                                                                                   |
+| `.oxlintrc.json`, `.oxfmtrc.jsonc` | `ignorePatterns` += `"intro/**"` (чужой репозиторий не линтуем и не форматируем)                                                                                                                                                                                                                                                                    |
+| `src/anim/README.md`               | словарь `data-*`-хуков + описание модуля заставки                                                                                                                                                                                                                                                                                                   |
+| `AGENTS.md`                        | новая схема входа (`styles.ts`, вход/бут) — правило про порядок CSS-импортов                                                                                                                                                                                                                                                                        |
+| `PROGRESS.md`, `TODO.md`           | журнал фазы, снятие пункта «слот сцены прелоадера»                                                                                                                                                                                                                                                                                                  |
 
 ---
 
@@ -343,7 +343,6 @@ em-относительные значения **не пересчитывают
 | `[data-intro-splash-row]`             | строка 2–3 (HTML-текст)                                                 |
 | `data-intro-splash-step="0"`          | шаг подъёма: 0 — «РАЗРАБОТКА», 1 — блок строки 3                        |
 | `[data-intro-splash][data-rows="in"]` | финальное состояние строк; ставит `rows.ts` перед снятием inline-стилей |
-| `[data-intro-splash-progress]`        | ember-линия внутри оверлея; `scaleX: 0 → 1` за время сцены              |
 
 Стартовые состояния — в CSS под `@media (scripting: enabled)`: строки скрыты и
 сдвинуты вниз, каретки схлопнуты (`transform: scaleY(0)`,
@@ -472,14 +471,14 @@ inline-скрипт в `<head>` читает флаг сессии и стави
    отладочную обвязку; функциональные хуки переименовать в
    `data-intro-splash-*` (§5.4). `VIEWBOX`/`LETTER_DASH` не тащить.
 5. **Разметка и стили.** SVG-копия **только `g12`** → в `index.html` внутрь
-   оверлея; `fill:currentColor` у кареток; строки 2–3 — HTML; ember-линия —
-   в оверлее (окончательно), из hero удаляются `[data-loading-scene]` и
+   оверлея; `fill:currentColor` у кареток; строки 2–3 — HTML; из hero
+   удаляются `[data-loading-scene]`, `[data-scene-duration]` и
    `[data-loading-base-overlay]`; `src/css/pages/splash.css` с коэффициентами
    §5.1 (три ступени `--em3`), цветами §5.2, `overflow: visible`, скрытием
    петли и no-JS-скрытием оверлея. `byLabel()`/`rows.ts` переводятся на
    `[data-intro-splash]`.
 6. **Гейт.** `gate.ts`: фазы `site-ready` / `splash-done`, геттер
-   `isSplashDone()`. `preloader.ts`: линия и слот сцены удалены, шапка —
+   `isSplashDone()`. `preloader.ts`: слот сцены удалён, шапка —
    отдельный твин сразу, при пустой сцене `handoff = nameStart = 0`,
    хэнд-офф — по `splash-done` (в начале fade); reduced-ветка делает
    `skipToReady` + гейты + `onScrollUnlock`.
@@ -524,3 +523,37 @@ inline-скрипт в `<head>` читает флаг сессии и стави
   петля не срезается; `overflow: visible` работает.
 - Оверлей `aria-hidden`, после завершения — `display: none`; фокус и клики по
   hero не блокируются.
+
+---
+
+## 9. Решения сверки с кодом (2026-10-20)
+
+Четыре развилки закрыты до начала реализации:
+
+| Вопрос                            | Решение                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------- |
+| Ember-линия в оверлее             | **Убрать совсем** — нет ни в заставке, ни в hero (§1, §2.4, §4, §5.4 поправлены) |
+| Ступень 767/768                   | **Как в плане**: 36 → 93 юнита, разрыв принят (§5.1)                             |
+| Шапка над заставкой (z 110 > 100) | **Как в плане**: шапка проявляется с ~0.3 с поверх идущей сцены (§2.4)           |
+| Бюджет watchdog                   | **7 с от входа в ландшафт** (общий потолок; сцена 3.8 с → запас ~3.2 с) — §6     |
+
+Находки сверки с кодом (учтены в реализации):
+
+1. `preloader.ts` — ветка «прелоадера нет» (нет секции/шапки) не зовёт
+   `onScrollUnlock`: без этого фикс шага 0 оставил бы горизонтальную историю
+   несобранной. `onScrollUnlock?.()` добавляется и туда.
+2. Оверлей: у `@media (scripting: enabled)` и `@media (prefers-reduced-motion:
+reduce)` специфичность одинакова (0,1,0) — цепочка §5.4 держалась бы только
+   на порядке правил. Селекторы skip/reduce усиливаются до
+   `html[data-splash="skip"] [data-intro-splash]` и `html [data-intro-splash]`.
+3. Шапка остаётся над оверлеем и кликабельна (логотип) — на время сцены
+   шапке ставится `pointer-events: none`.
+4. `?splash=1` игнорирует флаг сессии и в inline-скрипте head, и в
+   `startSplash()`; флаг пишется в момент фактического старта сцены.
+5. Портретный гейт: флаг идемпотентности `startSplash()` ставится
+   **синхронно**, а старт сцены и повторный `setScrollLocked(true)` — в
+   `queueMicrotask` после события смены mq (иначе второй вызов из
+   `home-boot` стартовал бы сцену мимо микротаска).
+6. `.zcodeignore` — зеркало `.gitignore`: туда тоже добавляется `intro/`.
+7. Оверлей центрирует композицию через `display: grid` (в §5.4 написано
+   `block` — расхождение только в способе раскладки).
