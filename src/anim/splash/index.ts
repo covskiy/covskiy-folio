@@ -1,9 +1,14 @@
 /**
- * Вступительная заставка home: политики показа и fade оверлея.
+ * Вступительная заставка home: политики показа и уход оверлея.
  *
  * Сцена сама живёт в ./motion (рантайм на rAF, без GSAP), шаги подъёма
  * строк — в ./rows. Здесь — решение «показывать или нет», портретный гейт,
  * ожидание готовности сайта и аварийное завершение.
+ *
+ * Уход — не fade, а вертикальный сдвиг слоя вверх: под уходящей заставкой
+ * открывается фон hero, и хэнд-офф hero (слова заголовка) стартует одновременно
+ * с уходом (фаза splash-leave) — слова поднимаются снизу навстречу уходящему
+ * фону. Получается вертикальная смена слайдов, а не кроссфейд.
  *
  * Показы:
  *  - раз за сессию браузера (sessionStorage, ключ splash-seen); в dev и в
@@ -16,14 +21,21 @@
  * Возврат: () => void — teardown (отмена кадров, снятие слушателей, скрытие
  * оверлея).
  */
-import { isSplashDone, markIntroDone, markPageReady, markSplashDone, onSiteReady } from "../gate";
+import {
+  isSplashDone,
+  markIntroDone,
+  markPageReady,
+  markSplashDone,
+  markSplashLeave,
+  onSiteReady,
+} from "../gate";
 import { prefersReducedMotion } from "../motion";
 import { setScrollLocked } from "../scroll-lock";
 import { tabletNoticeMq } from "../tablet-orientation-notice";
 import { showHeroStatic } from "../hero-fallback";
 import { startScene, stopScene } from "./motion";
 import { showRows } from "./rows";
-import { FADE_MS, HOLD_MS, SKIP_FADE_MS } from "./config";
+import { HOLD_MS, SKIP_SLIDE_MS, SLIDE_MS } from "./config";
 
 /** Ключ флага «заставка уже показывалась» (sessionStorage). */
 const SESSION_KEY = "splash-seen";
@@ -31,7 +43,7 @@ const SESSION_KEY = "splash-seen";
  * Потолок ожидания, мс (от входа в ландшафт): если за это время сцена или
  * сайт не закончились — показываем финал и открываем страницу. Должен
  * перекрывать весь штатный хвост заставки: сцена 3.8 с + пауза HOLD_MS +
- * fade FADE_MS (≈5.3 с) — иначе в деградированном пути мягкий уход
+ * уход SLIDE_MS (≈5.6 с) — иначе в деградированном пути мягкий уход
  * обрывался бы на полпути.
  */
 const WATCHDOG_MS = 9000;
@@ -74,11 +86,16 @@ export function startSplash(): () => void {
   let ended = false;
   let watchdogId = 0;
   let holdId = 0;
-  let fadeId = 0;
+  let slideId = 0;
   let mqHandler: ((e: MediaQueryListEvent) => void) | null = null;
 
   const overlay = (): HTMLElement | null =>
     document.querySelector<HTMLElement>("[data-intro-splash]");
+
+  // Кнопка «Пропустить» — сосед оверлея (внутрь нельзя: оверлей помечен
+  // aria-hidden, и кнопка выпала бы из дерева доступности). Показывается
+  // только пока играет сцена — состоянием html[data-splash="play"].
+  const skipBtn = document.querySelector<HTMLButtonElement>("[data-splash-skip]");
 
   /** Состояние заставки на <html>: "play" — сцена идёт (шапка не кликабельна),
       атрибут снимается вместе с оверлеем. */
@@ -94,14 +111,17 @@ export function startSplash(): () => void {
     setSplashState(null);
   };
 
-  /** Заставка уходит: сперва fade оверлея, и только когда он снят — фаза
-      splash-done: хэнд-офф hero (слова, тэглайн, шапка) стартует на пустом
-      тёмном экране. Перекрытия нет: оба экрана не читаются одновременно.
+  /** Заставка уходит: слой оверлея сдвигается вверх на свою высоту
+      (translateY(-100%)), под ним открывается фон hero. Одновременно с уходом
+      (фаза splash-leave) стартует хэнд-офф hero: слова заголовка поднимаются
+      снизу навстречу уходящему фону. Композиции не смешиваются — их разносит
+      движущаяся граница, поэтому кадр смены читается как вертикальная смена
+      слайдов, а не как кроссфейд.
 
       fast — короткий уход по клику «Пропустить»: длительность переопределяем
-      инлайном, а прозрачность меняем следующим кадром (смена transition и
+      инлайном, а transform меняем следующим кадром (смена transition и
       значения в одном кадре transition может не подхватить). */
-  const fadeOut = (fast = false): void => {
+  const slideOut = (fast = false): void => {
     if (stopped || ended) return;
     ended = true;
     window.clearTimeout(watchdogId);
@@ -109,28 +129,31 @@ export function startSplash(): () => void {
     const el = overlay();
     if (!el) {
       hideOverlay();
+      markSplashLeave();
       markSplashDone();
       return;
     }
-    if (fast) {
-      el.style.transitionDuration = `${SKIP_FADE_MS}ms`;
-      requestAnimationFrame(() => {
-        el.style.opacity = "0";
-      });
-    } else {
-      el.style.opacity = "0";
-    }
-    fadeId = window.setTimeout(
-      () => {
-        hideOverlay();
-        markSplashDone();
-      },
-      fast ? SKIP_FADE_MS : FADE_MS,
-    );
+    const ms = fast ? SKIP_SLIDE_MS : SLIDE_MS;
+    el.style.transitionDuration = `${ms}ms`;
+    el.style.willChange = "transform";
+    // Кнопка «Пропустить» на время ухода мертва (сцена уже прервана) —
+    // убираем её, чтобы не звать нажатием в пустоту.
+    skipBtn?.style.setProperty("display", "none");
+    // Хэнд-офф hero стартует вместе с уходом — слова заголовка идут снизу
+    // навстречу уходящему фону.
+    markSplashLeave();
+    requestAnimationFrame(() => {
+      if (stopped) return;
+      el.style.transform = "translateY(-100%)";
+    });
+    slideId = window.setTimeout(() => {
+      hideOverlay();
+      markSplashDone();
+    }, ms);
   };
 
   /** Пропуск по кнопке: сцена обрывается на финальной композиции, дальше —
-      короткий fade и штатный хэнд-офф hero.
+      короткий сдвиг вверх и штатный хэнд-офф hero.
 
       Эстафоту отдаём только когда сайт готов принять хэнд-офф: под оверлеем
       hero пуст (строки заголовка скрыты CSS'ом до прелоадера), и без этого
@@ -140,7 +163,7 @@ export function startSplash(): () => void {
     window.clearTimeout(holdId);
     stopScene();
     showRows();
-    onSiteReady(() => fadeOut(true));
+    onSiteReady(() => slideOut(true));
   };
 
   /** Аварийное завершение: сцена или сайт не дошли — показываем финал. */
@@ -152,15 +175,12 @@ export function startSplash(): () => void {
     hideOverlay();
     showHeroStatic();
     if (!tabletNoticeMq.matches) setScrollLocked(false);
+    markSplashLeave();
     markSplashDone();
     markIntroDone();
     markPageReady();
   };
 
-  // Кнопка «Пропустить» — сосед оверлея (внутрь нельзя: оверлей помечен
-  // aria-hidden, и кнопка выпала бы из дерева доступности). Показывается
-  // только пока играет сцена — состоянием html[data-splash="play"].
-  const skipBtn = document.querySelector<HTMLButtonElement>("[data-splash-skip]");
   const onSkip = (): void => skipSplash();
   skipBtn?.addEventListener("click", onSkip);
 
@@ -174,10 +194,10 @@ export function startSplash(): () => void {
     setSplashState("play");
     startScene(() => {
       // Строки поднялись — держим финальную композицию (HOLD_MS), чтобы
-      // слоган успели прочитать, и только потом гасим заставку. И не раньше,
-      // чем сайт готов принять хэнд-офф (фаза site-ready).
+      // слоган успели прочитать, и только потом уводим заставку вверх. И не
+      // раньше, чем сайт готов принять хэнд-офф (фаза site-ready).
       holdId = window.setTimeout(() => {
-        onSiteReady(() => fadeOut());
+        onSiteReady(() => slideOut());
       }, HOLD_MS);
     });
     watchdogId = window.setTimeout(forceEnd, WATCHDOG_MS);
@@ -188,17 +208,27 @@ export function startSplash(): () => void {
     stopped = true;
     window.clearTimeout(watchdogId);
     window.clearTimeout(holdId);
-    window.clearTimeout(fadeId);
+    window.clearTimeout(slideId);
     if (mqHandler) tabletNoticeMq.removeEventListener("change", mqHandler);
     skipBtn?.removeEventListener("click", onSkip);
+    skipBtn?.style.removeProperty("display");
     stopScene();
     hideOverlay();
+    // Слой мог остаться на половине сдвига — вернуть его в исходное
+    // состояние (иначе при следующем показе он уедет из-под экрана).
+    const el = overlay();
+    if (el) {
+      el.style.transform = "";
+      el.style.transitionDuration = "";
+      el.style.willChange = "";
+    }
   };
 
   // Повторный визит в сессии: заставки нет (и не должно быть её вспышки —
   // флаг ставит inline-скрипт в head ещё до первой отрисовки).
   if (!forced() && seenInSession()) {
     hideOverlay();
+    markSplashLeave();
     markSplashDone();
     return cleanup;
   }
@@ -206,6 +236,7 @@ export function startSplash(): () => void {
   // reduced-motion: заставки нет целиком, хэнд-офф стартует сразу.
   if (prefersReducedMotion()) {
     hideOverlay();
+    markSplashLeave();
     markSplashDone();
     return cleanup;
   }

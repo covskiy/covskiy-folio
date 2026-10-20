@@ -41,7 +41,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-footer-contact`                                                                        | блок контактов футера                                                 | footer-reveal.ts (открывает в хвост слов)                             |
 | `data-section="loading"`                                                                     | hero home (он же прелоадер)                                           | preloader.ts                                                          |
 | `data-loading-tagline` / `data-hero-meta`                                                    | тэглайн и мета hero                                                   | preloader.ts (строки скрыты CSS)                                      |
-| `data-intro-splash`                                                                          | оверлей вступительной заставки home (fixed, z-100, aria-hidden)       | splash/index.ts (показ, fade) + splash.css                            |
+| `data-intro-splash`                                                                          | оверлей вступительной заставки home (fixed, z-100, aria-hidden)       | splash/index.ts (показ, уход вверх) + splash.css                      |
 | `data-intro-splash-word`                                                                     | контейнер SVG-морфа слова «E-commerce»                                | splash/motion.ts (поиск слоя g12 по label)                            |
 | `data-intro-splash-row="2"/"3a"/"3b"`                                                        | строки 2–3 заставки (HTML-текст)                                      | splash/rows.ts (подъём) + splash.css (кегль, отступы)                 |
 | `data-intro-splash-step="0"/"1"`                                                             | шаг подъёма строк: 0 — «РАЗРАБОТКА», 1 — блок строки 3                | splash/rows.ts                                                        |
@@ -77,7 +77,8 @@ TODO.md («Как читать kit-модули эталона»), карта з
 
 - `motion.ts` — prefersReducedMotion, mobileScale (0.86 < 768px)
 - `gate.ts` — фазы интро: intro-start → intro-done → page-ready, плюс
-  site-ready (сайт готов принять хэнд-офф) и splash-done (заставка уходит)
+  site-ready (сайт готов принять хэнд-офф), splash-leave (заставка уходит
+  вверх — хэнд-офф hero) и splash-done (оверлей снят — шапка)
 - `scroll-lock.ts` — overflow-замок html/body + pub/sub
 - `lenis.ts` — createLenis (autoRaf + ScrollTrigger.update), safeRefresh
 - `lines.ts` — SplitType + маски: revealLines / hideLines (дефолты §1)
@@ -90,11 +91,13 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - `footer-reveal.ts` — слова заголовка футера + контакт в хвост слов
 - `about-hero.ts` — слова имени about + label/intro по формуле эталона
 - `preloader.ts` — хэнд-офф hero: слова заголовка → тэглайн → мета; старт
-  по фазе `splash-done` (заставка уходит — hero идёт под гаснущим оверлеем);
+  по фазе `splash-leave` (заставка уходит вверх — hero идёт снизу навстречу);
+  шапка — отдельным твином по фазе `splash-done` (на заставке её нет);
   reduced пропускает интро целиком, но гейты открывает
 - `splash/*` — вступительная заставка home: сцена на rAF без GSAP (морф
   «E-commerce», полёт дефиса, рост кареток, подъём строк 2–3) + политики
-  показа (сессия, reduced-motion, портретный гейт, watchdog). Данные —
+  показа (сессия, reduced-motion, портретный гейт, watchdog) + уход слоя
+  вверх (transform, без GSAP) с фазой `splash-leave`. Данные —
   фиксированные копии из `./intro` (генерация живёт там, эталон удалён);
   архитектура, инварианты и проверки — `docs/SPLASH.md`. Предупреждения о
   нарушенных инвариантах — через `splash/warn.ts`: только в dev, в проде

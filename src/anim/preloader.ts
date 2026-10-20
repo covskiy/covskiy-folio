@@ -2,24 +2,32 @@ import gsap from "gsap";
 import SplitType from "split-type";
 import { prefersReducedMotion, mobileScale } from "./motion";
 import { revealLines } from "./lines";
-import { markIntroDone, markIntroStart, markPageReady, onSplashDone } from "./gate";
+import { markIntroDone, markIntroStart, markPageReady, onSplashDone, onSplashLeave } from "./gate";
 
 /** Прелоадер home: хэнд-офф hero → слова заголовка → тэглайн → мета
     (порт kit/preloader.js).
 
     Сцены у прелоадера больше нет: её унесли в отдельную вступительную
     заставку (anim/splash/*), которая играет ДО прихода GSAP и уходит
-    отдельным оверлеем. Хэнд-офф hero стартует по фазе splash-done — то
-    есть в начале fade заставки: hero поднимается под гаснущим оверлеем.
-    Шапка приходит тем же хэнд-оффом: на заставке её нет (бургер там всё
-    равно неактивен до готовности слайда).
+    отдельным оверлеем. Хэнд-офф hero стартует по фазе splash-leave — то
+    есть одновременно с уходом заставки вверх: слова заголовка поднимаются
+    снизу навстречу уходящему фону (вертикальная смена слайдов).
 
-    Ходы эталона сохранены (notes/animations.md §6): шапка 2.5s / delay 0.5 /
-    power3.out; слова 1.7s / stagger 0.2 / power3.out / origin «50% 100%»;
+    Шапка приходит на фазе splash-done (оверлей снят) отдельным твином: на
+    заставке её нет вовсе — бургер там всё равно неактивен до готовности
+    слайда, и надвигаться на уходящую заставку она не должна.
+
+    Ходы эталона сохранены (notes/animations.md §6): шапка 2.5s / power3.out
+    (задержка 0.5s отсчитывалась от начала загрузки, где шапка проявлялась
+    поверх прелоадера; у нас шапки на заставке нет — она приходит сразу
+    после ухода); слова 1.7s / stagger 0.2 / power3.out / origin «50% 100%»;
     тэглайн stagger 0.2; мета после слов. */
 
 const CFG = {
-  headerFade: { duration: 2.5, delay: 0.5, ease: "power3.out" },
+  // Задержка 0.5s эталона отсчитывалась от начала загрузки, где шапка
+  // проявлялась поверх прелоадера; у нас шапка приходит на фазе splash-done,
+  // поэтому отдельной задержки не нужно.
+  headerFade: { duration: 2.5, ease: "power3.out" },
   nameWords: {
     yPercent: 102,
     duration: 1.7,
@@ -89,8 +97,8 @@ export function initPreloader({
     }
   }
 
-  // Хэнд-офф собран сразу, но играет по фазе splash-done: заставка ещё
-  // гаснет, hero уже поднимается.
+  // Хэнд-офф собран сразу, но играет по фазе splash-leave: заставка уходит
+  // вверх, hero поднимается снизу одновременно с ней.
   const tl = gsap.timeline({ defaults: { ease: "power3.out" }, paused: true });
   const nameTl = gsap.timeline({
     onComplete: () => gsap.set(words, { clearProps: "transform,transformOrigin,willChange" }),
@@ -116,21 +124,6 @@ export function initPreloader({
   );
   tl.add(nameTl, 0);
   tl.set(rows, { opacity: 1 }, 0);
-  // Шапка приходит с первым слайдом: на заставке её нет вовсе — бургер там
-  // всё равно неактивен до готовности слайда, а показывать неработающую
-  // кнопку бессмысленно. Отдельный твин внутри таймлайна: умирает вместе
-  // с ним в teardown.
-  tl.fromTo(
-    header,
-    { opacity: 0 },
-    {
-      opacity: 1,
-      duration: CFG.headerFade.duration * scale,
-      delay: CFG.headerFade.delay * scale,
-      ease: CFG.headerFade.ease,
-    },
-    0,
-  );
 
   if (tagline) {
     tl.add(
@@ -156,12 +149,30 @@ export function initPreloader({
   const readyAt = nameTl.duration();
   tl.call(unlockOnce, undefined, readyAt);
 
-  // Фаза splash-done могла открыться раньше (повторный визит, skip,
+  // Фаза splash-leave могла открыться раньше (повторный визит, skip,
   // watchdog) — тогда гейт выполнит колбэт сразу микротаском.
   let disposed = false;
-  onSplashDone(() => {
+  onSplashLeave(() => {
     if (disposed) return;
     tl.play(0);
+  });
+
+  // Шапка — отдельный твин: на заставке её нет (бургер неактивен до
+  // готовности слайда), и она не должна наезжать на уходящую заставку.
+  // Поэтому приходит на фазе splash-done — когда оверлей уже снят.
+  let headerTween: gsap.core.Tween | null = null;
+  onSplashDone(() => {
+    if (disposed) return;
+    headerTween?.kill();
+    headerTween = gsap.fromTo(
+      header,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: CFG.headerFade.duration * scale,
+        ease: CFG.headerFade.ease,
+      },
+    );
   });
 
   return () => {
@@ -169,6 +180,8 @@ export function initPreloader({
     markIntroDone();
     markPageReady();
     tl.kill();
+    headerTween?.kill();
+    headerTween = null;
     for (const s of splits) s.revert();
     splits.length = 0;
   };

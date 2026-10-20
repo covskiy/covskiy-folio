@@ -4,11 +4,14 @@
     сразу микротаском. Благодаря этому bootStory и разблокировка
     скролла не зависят от порядка инициализации модулей.
 
-    Две фазы вступительной заставки:
+    Три фазы вступительной заставки:
     - site-ready — сайт (чанк с GSAP) поднялся, прелоадер готов принять
-      хэнд-офф: заставка не гаснет раньше этой фазы;
-    - splash-done — заставка уходит (в начале fade-out): хэнд-офф hero
-      стартует под гаснущим оверлеем. */
+      хэнд-офф: заставка не уходит раньше этой фазы;
+    - splash-leave — заставка УХОДИТ (начался сдвиг слоя вверх): хэнд-офф
+      hero стартует одновременно с уходом, слова заголовка поднимаются
+      снизу навстречу уходящему фону;
+    - splash-done — оверлей заставки снят: на этом фоне приходит шапка
+      (на заставке её нет — правило docs/SPLASH.md §4.4). */
 
 function makePhase() {
   let done = false;
@@ -33,6 +36,7 @@ const introStart = makePhase();
 const introDone = makePhase();
 const pageReady = makePhase();
 const siteReady = makePhase();
+const splashLeave = makePhase();
 const splashDone = makePhase();
 
 export const onIntroStart = introStart.run;
@@ -43,6 +47,11 @@ export const onPageReady = pageReady.run;
 export const markPageReady = pageReady.flush;
 export const onSiteReady = siteReady.run;
 export const markSiteReady = siteReady.flush;
+/** Заставка начала уходить: хэнд-офф hero стартует вместе со сдвигом слоя
+    вверх (прелоадер слушает эту фазу). */
+export const onSplashLeave = splashLeave.run;
+export const markSplashLeave = splashLeave.flush;
+/** Оверлей заставки снят: шапка приходит на этом фоне. */
 export const onSplashDone = splashDone.run;
 export const markSplashDone = splashDone.flush;
 /** Фаза splash-done уже открыта: сцене это нужно, чтобы не стартовать
