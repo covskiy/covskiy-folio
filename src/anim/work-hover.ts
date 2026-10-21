@@ -1,6 +1,5 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion } from "./motion";
 import { revealLines } from "./lines";
 
@@ -16,6 +15,12 @@ gsap.registerPlugin(ScrollTrigger);
     Аккуратность эталона сохранена: pointer-позиция слушается на
     document, hover восстанавливается после горизонтального скролла
     (recompute на onUpdate пина), уход панели сбрасывает состояние.
+
+    Текст пунктов нарезан ручными масками (.line-mask + [data-line]) — как
+    в эталоне: авто-сплит SplitText откатывается после анимации и при
+    этом пересоздаёт элементы списка (innerHTML), а вместе с ними теряет
+    inline-состояние разделителей и hover-линий — они бы гасли, а
+    ссылки списка остались бы с мёртвыми обработчиками.
 
     reduced-motion: hover-поведение и превью не инициализируются вовсе,
     линии списка ставятся видимыми мгновенно. */
@@ -45,7 +50,6 @@ export function initWorkHover(
 
   const ca = typeof containerAnimation === "function" ? containerAnimation() : containerAnimation;
   const cleanups: Array<() => void> = [];
-  const splits: SplitText[] = [];
   let zTop = 0;
 
   gsap.set(images, { autoAlpha: 0, scale: 0, zIndex: 0 });
@@ -225,7 +229,6 @@ export function initWorkHover(
           duration: 1,
           staggerEach: 0.12,
           gapBetweenBlocks: 0,
-          splitCollector: splits,
         });
         if (lines.length > 0) {
           tl.to(lines, { scaleX: 1, duration: 1, ease: EASE, stagger: 0.12, overwrite: "auto" }, 0);
@@ -270,7 +273,5 @@ export function initWorkHover(
   return () => {
     mm.revert();
     for (const fn of cleanups) fn();
-    for (const s of splits) s.revert();
-    splits.length = 0;
   };
 }
