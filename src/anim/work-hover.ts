@@ -55,6 +55,9 @@ export function initWorkHover(
   gsap.set(lines, { scaleX: 0 });
 
   if (prefersReducedMotion()) {
+    // список открыт сразу: старт-состояние CSS (home.css) снимаем
+    // атрибутом (clearProps вернул бы CSS-старт обратно)
+    list.setAttribute("data-line-ready", "");
     gsap.set(lines, { scaleX: 1, clearProps: "transform" });
     return () => {};
   }
@@ -215,6 +218,9 @@ export function initWorkHover(
       onEnter: () => {
         if (armed) return;
         armed = true;
+        // список открываем до сплита: старт-состояние CSS снимает
+        // data-line-ready, дальше строки едут из-под маски
+        list.setAttribute("data-line-ready", "");
         const tl = revealLines([list], {
           duration: 1,
           staggerEach: 0.12,

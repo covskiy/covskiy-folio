@@ -143,6 +143,16 @@
     .work-line {
       transform: scaleX(0);
     }
+
+    /* Список работ скрыт до срабатывания reveal'а (work-hover.ts).
+       Без старт-состояния текст виден весь пин, а в момент триггера
+       «left 50%» SplitText оборачивает строки в маски — текст резко
+       исчезает и появляется заново (вспышка). Состояние снимает
+       work-hover.ts атрибутом data-line-ready — как у [data-reveal-line]. */
+    [data-work-list]:not([data-line-ready]) {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 
   .work-arrow {
