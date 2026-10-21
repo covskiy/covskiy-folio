@@ -10,6 +10,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Observer } from "gsap/Observer";
+import { SplitText } from "gsap/SplitText";
 import { createLenis } from "../anim/lenis";
 import { prefersReducedMotion } from "../anim/motion";
 import { onScrollLockChange } from "../anim/scroll-lock";
@@ -27,7 +28,7 @@ if (import.meta.env.DEV) {
   import("../css/debug.css");
 }
 
-gsap.registerPlugin(ScrollTrigger, Observer);
+gsap.registerPlugin(ScrollTrigger, Observer, SplitText);
 
 const path = location.pathname;
 const isActive = (href: string | null): boolean => {

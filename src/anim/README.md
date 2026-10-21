@@ -20,7 +20,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - **Teardown**: каждый инициализатор возвращает `() => void`; page-скрипт
   собирает их в `cleanups[]`, `pagehide` без `persisted` прогоняет все
   (bfcache-протокол: возврат по bfcache состояние не трогает). GSAP-
-  модули убирают твины и matchMedia, SplitType — сплиты, стейт-машины —
+  модули убирают твины и matchMedia, SplitText — сплиты, стейт-машины —
   слушатели и dataset.
 - **Параметры не менять по одному**: duration/stagger/ease сняты с
   оригинала один в один; часть значений связана формулами.
@@ -81,7 +81,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
   вверх — хэнд-офф hero) и splash-done (оверлей снят — шапка)
 - `scroll-lock.ts` — overflow-замок html/body + pub/sub
 - `lenis.ts` — createLenis (autoRaf + ScrollTrigger.update), safeRefresh
-- `lines.ts` — SplitType + маски: revealLines / hideLines (дефолты §1)
+- `lines.ts` — SplitText + маски: revealLines / hideLines (дефолты §1)
 - `reveals.ts` — initScrollLineReveals: ScrollTrigger once, matchMedia 768,
   в пине containerAnimation «left 80%», вертикально «top 80%»
 - `image-reveal.ts` — playImageReveal / initScrollImageReveals (§2)

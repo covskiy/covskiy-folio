@@ -1,11 +1,11 @@
 import gsap from "gsap";
-import SplitType from "split-type";
+import { SplitText } from "gsap/SplitText";
 
-/** Line-reveal: маски строк + SplitType (порт kit/lines.js).
+/** Line-reveal: маски строк + SplitText (порт kit/lines.js).
     Параметры — из notes/animations.md §1 эталона: часть значений связана
     формулами (footer-reveal, about-hero), по одному не менять.
     Источник строк: приоритет у [data-line] из разметки (ручные маски
-    .line-mask); иначе SplitType types:"lines" с масками на лету и
+    .line-mask); иначе SplitText type:"lines" с масками на лету и
     revert'ом DOM после анимации. */
 
 const defaults = {
@@ -29,7 +29,7 @@ export type RevealLinesOptions = {
   /** после анимации DOM сплита восстанавливается (дефолт) */
   revertOnComplete?: boolean;
   /** сборщик сплитов для teardown владельца */
-  splitCollector?: SplitType[];
+  splitCollector?: SplitText[];
 };
 
 function withScale(opts: RevealLinesOptions) {
@@ -64,14 +64,14 @@ function maskLine(line: HTMLElement) {
   mask.appendChild(line);
 }
 
-/** строки из [data-line] разметки либо SplitType "lines" (с масками) */
-function collectLines(block: HTMLElement, collector?: SplitType[]) {
+/** строки из [data-line] разметки либо SplitText "lines" (с масками) */
+function collectLines(block: HTMLElement, collector?: SplitText[]) {
   const marked = [...block.querySelectorAll<HTMLElement>("[data-line]")].filter(
     (l) => l.getClientRects().length > 0,
   );
   if (marked.length > 0) return { lines: marked, split: null };
-  const split = new SplitType(block, { types: "lines" });
-  const lines = split.lines ?? [];
+  const split = SplitText.create(block, { type: "lines", linesClass: "line" });
+  const lines = (split.lines ?? []) as HTMLElement[];
   lines.forEach(maskLine);
   collector?.push(split);
   return { lines, split };

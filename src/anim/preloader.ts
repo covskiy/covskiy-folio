@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import SplitType from "split-type";
+import { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion, mobileScale } from "./motion";
 import { revealLines } from "./lines";
 import { markIntroDone, markIntroStart, markPageReady, onSplashDone, onSplashLeave } from "./gate";
@@ -69,7 +69,7 @@ export function initPreloader({
   }
 
   markIntroStart();
-  const splits: SplitType[] = [];
+  const splits: SplitText[] = [];
   const scale = mobileScale();
   // предохранитель: колбэк разблокировки обязан выстрелить один раз.
   // Без него хвост мета-строк, дожимающийся внутри того же таймлайна,
@@ -90,9 +90,9 @@ export function initPreloader({
 
   const words: HTMLElement[] = [];
   for (const row of rows) {
-    const split = new SplitType(row, { types: "words" });
+    const split = SplitText.create(row, { type: "words" });
     splits.push(split);
-    for (const w of split.words ?? []) {
+    for (const w of (split.words ?? []) as HTMLElement[]) {
       if (w.textContent && w.textContent.trim() !== "") words.push(w);
     }
   }

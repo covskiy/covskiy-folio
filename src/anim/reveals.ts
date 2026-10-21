@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type SplitType from "split-type";
+import type { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion, mobileScale } from "./motion";
 import { revealLines } from "./lines";
 import { pastHorizontalStart } from "./container-start";
@@ -44,7 +44,7 @@ export function initScrollLineReveals(
     return () => {};
   }
 
-  const splits: SplitType[] = [];
+  const splits: SplitText[] = [];
   const tweens: gsap.core.Timeline[] = [];
 
   const arm = (el: HTMLElement, stOpts: ScrollTrigger.Vars) => {

@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type SplitType from "split-type";
+import type { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion } from "./motion";
 import { revealLines } from "./lines";
 
@@ -45,7 +45,7 @@ export function initWorkHover(
 
   const ca = typeof containerAnimation === "function" ? containerAnimation() : containerAnimation;
   const cleanups: Array<() => void> = [];
-  const splits: SplitType[] = [];
+  const splits: SplitText[] = [];
   let zTop = 0;
 
   gsap.set(images, { autoAlpha: 0, scale: 0, zIndex: 0 });

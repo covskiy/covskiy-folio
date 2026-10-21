@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import SplitType from "split-type";
+import { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion, mobileScale } from "./motion";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -36,7 +36,7 @@ export function initFooterReveal(
   }
 
   const scale = mobileScale();
-  const splits: SplitType[] = [];
+  const splits: SplitText[] = [];
   const tweens: gsap.core.Timeline[] = [];
   let fired = false;
 
@@ -46,9 +46,9 @@ export function initFooterReveal(
     const rows = [...heading.querySelectorAll<HTMLElement>("[data-name-line-text]")];
     const words: HTMLElement[] = [];
     for (const row of rows) {
-      const split = new SplitType(row, { types: "words" });
+      const split = SplitText.create(row, { type: "words" });
       splits.push(split);
-      for (const w of split.words ?? []) {
+      for (const w of (split.words ?? []) as HTMLElement[]) {
         if (w.textContent && w.textContent.trim() !== "") words.push(w);
       }
     }

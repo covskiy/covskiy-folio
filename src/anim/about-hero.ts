@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import SplitType from "split-type";
+import { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion, mobileScale } from "./motion";
 import { revealLines } from "./lines";
 
@@ -20,7 +20,7 @@ const NAME_WORDS = {
 export function initAboutHero(hero: HTMLElement): () => void {
   const heading = hero.querySelector<HTMLElement>("[data-name-heading]");
   const heroLines = [...hero.querySelectorAll<HTMLElement>("[data-reveal-line]")];
-  const splits: SplitType[] = [];
+  const splits: SplitText[] = [];
   const reduced = prefersReducedMotion();
   const ms = mobileScale();
 
@@ -37,9 +37,9 @@ export function initAboutHero(hero: HTMLElement): () => void {
   const rows = [...heading.querySelectorAll<HTMLElement>("[data-name-line-text]")];
   const wordEls: HTMLElement[] = [];
   for (const row of rows) {
-    const split = new SplitType(row, { types: "words" });
+    const split = SplitText.create(row, { type: "words" });
     splits.push(split);
-    for (const w of split.words ?? []) {
+    for (const w of (split.words ?? []) as HTMLElement[]) {
       if (w.textContent && w.textContent.trim() !== "") wordEls.push(w);
     }
   }

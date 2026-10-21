@@ -1,5 +1,5 @@
 import gsap from "gsap";
-import type SplitType from "split-type";
+import type { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion } from "./motion";
 import { revealLines } from "./lines";
 
@@ -29,7 +29,7 @@ export function initWorkDetailPage(): () => void {
   const lines = [...panel.querySelectorAll<HTMLElement>("[data-work-detail-line]")];
   const galleryWrapper = panel.querySelector<HTMLElement>("[data-lenis-gallery-content]");
   const revealItems = [...panel.querySelectorAll<HTMLElement>("[data-work-detail-reveal]")];
-  const splits: SplitType[] = [];
+  const splits: SplitText[] = [];
 
   if (prefersReducedMotion()) {
     gsap.set(

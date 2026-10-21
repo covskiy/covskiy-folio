@@ -137,6 +137,6 @@ feat: preloader с прогрессом загрузки медиа
 
 - Линтер/форматтер — Oxc (oxlint, oxfmt), не ESLint/Prettier — правила и
   миграции искать в их терминах.
-- Анимации (Фаза 3): gsap (+ ScrollTrigger, Observer), SplitType (разбиение
+- Анимации (Фаза 3): gsap (+ ScrollTrigger, Observer, SplitText — разбиение
   строк/слов) и Lenis (плавный скролл) — в зависимостях с 2026-10-05.
 - Документация и комментарии в проекте — на русском.
