@@ -47,32 +47,22 @@ function withScale(opts: RevealLinesOptions) {
   };
 }
 
-/** Окно-маска вокруг строки: overflow-окно + запас клипа
-    (overflow-clip-margin 0.15em), чтобы верх диакритики (Ё/Й) и хвосты
-    выносов не резались краем окна при плотном интерлиньяже (кейсы,
-    line-height 0.9). Запас задаём clip-margin, а не padding/margin:
-    padding/margin тянули высоту маски, и интерлиньяж прыгал на 0.12em
-    на разрыв (у соседних масок отрицательные маржины схлопываются, а
-    не складываются) — после split.revert() строки садились на место
-    рывком. overflow:hidden перед overflow:clip — фолбэк для браузеров
-    без overflow-clip-margin: там точки режутся, но раскладка не едет. */
-function maskLine(line: HTMLElement) {
-  const mask = document.createElement("span");
-  mask.style.cssText =
-    "display:block;overflow:hidden;overflow:clip;overflow-clip-margin:0.15em;width:100%;contain:paint";
-  line.replaceWith(mask);
-  mask.appendChild(line);
-}
-
 /** строки из [data-line] разметки либо SplitText "lines" (с масками) */
 function collectLines(block: HTMLElement, collector?: SplitText[]) {
   const marked = [...block.querySelectorAll<HTMLElement>("[data-line]")].filter(
     (l) => l.getClientRects().length > 0,
   );
   if (marked.length > 0) return { lines: marked, split: null };
-  const split = SplitText.create(block, { type: "lines", linesClass: "line" });
+  // Маску строки строит плагин (mask:"lines"): это div с overflow:clip,
+  // класс split-line-mask. Запас под диакритику — overflow-clip-margin из
+  // anim.css: так окно клипа шире бокса, а раскладка не едет (padding/margin
+  // в маске тянули высоту строки, и интерлиньяж прыгал на 0.12em).
+  const split = SplitText.create(block, {
+    type: "lines",
+    linesClass: "split-line",
+    mask: "lines",
+  });
   const lines = (split.lines ?? []) as HTMLElement[];
-  lines.forEach(maskLine);
   collector?.push(split);
   return { lines, split };
 }
@@ -130,7 +120,7 @@ export function hideLines(
   let at: number | string = 0;
 
   for (const block of blocks) {
-    const marked = [...block.querySelectorAll<HTMLElement>("[data-line], .line")].filter(
+    const marked = [...block.querySelectorAll<HTMLElement>("[data-line], .split-line")].filter(
       (l) => l.getClientRects().length > 0,
     );
     if (marked.length === 0) {

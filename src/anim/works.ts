@@ -279,7 +279,7 @@ export function initWorksPage(section: HTMLElement): () => void {
       for (const line of card.querySelectorAll<HTMLElement>("[data-reveal-line]")) {
         line.setAttribute("data-line-ready", "");
         gsap.set(line, { opacity: 1, clearProps: "opacity,transform" });
-        gsap.set(line.querySelectorAll("[data-line], .line"), {
+        gsap.set(line.querySelectorAll("[data-line], .split-line"), {
           yPercent: 0,
           opacity: 1,
           clearProps: "transform,willChange",
