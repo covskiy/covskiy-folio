@@ -22,16 +22,18 @@ gsap.registerPlugin(ScrollTrigger);
     состояния выставляет таймлайн (fromTo с immediateRender), no-JS и
     reduced-motion видят собранный телефон.
 
-    Триггера разведены (десктоп ≥768 и мобайл симметрично): вход — по
-    линии «left 75%» (тексты слайда успевают раскрыться раньше, на
-    «left 80%»), сброс — по отдельной линии полного ухода из вьюпорта
-    («left 100%»—«right 0%», вертикально «top bottom»—«bottom top»),
-    она же владеет bob. На линии входа гаснуть нельзя: при возврате там
-    ещё четверть видимости, а при въезде сцены с той стороны onEnter не
-    стреляет — поэтому уход вперёд интро не сбрасывает, при возврате
-    телефон въезжает собранным и заново играет только вход вперёд.
-    Мобайл: та же схема вертикально, без tilt. reduced-motion: модуль не
-    инициализируется вовсе. */
+    Точка старта одна: интро и покачивание просыпаются вместе на линии
+    входа («left 75%» / «top 75%») — волна стартует с нулевой точки
+    (y = 0, ход вверх), поэтому телефон не дёргается, а до старта в DOM
+    нет инлайнового трансформа (immediateRender: false). Сброс — по
+    отдельной линии полного ухода из вьюпорта («left 100%»—«right 0%»,
+    вертикально «top bottom»—«bottom top»): там волна засыпает в той же
+    нулевой позе. Сбрасывается интро только при уходе назад: на линии
+    входа сцена ещё четверть видна, а при въезде сцены с той стороны
+    onEnter не стреляет — поэтому уход вперёд интро не сбрасывает, при
+    возврате телефон въезжает собранным и заново играет только вход
+    вперёд (вместе с волной). Мобайл: та же схема вертикально, без tilt.
+    reduced-motion: модуль не инициализируется вовсе. */
 
 const APPEAR_DUR = 0.95; // всплытие снизу, сек (демо)
 const SPIN_DELAY = 0.5; // пауза перед разворотом, сек (демо)
@@ -42,6 +44,8 @@ const TILT_Y = 9; // лимит наклона по горизонтали, ° (
 const TILT_DUR = 0.45; // ≈ экспоненциальное сглаживание демо (k=6.5/с)
 const BOB_SPEED = 1.35; // цикл покачивания, рад/с (демо)
 const BOB_AMP = 1.7; // амплитуда покачивания, % высоты телефона (демо)
+const BOB_HALF = Math.PI / BOB_SPEED; // полупериод волны, с
+const BOB_ZERO = BOB_HALF / 2; // нулевая точка волны: y = 0, ход вверх
 const INTRO_RISE = 30; // стартовая высота интро, % высоты (демо: −0.62/2.1)
 const INTRO_SCALE = 0.88; // стартовый масштаб (демо)
 const SHADOW_SCALE = 1.31; // тень крупнее, пока телефон низко (демо)
@@ -103,19 +107,42 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
   };
 
   // Покачивание: полупериод sine.inOut с yoyo — синусоида без rAF-цикла.
-  const buildBob = () =>
-    gsap.fromTo(
+  // Стартовая поза в DOM не пишется (immediateRender: false): до
+  // пробуждения телефон стоит как в CSS, без «-1.7%» в инлайне.
+  // Жизненный цикл волны: старт всегда с нулевой точки (y = 0, ход
+  // вверх) — сцена оживает одним кадром с интро и телефон не дёргается;
+  // стоп тоже в нулевой позе, чтобы в DOM не оставалось случайного
+  // значения. Стоп до первого старта ничего не пишет.
+  const buildBob = () => {
+    const bob = gsap.fromTo(
       float,
       { yPercent: -BOB_AMP },
       {
         yPercent: BOB_AMP,
-        duration: Math.PI / BOB_SPEED,
+        duration: BOB_HALF,
         ease: "sine.inOut",
         repeat: -1,
         yoyo: true,
         paused: true,
+        immediateRender: false,
       },
     );
+    let live = false;
+    return {
+      tween: bob,
+      start: (): void => {
+        bob.totalTime(BOB_ZERO);
+        bob.play();
+        live = true;
+      },
+      stop: (): void => {
+        bob.pause();
+        if (!live) return;
+        bob.totalTime(BOB_ZERO);
+        live = false;
+      },
+    };
+  };
 
   const mm = gsap.matchMedia();
 
@@ -127,28 +154,44 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
     const intro = buildIntro(true);
     const bob = buildBob();
 
+    // Единственная точка старта сцены: интро и покачивание — одним кадром.
     const st = ScrollTrigger.create({
       trigger: scene,
       containerAnimation: ca ?? undefined,
       start: "left 75%",
-      onEnter: () => intro.play(),
+      onEnter: () => {
+        intro.play();
+        bob.start();
+      },
     });
 
     // Скролл уже за линией старта (восстановление позиции, jump): интро
-    // не догонит — сразу финальный кадр.
-    if (st.progress > 0) intro.progress(1);
+    // не догонит — сразу финальный кадр. Покачивание оживает только если
+    // сцена ещё в кадре (триггер не дошёл до своего конца). На CA-триггере
+    // прогресс появляется только после первого обновления контейнера,
+    // поэтому на горизонтальной истории эта ветка не срабатывает: там интро
+    // честно переигрывается (см. комментарий в мобильной ветке).
+    if (st.progress > 0) {
+      intro.progress(1);
+      if (st.progress < 1) bob.start();
+    }
 
-    // Линия полного ухода сцены (форма — как у work-hover): пока сцена
-    // хоть на пиксель видна, триггер активен — на нём держатся bob и
-    // сброс. Сброс только при уходе назад: на линии входа сцена ещё
-    // четверть видна, а при въезде с той стороны onEnter не стреляет.
+    // Линия полного ухода сцены (форма — как у work-hover): сцена ушла
+    // из кадра — волна спит в нулевой позе. Сброс интро только при уходе
+    // назад: на линии входа сцена ещё четверть видна, а при въезде с
+    // той стороны onEnter не стреляет — поэтому уход вперёд интро не
+    // сбрасывает, при возврате телефон въезжает собранным и заново играет
+    // только вход вперёд (вместе с волной).
     const stView = ScrollTrigger.create({
       trigger: scene,
       containerAnimation: ca ?? undefined,
       start: ca ? "left 100%" : "top bottom",
       end: ca ? "right 0%" : "bottom top",
-      onToggle: (self) => bob.paused(!self.isActive),
-      onLeaveBack: () => intro.pause(0),
+      onLeave: () => bob.stop(),
+      onLeaveBack: () => {
+        intro.pause(0);
+        bob.stop();
+      },
     });
 
     // Tilt за курсором — только при настоящем ховере, тач не дёргает сцену.
@@ -186,7 +229,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       st.kill();
       stView.kill();
       intro.kill();
-      bob.kill();
+      bob.tween.kill();
       for (const fn of listeners) fn();
     };
   });
@@ -195,26 +238,40 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
     if (!float || !phone) return;
     const intro = buildIntro(false);
     const bob = buildBob();
+    // Единственная точка старта сцены: интро и покачивание — одним кадром.
     const st = ScrollTrigger.create({
       trigger: scene,
       start: "top 75%",
-      onEnter: () => intro.play(),
+      onEnter: () => {
+        intro.play();
+        bob.start();
+      },
     });
-    if (st.progress > 0) intro.progress(1);
-    // Вертикальное окно видимости: bob при любой видимости сцены, сброс
-    // — только когда она целиком ушла вниз («top 75%» ещё видна).
+    // Скролл уже за линией старта (восстановление позиции, jump): интро
+    // не догонит — сразу финальный кадр; волна оживает, только если сцена
+    // ещё в кадре (здесь триггер вертикальный, прогресс известен сразу).
+    if (st.progress > 0) {
+      intro.progress(1);
+      if (st.progress < 1) bob.start();
+    }
+    // Вертикальное окно видимости: сцена ушла из кадра — волна спит в
+    // нулевой позе; сброс интро — только когда сцена целиком ушла вниз
+    // («top 75%» ещё видна).
     const stView = ScrollTrigger.create({
       trigger: scene,
       start: "top bottom",
       end: "bottom top",
-      onToggle: (self) => bob.paused(!self.isActive),
-      onLeaveBack: () => intro.pause(0),
+      onLeave: () => bob.stop(),
+      onLeaveBack: () => {
+        intro.pause(0);
+        bob.stop();
+      },
     });
     return () => {
       st.kill();
       stView.kill();
       intro.kill();
-      bob.kill();
+      bob.tween.kill();
     };
   });
 
