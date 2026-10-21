@@ -10,6 +10,7 @@ import { initScrollLineReveals } from "../anim/reveals";
 import { initFooterReveal } from "../anim/footer-reveal";
 import { initWorkHover } from "../anim/work-hover";
 import { initPhoneScene } from "../anim/phone-scene";
+import { initServiceBg } from "../anim/service-bg";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { safeRefresh } from "../anim/lenis";
 import { tabletNoticeMq } from "../anim/tablet-orientation-notice";
@@ -50,6 +51,11 @@ const bootStory = () => {
   if (services) {
     cleanups.push(
       initPhoneScene(services, { containerAnimation: () => storyApi.containerAnimation }),
+    );
+    // Фон карточек услуг: ховер на десктопе, появление по скроллу на
+    // мобиле (service-bg.ts).
+    cleanups.push(
+      initServiceBg(services, { containerAnimation: () => storyApi.containerAnimation }),
     );
   }
 

@@ -609,8 +609,41 @@
               </div>
             </div>
 
+            <!-- Фон карточки услуги: слой под текстом (z-index: -1 внутри
+                 isolation-контекста самой карточки — иначе слой уехал бы под
+                 фон панели). Два медиа под две геометрии: горизонтальное —
+                 под ячейку сетки 2×2 (десктоп), вертикальное — под высокую
+                 карточку мобили; переключает CSS по брейкпоинту, JS в каждой
+                 ветке matchMedia берёт свой вариант. Владелец —
+                 anim/service-bg.ts; когда появятся настоящие ресурсы,
+                 svg-обложки меняются на img внутри своего слоя. -->
             <div class="services-row">
-              <article class="service-item">
+              <article class="service-item" data-service-item>
+                <div class="service-bg" data-service-bg-reveal aria-hidden="true">
+                  <span class="service-bg-shade"></span>
+                  <div class="service-bg-media" data-service-bg-media="desktop">
+                    <svg
+                      class="work-cover"
+                      viewBox="0 0 401 225"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="225"></rect>
+                      <path d="M0 0L401 225"></path>
+                    </svg>
+                  </div>
+                  <div class="service-bg-media" data-service-bg-media="mobile">
+                    <svg
+                      class="work-cover work-cover--bronze"
+                      viewBox="0 0 401 600"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="600"></rect>
+                      <path d="M0 0L401 600"></path>
+                    </svg>
+                  </div>
+                </div>
                 <p class="service-num" data-reveal-line>02</p>
                 <p class="service-title" data-reveal-line>Frontend</p>
                 <p class="service-desc" data-reveal-line>
@@ -619,7 +652,32 @@
                 </p>
               </article>
 
-              <article class="service-item">
+              <article class="service-item" data-service-item>
+                <div class="service-bg" data-service-bg-reveal aria-hidden="true">
+                  <span class="service-bg-shade"></span>
+                  <div class="service-bg-media" data-service-bg-media="desktop">
+                    <svg
+                      class="work-cover work-cover--bronze"
+                      viewBox="0 0 401 225"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="225"></rect>
+                      <path d="M0 0L401 225"></path>
+                    </svg>
+                  </div>
+                  <div class="service-bg-media" data-service-bg-media="mobile">
+                    <svg
+                      class="work-cover work-cover--smoke"
+                      viewBox="0 0 401 600"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="600"></rect>
+                      <path d="M0 0L401 600"></path>
+                    </svg>
+                  </div>
+                </div>
                 <p class="service-num" data-reveal-line>03</p>
                 <p class="service-title" data-reveal-line>Backend</p>
                 <p class="service-desc" data-reveal-line>
@@ -629,7 +687,32 @@
                 </p>
               </article>
 
-              <article class="service-item">
+              <article class="service-item" data-service-item>
+                <div class="service-bg" data-service-bg-reveal aria-hidden="true">
+                  <span class="service-bg-shade"></span>
+                  <div class="service-bg-media" data-service-bg-media="desktop">
+                    <svg
+                      class="work-cover work-cover--smoke"
+                      viewBox="0 0 401 225"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="225"></rect>
+                      <path d="M0 0L401 225"></path>
+                    </svg>
+                  </div>
+                  <div class="service-bg-media" data-service-bg-media="mobile">
+                    <svg
+                      class="work-cover work-cover--coal"
+                      viewBox="0 0 401 600"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="600"></rect>
+                      <path d="M0 0L401 600"></path>
+                    </svg>
+                  </div>
+                </div>
                 <p class="service-num" data-reveal-line>04</p>
                 <p class="service-title" data-reveal-line>Интеграция нейросетей</p>
                 <p class="service-desc" data-reveal-line>
@@ -638,7 +721,32 @@
                 </p>
               </article>
 
-              <article class="service-item">
+              <article class="service-item" data-service-item>
+                <div class="service-bg" data-service-bg-reveal aria-hidden="true">
+                  <span class="service-bg-shade"></span>
+                  <div class="service-bg-media" data-service-bg-media="desktop">
+                    <svg
+                      class="work-cover work-cover--coal"
+                      viewBox="0 0 401 225"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="225"></rect>
+                      <path d="M0 0L401 225"></path>
+                    </svg>
+                  </div>
+                  <div class="service-bg-media" data-service-bg-media="mobile">
+                    <svg
+                      class="work-cover"
+                      viewBox="0 0 401 600"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="600"></rect>
+                      <path d="M0 0L401 600"></path>
+                    </svg>
+                  </div>
+                </div>
                 <p class="service-num" data-reveal-line>05</p>
                 <p class="service-title" data-reveal-line>Telegram-боты и Mini App</p>
                 <p class="service-desc" data-reveal-line>

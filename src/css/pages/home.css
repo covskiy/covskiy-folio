@@ -327,12 +327,82 @@
   }
 
   .service-item {
+    position: relative;
+    /* isolation — свой стековый контекст карточки: без него фоновый слой
+       с z-index: -1 уехал бы под фон панели (в эталоне ту же задачу
+       решает z-index: 1 на самой секции). */
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     justify-content: space-between; /* номер сверху, текст снизу */
     gap: var(--space-m);
     padding: var(--space-l) 0;
     border-top: 1px solid var(--color-line-dark);
+  }
+
+  /* ── Фон карточки услуги (владелец — anim/service-bg.ts) ──
+     Слой под текстом карточки, картинка в нём, поверх — затемнение
+     (у эталона rgb(31 29 27 / .7)): текст остаётся читаемым поверх фото.
+     Стартовые состояния — здесь, JS только играет твины (правило Фазы 3):
+     десктоп — фон закрыт (ховер раскрывает), мобилка — clip открыт,
+     видимостью управляет JS (появление по скроллу). */
+  .service-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    clip-path: inset(100% 0% 0% 0%);
+  }
+
+  .service-bg-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--color-service-shade);
+  }
+
+  .service-bg-media {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Мобильный вариант картинки (под высокую карточку) на десктопе не
+     показываем — и наоборот. */
+  [data-service-bg-media="mobile"] {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    /* Картинка крупнее слоя на 10% — при парении (yPercent) сверху и снизу
+       иначе остаются полосы панели (приём эталона: img scale 1.1). */
+    .service-bg-media .work-cover {
+      transform: scale(1.1);
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* Карточка услуги на мобиле — высокая (70svh, как в эталоне): фон
+       раскрывается по скроллу, поэтому карточке нужна площадь. */
+    .service-item {
+      min-height: 70svh;
+    }
+
+    [data-service-bg-media="desktop"] {
+      display: none;
+    }
+
+    [data-service-bg-media="mobile"] {
+      display: block;
+    }
+
+    /* Мобилка: клип открыт сразу, фон появляется по скроллу —
+       видимость (autoAlpha) ведёт JS. */
+    .service-bg {
+      clip-path: inset(0% 0% 0% 0%);
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 
   /* Сетка 2×2: правая колонка — линия слева, нижний ряд — линия сверху. */

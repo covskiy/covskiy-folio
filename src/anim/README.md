@@ -51,6 +51,9 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-work-line` / `data-work-hover-line`                                                    | линии-разделители / hover-линии пунктов                               | work-hover.ts (CSS-старт под scripting)                               |
 | `data-work-preview`, `data-work-placeholder`, `data-work-image`                              | слот hover-превью главы 02                                            | work-hover.ts                                                         |
 | `data-phone-scene` / `-stage` / `-rig` / `-float` / `-phone` / `-shadow` / `-clock`          | сцена телефона PWA-слайда главы 03 home (слои stage/rig/float/phone)  | phone-scene.ts (интро, fade, tilt, покачивание, часы статус-бара)     |
+| `data-service-item`                                                                          | карточка услуги главы 03 home (article, пункты 02–05)                 | service-bg.ts                                                         |
+| `data-service-bg-reveal`                                                                     | слой фона карточки услуги (clip-path wipe)                            | service-bg.ts                                                         |
+| `data-service-bg-media="desktop"/"mobile"`                                                   | картинка фона карточки: два варианта под геометрию                    | service-bg.ts + pages/home.css (переключение по брейкпоинту)          |
 | `data-horizontal-story` / `-pin` / `-track` / `-panel`                                       | home и about: story, обёртки пина/трекa, панели-кадры                 | horizontal-story.ts + panel.css (пин, тач-свайп, touch-action pan-y)  |
 | `data-year`                                                                                  | год в hero/футере                                                     | common.ts                                                             |
 | `data-header-bg` / `-text` / `-border`                                                       | секции всех страниц (значения — var()-токены)                         | header-theme.ts (тема шапки, хит-тест на скролле)                     |
@@ -120,6 +123,13 @@ TODO.md («Как читать kit-модули эталона»), карта з
   только при уходе назад, уход вперёд не сбрасывает; назад телефон
   стоит собранным и неподвижным, пока линия входа не пройдена
   вперёд); reduced и no-JS — статичный финальный кадр (CSS-дефолт)
+- `service-bg.ts` — фон карточек услуг (глава 03 home): десктоп —
+  раскрытие по ховеру (clip-path wipe снизу вверх, картинка парит
+  yPercent 6 → −3, закрытие → −9), мобилка — появление по скроллу
+  (autoAlpha + scale 1.2, toggleActions «play reverse play reverse»);
+  0.8s power3.out, параметры эталона §10; у каждой карточки два
+  варианта картинки (desktop/mobile) — ветки matchMedia выбирают свой;
+  reduced: ховер открывает мгновенно, на мобиле фон виден сразу
 - `menu-icon.ts` — морф бургера: split/full/collapsed через attr-твины
 - `menu.ts` — fullscreen-меню `<dialog>`: клип-ревил панели, stagger
   пунктов, Escape, inert тела (кроме шапки), скролл-лок, тема меню

@@ -17,6 +17,9 @@
     --color-bronze: var(--c-bronze);
     /* Шторка image-reveal: полутон, из-под которого выходит обложка. */
     --color-image-shade: var(--c-shade);
+    /* Затемнение фона карточки услуги: фото под текстом карточки должно
+       оставаться читаемым. */
+    --color-service-shade: var(--c-service-shade);
     /* Текст на тёмных секциях: молочный на угле/чернилах. Шапка берёт
        тот же маппинг через --header-text. */
     --color-milk: var(--c-milk);

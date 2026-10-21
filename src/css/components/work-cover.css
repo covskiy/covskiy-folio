@@ -40,4 +40,26 @@
       stroke: var(--color-milk);
     }
   }
+
+  /* дым и уголь — тоны фонов карточек услуг (под затемнением шторки
+     светлые поля читаются лучше тёмных) */
+  .work-cover--smoke {
+    rect {
+      fill: var(--color-line-light);
+    }
+
+    path {
+      stroke: var(--color-bronze);
+    }
+  }
+
+  .work-cover--coal {
+    rect {
+      fill: var(--color-ink);
+    }
+
+    path {
+      stroke: var(--color-bronze);
+    }
+  }
 }
