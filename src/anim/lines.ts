@@ -47,15 +47,19 @@ function withScale(opts: RevealLinesOptions) {
   };
 }
 
-/** Окно-маска вокруг строки: overflow:hidden + вертикальный запас
-    (padding/margin 0.12em), чтобы верх диакритики (Ё/Й) и хвосты
+/** Окно-маска вокруг строки: overflow-окно + запас клипа
+    (overflow-clip-margin 0.15em), чтобы верх диакритики (Ё/Й) и хвосты
     выносов не резались краем окна при плотном интерлиньяже (кейсы,
-    line-height 0.9). Горизонталь не компенсируем: сужение бокса
-    может перевернуть уже разбитую строку. */
+    line-height 0.9). Запас задаём clip-margin, а не padding/margin:
+    padding/margin тянули высоту маски, и интерлиньяж прыгал на 0.12em
+    на разрыв (у соседних масок отрицательные маржины схлопываются, а
+    не складываются) — после split.revert() строки садились на место
+    рывком. overflow:hidden перед overflow:clip — фолбэк для браузеров
+    без overflow-clip-margin: там точки режутся, но раскладка не едет. */
 function maskLine(line: HTMLElement) {
   const mask = document.createElement("span");
   mask.style.cssText =
-    "display:block;overflow:hidden;width:100%;contain:paint;padding:0.12em 0;margin:-0.12em 0";
+    "display:block;overflow:hidden;overflow:clip;overflow-clip-margin:0.15em;width:100%;contain:paint";
   line.replaceWith(mask);
   mask.appendChild(line);
 }
