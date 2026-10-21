@@ -47,29 +47,45 @@ function withScale(opts: RevealLinesOptions) {
   };
 }
 
-/** строки из [data-line] разметки либо SplitText "lines" (с масками) */
-function collectLines(block: HTMLElement, collector?: SplitText[]) {
-  const marked = [...block.querySelectorAll<HTMLElement>("[data-line]")].filter(
-    (l) => l.getClientRects().length > 0,
-  );
-  if (marked.length > 0) return { lines: marked, split: null };
-  // Маску строки строит плагин (mask:"lines"): это div с overflow:clip,
-  // класс split-line-mask. Запас под диакритику — overflow-clip-margin из
-  // anim.css: так окно клипа шире бокса, а раскладка не едет (padding/margin
-  // в маске тянули высоту строки, и интерлиньяж прыгал на 0.12em).
-  const split = SplitText.create(block, {
-    type: "lines",
-    linesClass: "split-line",
-    mask: "lines",
+/** Таймлайн блока: строки выезжают из-под маски (yPercent) со
+    stagger'ом. onDone — откат сплита, когда он больше не нужен. */
+function buildBlockTl(
+  lines: HTMLElement[],
+  cfg: ReturnType<typeof withScale>,
+  onDone?: () => void,
+): gsap.core.Timeline {
+  const tl = gsap.timeline({
+    onComplete: () => {
+      gsap.set(lines, { clearProps: "willChange" });
+      onDone?.();
+    },
   });
-  const lines = (split.lines ?? []) as HTMLElement[];
-  collector?.push(split);
-  return { lines, split };
+  tl.set(lines, { willChange: "transform", force3D: true }, 0);
+  tl.fromTo(
+    lines,
+    { yPercent: cfg.yPercent, opacity: 1, force3D: true },
+    {
+      yPercent: 0,
+      opacity: 1,
+      duration: cfg.duration,
+      ease: cfg.ease,
+      stagger: cfg.staggerEach,
+      force3D: true,
+    },
+    0,
+  );
+  return tl;
 }
 
 /** Появление строк: блоки друг за другом (или параллельно).
     Контейнерам выставляет opacity 1 в старте — стартовое CSS-скрытие
-    ([data-reveal-line] и пр.) снимается самим твиновым каскадом. */
+    ([data-reveal-line] и пр.) снимается самим твиновым каскадом.
+
+    Авто-сплит живёт с autoSplit: плагин перерезает строки, когда
+    догрузился шрифт или сменилась ширина, и пересоздаёт таймлайн блока
+    (onSplit) с сохранением прогресса. Поэтому таймлайн блока создаётся
+    в onSplit, а позиция блока в мастере считается числом (не меткой
+    "+="): метке не от чего отсчитываться, когда блок пересоздаётся. */
 export function revealLines(
   blocks: HTMLElement[],
   opts: RevealLinesOptions = {},
@@ -77,34 +93,48 @@ export function revealLines(
   const cfg = withScale(opts);
   const master = gsap.timeline();
   const splits = cfg.splitCollector ?? [];
-  let at: number | string = 0;
+  let cursor = 0;
   master.set(blocks, { opacity: 1 }, 0);
 
   for (const block of blocks) {
-    const { lines, split } = collectLines(block, splits);
-    if (lines.length === 0) continue;
-    const tl = gsap.timeline({
-      onComplete: () => {
-        gsap.set(lines, { clearProps: "willChange" });
-        if (cfg.revertOnComplete && split) split.revert();
+    const marked = [...block.querySelectorAll<HTMLElement>("[data-line]")].filter(
+      (l) => l.getClientRects().length > 0,
+    );
+    // Ручные маски [data-line]: строки живут в разметке, сплита нет.
+    if (marked.length > 0) {
+      const tl = buildBlockTl(marked, cfg);
+      master.add(tl, cfg.parallelBlocks ? 0 : cursor);
+      if (!cfg.parallelBlocks) cursor += tl.duration() + cfg.gapBetweenBlocks;
+      continue;
+    }
+
+    // Авто-сплит: строки режет SplitText, маску — он же (mask:"lines",
+    // класс split-line-mask, запас под диакритику — в anim.css).
+    const start = cfg.parallelBlocks ? 0 : cursor;
+    let placed = false;
+    const split = SplitText.create(block, {
+      type: "lines",
+      linesClass: "split-line",
+      mask: "lines",
+      autoSplit: true,
+      onSplit: (self) => {
+        const lines = (self.lines ?? []) as HTMLElement[];
+        if (lines.length === 0) return;
+        const tl = buildBlockTl(lines, cfg, () => {
+          // Откат сплита после анимации; revert() у плагина заодно
+          // снимает слушатели autoSplit — иначе resize опять перережет
+          // уже откаченный блок.
+          if (cfg.revertOnComplete) self.revert();
+        });
+        master.add(tl, start);
+        if (!placed) {
+          placed = true;
+          if (!cfg.parallelBlocks) cursor = start + tl.duration() + cfg.gapBetweenBlocks;
+        }
+        return tl;
       },
     });
-    tl.set(lines, { willChange: "transform", force3D: true }, 0);
-    tl.fromTo(
-      lines,
-      { yPercent: cfg.yPercent, opacity: 1, force3D: true },
-      {
-        yPercent: 0,
-        opacity: 1,
-        duration: cfg.duration,
-        ease: cfg.ease,
-        stagger: cfg.staggerEach,
-        force3D: true,
-      },
-      0,
-    );
-    master.add(tl, cfg.parallelBlocks ? 0 : at);
-    if (!cfg.parallelBlocks) at = `+=${cfg.gapBetweenBlocks}`;
+    splits.push(split);
   }
   return master;
 }
