@@ -1,12 +1,17 @@
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
+import { WORD_DELIMITER } from "./split";
 
 /** Line-reveal: маски строк + SplitText (порт kit/lines.js).
     Параметры — из notes/animations.md §1 эталона: часть значений связана
     формулами (footer-reveal, about-hero), по одному не менять.
     Источник строк: приоритет у [data-line] из разметки (ручные маски
     .line-mask); иначе SplitText type:"lines" с масками на лету и
-    revert'ом DOM после анимации. */
+    revert'ом DOM после анимации.
+
+    Разделитель слов — WORD_DELIMITER (split.ts): без него слово не
+    рвётся по дефису, раскладка сплита отличается от естественной, и
+    текст прыгает в момент revert'а. */
 
 const defaults = {
   yPercent: 102,
@@ -116,6 +121,7 @@ export function revealLines(
       type: "lines",
       linesClass: "split-line",
       mask: "lines",
+      wordDelimiter: WORD_DELIMITER,
       autoSplit: true,
       onSplit: (self) => {
         const lines = (self.lines ?? []) as HTMLElement[];

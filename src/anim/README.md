@@ -82,6 +82,9 @@ TODO.md («Как читать kit-модули эталона»), карта з
 - `scroll-lock.ts` — overflow-замок html/body + pub/sub
 - `lenis.ts` — createLenis (autoRaf + ScrollTrigger.update), safeRefresh
 - `lines.ts` — SplitText + маски: revealLines / hideLines (дефолты §1)
+- `split.ts` — WORD_DELIMITER: разделитель слов SplitText (пробел + разрез
+  по дефису). Слово в сплите — атомарный inline-block, без разрыва по
+  дефису раскладка сплита ≠ естественная и текст прыгает при revert'е
 - `reveals.ts` — initScrollLineReveals: ScrollTrigger once, matchMedia 768,
   в пине containerAnimation «left 80%», вертикально «top 80%»
 - `image-reveal.ts` — playImageReveal / initScrollImageReveals (§2)
