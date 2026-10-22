@@ -775,11 +775,17 @@
      Локальный фрейм кнопки: +x — к задней крышке телефона, +y — вниз,
      +z — наружу от правого ребра. Плоскость .phone-btn — внешний торец,
      плоскость корпуса — z = −p, поэтому каждая грань повёрнута на 90°
-     и лежит в слое z ∈ [−p, 0]. Грани короче торца на радиус — как бока
-     корпуса: иначе их острые углы торчат за скруглённый торец. */
+     и лежит в слое z ∈ [−p, 0].
+
+     Радиус торца меньше вылета (1.2px против 4.7px): у скруглённого
+     короба плоские грани должны помещаться в толщину, иначе они
+     «съедают» друг друга. Грани не подрезаются под радиус — иначе у
+     скругления остаётся клин, сквозь который видно фон, и кнопка
+     читается оторванной от торца; без подрезки угол закрыт изнанкой
+     грани (её backface виден по умолчанию). Огрех — ~0.5px. */
   .phone-btn {
     --btn-p: calc(var(--phone-d) * 0.18); /* вылет наружу */
-    --btn-r: calc(0.5 * var(--scale)); /* радиус скругления торца */
+    --btn-r: calc(0.12 * var(--scale)); /* радиус скругления торца */
     position: absolute;
     left: calc(50% - var(--phone-d) * 0.35);
     width: calc(var(--phone-d) * 0.7);
@@ -805,9 +811,9 @@
      зрителю) и в финале — полоской у правого ребра телефона. */
   .phone-btn-face--front {
     left: 0;
-    top: var(--btn-r);
+    top: 0;
     width: var(--btn-p);
-    height: calc(100% - 2 * var(--btn-r));
+    height: 100%;
     transform-origin: 0 0;
     transform: translateZ(calc(-1 * var(--btn-p))) rotateY(-90deg);
     background: linear-gradient(
@@ -819,9 +825,9 @@
 
   /* Верхняя грань: ловит ключевой свет при наклоне за курсором. */
   .phone-btn-face--top {
-    left: var(--btn-r);
+    left: 0;
     top: 0;
-    width: calc(100% - 2 * var(--btn-r));
+    width: 100%;
     height: var(--btn-p);
     transform-origin: 0 0;
     transform: translateZ(calc(-1 * var(--btn-p))) rotateX(90deg);
@@ -830,9 +836,9 @@
 
   /* Нижняя грань: в тени. */
   .phone-btn-face--bottom {
-    left: var(--btn-r);
+    left: 0;
     top: 100%;
-    width: calc(100% - 2 * var(--btn-r));
+    width: 100%;
     height: var(--btn-p);
     transform-origin: 0 0;
     transform: rotateX(-90deg);
