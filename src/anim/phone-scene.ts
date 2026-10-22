@@ -49,7 +49,7 @@ const BOB_ZERO = BOB_HALF / 2; // нулевая точка волны: y = 0, �
 const INTRO_RISE = 30; // стартовая высота интро, % высоты (демо: −0.62/2.1)
 const INTRO_SCALE = 0.88; // стартовый масштаб (демо)
 const SHADOW_SCALE = 1.31; // тень крупнее, пока телефон низко (демо)
-const SHADOW_OPACITY = 0.95; // и плотнее; финал — 0.92 в CSS
+const SHADOW_OPACITY = 0.75; // и бледнее; финал — 0.62 в CSS
 const NUDGE_X = 6; // подвив текста навстречу интро, ед. макета
 
 export type PhoneSceneOptions = {
@@ -98,7 +98,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       tl.fromTo(
         shadow,
         { scale: SHADOW_SCALE, opacity: SHADOW_OPACITY },
-        { scale: 1, opacity: 0.92, duration: APPEAR_DUR },
+        { scale: 1, opacity: 0.62, duration: APPEAR_DUR },
         0,
       );
     if (withNudge && text)
