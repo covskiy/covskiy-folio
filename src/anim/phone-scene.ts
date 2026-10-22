@@ -48,8 +48,10 @@ const BOB_HALF = Math.PI / BOB_SPEED; // полупериод волны, с
 const BOB_ZERO = BOB_HALF / 2; // нулевая точка волны: y = 0, ход вверх
 const INTRO_RISE = 30; // стартовая высота интро, % высоты (демо: −0.62/2.1)
 const INTRO_SCALE = 0.88; // стартовый масштаб (демо)
-const SHADOW_SCALE = 1.31; // тень крупнее, пока телефон низко (демо)
-const SHADOW_OPACITY = 0.95; // и плотнее; финал — 0.92 в CSS
+const SHADOW_SCALE_MIN = 0.93; // телефон вверху: тень мельче
+const SHADOW_SCALE_MAX = 1.07; // телефон внизу: тень шире
+const SHADOW_ALPHA_MIN = 0.78; // и мягче
+const SHADOW_ALPHA_MAX = 0.98; // и гуще
 const NUDGE_X = 6; // подвив текста навстречу интро, ед. макета
 
 export type PhoneSceneOptions = {
@@ -94,13 +96,6 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
     );
     if (stage) tl.fromTo(stage, { autoAlpha: 0 }, { autoAlpha: 1, duration: APPEAR_DUR }, 0);
     tl.to(phone, { rotationY: 0, duration: SPIN_DUR, ease: SPIN_EASE }, SPIN_DELAY);
-    if (shadow)
-      tl.fromTo(
-        shadow,
-        { scale: SHADOW_SCALE, opacity: SHADOW_OPACITY },
-        { scale: 1, opacity: 0.92, duration: APPEAR_DUR },
-        0,
-      );
     if (withNudge && text)
       tl.fromTo(text, { x: NUDGE_X * (window.innerWidth / 144) }, { x: 0, duration: 1.1 }, 0);
     return tl;
@@ -113,6 +108,11 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
   // вверх) — сцена оживает одним кадром с интро и телефон не дёргается;
   // стоп тоже в нулевой позе, чтобы в DOM не оставалось случайного
   // значения. Стоп до первого старта ничего не пишет.
+  //
+  // Тень ведёт эту же волну: телефон выше над полом — тень мельче и
+  // мягче, ниже — шире и гуще. Пишем только transform/opacity (считает
+  // композитор, layout не задет), поэтому тень участвует в анимации
+  // без записи в стиль каждый кадр на элементы сцены.
   const buildBob = () => {
     const bob = gsap.fromTo(
       float,
@@ -127,6 +127,15 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
         immediateRender: false,
       },
     );
+    bob.eventCallback("onUpdate", () => {
+      if (!shadow) return;
+      // k: 0 — телефон в верхней точке парения, 1 — в нижней.
+      const k = (Number(gsap.getProperty(float, "yPercent")) + BOB_AMP) / (2 * BOB_AMP);
+      gsap.set(shadow, {
+        scale: SHADOW_SCALE_MIN + (SHADOW_SCALE_MAX - SHADOW_SCALE_MIN) * k,
+        opacity: SHADOW_ALPHA_MIN + (SHADOW_ALPHA_MAX - SHADOW_ALPHA_MIN) * k,
+      });
+    });
     let live = false;
     return {
       tween: bob,
