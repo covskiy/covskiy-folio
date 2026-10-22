@@ -32,7 +32,8 @@ gsap.registerPlugin(ScrollTrigger);
     входа сцена ещё четверть видна, а при въезде сцены с той стороны
     onEnter не стреляет — поэтому уход вперёд интро не сбрасывает, при
     возврате телефон въезжает собранным и заново играет только вход
-    вперёд (вместе с волной). Мобайл: та же схема вертикально, без tilt.
+    вперёд (вместе с волной). Мобайл: та же схема вертикально; наклона за
+    указателем там нет (тач), наклон даёт крен по скорости скролла.
     reduced-motion: модуль не инициализируется вовсе. */
 
 const APPEAR_DUR = 0.95; // всплытие снизу, сек (демо)
@@ -42,6 +43,10 @@ const SPIN_EASE = "back.out(1.2)"; // «перелёт» демо (easeOutBack c
 const TILT_X = 8; // лимит наклона по вертикали, ° (демо было 7)
 const TILT_Y = 12; // лимит наклона по горизонтали, ° (демо было 9)
 const TILT_DUR = 0.45; // ≈ экспоненциальное сглаживание демо (k=6.5/с)
+const SCROLL_LEAN_MAX = 8; // предел крена по скорости скролла, ° (по диагонали)
+const SCROLL_LEAN_REF = 55; // px за событие скролла — «нормальная» скорость
+const SCROLL_LEAN_CURVE = 1.6; // насыщение кривой крена (как у works.ts)
+const SCROLL_LEAN_IDLE = 130; // мс тишины до возврата крена в ноль
 const BOB_SPEED = 1.35; // цикл покачивания, рад/с (демо)
 const BOB_AMP = 1.7; // амплитуда покачивания, % высоты телефона (демо)
 const BOB_HALF = Math.PI / BOB_SPEED; // полупериод волны, с
@@ -58,6 +63,19 @@ export type PhoneSceneOptions = {
   /** таймлайн горизонтальной истории; геттер — как в reveals.ts */
   containerAnimation?: (() => gsap.core.Animation | null) | gsap.core.Animation | null;
 };
+
+/** Наклон телефона: два вклада в одну цель. */
+type TiltController = {
+  /** Цель от указателя, ° (rotationX, rotationY). */
+  aim: (rx: number, ry: number) => void;
+  /** Указатель ушёл — вернуть его вклад в ноль. */
+  release: () => void;
+  /** Скролл встал или сцена ушла из кадра — сбросить крен. */
+  resetLean: () => void;
+  cleanup: () => void;
+};
+
+const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
 export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {}): () => void {
   const scene = scope.querySelector<HTMLElement>("[data-phone-scene]");
@@ -161,6 +179,85 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
 
   const mm = gsap.matchMedia();
 
+  // ── Наклон телефона ────────────────────────────────────────────────
+  // Два вклада в одну цель: указатель (десктоп, при ховере) и крен по
+  // скорости скролла (везде, где есть скролл, — в том числе тач, где
+  // указателя нет). Складываются и делят один quickTo: сглаживание и
+  // лимиты общие, а блик (--tilt-x/--tilt-y) получает их сумму.
+  const createTilt = (rig: HTMLElement): TiltController => {
+    const setX = gsap.quickTo(rig, "rotationX", { duration: TILT_DUR, ease: "power3.out" });
+    const setY = gsap.quickTo(rig, "rotationY", { duration: TILT_DUR, ease: "power3.out" });
+    // Сглаженное значение — в CSS-переменные: по ним едет блик стекла
+    // (home.css, .phone-screen::after). Публикуем прямо из твина: блик
+    // получает ровно те же градусы, что и корпус, в том же кадре. Сырое
+    // значение из pointermove отставало на кадр: CSS-transition стартует
+    // позже твина (блик «догонял» наклон).
+    const publish = (): void => {
+      rig.style.setProperty("--tilt-x", Number(gsap.getProperty(rig, "rotationX")).toFixed(2));
+      rig.style.setProperty("--tilt-y", Number(gsap.getProperty(rig, "rotationY")).toFixed(2));
+    };
+    setX.tween.eventCallback("onUpdate", publish);
+    setY.tween.eventCallback("onUpdate", publish);
+
+    let aimX = 0; // вклад указателя, °
+    let aimY = 0;
+    let lean = 0; // вклад скролла, ° (по диагонали)
+    let lastY = window.scrollY;
+    let idleTimer = 0;
+
+    const apply = (): void => {
+      // Крен по диагонали: скролл вниз → левый верхний угол отходит
+      // (верх уходит назад, левая грань уходит назад), скролл вверх —
+      // наоборот, правый нижний подходит. К указателю крен прибавляется.
+      setX(clamp(aimX + lean, -TILT_X, TILT_X));
+      setY(clamp(aimY - lean, -TILT_Y, TILT_Y));
+    };
+
+    // Крен по скорости скролла: дельта scrollY за событие → насыщающаяся
+    // величина (кривая как у works.ts). Сигнал — нативный scroll: Lenis
+    // крутит нативный скролл, события текут (см. fan-out в common.ts).
+    // Калибровка (headless, десктоп): дельта за событие — медленный скролл
+    // ~6px, обычный ~34px, быстрый ~96–140px. Отсюда REF = 55: обычный
+    // скролл даёт ~5°, быстрый — 7.5–8°, медленный — ~1°.
+    const onScroll = (): void => {
+      const y = window.scrollY;
+      const dy = y - lastY;
+      lastY = y;
+      const n = clamp(dy / SCROLL_LEAN_REF, -2, 2);
+      lean = Math.sign(n) * SCROLL_LEAN_MAX * (1 - Math.exp(-Math.abs(n) * SCROLL_LEAN_CURVE));
+      apply();
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        lean = 0;
+        apply();
+      }, SCROLL_LEAN_IDLE);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return {
+      aim: (rx: number, ry: number): void => {
+        aimX = rx;
+        aimY = ry;
+        apply();
+      },
+      release: (): void => {
+        aimX = 0;
+        aimY = 0;
+        apply();
+      },
+      resetLean: (): void => {
+        lean = 0;
+        apply();
+      },
+      cleanup: (): void => {
+        window.removeEventListener("scroll", onScroll);
+        window.clearTimeout(idleTimer);
+        rig.style.removeProperty("--tilt-x");
+        rig.style.removeProperty("--tilt-y");
+      },
+    };
+  };
+
   mm.add("(min-width: 768px)", () => {
     if (!rig || !float || !phone) return;
     const rawCA = opts.containerAnimation;
@@ -168,6 +265,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
 
     const intro = buildIntro(true);
     const bob = buildBob();
+    const tilt = createTilt(rig);
 
     // Единственная точка старта сцены: интро и покачивание — одним кадром.
     const st = ScrollTrigger.create({
@@ -202,29 +300,21 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       containerAnimation: ca ?? undefined,
       start: ca ? "left 100%" : "top bottom",
       end: ca ? "right 0%" : "bottom top",
-      onLeave: () => bob.stop(),
+      onLeave: () => {
+        bob.stop();
+        tilt.resetLean();
+      },
       onLeaveBack: () => {
         intro.pause(0);
         bob.stop();
+        tilt.resetLean();
       },
     });
 
     // Tilt за курсором — только при настоящем ховере, тач не дёргает сцену.
+    // На таче этот вклад пустой, работает крен по скорости скролла.
     const listeners: Array<() => void> = [];
     if (window.matchMedia("(hover: hover)").matches) {
-      const tiltX = gsap.quickTo(rig, "rotationX", { duration: TILT_DUR, ease: "power3.out" });
-      const tiltY = gsap.quickTo(rig, "rotationY", { duration: TILT_DUR, ease: "power3.out" });
-      // Тот же наклон — в CSS-переменные: по ним едет блик стекла
-      // (home.css, .phone-screen::after). Публикуем СГЛАЖЕННОЕ значение —
-      // прямо из твина: блик получает ровно те же градусы, что и корпус,
-      // в том же кадре. Сырое значение из pointermove отставало на кадр:
-      // CSS-transition стартует позже твина (блик «догонял» наклон).
-      const publishTilt = (): void => {
-        rig.style.setProperty("--tilt-x", Number(gsap.getProperty(rig, "rotationX")).toFixed(2));
-        rig.style.setProperty("--tilt-y", Number(gsap.getProperty(rig, "rotationY")).toFixed(2));
-      };
-      tiltX.tween.eventCallback("onUpdate", publishTilt);
-      tiltY.tween.eventCallback("onUpdate", publishTilt);
       const onMove = (e: PointerEvent) => {
         const rect = scene.getBoundingClientRect();
         // смещение курсора от центра → диапазон −1..1, нормировка к
@@ -236,13 +326,9 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
           nx /= len;
           ny /= len;
         }
-        tiltY(nx * TILT_Y);
-        tiltX(-ny * TILT_X);
+        tilt.aim(-ny * TILT_X, nx * TILT_Y);
       };
-      const onLeave = () => {
-        tiltX(0);
-        tiltY(0);
-      };
+      const onLeave = () => tilt.release();
       scene.addEventListener("pointermove", onMove);
       scene.addEventListener("pointerleave", onLeave);
       listeners.push(() => {
@@ -257,15 +343,16 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       intro.kill();
       bob.tween.kill();
       for (const fn of listeners) fn();
-      rig.style.removeProperty("--tilt-x");
-      rig.style.removeProperty("--tilt-y");
+      tilt.cleanup();
     };
   });
 
   mm.add("(max-width: 767px)", () => {
-    if (!float || !phone) return;
+    if (!rig || !float || !phone) return;
     const intro = buildIntro(false);
     const bob = buildBob();
+    // На таче указателя нет — наклон даёт крен по скорости скролла.
+    const tilt = createTilt(rig);
     // Единственная точка старта сцены: интро и покачивание — одним кадром.
     const st = ScrollTrigger.create({
       trigger: scene,
@@ -289,10 +376,14 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       trigger: scene,
       start: "top bottom",
       end: "bottom top",
-      onLeave: () => bob.stop(),
+      onLeave: () => {
+        bob.stop();
+        tilt.resetLean();
+      },
       onLeaveBack: () => {
         intro.pause(0);
         bob.stop();
+        tilt.resetLean();
       },
     });
     return () => {
@@ -300,6 +391,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       stView.kill();
       intro.kill();
       bob.tween.kill();
+      tilt.cleanup();
     };
   });
 
