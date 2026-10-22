@@ -507,6 +507,21 @@
     perspective: calc(110 * var(--scale));
   }
 
+  /* Ореол сцены: тёплый разлив от экрана снизу и холодная подсветка
+     сверху-слева. Без blur — мягкость дают сами градиенты (дешевле по
+     растру). Живёт внутри stage, поэтому гаснет вместе с интро-фейдом.
+     Нужен, чтобы силуэт не тонул в панели: корпус #211d1b против фона
+     #262220 — разница в 3–4 единицы. */
+  .phone-stage::before {
+    content: "";
+    position: absolute;
+    inset: -10% -18% -8% -18%;
+    pointer-events: none;
+    background:
+      radial-gradient(52% 40% at 50% 82%, rgba(249, 115, 22, 0.2), transparent 72%),
+      radial-gradient(46% 38% at 42% 12%, rgba(150, 180, 215, 0.07), transparent 72%);
+  }
+
   /* Обёртки-слои: каждый твин — на своём элементе, чтобы не перетирать
      друг другу инлайн-стили: stage — fade интро (autoAlpha), rig — tilt,
      float — покачивание, phone — интро-трансформ; GSAP пишет transform,
@@ -541,12 +556,21 @@
   .phone-front {
     transform: translateZ(calc(var(--phone-d) / 2));
     border-radius: var(--phone-r);
-    background: linear-gradient(
-      150deg,
-      var(--color-phone-edge),
-      var(--color-phone-body) 35%,
-      color-mix(in srgb, var(--color-phone-body), black 20%)
-    );
+    /* Кромка сверху-слева ловит ключевой свет, низ — отсвет от экрана.
+     Без них нижняя часть корпуса (#211d1b) сливается с панелью (#262220). */
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.18),
+      inset 2px 0 0 rgba(255, 255, 255, 0.09),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.5),
+      inset -2px 0 0 rgba(0, 0, 0, 0.38);
+    background:
+      radial-gradient(70% 34% at 50% 104%, rgba(249, 115, 22, 0.24), transparent 70%),
+      linear-gradient(
+        150deg,
+        var(--color-phone-edge),
+        var(--color-phone-body) 35%,
+        color-mix(in srgb, var(--color-phone-body), black 20%)
+      );
   }
 
   /* Блик стекла поверх экрана — диагональ под ключевой свет. */
@@ -862,17 +886,22 @@
 
   /* Тень на «полу»: плоская, вне 3D-контекста (сестра stage); её двигает
      только GSAP (scale/opacity в такт интро). Центровка — через
-     translate-свойство, чтобы не конфликтовать с transform-твином. */
+     translate-свойство, чтобы не конфликтовать с transform-твином.
+     Чёрная тень на тёмной панели сама по себе не читается — читается
+     на освещённом: плотное ядро у базы плюс тёплый отсвет от панели.
+     Офсет вправо: ключевой свет сверху-слева, тень падает вправо-вниз. */
   .phone-shadow {
     position: absolute;
-    bottom: calc(var(--phone-w) * -0.12);
-    left: 50%;
-    width: calc(var(--phone-w) * 1.15);
-    height: calc(var(--phone-w) * 0.17);
+    bottom: calc(var(--phone-w) * -0.14);
+    left: 54%;
+    width: calc(var(--phone-w) * 1.4);
+    height: calc(var(--phone-w) * 0.2);
     translate: -50% 0;
-    opacity: 0.62; /* финал интро; старт 0.75 ставит таймлайн */
-    background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.6), transparent 70%);
-    filter: blur(calc(0.8 * var(--scale)));
+    opacity: 0.92; /* финал интро; старт 0.95 ставит таймлайн */
+    background:
+      radial-gradient(40% 44% at 50% 46%, rgba(0, 0, 0, 0.95), transparent 66%),
+      radial-gradient(78% 90% at 50% 46%, rgba(249, 115, 22, 0.22), transparent 68%);
+    filter: blur(calc(0.7 * var(--scale)));
   }
 
   @media (max-width: 767px) {
