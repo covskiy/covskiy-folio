@@ -68,6 +68,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
   const float = scene.querySelector<HTMLElement>("[data-phone-float]");
   const phone = scene.querySelector<HTMLElement>("[data-phone]");
   const shadow = scene.querySelector<HTMLElement>("[data-phone-shadow]");
+  const shadowCore = scene.querySelector<HTMLElement>("[data-phone-shadow-core]");
   const text = scope.querySelector<HTMLElement>(".services-head-bottom");
   const clock = scene.querySelector<HTMLElement>("[data-phone-clock]");
 
@@ -96,6 +97,11 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
     );
     if (stage) tl.fromTo(stage, { autoAlpha: 0 }, { autoAlpha: 1, duration: APPEAR_DUR }, 0);
     tl.to(phone, { rotationY: 0, duration: SPIN_DUR, ease: SPIN_EASE }, SPIN_DELAY);
+    // Тень появляется в момент разворота экраном к зрителю, а не на
+    // подъёме: на подъёме телефон стоит ребром и отбрасывал бы тонкий
+    // мазок. Обёртка тени — только появление; форму и дыхание ведёт боб
+    // (прозрачности перемножаются, роли не мешают).
+    if (shadow) tl.fromTo(shadow, { opacity: 0 }, { opacity: 1, duration: SPIN_DUR }, SPIN_DELAY);
     if (withNudge && text)
       tl.fromTo(text, { x: NUDGE_X * (window.innerWidth / 144) }, { x: 0, duration: 1.1 }, 0);
     return tl;
@@ -128,10 +134,10 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       },
     );
     bob.eventCallback("onUpdate", () => {
-      if (!shadow) return;
+      if (!shadowCore) return;
       // k: 0 — телефон в верхней точке парения, 1 — в нижней.
       const k = (Number(gsap.getProperty(float, "yPercent")) + BOB_AMP) / (2 * BOB_AMP);
-      gsap.set(shadow, {
+      gsap.set(shadowCore, {
         scale: SHADOW_SCALE_MIN + (SHADOW_SCALE_MAX - SHADOW_SCALE_MIN) * k,
         opacity: SHADOW_ALPHA_MIN + (SHADOW_ALPHA_MAX - SHADOW_ALPHA_MIN) * k,
       });
