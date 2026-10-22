@@ -18,7 +18,9 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 100dvh;
+    /* svh, не dvh: на мобиле dvh растёт при прятаньи адресной строки —
+       панель переверстывает на лету и контент прыгает под пальцем */
+    min-height: 100svh;
     /* мобайл: верхняя очистка под фиксированный топ-бар;
        низ — общий ритм --space-l, десктоп перекрывает верх сам */
     padding: var(--header-strip) var(--space-m) var(--space-l);

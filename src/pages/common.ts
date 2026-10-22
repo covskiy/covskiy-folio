@@ -29,6 +29,11 @@ if (import.meta.env.DEV) {
 }
 
 gsap.registerPlugin(ScrollTrigger, Observer, SplitText);
+// Мобильные браузеры кидают resize при каждом прятаньи/показе адресной
+// строки; без флага ScrollTrigger на каждом таком resize пересчитывает
+// пины — контент дёргается посреди скролла. Настоящие повороты экрана
+// и десктопный resize флаг не трогает.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const path = location.pathname;
 const isActive = (href: string | null): boolean => {
