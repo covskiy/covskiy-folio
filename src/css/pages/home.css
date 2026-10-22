@@ -766,12 +766,24 @@
   }
 
   /* Медные кнопки правого ребра: громкость ± и питание (позиции —
-     доли ширины из демо), выступают наружу translateZ от грани. */
+     доли ширины из демо), выступают наружу translateZ от грани.
+
+     Кнопка — коробка: внешний торец (фон самой .phone-btn) плюс три
+     грани. Без них телефон в развороте (rotationY −90° → 0°) кнопка
+     схлопывается в ребро и мигает тонкой полосой.
+
+     Локальный фрейм кнопки: +x — к задней крышке телефона, +y — вниз,
+     +z — наружу от правого ребра. Плоскость .phone-btn — внешний торец,
+     плоскость корпуса — z = −p, поэтому каждая грань повёрнута на 90°
+     и лежит в слое z ∈ [−p, 0]. Грани короче торца на радиус — как бока
+     корпуса: иначе их острые углы торчат за скруглённый торец. */
   .phone-btn {
+    --btn-p: calc(var(--phone-d) * 0.18); /* вылет наружу */
+    --btn-r: calc(0.5 * var(--scale)); /* радиус скругления торца */
     position: absolute;
     left: calc(50% - var(--phone-d) * 0.35);
     width: calc(var(--phone-d) * 0.7);
-    border-radius: calc(0.5 * var(--scale));
+    border-radius: var(--btn-r);
     background: linear-gradient(
       90deg,
       color-mix(in srgb, var(--color-phone-copper), black 35%),
@@ -779,7 +791,52 @@
       var(--color-phone-copper-hi) 60%,
       color-mix(in srgb, var(--color-phone-copper), black 20%)
     );
-    transform: translateZ(calc(var(--phone-d) * 0.18));
+    transform: translateZ(var(--btn-p));
+    /* preserve-3d: грани живут в 3D, без него они схлопываются в
+       плоскость торца и объёма не видно. */
+    transform-style: preserve-3d;
+  }
+
+  .phone-btn-face {
+    position: absolute;
+  }
+
+  /* Торец у края экрана: виден в развороте (нормаль разворачивается к
+     зрителю) и в финале — полоской у правого ребра телефона. */
+  .phone-btn-face--front {
+    left: 0;
+    top: var(--btn-r);
+    width: var(--btn-p);
+    height: calc(100% - 2 * var(--btn-r));
+    transform-origin: 0 0;
+    transform: translateZ(calc(-1 * var(--btn-p))) rotateY(-90deg);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-phone-copper), black 45%),
+      color-mix(in srgb, var(--color-phone-copper), black 15%)
+    );
+  }
+
+  /* Верхняя грань: ловит ключевой свет при наклоне за курсором. */
+  .phone-btn-face--top {
+    left: var(--btn-r);
+    top: 0;
+    width: calc(100% - 2 * var(--btn-r));
+    height: var(--btn-p);
+    transform-origin: 0 0;
+    transform: translateZ(calc(-1 * var(--btn-p))) rotateX(90deg);
+    background: color-mix(in srgb, var(--color-phone-copper-hi), white 4%);
+  }
+
+  /* Нижняя грань: в тени. */
+  .phone-btn-face--bottom {
+    left: var(--btn-r);
+    top: 100%;
+    width: calc(100% - 2 * var(--btn-r));
+    height: var(--btn-p);
+    transform-origin: 0 0;
+    transform: rotateX(-90deg);
+    background: color-mix(in srgb, var(--color-phone-copper), black 55%);
   }
 
   .phone-btn--vol-up {
