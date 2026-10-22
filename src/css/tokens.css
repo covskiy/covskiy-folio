@@ -41,6 +41,12 @@
     --color-screen-lit: var(--c-screen-lit);
     --color-screen-deep: var(--c-screen-deep);
 
+    /* Свет сцены телефона: подложка-разлив под сценой, спекулярная
+       кромка корпуса и «тушь» тени (тёмная края и подложки). */
+    --color-scene-glow: var(--c-scene-glow);
+    --color-scene-light: var(--c-scene-light);
+    --color-shadow-ink: var(--c-shadow-ink);
+
     /* ── Fullscreen-меню ──
        Поверхность меню и линия его соцблока: значения эталона (#2e2b28
        и #5f5a54), у меню своя пара — не путать с --color-line-dark. */

@@ -522,8 +522,8 @@
     pointer-events: none;
     background: radial-gradient(
       62% 54% at 50% 50%,
-      rgba(240, 233, 224, 0.19),
-      rgba(240, 233, 224, 0.07) 46%,
+      color-mix(in srgb, var(--color-scene-glow) 19%, transparent),
+      color-mix(in srgb, var(--color-scene-glow) 7%, transparent) 46%,
       transparent 76%
     );
   }
@@ -566,11 +566,15 @@
        контур: без них тёмный корпус (#211d1b) не отделяется от панели
        (#262220) — разница в 3–4 единицы. */
     box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.09),
-      inset 0 2px 0 rgba(255, 255, 255, 0.22),
-      inset 2px 0 0 rgba(255, 255, 255, 0.11),
-      inset 0 -2px 0 rgba(0, 0, 0, 0.55),
-      inset -2px 0 0 rgba(0, 0, 0, 0.4);
+      inset 0 0 0 1px color-mix(in srgb, var(--color-scene-light) 9%, transparent),
+      inset 0 calc(0.2 * var(--scale)) 0
+        color-mix(in srgb, var(--color-scene-light) 22%, transparent),
+      inset calc(0.2 * var(--scale)) 0 0
+        color-mix(in srgb, var(--color-scene-light) 11%, transparent),
+      inset 0 calc(-0.2 * var(--scale)) 0
+        color-mix(in srgb, var(--color-shadow-ink) 55%, transparent),
+      inset calc(-0.2 * var(--scale)) 0 0
+        color-mix(in srgb, var(--color-shadow-ink) 40%, transparent);
     background: linear-gradient(
       150deg,
       var(--color-phone-edge),
@@ -910,8 +914,16 @@
     transform-origin: 50% 70%;
     opacity: 0.78; /* середина диапазона боба */
     background:
-      radial-gradient(24% 28% at 50% 62%, rgba(0, 0, 0, 0.95), transparent 70%),
-      radial-gradient(70% 76% at 50% 62%, rgba(0, 0, 0, 0.55), transparent 74%);
+      radial-gradient(
+        24% 28% at 50% 62%,
+        color-mix(in srgb, var(--color-shadow-ink) 95%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 76% at 50% 62%,
+        color-mix(in srgb, var(--color-shadow-ink) 55%, transparent),
+        transparent 74%
+      );
     filter: blur(calc(0.6 * var(--scale)));
   }
 
