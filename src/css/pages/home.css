@@ -507,6 +507,23 @@
     perspective: calc(110 * var(--scale));
   }
 
+  /* Подушка света под сценой: телефон читается силуэтом на подсвеченном
+     фоне. Нейтральная и светлее панели, с прозрачным затуханием к краю —
+     тёплое пятно снизу читалось грязной лужей. Форма и офсет тени — на
+     следующем шаге, когда объект уже читается. */
+  .phone-stage::before {
+    content: "";
+    position: absolute;
+    inset: -5% -12% -5% -12%;
+    pointer-events: none;
+    background: radial-gradient(
+      62% 54% at 50% 50%,
+      rgba(240, 233, 224, 0.19),
+      rgba(240, 233, 224, 0.07) 46%,
+      transparent 76%
+    );
+  }
+
   /* Обёртки-слои: каждый твин — на своём элементе, чтобы не перетирать
      друг другу инлайн-стили: stage — fade интро (autoAlpha), rig — tilt,
      float — покачивание, phone — интро-трансформ; GSAP пишет transform,
@@ -541,6 +558,15 @@
   .phone-front {
     transform: translateZ(calc(var(--phone-d) / 2));
     border-radius: var(--phone-r);
+    /* Кромка сверху-слева ловит ключевой свет, по периметру — лёгкий
+       контур: без них тёмный корпус (#211d1b) не отделяется от панели
+       (#262220) — разница в 3–4 единицы. */
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.09),
+      inset 0 2px 0 rgba(255, 255, 255, 0.22),
+      inset 2px 0 0 rgba(255, 255, 255, 0.11),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.55),
+      inset -2px 0 0 rgba(0, 0, 0, 0.4);
     background: linear-gradient(
       150deg,
       var(--color-phone-edge),
@@ -571,14 +597,16 @@
     flex-direction: column;
     overflow: hidden;
     border-radius: calc(var(--phone-r) * 0.75);
-    /* обои «раскалённый металл»: тлеющее пятно у нижнего края */
+    /* обои «раскалённый металл»: тлеющее пятно у нижнего края. Основа —
+       холодный «включённый дисплей»: с цветами панели экран сливался с
+       фоном и телефон не читался. */
     background:
       radial-gradient(
         circle at 50% 88%,
-        color-mix(in srgb, var(--color-accent-hot) 30%, transparent),
+        color-mix(in srgb, var(--color-accent-hot) 26%, transparent),
         transparent 55%
       ),
-      linear-gradient(180deg, var(--color-forge), var(--color-forge-deep));
+      linear-gradient(180deg, var(--color-screen-lit), var(--color-screen-deep));
     color: var(--color-milk);
   }
 
@@ -862,7 +890,10 @@
 
   /* Тень на «полу»: плоская, вне 3D-контекста (сестра stage); её двигает
      только GSAP (scale/opacity в такт интро). Центровка — через
-     translate-свойство, чтобы не конфликтовать с transform-твином. */
+     translate-свойство, чтобы не конфликтовать с transform-твином.
+     Нейтральная: на подсвеченной подушке чёрная тень читается сама, а
+     тёплое кольцо вокруг давало грязный ореол. Форму и офсет правим
+     следующим шагом — когда объект читается. */
   .phone-shadow {
     position: absolute;
     bottom: calc(var(--phone-w) * -0.12);
@@ -870,8 +901,8 @@
     width: calc(var(--phone-w) * 1.15);
     height: calc(var(--phone-w) * 0.17);
     translate: -50% 0;
-    opacity: 0.62; /* финал интро; старт 0.75 ставит таймлайн */
-    background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.6), transparent 70%);
+    opacity: 0.92; /* финал интро; старт 0.95 ставит таймлайн */
+    background: radial-gradient(42% 46% at 50% 46%, rgba(0, 0, 0, 0.92), transparent 66%);
     filter: blur(calc(0.8 * var(--scale)));
   }
 
