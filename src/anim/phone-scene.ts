@@ -215,14 +215,16 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       const tiltX = gsap.quickTo(rig, "rotationX", { duration: TILT_DUR, ease: "power3.out" });
       const tiltY = gsap.quickTo(rig, "rotationY", { duration: TILT_DUR, ease: "power3.out" });
       // Тот же наклон — в CSS-переменные: по ним едет блик стекла
-      // (home.css, .phone-front::after). Значения сырые: сглаживает сам
-      // CSS — transition на transform блика той же длительности и формы,
-      // что power3.out у наклона. quickTo по CSS-переменной не работает
-      // (пишет 0), а обычный gsap.to на каждый mouse-move плодит твины.
-      const publishTilt = (x: number, y: number): void => {
-        rig.style.setProperty("--tilt-x", x.toFixed(2)); // rotationX — вверх-вниз
-        rig.style.setProperty("--tilt-y", y.toFixed(2)); // rotationY — влево-вправо
+      // (home.css, .phone-screen::after). Публикуем СГЛАЖЕННОЕ значение —
+      // прямо из твина: блик получает ровно те же градусы, что и корпус,
+      // в том же кадре. Сырое значение из pointermove отставало на кадр:
+      // CSS-transition стартует позже твина (блик «догонял» наклон).
+      const publishTilt = (): void => {
+        rig.style.setProperty("--tilt-x", Number(gsap.getProperty(rig, "rotationX")).toFixed(2));
+        rig.style.setProperty("--tilt-y", Number(gsap.getProperty(rig, "rotationY")).toFixed(2));
       };
+      tiltX.tween.eventCallback("onUpdate", publishTilt);
+      tiltY.tween.eventCallback("onUpdate", publishTilt);
       const onMove = (e: PointerEvent) => {
         const rect = scene.getBoundingClientRect();
         // смещение курсора от центра → диапазон −1..1, нормировка к
@@ -234,16 +236,12 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
           nx /= len;
           ny /= len;
         }
-        const rx = nx * TILT_Y; // наклон по горизонтали (rotationY)
-        const ry = -ny * TILT_X; // наклон по вертикали (rotationX)
-        tiltY(rx);
-        tiltX(ry);
-        publishTilt(ry, rx);
+        tiltY(nx * TILT_Y);
+        tiltX(-ny * TILT_X);
       };
       const onLeave = () => {
         tiltX(0);
         tiltY(0);
-        publishTilt(0, 0);
       };
       scene.addEventListener("pointermove", onMove);
       scene.addEventListener("pointerleave", onLeave);

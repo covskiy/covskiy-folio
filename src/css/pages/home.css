@@ -494,8 +494,8 @@
     --phone-d: calc(var(--phone-w) * 0.11);
     --phone-r: calc(var(--phone-w) * 0.055);
     /* Наклон телефона в градусах: ось X — вверх-вниз, ось Y — влево-вправо.
-       Публикует anim/phone-scene.ts (сырые значения, со сглаживанием в
-       CSS), читает блик стекла ниже. */
+       Публикует anim/phone-scene.ts (сглаженное значение, из твина), читает
+       блик стекла в .phone-screen::after. */
     --tilt-x: 0;
     --tilt-y: 0;
     /* Ход блика, ед. макета на градус наклона. Знаки разные: ключевой свет
@@ -503,8 +503,6 @@
        (курсор вправо → полоса влево, курсор вверх → полоса вниз). */
     --glare-x: -0.15;
     --glare-y: 0.15;
-    /* Длительность сглаживания блика = TILT_DUR в phone-scene.ts. */
-    --tilt-dur: 0.45s;
     position: relative;
     /* isolation — свой стековый контекст сцены: тень лежит под z-index: -1
        (под телефоном), но над фоном панели. Тот же приём, что у карточек
@@ -598,31 +596,6 @@
     );
   }
 
-  /* Блик стекла поверх экрана — диагональ под ключевой свет. */
-  .phone-front::after {
-    content: "";
-    position: absolute;
-    inset: calc(var(--phone-w) * 0.05);
-    border-radius: calc(var(--phone-r) * 0.75);
-    background: linear-gradient(
-      115deg,
-      transparent 40%,
-      rgba(255, 255, 255, 0.07) 46%,
-      rgba(255, 255, 255, 0.01) 56%,
-      transparent 62%
-    );
-    /* Блик едет против наклона телефона: свет неподвижен, поворачивается
-       стекло. Двигаем transform, а не background-position, — без repaint.
-       Сглаживание — CSS-transition той же формы и длительности, что
-       power3.out у наклона (кривая в constants.css). */
-    transform: translate3d(
-      calc(var(--tilt-y) * var(--glare-x) * var(--scale)),
-      calc(var(--tilt-x) * var(--glare-y) * var(--scale)),
-      0
-    );
-    transition: transform var(--tilt-dur) var(--ease-power3-out);
-  }
-
   .phone-screen {
     position: absolute;
     inset: calc(var(--phone-w) * 0.05);
@@ -653,6 +626,37 @@
     height: calc(1.1 * var(--scale));
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #2a3a44, #04070a 70%);
+  }
+
+  /* Блик стекла поверх экрана — диагональ под ключевой свет.
+     Слой живёт ВНУТРИ экрана: overflow: hidden и скругление .phone-screen
+     обрезают его по кромке экрана, поэтому полоса уезжает «под рамку», а не
+     отрывается от неё (слой, равный экрану, при сдвиге тащил свою кромку
+     внутрь — получался стык у правого верхнего угла).
+     Слой при этом раздут наружу (13.8% от ширины и высоты экрана) — тогда
+     сама полоса никогда не режется внутри видимой области: обрезает только
+     кромка экрана. Из-за раздува пересчитаны стопы градиента: раздув
+     двигает положение полосы по оси градиента.
+     Двигается transform (без repaint). Наклон приходит сглаженным из
+     phone-scene.ts в CSS-переменных --tilt-x/--tilt-y: блик получает те
+     же градусы, что и корпус, в том же кадре. */
+  .phone-screen::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--phone-h) * 0.138) calc(-1 * var(--phone-w) * 0.138)
+      calc(-1 * var(--phone-h) * 0.138) calc(-1 * var(--phone-w) * 0.138);
+    background: linear-gradient(
+      115deg,
+      transparent 42.2%,
+      rgba(255, 255, 255, 0.09) 46.9%,
+      rgba(255, 255, 255, 0.01) 54.7%,
+      transparent 59.4%
+    );
+    transform: translate3d(
+      calc(var(--tilt-y) * var(--glare-x) * var(--scale)),
+      calc(var(--tilt-x) * var(--glare-y) * var(--scale)),
+      0
+    );
   }
 
   /* ── Псевдо-UI экрана: концепт-экран PWA (показания счётчиков) ── */
