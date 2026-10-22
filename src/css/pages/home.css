@@ -493,6 +493,18 @@
     --phone-w: calc(var(--phone-h) / 2.3);
     --phone-d: calc(var(--phone-w) * 0.11);
     --phone-r: calc(var(--phone-w) * 0.055);
+    /* Наклон телефона в градусах: ось X — вверх-вниз, ось Y — влево-вправо.
+       Публикует anim/phone-scene.ts (сырые значения, со сглаживанием в
+       CSS), читает блик стекла ниже. */
+    --tilt-x: 0;
+    --tilt-y: 0;
+    /* Ход блика, ед. макета на градус наклона. Знаки разные: ключевой свет
+       неподвижен, поворачивается стекло — отражение уходит от курсора
+       (курсор вправо → полоса влево, курсор вверх → полоса вниз). */
+    --glare-x: -0.15;
+    --glare-y: 0.15;
+    /* Длительность сглаживания блика = TILT_DUR в phone-scene.ts. */
+    --tilt-dur: 0.45s;
     position: relative;
     /* isolation — свой стековый контекст сцены: тень лежит под z-index: -1
        (под телефоном), но над фоном панели. Тот же приём, что у карточек
@@ -599,6 +611,16 @@
       rgba(255, 255, 255, 0.01) 56%,
       transparent 62%
     );
+    /* Блик едет против наклона телефона: свет неподвижен, поворачивается
+       стекло. Двигаем transform, а не background-position, — без repaint.
+       Сглаживание — CSS-transition той же формы и длительности, что
+       power3.out у наклона (кривая в constants.css). */
+    transform: translate3d(
+      calc(var(--tilt-y) * var(--glare-x) * var(--scale)),
+      calc(var(--tilt-x) * var(--glare-y) * var(--scale)),
+      0
+    );
+    transition: transform var(--tilt-dur) var(--ease-power3-out);
   }
 
   .phone-screen {

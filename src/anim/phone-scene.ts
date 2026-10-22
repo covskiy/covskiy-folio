@@ -39,8 +39,8 @@ const APPEAR_DUR = 0.95; // всплытие снизу, сек (демо)
 const SPIN_DELAY = 0.5; // пауза перед разворотом, сек (демо)
 const SPIN_DUR = 1.3; // разворот экраном, сек (демо)
 const SPIN_EASE = "back.out(1.2)"; // «перелёт» демо (easeOutBack c=1.2)
-const TILT_X = 7; // лимит наклона по вертикали, ° (демо)
-const TILT_Y = 9; // лимит наклона по горизонтали, ° (демо)
+const TILT_X = 8; // лимит наклона по вертикали, ° (демо было 7)
+const TILT_Y = 12; // лимит наклона по горизонтали, ° (демо было 9)
 const TILT_DUR = 0.45; // ≈ экспоненциальное сглаживание демо (k=6.5/с)
 const BOB_SPEED = 1.35; // цикл покачивания, рад/с (демо)
 const BOB_AMP = 1.7; // амплитуда покачивания, % высоты телефона (демо)
@@ -214,6 +214,15 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
     if (window.matchMedia("(hover: hover)").matches) {
       const tiltX = gsap.quickTo(rig, "rotationX", { duration: TILT_DUR, ease: "power3.out" });
       const tiltY = gsap.quickTo(rig, "rotationY", { duration: TILT_DUR, ease: "power3.out" });
+      // Тот же наклон — в CSS-переменные: по ним едет блик стекла
+      // (home.css, .phone-front::after). Значения сырые: сглаживает сам
+      // CSS — transition на transform блика той же длительности и формы,
+      // что power3.out у наклона. quickTo по CSS-переменной не работает
+      // (пишет 0), а обычный gsap.to на каждый mouse-move плодит твины.
+      const publishTilt = (x: number, y: number): void => {
+        rig.style.setProperty("--tilt-x", x.toFixed(2)); // rotationX — вверх-вниз
+        rig.style.setProperty("--tilt-y", y.toFixed(2)); // rotationY — влево-вправо
+      };
       const onMove = (e: PointerEvent) => {
         const rect = scene.getBoundingClientRect();
         // смещение курсора от центра → диапазон −1..1, нормировка к
@@ -225,12 +234,16 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
           nx /= len;
           ny /= len;
         }
-        tiltY(nx * TILT_Y);
-        tiltX(-ny * TILT_X);
+        const rx = nx * TILT_Y; // наклон по горизонтали (rotationY)
+        const ry = -ny * TILT_X; // наклон по вертикали (rotationX)
+        tiltY(rx);
+        tiltX(ry);
+        publishTilt(ry, rx);
       };
       const onLeave = () => {
         tiltX(0);
         tiltY(0);
+        publishTilt(0, 0);
       };
       scene.addEventListener("pointermove", onMove);
       scene.addEventListener("pointerleave", onLeave);
@@ -246,6 +259,8 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       intro.kill();
       bob.tween.kill();
       for (const fn of listeners) fn();
+      rig.style.removeProperty("--tilt-x");
+      rig.style.removeProperty("--tilt-y");
     };
   });
 
