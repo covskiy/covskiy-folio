@@ -48,10 +48,10 @@ const BOB_HALF = Math.PI / BOB_SPEED; // полупериод волны, с
 const BOB_ZERO = BOB_HALF / 2; // нулевая точка волны: y = 0, ход вверх
 const INTRO_RISE = 30; // стартовая высота интро, % высоты (демо: −0.62/2.1)
 const INTRO_SCALE = 0.88; // стартовый масштаб (демо)
-const SHADOW_SCALE_MIN = 0.93; // телефон вверху: тень мельче
-const SHADOW_SCALE_MAX = 1.07; // телефон внизу: тень шире
-const SHADOW_ALPHA_MIN = 0.78; // и мягче
-const SHADOW_ALPHA_MAX = 0.98; // и гуще
+const SHADOW_SCALE_MIN = 0.88; // телефон вверху: тень мельче
+const SHADOW_SCALE_MAX = 1.12; // телефон внизу: тень шире
+const SHADOW_ALPHA_MIN = 0.55; // и мягче
+const SHADOW_ALPHA_MAX = 1; // и гуще
 const NUDGE_X = 6; // подвив текста навстречу интро, ед. макета
 
 export type PhoneSceneOptions = {

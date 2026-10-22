@@ -908,10 +908,10 @@
     height: calc(var(--phone-w) * 0.24);
     translate: -50% 0;
     transform-origin: 50% 70%;
-    opacity: 0.88; /* середина диапазона боба */
+    opacity: 0.78; /* середина диапазона боба */
     background:
-      radial-gradient(30% 30% at 50% 62%, rgba(0, 0, 0, 0.92), transparent 72%),
-      radial-gradient(64% 72% at 50% 62%, rgba(0, 0, 0, 0.5), transparent 74%);
+      radial-gradient(24% 28% at 50% 62%, rgba(0, 0, 0, 0.95), transparent 70%),
+      radial-gradient(70% 76% at 50% 62%, rgba(0, 0, 0, 0.55), transparent 74%);
     filter: blur(calc(0.6 * var(--scale)));
   }
 
