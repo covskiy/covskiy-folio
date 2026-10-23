@@ -17,7 +17,10 @@
  *     совпадает с дефисом) → морфинг букв. Пока дефис летит, каретки
  *     прорастают снизу вверх по мере его прохождения (./caret-grow.ts): к
  *     покою дефиса все полные, подмена на `from` незаметна;
- *  4. после морфа поднимаются строки 2–3 (./rows.ts).
+ *  4. на финальном кадре морфа половинки «m» склеиваются в цельные
+ *     <path> (./merge.ts): один элемент — одно покрытие растеризации,
+ *     браузерный антиалиасинг не подсвечивает шов;
+ *  5. после морфа поднимаются строки 2–3 (./rows.ts).
  *
  * from/to имеют одинаковую структуру (гарантия генератора эталона), поэтому
  * интерполяция — поэлементная над числами: числовые токены лерпятся,
@@ -28,6 +31,7 @@ import { MOTION_TRACKS } from "./motion-tracks";
 import { playDashFlight, byLabel, stopDashFlight } from "./dash-flight";
 import { createGrowth } from "./caret-grow";
 import { playRows, resetRows, stopRows } from "./rows";
+import { swapMerged, resetMerged } from "./merge";
 import { devWarn } from "./warn";
 import { FLOAT_DIGITS, MORPH_MS, START_DELAY_MS } from "./config";
 
@@ -208,6 +212,8 @@ function playScene(onRowsDone: () => void): void {
     rafId = null;
   }
   resetRows();
+  // Defensive: перезапуск после склейки — вернуть половинки в рантайм DOM.
+  resetMerged();
   for (const job of jobs) job.path.setAttribute("d", job.start);
   growth?.collapse();
   playDashFlight(
@@ -235,6 +241,9 @@ function playMorph(onRowsDone: () => void): void {
     // финальный кадр — точный путь буквы, без округлений интерполяции
     for (const job of jobs) job.path.setAttribute("d", job.final);
     rafId = null;
+    // Склейка половинок «m» в цельные <path> — в один фрейм с финальным
+    // кадром: внутренний шов внутри одного элемента антиалиасинг не даёт.
+    swapMerged(jobs);
     // морф закончен, но сцена — нет: строки 2–3 ещё поднимаются
     playRows(onRowsDone);
   };
