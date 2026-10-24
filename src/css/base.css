@@ -3,6 +3,20 @@
     color-scheme: light;
   }
 
+  /* Нативный скроллбар скрыт: индикатор прогресса — рельс шапки
+     (.rail-progress), панель у края — дубль. scrollbar-width не
+     наследуется во всех движках — накрываем корень и внутренние скроллы
+     (лента кейсов, data-lenis-prevent) явно; webkit-правило достаётся
+     остальным движкам. */
+  html,
+  [data-lenis-prevent] {
+    scrollbar-width: none;
+  }
+
+  ::-webkit-scrollbar {
+    display: none;
+  }
+
   body {
     font-family: var(--font-body);
     /* 16px на холсте 1440, дальше тянется за шириной окна вместе с layout */

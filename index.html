@@ -371,10 +371,16 @@
               <span class="line-mask" data-line>(GMT+5) Екатеринбург </span>
               <span class="line-mask" data-line
                 >Листай страницу
-                <!-- стрелку на старте горизонтального скролла разворачивает
-                     вправо anim/horizontal-story.ts (десктоп-пин); мобайл
-                     с вертикальной историей не трогает -->
-                <span data-horizontal-arrow>↓</span>
+                <!-- приглашение к скроллу: петлю-маску (глифы плывут вниз
+                     до первого скролла) и флип в → ведёт
+                     anim/horizontal-story.ts (десктоп); мобайл с
+                     вертикальной историей не трогает -->
+                <span data-horizontal-arrow aria-hidden="true">
+                  <span data-horizontal-arrow-track>
+                    <span class="hero-arrow-glyph">↓</span>
+                    <span class="hero-arrow-glyph">↓</span>
+                  </span>
+                </span>
               </span>
             </div>
           </section>

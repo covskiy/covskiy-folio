@@ -58,6 +58,9 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
 
   const mm = gsap.matchMedia();
   let containerAnimation: gsap.core.Timeline | null = null;
+  // приглашение сыграло (первый флип был) — переживает пересборку ветки
+  // matchMedia на ресайзе: петля больше не возобновляется
+  let arrowInvitationDone = false;
 
   mm.add("(min-width: 768px)", () => {
     // дистанция трека: суммарная ширина кадров минус вьюпорт; на каждом
@@ -80,15 +83,19 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       fastScrollEnd: true,
     });
 
-    // Стрелка-хинт «Листай страницу» (home): на старте горизонтального
-    // скролла разворачивается из ↓ в → (rotation -90, по часовой было бы
-    // влево), возврат на самый верх возвращает ↓. Угловые состояния два —
-    // угол не привязан к позиции. Хук опционален (на about стрелки нет).
+    // Приглашение к скроллу «Листай страницу» (home): стрелка — петля-маска
+    // (два глифа плывут вниз по окну, пока пользователь не скроллит), на
+    // старте горизонтального скролла петля гасится и стрелка разворачивается
+    // из ↓ в → (rotation -90: по часовой было бы влево). Возврат на самый
+    // верх возвращает ↓, петлю не возобновляет. Угловые состояния два —
+    // угол не привязан к позиции. Хуки опциональны (на about стрелки нет).
     // Пин стартует на scroll 0, поэтому триггер без trigger: абсолютные
     // координаты скролла, порог 2px — дрожание на нуле не дёргает флип.
     const arrow = story.querySelector<HTMLElement>("[data-horizontal-arrow]");
+    const arrowTrack = story.querySelector<HTMLElement>("[data-horizontal-arrow-track]");
     let arrowSt: ScrollTrigger | null = null;
-    if (arrow) {
+    let arrowLoop: gsap.core.Tween | null = null;
+    if (arrow && arrowTrack) {
       const flip = (rotation: number) => {
         if (prefersReducedMotion()) gsap.set(arrow, { rotation });
         else
@@ -102,11 +109,29 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       arrowSt = ScrollTrigger.create({
         start: 2,
         end: "max",
-        onToggle: (self) => flip(self.isActive ? -90 : 0),
+        onToggle: (self) => {
+          if (self.isActive) arrowInvitationDone = true;
+          if (self.isActive && arrowLoop) {
+            // overwrite петлю не съест (не совпадает анимируемое свойство) —
+            // гасим явно и ставим глиф на место
+            arrowLoop.kill();
+            arrowLoop = null;
+            gsap.set(arrowTrack, { yPercent: 0 });
+          }
+          flip(self.isActive ? -90 : 0);
+        },
       });
       // страница могла открыться уже проскролленной (реставрация скролла):
       // стартовое состояние — сразу, без анимации
       gsap.set(arrow, { rotation: arrowSt.isActive ? -90 : 0 });
+      // петля-приглашение: только на ещё не тронутой странице
+      if (!prefersReducedMotion() && !arrowSt.isActive && !arrowInvitationDone) {
+        arrowLoop = gsap.fromTo(
+          arrowTrack,
+          { yPercent: -50 },
+          { yPercent: 0, duration: 1.1, ease: "power2.inOut", repeat: -1, repeatDelay: 0.5 },
+        );
+      }
     }
 
     // свайп влево-вправо = скролл вверх-вниз: тянем нативную позицию 1:1
@@ -133,12 +158,17 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       window.removeEventListener("load", safeRefresh);
       observer.kill();
       st.kill(true, true);
-      // твин флипа создан в onToggle — вне контекста matchMedia, revert
-      // его не снимет: сбрасываем сами, иначе на мобайле (вертикальная
-      // история, стрелка должна смотреть вниз) остаётся повёрнутая
-      if (arrow) {
+      // твины флипа и петли переживают revert контекста не все (флип создан
+      // в onToggle — вне контекста matchMedia): сбрасываем сами, иначе на
+      // мобайле (вертикальная история, стрелка должна смотреть вниз)
+      // остаются повёрнутая стрелка и съехавший трек
+      if (arrow && arrowTrack) {
+        arrowLoop?.kill();
+        arrowLoop = null;
         gsap.killTweensOf(arrow);
+        gsap.killTweensOf(arrowTrack);
         gsap.set(arrow, { clearProps: "transform" });
+        gsap.set(arrowTrack, { clearProps: "transform" });
       }
       arrowSt?.kill();
       containerAnimation = null;

@@ -169,10 +169,29 @@
     }
   }
 
-  /* стрелка-хинт: inline-block — transform (разворот на старте скролла,
-     владелец anim/horizontal-story.ts) на inline-элементах не работает */
+  /* ── Приглашение к скроллу: стрелка-петля ──
+     Мини-маска в духе line-mask: окно в один глиф, трек из двух глифов
+     плывёт вниз (цикл ведёт anim/horizontal-story.ts, гасится при первом
+     флипе). Акцент — раскалённый глоу панели — остаётся навсегда, после
+     флипа не снимаем: стрелка становится указателем направления, акцент
+     ему помогает (решение 2026-10-25; снять = удалить строку color).
+     overflow ≠ visible ставит baseline inline-block'а по нижнему краю
+     бокса — выравнивание с текстом чинит vertical-align при равной
+     высоте строки. */
   .hero-meta [data-horizontal-arrow] {
     display: inline-block;
+    overflow: hidden;
+    height: 1.5em;
+    line-height: 1.5;
+    vertical-align: bottom;
+    color: var(--color-accent);
+    /* юникод-глиф «↓» тонковат на системном моно — давим жирным весом */
+    font-weight: var(--font-weight-bold);
+  }
+
+  .hero-meta [data-horizontal-arrow-track],
+  .hero-meta .hero-arrow-glyph {
+    display: block;
   }
 
   /* ── Глава 02 — работы ──
