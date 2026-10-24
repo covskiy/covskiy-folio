@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Observer } from "gsap/Observer";
+import { prefersReducedMotion } from "./motion";
 import { safeRefresh } from "./lenis";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -79,6 +80,35 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       fastScrollEnd: true,
     });
 
+    // Стрелка-хинт «Листай страницу» (home): на старте горизонтального
+    // скролла разворачивается из ↓ в → (rotation -90, по часовой было бы
+    // влево), возврат на самый верх возвращает ↓. Угловые состояния два —
+    // угол не привязан к позиции. Хук опционален (на about стрелки нет).
+    // Пин стартует на scroll 0, поэтому триггер без trigger: абсолютные
+    // координаты скролла, порог 2px — дрожание на нуле не дёргает флип.
+    const arrow = story.querySelector<HTMLElement>("[data-horizontal-arrow]");
+    let arrowSt: ScrollTrigger | null = null;
+    if (arrow) {
+      const flip = (rotation: number) => {
+        if (prefersReducedMotion()) gsap.set(arrow, { rotation });
+        else
+          gsap.to(arrow, {
+            rotation,
+            duration: 0.5,
+            ease: "power3.out",
+            overwrite: "auto",
+          });
+      };
+      arrowSt = ScrollTrigger.create({
+        start: 2,
+        end: "max",
+        onToggle: (self) => flip(self.isActive ? -90 : 0),
+      });
+      // страница могла открыться уже проскролленной (реставрация скролла):
+      // стартовое состояние — сразу, без анимации
+      gsap.set(arrow, { rotation: arrowSt.isActive ? -90 : 0 });
+    }
+
     // свайп влево-вправо = скролл вверх-вниз: тянем нативную позицию 1:1
     // (палец ведёт трек в пине), вертикальный свайп не трогаем
     const observer = Observer.create({
@@ -103,6 +133,14 @@ export function initHorizontalStory(story: HTMLElement): HorizontalStory {
       window.removeEventListener("load", safeRefresh);
       observer.kill();
       st.kill(true, true);
+      // твин флипа создан в onToggle — вне контекста matchMedia, revert
+      // его не снимет: сбрасываем сами, иначе на мобайле (вертикальная
+      // история, стрелка должна смотреть вниз) остаётся повёрнутая
+      if (arrow) {
+        gsap.killTweensOf(arrow);
+        gsap.set(arrow, { clearProps: "transform" });
+      }
+      arrowSt?.kill();
       containerAnimation = null;
     };
   });

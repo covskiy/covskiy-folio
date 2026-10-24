@@ -169,6 +169,12 @@
     }
   }
 
+  /* стрелка-хинт: inline-block — transform (разворот на старте скролла,
+     владелец anim/horizontal-story.ts) на inline-элементах не работает */
+  .hero-meta [data-horizontal-arrow] {
+    display: inline-block;
+  }
+
   /* ── Глава 02 — работы ──
      Список названий крупным дисплеем (образец — панель Chapter II
      эталона): строка со стрелкой и волосяной линией снизу. Hover-линии
