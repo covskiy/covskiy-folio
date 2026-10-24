@@ -40,4 +40,7 @@ export default defineConfig({
   build: {
     rollupOptions: { input: pages },
   },
+  server: {
+    host: "0.0.0.0",
+  },
 });

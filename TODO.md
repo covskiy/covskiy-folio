@@ -266,7 +266,9 @@ T:\kwang\tools\shot.mjs` из kwang или puppeteer).
       reduced-motion, портретный гейт, watchdog 7 с.
 - [ ] Живая приёмка в браузере: 1440 / 1024 / 768 / 390, поворот планшета,
       длина сцены (≈3.8 с — ручки в `src/anim/splash/config.ts`).
-- [ ] Решение по слову «E-commerce» дважды на экране (заставка + hero).
+- [x] Решение по слову «E-commerce» дважды на экране (заставка + hero) —
+      убрано: hero переписан на «Fullstack / инженер / e-commerce, веб и AI»
+      (см. запись в PROGRESS за 2026-10-23).
 
 ---
 

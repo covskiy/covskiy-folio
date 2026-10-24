@@ -1,16 +1,36 @@
 @layer pages {
   /* Hero home: сцена «горн», первый экран. Композиция эталона: тэглайн
      прижат кверху, дисплейный заголовок — к низу, строка меты под ним.
-     Поверхность, цвет и ремап акцента на глоу даёт panel--forge, вёрстка
-     сцены — .panel; здесь только композиция hero. */
+     Слева — копирайт-колонка, справа — слот портрета с подписью-автографом
+     «Константин Ковский» под рисунком (паттерн about-hero-grid); на мобайле
+     рисунок скрыт — плейсхолдер перегружает мобильный кадр, а подпись
+     остаётся и столбик собирает линию «Fullstack инженер Константин
+     Ковский». Поверхность, цвет и ремап акцента на глоу даёт panel--forge,
+     вёрстка сцены — .panel; здесь только композиция hero. */
   .hero {
     /* на мобиле контент начинается под фиксированным топ-баром */
     padding: var(--header-strip) var(--space-m) var(--space-m);
+    display: grid;
+    /* Инфо растёт, мета по контенту внизу; между ними на мобайле — ряд
+       подписи портрета (рисунок скрыт, подпись остаётся). Ряд инфо на
+       мобайле — 1fr с минимумом по контенту (не minmax(0,1fr)): на коротких
+       экранах панель дорастёт и страница прокрутится — текст не сжимается.
+       Десктоп: кадр фиксированный (pin, overflow hidden), трек не должен
+       раздуваться от контента — там минимальный ряд всегда 0. */
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas: "info" "portrait" "meta";
 
     @media (min-width: 768px) {
       /* на десктопе шапка — рельс слева: по вертикали ничего не вычитаем,
-         тэглайн садится на высоту 8.4 юнита, как у эталона */
+         тэглайн садится на высоту 8.4 юнита, как у эталона;
+         ряд инфо — minmax(0,1fr): кадр фиксированный (pin,
+         overflow hidden), трек не должен раздуваться от контента */
       padding-top: calc(8.4 * var(--scale));
+      grid-template-columns: 70fr 29fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "info portrait"
+        "meta meta";
     }
 
     /* Горизонтальная история: очистка рельса переезжает в панель
@@ -21,17 +41,86 @@
     }
   }
 
+  /* копирайт-колонка: растянута на высоту ряда info (1fr), внутри — флекс:
+     тэглайн кверху (margin-bottom: auto у .hero-tagline), заголовок к низу */
+  .hero-info {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Слот портрета живёт на обоих экранах: рисунок — только на десктопе
+     (плейсхолдер перегружает мобильный кадр), подпись — на обоих.
+     На десктопе подпись садится под изображением, на мобайле ряд
+     «portrait» держит одну подпись после заголовка — линия «Fullstack
+     инженер Константин Ковский» собирается столбиком без хаков. */
+  .hero-portrait {
+    grid-area: portrait;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    @media (min-width: 768px) {
+      width: var(--portrait-w);
+    }
+  }
+
+  /* Слот портрета: ассет ⟨…⟩; плейсхолдер — приём about-portrait
+     (rect-плашка + диагональ), при появлении ЧБ-фото svg меняется на <img>
+     с object-fit: cover. На тёмной панели плашка приглушена (line-dark
+     вместо linen). Десктоп растягивает слот по высоте колонки (выше
+     эталонного 636/900, кроп берёт slice). */
+  .hero-portrait-cover {
+    display: block;
+    width: 100%;
+    flex: 1 1 0px;
+    min-height: 0;
+
+    @media (max-width: 767px) {
+      display: none; /* подпись на мобайле живёт без рисунка */
+    }
+
+    rect {
+      fill: var(--color-line-dark);
+    }
+
+    path {
+      fill: none;
+      stroke: var(--color-bronze);
+    }
+  }
+
+  /* Автограф: имя с фамилией одним оформлением (визиточная «метка»),
+     сидит внутри слота портрета — на десктопе под рисунком, на мобайле
+     сразу после заголовка. */
+  .hero-sign {
+    margin-top: var(--space-m);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--display-fs);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
   .hero-tagline {
+    margin-top: var(--space-m);
     margin-bottom: auto; /* всё, что ниже, прижимается к низу сцены */
     max-width: calc(34 * var(--scale));
     font-size: var(--text-lg);
     line-height: 1.3;
+    @media (min-width: 768px) {
+      margin-top: 0;
+    }
   }
 
   .hero-title {
+    display: flex;
+    flex-direction: column;
     font-family: var(--font-display);
     font-weight: var(--font-weight-display);
-    font-size: var(--name-fs);
+    font-size: var(--hero-title-fs);
     line-height: 1;
     letter-spacing: -0.02em;
     text-transform: uppercase;
@@ -39,17 +128,20 @@
 
   .hero-title-row {
     display: block;
-    /* строка имени — одно слово с дефисом: перенос по «-» рвёт композицию;
-       без nowrap на мобиле «E-COMMERCE» распадается на две строки */
+    /* строка заголовка — одно слово: без nowrap на мобиле строка
+       ломается по мягкой границе и композиция разъезжается */
     white-space: nowrap;
   }
 
   /* Третья часть заголовка — «чуть меньшим размером» (REF_NOTES):
-     крупный текст списков вместо гиганта --name-fs, цвет — глоу.
-     На мобиле --list-fs (6.4 юнита) шире экрана — своя ступень. */
+     крупный текст списков вместо гиганта --hero-title-fs, цвет — глоу.
+     На мобиле --list-fs (6.4 юнита) шире экрана — своя ступень.
+     order: -1 — визуально первая строка (eyebrow); в DOM остаётся
+     третьей — от порядка зависят слова прелоадера и состав h1 для SEO. */
   .hero-title-part {
     display: block;
-    margin-top: var(--space-m);
+    order: -1;
+    margin-bottom: var(--space-s);
     font-size: var(--list-fs);
     line-height: 1.1;
     letter-spacing: 0;
@@ -62,15 +154,19 @@
   }
 
   .hero-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-m);
-    margin-top: var(--space-m);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-line); /* приглушённый «дым» на тёмном */
+    display: none;
+    @media (min-width: 768px) {
+      grid-area: meta;
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-m);
+      margin-top: var(--space-m);
+      font-family: var(--font-mono);
+      font-size: var(--text-base);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-line); /* приглушённый «дым» на тёмном */
+    }
   }
 
   /* ── Глава 02 — работы ──
@@ -1000,7 +1096,7 @@
   }
 
   .service-desc {
-    font-size: var(--text-sm);
+    font-size: var(--text-lg);
     line-height: 1.3;
 
     @media (min-width: 768px) {

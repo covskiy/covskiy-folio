@@ -322,32 +322,57 @@
             data-horizontal-panel
             aria-label="Интро"
           >
-            <p class="hero-tagline" data-loading-tagline>
-              Fullstack-разработчик — закрываю весь стек: фронтенд на React и GSAP, бэкенд на
-              Node.js.
-            </p>
+            <div class="hero-info">
+              <p class="hero-tagline">
+                Закрываю весь стек: фронтенд на React и GSAP, бэкенд на Node.js. Соберу MVP и доведу
+                до релиза, встрою нейросети туда, где они реально экономят время.
+              </p>
 
-            <h1
-              class="hero-title"
-              data-name-heading
-              aria-label="E-commerce разработка в экосистеме JavaScript"
-            >
-              <!-- Строки — слоты слов для прелоадера (data-name-line-text).
-                 Первая строка — слот под SVG-надпись: вектор (обводки
-                 Russo One) готовится в Inkscape, интеграция по готовности;
-                 пока живой текст той же формы. -->
-              <span class="hero-title-row" data-name-line-text aria-hidden="true">E-commerce</span>
-              <span class="hero-title-row" data-name-line-text aria-hidden="true">разработка</span>
-              <span class="hero-title-part" data-name-line-text aria-hidden="true"
-                >в экосистеме JavaScript</span
+              <!-- Заголовок отвечает на тему заставки («E-commerce разработка…»):
+                     строка 1 — роль, строка 2 — персональный акцент, часть —
+                     отрасли. Часть визуально первая (order: -1 в home.css),
+                     в DOM третьей — от порядка зависят слова прелоадера и
+                     состав h1 для SEO. aria-label сохраняет видимый текст в
+                     начале accessible name (label-in-name). -->
+              <h1
+                class="hero-title"
+                data-name-heading
+                aria-label="Fullstack инженер: e-commerce, веб и AI"
               >
-            </h1>
+                <!-- Строки — слоты слов для прелоадера (data-name-line-text). -->
+                <span class="hero-title-row" data-name-line-text aria-hidden="true">Fullstack</span>
+                <span class="hero-title-row" data-name-line-text aria-hidden="true">инженер</span>
+                <span class="hero-title-part" data-loading-tagline aria-hidden="true"
+                  >e-commerce, веб и AI</span
+                >
+              </h1>
+            </div>
 
+            <!-- Слот портрета: ассет ⟨…⟩, плейсхолдер — приём about-portrait;
+                   при появлении ЧБ-фото svg меняется на <img>. На мобайле
+                   рисунок скрыт — плейсхолдер перегружает мобильный кадр,
+                   подпись остаётся в потоке и столбик областей грида сам
+                   собирает линию «Fullstack инженер Константин Ковский».
+                   figcaption приписан к картинке — на десктопе она есть. -->
+            <figure class="hero-portrait">
+              <svg
+                class="hero-portrait-cover"
+                viewBox="0 0 636 900"
+                preserveAspectRatio="xMidYMid slice"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect width="636" height="900"></rect>
+                <path d="M0 0L636 900"></path>
+              </svg>
+              <figcaption class="hero-sign">Константин Ковский</figcaption>
+            </figure>
             <div class="hero-meta" data-hero-meta>
-              <span class="line-mask"><span data-line>Листай вниз ↓</span></span>
-              <span class="line-mask"
-                ><span data-line>©<span data-year>2026</span></span></span
-              >
+              <span class="line-mask" data-line>(GMT+5) Екатеринбург </span>
+              <span class="line-mask" data-line
+                >Листай страницу
+                <span>↓</span>
+              </span>
             </div>
           </section>
 
