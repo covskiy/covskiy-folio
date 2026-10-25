@@ -12,8 +12,9 @@
  *
  * Показы:
  *  - раз за сессию браузера (sessionStorage, ключ splash-seen); в dev и в
- *    проде одинаково: перезагрузка идёт без заставки, принудительный показ —
- *    по ?splash=1;
+ *    проде одинаково: перезагрузка идёт без заставки;
+ *  - ?splash=1 — принудительный показ мимо флага, ?splash=0 — принудительный
+ *    пропуск (тот же skip-путь, что повторный визит); «1» сильнее «0»;
  *  - при prefers-reduced-motion заставки нет целиком;
  *  - на планшете в портрете заставка не стартует (экран закрыт notice'ом) и
  *    стартует после поворота в ландшафт.
@@ -71,6 +72,11 @@ function markSeen(): void {
 /** ?splash=1 — принудительный показ мимо флага сессии. */
 function forced(): boolean {
   return new URLSearchParams(location.search).get("splash") === "1";
+}
+
+/** ?splash=0 — принудительный пропуск мимо флага сессии (ниже `forced()`). */
+function forcedOff(): boolean {
+  return new URLSearchParams(location.search).get("splash") === "0";
 }
 
 /** Заставка уже запущена (сцена идёт или ждёт ландшафта). */
@@ -224,9 +230,12 @@ export function startSplash(): () => void {
     }
   };
 
-  // Повторный визит в сессии: заставки нет (и не должно быть её вспышки —
-  // флаг ставит inline-скрипт в head ещё до первой отрисовки).
-  if (!forced() && seenInSession()) {
+  // Повторный визит или ?splash=0 (если нет ?splash=1): заставки нет (и не
+  // должно быть её вспышки — флаг ставит inline-скрипт в head ещё до первой
+  // отрисовки). markSeen — идемпотентно: после пропуска перезагрузка в той же
+  // вкладке тоже идёт без заставки.
+  if (!forced() && (forcedOff() || seenInSession())) {
+    markSeen();
     hideOverlay();
     markSplashLeave();
     markSplashDone();

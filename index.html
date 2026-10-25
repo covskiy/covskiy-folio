@@ -11,15 +11,20 @@
       window.scrollTo(0, 0);
       // Заставка — раз за сессию браузера. Флаг ставим ДО первой отрисовки,
       // иначе на повторном визите оверлей мигнёт. ?splash=1 — принудительный
-      // показ (мимо флага). Ключ тот же, что у anim/splash/index.ts.
-      try {
-        var forced = new URLSearchParams(location.search).get("splash") === "1";
-        if (!forced && sessionStorage.getItem("splash-seen")) {
-          document.documentElement.dataset.splash = "skip";
+      // показ (мимо флага), ?splash=0 — принудительный пропуск (мимо флага и
+      // хранилища); «1» сильнее «0». Ключ тот же, что у anim/splash/index.ts.
+      var splash = new URLSearchParams(location.search).get("splash");
+      if (splash === "0") {
+        document.documentElement.dataset.splash = "skip";
+      } else if (splash !== "1") {
+        try {
+          if (sessionStorage.getItem("splash-seen")) {
+            document.documentElement.dataset.splash = "skip";
+          }
+        } catch (e) {
+          // хранилище недоступно (приватный режим, sandbox) — заставка
+          // покажется как при первом визите
         }
-      } catch (e) {
-        // хранилище недоступно (приватный режим, sandbox) — заставка покажется
-        // как при первом визите
       }
     </script>
     <title>Covskiy™ — Fullstack-разработчик</title>
