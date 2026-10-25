@@ -4,11 +4,10 @@
     ловится состояние, живущее один первый кадр. Ожидание: первый кадр,
     где шапка уже видима (opacity > 0.05), — сразу светлая тема, без
     проигранного перехода ink → cream.
-    ЭТАП 3: оба теста обёрнуты в test.fail — известное мигание
-    ink→cream при boot (дефолт --header-bg: var(--c-ink) применяется до
-    JS-boot); сейчас они ДОЛЖНЫ падать как expected-fail, прогон остаётся
-    зелёным. Починка мигания переведёт их в «unexpected pass» — сигнал
-    снять test.fail. */
+    ЭТАП 3: мигание починено — boot применяет тему мгновенно
+    (header.css держит transition: none до data-theme-ready, атрибут
+    ставит header-theme.ts кадром после первой записи переменных через
+    rAF), так что первый видимый кадр шапки уже светлый. */
 import { test, expect, type Page } from "@playwright/test";
 
 type Sample = { t: number; bg: string; opacity: number };
@@ -56,22 +55,19 @@ const expectFirstVisibleFrameLight = async (page: Page, lightBg: string): Promis
 };
 
 test.describe("Первый видимый кадр шапки", () => {
-  // этап 3: известное мигание ink→cream при boot — тесты обязаны падать
-  test.fail(
-    "Когда открывается /about.html — первый видимый кадр шапки уже светлый",
-    async ({ page }) => {
-      await installHeaderProbe(page);
-      await page.goto("/about.html");
-      await expectFirstVisibleFrameLight(page, "rgb(250, 249, 246)");
-    },
-  );
+  test("Когда открывается /about.html — первый видимый кадр шапки уже светлый", async ({
+    page,
+  }) => {
+    await installHeaderProbe(page);
+    await page.goto("/about.html");
+    await expectFirstVisibleFrameLight(page, "rgb(250, 249, 246)");
+  });
 
-  test.fail(
-    "Когда открывается /works.html — первый видимый кадр шапки уже светлый",
-    async ({ page }) => {
-      await installHeaderProbe(page);
-      await page.goto("/works.html");
-      await expectFirstVisibleFrameLight(page, "rgb(237, 234, 230)");
-    },
-  );
+  test("Когда открывается /works.html — первый видимый кадр шапки уже светлый", async ({
+    page,
+  }) => {
+    await installHeaderProbe(page);
+    await page.goto("/works.html");
+    await expectFirstVisibleFrameLight(page, "rgb(237, 234, 230)");
+  });
 });

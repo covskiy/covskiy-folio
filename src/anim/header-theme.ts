@@ -4,7 +4,11 @@
     Фазы 4, эталон льёт сырые хексы). На скролле — геометрический
     хит-тест «секция под центром шапки», её цвета пишутся в
     --header-bg/text/border на шапке. Плавность — чистый CSS
-    transition 0.5s из header.css (модуль только пишет переменные);
+    transition 0.5s из header.css (модуль только пишет переменные),
+    кроме первичного применения: оно мгновенное — после первой записи
+    модуль ставит шапке data-theme-ready, до того header.css держит
+    transition: none (иначе на светлых страницах fade-in шапки
+    проигрывает тёмный дефолт как вспышку);
     полоски бургера — currentColor и перекрашиваются тем же
     transition, ручной repaint rect'ов эталона не нужен.
     onScroll — pub/sub страницы (общий fan-out в common.ts). */
@@ -76,7 +80,17 @@ export function initHeaderTheme(
   };
   const off = onScroll(update);
   update();
-  return () => off();
+  // Первичное применение темы — мгновенное: до data-theme-ready CSS
+  // держит на шапке transition: none (header.css), иначе на светлых
+  // страницах (works/about) fade-in шапки стартует с тёмного дефолта
+  // ink и проигрывает его как вспышку. Атрибут — отложенно, следующим
+  // кадром: в том же тике, что и запись переменных, браузер начал бы
+  // transition в том же пересчёте стилей и мигание осталось бы.
+  const raf = requestAnimationFrame(() => header.setAttribute("data-theme-ready", ""));
+  return () => {
+    off();
+    cancelAnimationFrame(raf);
+  };
 }
 
 /** Линия прогресса скролла: десктоп — scaleY (рельс), мобайл — scaleX
