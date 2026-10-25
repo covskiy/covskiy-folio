@@ -80,42 +80,45 @@ export function routeColor(url: string | URL, fallback = "#edeae6"): string {
   return ROUTE_COLORS[path] ?? fallback;
 }
 
+/** Внутренняя цель перехода: URL ссылки, которую перехватываем, либо
+    null (хеш-ссылка, target/download, диалог, чужой origin, тот же
+    адрес). Живёт на уровне модуля — читает window.location. */
+export function internalTarget(a: HTMLAnchorElement): URL | null {
+  const href = a.getAttribute("href");
+  if (
+    !href ||
+    href.startsWith("#") ||
+    (a.target && a.target !== "_self") ||
+    a.hasAttribute("download") ||
+    a.closest("dialog")
+  )
+    return null;
+  let url: URL;
+  try {
+    url = new URL(href, window.location.href);
+  } catch {
+    return null;
+  }
+  if (
+    url.origin !== window.location.origin ||
+    (url.protocol !== "http:" && url.protocol !== "https:")
+  )
+    return null;
+  const current = new URL(window.location.href);
+  if (
+    (url.pathname === current.pathname &&
+      url.search === current.search &&
+      url.hash !== current.hash) ||
+    url.href === current.href
+  )
+    return null;
+  return url;
+}
+
 /** Перехват кликов по внутренним ссылкам → шторка → переход. */
 export function initPageTransitions(): () => void {
   let running = false;
   const isModified = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
-
-  const internalTarget = (a: HTMLAnchorElement): URL | null => {
-    const href = a.getAttribute("href");
-    if (
-      !href ||
-      href.startsWith("#") ||
-      (a.target && a.target !== "_self") ||
-      a.hasAttribute("download") ||
-      a.closest("dialog")
-    )
-      return null;
-    let url: URL;
-    try {
-      url = new URL(href, window.location.href);
-    } catch {
-      return null;
-    }
-    if (
-      url.origin !== window.location.origin ||
-      (url.protocol !== "http:" && url.protocol !== "https:")
-    )
-      return null;
-    const current = new URL(window.location.href);
-    if (
-      (url.pathname === current.pathname &&
-        url.search === current.search &&
-        url.hash !== current.hash) ||
-      url.href === current.href
-    )
-      return null;
-    return url;
-  };
 
   const onClick = (e: MouseEvent) => {
     if (e.defaultPrevented || e.button !== 0 || isModified(e)) return;

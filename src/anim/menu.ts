@@ -68,7 +68,7 @@ const HEADER_MENU_THEME: HeaderTheme = {
 
 /** Активный пункт по pathname/hash. /index.html и / — один дом;
     /about.html-суффиксы срезаются (vite-MPA). */
-function matchesLocation(href: string): boolean {
+export function matchesLocation(href: string): boolean {
   const raw = window.location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
   const path = raw === "/index" ? "/" : raw || "/";
   const hash = window.location.hash;
@@ -91,7 +91,7 @@ function refreshActiveItems(menu: HTMLDialogElement): void {
 }
 
 /** Внешняя ссылка (target/download/не-http(s)) — не перехватываем. */
-function isExternal(a: HTMLAnchorElement): boolean {
+export function isExternal(a: HTMLAnchorElement): boolean {
   const href = a.getAttribute("href") ?? "";
   if ((a.target && a.target !== "_self") || a.hasAttribute("download")) return true;
   let url: URL;

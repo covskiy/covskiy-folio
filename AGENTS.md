@@ -117,6 +117,8 @@ Debug-подсветка границ компонентов (свойства, 
 - `npm run format` / `npm run format:check` — oxfmt (Prettier-совместимые
   дефолты: 80 символов, двойные кавычки, 2 пробела; конфиг `.oxfmtrc.jsonc`).
 - `npm run typecheck` — `tsc`.
+- `npm run test` — vitest (unit-тесты эвристик анимаций; конфиг —
+  `vitest.config.ts`, среда по умолчанию node, jsdom — докблоком).
 
 Эквиваленты для Windows (zcode; в WSL — левая колонка):
 

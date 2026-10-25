@@ -13,7 +13,7 @@ export type HeaderTheme = { bg: string; text: string; border: string };
 
 const SELECTOR = "[data-header-bg][data-header-text]";
 
-const themeOf = (el: Element): HeaderTheme | null => {
+export const themeOf = (el: Element): HeaderTheme | null => {
   if (el.getAttribute("aria-hidden") === "true") return null;
   const bg = el.getAttribute("data-header-bg");
   const text = el.getAttribute("data-header-text");
@@ -25,12 +25,12 @@ const themeOf = (el: Element): HeaderTheme | null => {
   };
 };
 
-const containsPoint = (el: Element, x: number, y: number): boolean => {
+export const containsPoint = (el: Element, x: number, y: number): boolean => {
   const r = el.getBoundingClientRect();
   return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
 };
 
-function sectionUnder(sections: Element[], header: HTMLElement): Element | null {
+export function sectionUnder(sections: Element[], header: HTMLElement): Element | null {
   const r = header.getBoundingClientRect();
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
