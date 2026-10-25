@@ -1,8 +1,12 @@
 @layer pages {
   /* about: вертикальный документ «полной версии» — ритм поверхностей
-     как в эталоне about: paper → cream → forge. */
+     как в эталоне about: paper → forge. */
 
-  /* ── Hero: имя + интро + слот портрета (эталон 636/900) ── */
+  /* ── Обо мне: единый первый кадр (имя + био + слот портрета) ──
+     Десктоп: копия растянута на высоту кадра (имя сверху, био снизу),
+     портрет — правая колонка своей природы 636/900, по центру и с
+     очисткой от правого края (--space-l поверх паддинга панели):
+     вплотную к краю он читался «прилипшим». */
   .about-hero-grid {
     display: grid;
     flex: 1;
@@ -11,13 +15,21 @@
 
     @media (min-width: 768px) {
       grid-template-columns: 1fr var(--portrait-w);
-      align-items: start;
+      grid-template-rows: minmax(0, 1fr);
+      padding-right: var(--space-l);
     }
   }
 
   .about-hero-copy {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .about-hero-copy {
+      justify-content: space-between;
+    }
   }
 
   .about-name {
@@ -36,6 +48,12 @@
     margin-top: var(--space-l);
   }
 
+  @media (min-width: 768px) {
+    .about-hero-meta {
+      margin-top: 0;
+    }
+  }
+
   .about-intro {
     max-width: calc(63.6 * var(--scale));
     font-size: var(--text-2xl);
@@ -43,11 +61,36 @@
     line-height: 1.3;
   }
 
+  /* Колонки био: заполнитель под факты/достижения */
+  .about-cols {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    margin-top: var(--space-m);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      gap: var(--space-l);
+
+      p {
+        flex: 1;
+      }
+    }
+  }
+
   /* Слот портрета: ассет ⟨…⟩; плейсхолдер — тот же приём, что обложки
      works; при появлении фото svg меняется на <img> */
   .about-portrait {
     width: 100%;
     aspect-ratio: 636 / 900;
+  }
+
+  @media (min-width: 768px) {
+    .about-portrait {
+      align-self: center;
+    }
   }
 
   .about-portrait-cover {
@@ -62,33 +105,6 @@
     path {
       fill: none;
       stroke: var(--color-bronze);
-    }
-  }
-
-  /* ── Проза: lead + две колонки на десктопе ── */
-  .about-lead {
-    max-width: calc(80.2 * var(--scale));
-    font-size: var(--text-2xl);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.3;
-  }
-
-  .about-cols {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-m);
-    max-width: calc(80.2 * var(--scale));
-    margin-top: var(--space-l);
-    font-size: var(--text-sm);
-    line-height: 1.4;
-
-    @media (min-width: 768px) {
-      flex-direction: row;
-      gap: var(--space-l);
-
-      p {
-        flex: 1;
-      }
     }
   }
 

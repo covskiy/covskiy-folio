@@ -3,11 +3,14 @@ import { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion, mobileScale } from "./motion";
 import { revealLines } from "./lines";
 
-/** Hero-панель about: слова имени, затем label и интро в хвост слов
-    (порт initAboutHero из kit/about.js, без портрета — им ведёт общий
-    image-reveal). Формула синхронизации — из чанка about.astro эталона,
-    менять по одному нельзя:
-    старт label = 0.2 + 1.7 − (1.7·ms − 0.4·ms + 0.2 + 0.13·(n−1)). */
+/** Hero-кадр about (первый кадр, играет по загрузке): слова имени, затем
+    label, интро и колонки био в хвост слов (порт
+    initAboutHero из kit/about.js, без портрета — им ведёт общий
+    image-reveal). Модуль владеет ВСЕМИ [data-reveal-line] кадра в
+    DOM-порядке: 0 — label, дальше — интро и колонки био (блоки вместе,
+    parallelBlocks). Формула
+    синхронизации — из чанка about.astro эталона, менять по одному
+    нельзя: старт label = 0.2 + 1.7 − (1.7·ms − 0.4·ms + 0.2 + 0.13·(n−1)). */
 
 const NAME_WORDS = {
   duration: 1.7,
@@ -75,9 +78,11 @@ export function initAboutHero(hero: HTMLElement): () => void {
     0.2,
   );
 
-  // label + интро: синхронизация с хвостом слов (формула эталона)
-  const label = heroLines[0];
-  const intro = heroLines[1];
+  // label + интро + колонки био: синхронизация с хвостом слов (формула
+  // эталона); блоки после label стартуют вместе (parallelBlocks) и
+  // выходят одной волной — последовательная цепочка тянула финал кадра
+  // до ~5с
+  const [label, ...rest] = heroLines;
   if (label) {
     const at =
       0.2 +
@@ -92,12 +97,13 @@ export function initAboutHero(hero: HTMLElement): () => void {
       }),
       Math.max(0, at),
     );
-    if (intro) {
+    if (rest.length > 0) {
       tl.add(
-        revealLines([intro], {
+        revealLines(rest, {
           scale: ms,
           staggerEach: 0.12,
           duration: 1.7 * 0.7,
+          parallelBlocks: true,
           revertOnComplete: false,
           splitCollector: splits,
         }),

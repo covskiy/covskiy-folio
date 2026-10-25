@@ -8,13 +8,14 @@ import { initFooterReveal } from "../anim/footer-reveal";
 import { initAboutHero } from "../anim/about-hero";
 import { safeRefresh } from "../anim/lenis";
 
-// about — горизонтальная история (решение 2026-10-05): 4 кадра, как на
-// home; мобайл и no-JS остаются вертикальным документом (пин не
-// создаётся). Hero (слова имени + label/intro) играет по загрузке —
-// первый кадр; проза/футер — reveal'ы на
-// containerAnimation («left 80%»), портрет — image-reveal там же.
-// Таблица опыта без reveal'ов (решение Фазы 3: маскам в семантическую
-// таблицу садиться некуда).
+// about — горизонтальная история (решение 2026-10-05): 3 кадра (проза
+// влита в первый), как на home; мобайл и no-JS остаются вертикальным
+// документом (пин не создаётся). Первый кадр играет по загрузке целиком:
+// слова имени + label/интро/колонки био — один каскад about-hero.ts;
+// портрет — image-reveal (первый кадр раскрывается сразу), футер —
+// reveal'ы на containerAnimation («left 80%»). Таблица опыта без
+// reveal'ов (решение Фазы 3: маскам в семантическую таблицу садиться
+// некуда).
 const cleanups: Array<() => void> = [];
 
 let storyApi: HorizontalStory | null = null;
@@ -27,11 +28,6 @@ const containerAnimation = () => storyApi?.containerAnimation ?? null;
 
 const hero = document.querySelector<HTMLElement>("[data-section='about-hero']");
 if (hero) cleanups.push(initAboutHero(hero));
-
-for (const name of ["about-prose"]) {
-  const section = document.querySelector<HTMLElement>(`[data-section='${name}']`);
-  if (section) cleanups.push(initScrollLineReveals(section, { containerAnimation }));
-}
 
 const footer = document.querySelector<HTMLElement>("[data-section='about-footer']");
 if (footer) {
