@@ -412,10 +412,11 @@
     flex-direction: column;
   }
 
-  /* Два auto-марджина делят свободу поровну —
-   лейбл к верху, «01 PWA» отцентрованы в остатке */
-  .services-head-top .panel-label {
-    margin-bottom: auto;
+  /* Два auto-марджина делят свободу поровну — над номером и под
+     названием: пара «01 PWA» отцентрована в остатке колонки (лейбл
+     «Услуги» переехал в строку главы .chapter-head). */
+  .services-head-top .service-num {
+    margin-top: auto;
   }
 
   .services-head-top .service-title {
