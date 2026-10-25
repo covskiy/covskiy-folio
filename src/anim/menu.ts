@@ -29,6 +29,8 @@ import { onIntroDone } from "./gate";
     - цвет cover для ссылок меню реально передаётся в шторку (в
       эталоне вычислен, но потерян); соцстаггер берётся из CFG
       верхнего уровня (там читался несуществующий CFG.lines.…).
+    - клик по внутренней ссылке во время раскрытия не глотается:
+      шторка стартует сразу (pendingNav), меню гаснет под ней.
 
     Хуки: [data-menu], [data-menu-panel], [data-menu-toggle] (кнопка
     disabled в разметке — включается по page-ready: на home после
@@ -114,6 +116,8 @@ export function initFullscreenMenu(): () => void {
   const offUnderlines = initToUnderlines(panel);
   let open = false;
   let busy = false; // защита от двойного клика во время анимации
+  // переход уже запланирован — ввод меню игнорируется до ухода со страницы
+  let pendingNav = false;
   let tl: gsap.core.Timeline | null = null;
   let savedHeaderTheme: Record<"bg" | "text" | "border", string> | null = null;
   let inerted: Element[] = [];
@@ -160,9 +164,9 @@ export function initFullscreenMenu(): () => void {
   };
 
   const onKeydown = (e: KeyboardEvent) => {
-    if (e.key === "Escape" && menu.open && !busy) {
+    if (e.key === "Escape" && menu.open && !pendingNav) {
       e.preventDefault();
-      hide();
+      hide({ force: true });
     }
   };
 
@@ -237,9 +241,10 @@ export function initFullscreenMenu(): () => void {
 
   const hide = ({
     immediate = false,
+    force = false,
     onDone,
-  }: { immediate?: boolean; onDone?: () => void } = {}) => {
-    if (!open || busy) return;
+  }: { immediate?: boolean; force?: boolean; onDone?: () => void } = {}) => {
+    if (!open || (busy && !force)) return;
     busy = true;
     open = false;
     toggle.setAttribute("aria-expanded", "false");
@@ -258,6 +263,9 @@ export function initFullscreenMenu(): () => void {
     };
 
     if (immediate || prefersReducedMotion()) {
+      // при force убиваем недоигравший таймлайн раскрытия: его
+      // onComplete не нужен — busy сбросит finish самого hide
+      tl?.kill();
       morphToFull();
       gsap.set(lineEls(), { opacity: 1, clearProps: "transform" });
       finish();
@@ -276,35 +284,50 @@ export function initFullscreenMenu(): () => void {
     tl.call(restoreHeaderTheme, [], CFG.clipCloseFinish);
   };
 
-  const toggleClick = () => (menu.open ? hide() : show());
+  const toggleClick = () => {
+    // переход уже запланирован: закрытие открыло бы open=false и
+    // отложенный forced-immediate-hide вышел бы по guard — переход бы
+    // не случился
+    if (pendingNav) return;
+    if (menu.open) hide();
+    else show();
+  };
   toggle.addEventListener("click", toggleClick);
   for (const btn of menu.querySelectorAll("[data-menu-close]"))
-    btn.addEventListener("click", () => hide());
+    btn.addEventListener("click", () => {
+      if (!pendingNav) hide({ force: true });
+    });
   menu.addEventListener("close", () => {
     document.removeEventListener("keydown", onKeydown, true);
   });
 
   // ссылки меню: "#" — просто закрыть; активная — закрыть без reload
   // (решение Фазы 4); внутренние — шторка цветом маршрута, меню гаснет
-  // под ней мгновенно; внешние (mailto и пр.) — мимо перехвата
+  // под ней мгновенно; внешние (mailto и пр.) — мимо перехвата.
+  // Клик во время раскрытия не глотается: шторка цвета маршрута стартует
+  // сразу, раскрытие доигрывает под ней и гаснет при полном покрытии.
+  // После фиксации намерения (pendingNav) ввод меню игнорируется;
+  // активный пункт/"#"/Close/Escape во время раскрытия закрывают меню
+  // силой (force), обходя busy
   for (const a of menu.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     a.addEventListener("click", (e) => {
       const href = a.getAttribute("href") ?? "";
       if (href === "#" || href === "") {
         e.preventDefault();
-        hide();
+        hide({ force: true });
         return;
       }
       if (isExternal(a)) return;
       e.preventDefault();
       if (matchesLocation(href)) {
-        hide();
+        hide({ force: true });
         return;
       }
-      if (open && !busy) {
+      if (open && !pendingNav) {
+        pendingNav = true;
         setTransitionColor(a.dataset.transitionColor ?? routeColor(href, "var(--color-menu)"));
         coverThenNavigate(() =>
-          hide({ immediate: true, onDone: () => window.location.assign(a.href) }),
+          hide({ immediate: true, force: true, onDone: () => window.location.assign(a.href) }),
         );
       }
     });
