@@ -11,6 +11,10 @@ dist
 dist-ssr
 *.local
 
+# Playwright: временные артефакты прогонов и HTML-отчёт
+test-results/
+playwright-report/
+
 # reference material: перестроенный чужой сайт, только для локальных
 # подсказок нейросети — не публикуем
 reference/
