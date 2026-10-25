@@ -8,10 +8,10 @@ import { initFooterReveal } from "../anim/footer-reveal";
 import { initAboutHero } from "../anim/about-hero";
 import { safeRefresh } from "../anim/lenis";
 
-// about — горизонтальная история (решение 2026-10-05): 6 кадров, как на
+// about — горизонтальная история (решение 2026-10-05): 4 кадра, как на
 // home; мобайл и no-JS остаются вертикальным документом (пин не
 // создаётся). Hero (слова имени + label/intro) играет по загрузке —
-// первый кадр; проза/форматы/FAQ/футер — reveal'ы на
+// первый кадр; проза/футер — reveal'ы на
 // containerAnimation («left 80%»), портрет — image-reveal там же.
 // Таблица опыта без reveal'ов (решение Фазы 3: маскам в семантическую
 // таблицу садиться некуда).
@@ -28,7 +28,7 @@ const containerAnimation = () => storyApi?.containerAnimation ?? null;
 const hero = document.querySelector<HTMLElement>("[data-section='about-hero']");
 if (hero) cleanups.push(initAboutHero(hero));
 
-for (const name of ["about-prose", "about-formats", "about-faq"]) {
+for (const name of ["about-prose"]) {
   const section = document.querySelector<HTMLElement>(`[data-section='${name}']`);
   if (section) cleanups.push(initScrollLineReveals(section, { containerAnimation }));
 }

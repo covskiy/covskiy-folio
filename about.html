@@ -7,7 +7,7 @@
     <title>Covskiy™ — Обо мне</title>
     <meta
       name="description"
-      content="Опыт и подход fullstack-разработчика Covskiy™: десять лет в JavaScript — от jQuery до архитектуры платёжной платформы. Форматы работы и ответы на частые вопросы."
+      content="Опыт и подход fullstack-разработчика Covskiy™: десять лет в JavaScript — от jQuery до архитектуры платёжной платформы."
     />
   </head>
 
@@ -138,15 +138,15 @@
       </div>
     </div>
 
-    <!-- Горизонтальная история about (решение 2026-10-05): 6 кадров —
-         hero → проза → опыт → форматы → FAQ → футер-контакт (как на
-         home, футер — последний кадр трека). Владелец —
+    <!-- Горизонтальная история about (решение 2026-10-05): 4 кадра —
+         hero → проза → опыт → футер-контакт (форматы и FAQ переехали
+         на home; футер — последний кадр трека). Владелец —
          anim/horizontal-story.ts. Без JS и на мобайле поток вертикальный. -->
     <div class="story" data-horizontal-story>
       <div data-horizontal-pin>
         <main data-horizontal-track>
           <!-- Обо мне: полная версия (вынос глав 1 и 3 REF_NOTES) — био,
-               проза, таблица опыта, форматы, FAQ. Портрет — слот с
+               проза, таблица опыта. Портрет — слот с
                плейсхолдером, ассет ⟨…⟩. -->
           <section
             class="panel panel--paper about-hero"
@@ -296,115 +296,6 @@
             </table>
 
             <p class="career-note">❋ Таймлайн ролей и проектов, из которых сложился мой подход.</p>
-          </section>
-
-          <section
-            class="panel panel--cream about-formats"
-            data-section="about-formats"
-            data-header-bg="var(--color-cream)"
-            data-header-text="var(--color-ink)"
-            data-header-border="var(--color-line-light)"
-            data-horizontal-panel
-            aria-label="Форматы сотрудничества"
-          >
-            <p class="mini-label" data-reveal-line>Форматы сотрудничества</p>
-
-            <div class="formats-grid">
-              <article class="format-item">
-                <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
-                <p class="format-desc" data-reveal-line>
-                  Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу —
-                  иду чинить или дорабатывать. Без бюрократии, но с честным отчётом по часам; ставка
-                  зависит от стека и состояния проекта.
-                </p>
-              </article>
-
-              <article class="format-item">
-                <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
-                <p class="format-desc" data-reveal-line>
-                  Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
-                  составляем ТЗ. Дальше работа идёт атомарными задачами короткими итерациями — вы
-                  видите прогресс и корректируете курс.
-                </p>
-              </article>
-
-              <article class="format-item">
-                <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
-                <p class="format-desc" data-reveal-line>
-                  Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
-                  приехать в Екатеринбург: NDA перед началом, обсуждение ключевых решений, показ
-                  промежуточного результата.
-                </p>
-              </article>
-            </div>
-          </section>
-
-          <section
-            class="panel panel--paper about-faq"
-            data-section="about-faq"
-            data-header-bg="var(--color-paper)"
-            data-header-text="var(--color-ink)"
-            data-header-border="var(--color-line-light)"
-            data-horizontal-panel
-            aria-label="Частые вопросы"
-          >
-            <p class="mini-label" data-reveal-line>Частые вопросы</p>
-
-            <div class="faq-list">
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Как формируется стоимость?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Два варианта. Для мелких правок и поддержки — почасовая ставка, объём фиксируем до
-                  начала работ. Для проектов с нуля — оценка по этапам после ТЗ: видно, за что
-                  платите, и можно остановиться на любом этапе.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Что если я не разбираюсь в технологиях?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Не нужно. Вы описываете проблему на языке бизнеса — «клиенты уходят на этапе
-                  оплаты», «менеджеры тонут в рутине», «нужно приложение для курьеров». Я перевожу
-                  это в техническое решение и объясняю без жаргона.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Что будет с кодом после завершения работы?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Код, доступы, документация передаются вам: репозиторий, серверы, ключи. Никаких
-                  «чёрных ящиков»; при необходимости проведу передачу знаний вашей команде.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>
-                  А если в процессе окажется сложнее, чем мы думали?
-                </h3>
-                <p class="faq-a" data-reveal-line>
-                  Такое бывает. Останавливаюсь, объясняю, что изменилось, и предлагаю варианты:
-                  упростить, разбить на этапы, скорректировать срок. Сюрпризов в счёте задним числом
-                  не бывает.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Работаете с чужим кодом?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Да: аудит, рефакторинг, миграции, доработка легаси. Сначала разберусь, что и
-                  почему написано именно так, потом предложу, что улучшить. Переписывать всё с нуля
-                  ради переписывания не буду.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Подписываете NDA?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Да, готов подписать до того, как увижу код или данные. Для крупных проектов это
-                  стандартная часть первой встречи; если своего шаблона нет — предложу свой.
-                </p>
-              </div>
-            </div>
           </section>
 
           <footer

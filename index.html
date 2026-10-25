@@ -810,6 +810,205 @@
             </div>
           </section>
 
+          <!-- Глава 04 — форматы: полные колонки-карточки на весь кадр —
+             перенос паттерна карточек услуг (.service-item) на светлую
+             поверхность: заголовок вверху, описание прижато к низу, между
+             ними — плейсхолдер «будущего изображения» (один образ в двух
+             геометриях: inline-слот на десктопе, фон карточки на мобиле —
+             владелец anim/format-bg.ts). Тексты — из главы «Форматы»
+             страницы /about. -->
+          <section
+            class="panel panel--cream home-formats"
+            data-section="home-formats"
+            data-header-bg="var(--color-cream)"
+            data-header-text="var(--color-ink)"
+            data-header-border="var(--color-line-light)"
+            data-horizontal-panel
+            aria-label="Форматы сотрудничества"
+          >
+            <div class="chapter-head">
+              <p class="panel-label" data-reveal-line>Глава 04</p>
+              <p class="panel-label" data-reveal-line>Форматы сотрудничества</p>
+            </div>
+            <div class="formats-grid">
+              <article class="format-item" data-format-item>
+                <div class="format-bg" data-format-bg-reveal aria-hidden="true">
+                  <span class="format-bg-shade"></span>
+                  <div class="format-bg-media" data-format-bg-media>
+                    <svg
+                      class="work-cover work-cover--linen"
+                      viewBox="0 0 401 600"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="600"></rect>
+                      <path d="M0 0L401 600"></path>
+                    </svg>
+                  </div>
+                </div>
+                <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
+                <div class="format-media" aria-hidden="true">
+                  <svg
+                    class="work-cover work-cover--linen"
+                    viewBox="0 0 401 225"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="225"></rect>
+                    <path d="M0 0L401 225"></path>
+                  </svg>
+                </div>
+                <p class="format-desc" data-reveal-line>
+                  Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу —
+                  иду чинить или дорабатывать. Без бюрократии, но с честным отчётом по часам; ставка
+                  зависит от стека и состояния проекта.
+                </p>
+              </article>
+
+              <article class="format-item" data-format-item>
+                <div class="format-bg" data-format-bg-reveal aria-hidden="true">
+                  <span class="format-bg-shade"></span>
+                  <div class="format-bg-media" data-format-bg-media>
+                    <svg
+                      class="work-cover work-cover--bronze"
+                      viewBox="0 0 401 600"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="600"></rect>
+                      <path d="M0 0L401 600"></path>
+                    </svg>
+                  </div>
+                </div>
+                <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
+                <div class="format-media" aria-hidden="true">
+                  <svg
+                    class="work-cover work-cover--bronze"
+                    viewBox="0 0 401 225"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="225"></rect>
+                    <path d="M0 0L401 225"></path>
+                  </svg>
+                </div>
+                <p class="format-desc" data-reveal-line>
+                  Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
+                  составляем ТЗ. Дальше работа идёт атомарными задачами короткими итерациями — вы
+                  видите прогресс и корректируете курс.
+                </p>
+              </article>
+
+              <article class="format-item" data-format-item>
+                <div class="format-bg" data-format-bg-reveal aria-hidden="true">
+                  <span class="format-bg-shade"></span>
+                  <div class="format-bg-media" data-format-bg-media>
+                    <svg
+                      class="work-cover work-cover--smoke"
+                      viewBox="0 0 401 600"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="600"></rect>
+                      <path d="M0 0L401 600"></path>
+                    </svg>
+                  </div>
+                </div>
+                <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
+                <div class="format-media" aria-hidden="true">
+                  <svg
+                    class="work-cover work-cover--smoke"
+                    viewBox="0 0 401 225"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="225"></rect>
+                    <path d="M0 0L401 225"></path>
+                  </svg>
+                </div>
+                <p class="format-desc" data-reveal-line>
+                  Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
+                  приехать в Екатеринбург: NDA перед началом, обсуждение ключевых решений, показ
+                  промежуточного результата.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Глава 05 — FAQ: разметка главы «Частые вопросы» страницы
+             /about без изменений (открытые пары вопрос–ответ), шапка — как
+             у соседних глав home. -->
+          <section
+            class="panel panel--paper home-faq"
+            data-section="home-faq"
+            data-header-bg="var(--color-paper)"
+            data-header-text="var(--color-ink)"
+            data-header-border="var(--color-line-light)"
+            data-horizontal-panel
+            aria-label="Частые вопросы"
+          >
+            <div class="chapter-head">
+              <p class="panel-label" data-reveal-line>Глава 05</p>
+              <p class="panel-label" data-reveal-line>Частые вопросы</p>
+            </div>
+
+            <div class="faq-list">
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Как формируется стоимость?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Два варианта. Для мелких правок и поддержки — почасовая ставка, объём фиксируем до
+                  начала работ. Для проектов с нуля — оценка по этапам после ТЗ: видно, за что
+                  платите, и можно остановиться на любом этапе.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Что если я не разбираюсь в технологиях?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Не нужно. Вы описываете проблему на языке бизнеса — «клиенты уходят на этапе
+                  оплаты», «менеджеры тонут в рутине», «нужно приложение для курьеров». Я перевожу
+                  это в техническое решение и объясняю без жаргона.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Что будет с кодом после завершения работы?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Код, доступы, документация передаются вам: репозиторий, серверы, ключи. Никаких
+                  «чёрных ящиков»; при необходимости проведу передачу знаний вашей команде.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>
+                  А если в процессе окажется сложнее, чем мы думали?
+                </h3>
+                <p class="faq-a" data-reveal-line>
+                  Такое бывает. Останавливаюсь, объясняю, что изменилось, и предлагаю варианты:
+                  упростить, разбить на этапы, скорректировать срок. Сюрпризов в счёте задним числом
+                  не бывает.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Работаете с чужим кодом?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Да: аудит, рефакторинг, миграции, доработка легаси. Сначала разберусь, что и
+                  почему написано именно так, потом предложу, что улучшить. Переписывать всё с нуля
+                  ради переписывания не буду.
+                </p>
+              </div>
+
+              <div class="faq-item">
+                <h3 class="faq-q" data-reveal-line>Подписываете NDA?</h3>
+                <p class="faq-a" data-reveal-line>
+                  Да, готов подписать до того, как увижу код или данные. Для крупных проектов это
+                  стандартная часть первой встречи; если своего шаблона нет — предложу свой.
+                </p>
+              </div>
+            </div>
+          </section>
+
           <!-- Футер-контакт — последний кадр истории (как home-footer
              эталона); внутри main теряет роль contentinfo — возвращаем
              явно. main и обёртки истории закрываются после него. -->

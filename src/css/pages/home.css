@@ -1132,4 +1132,248 @@
   /* ── Прелоадер: machinery входа (owner — anim/preloader.ts) ──
      Слот сцены и ember-линия ушли в заставку (anim/splash/*) — здесь
      остались только слова заголовка, тэглайн и мета. */
+
+  /* ── Глава 04 — форматы: три колонки-карточки на весь кадр ──
+     База перенесена из about.css §«Форматы» (паттерн карточек услуг
+     .service-item на светлой поверхности). Строка-шапка главы — общая
+     для глав 04–05: номер главы и служебная подпись — двумя лейблами
+     слева; flex-wrap — на 390px два лейбла text-lg в строку не
+     помещаются, второй переезжает. */
+  .chapter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: var(--space-m);
+  }
+
+  .formats-grid {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-l);
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .format-item {
+    position: relative;
+    /* isolation — свой стековый контекст карточки: без него фоновый слой
+       с z-index: -1 уехал бы под фон панели (в эталоне ту же задачу
+       решает z-index: 1 на самой секции). */
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .format-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--text-xl);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .format-desc {
+    margin-top: var(--space-s);
+    font-size: var(--text-lg);
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+
+  /* ── Слот «будущего изображения» карточки (десктоп) ──
+     Inline-плейсхолдер между заголовком и описанием: при scripting
+     растягивается на середину кадра (ветка ниже), без JS и на мобиле
+     живёт по aspect-ratio естественной высоты. На мобиле слота нет —
+     тот же образ (те же тональные классы work-cover) живёт фоном
+     карточки (.format-bg), владелец — anim/format-bg.ts. Размеры svg
+     даёт .work-cover (components/work-cover.css) — здесь не дублируем. */
+  .format-media {
+    width: 100%;
+    aspect-ratio: 401 / 225;
+    margin-top: var(--space-m);
+
+    @media (max-width: 767px) {
+      display: none; /* на мобиле образ живёт фоном карточки */
+    }
+  }
+
+  /* ── Фон карточки формата (владелец — anim/format-bg.ts) ──
+     Мобильная геометрия образа карточки: слой под текстом, поверх —
+     светлая заслонка. Тёмная заслонка service-bg тут убила бы
+     читаемость: текст карточки — ink на cream, 70% бумаги гасят тон
+     плейсхолдера под текст. Стартовые состояния — здесь, JS только
+     играет твины (правило Фазы 3); слой — декоративный aria-hidden,
+     no-JS его не показывает, поэтому без scripting-гарда. */
+  .format-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    display: none; /* на десктопе фона нет — образ живёт в inline-слоте */
+  }
+
+  .format-bg-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--color-paper) 70%, transparent);
+  }
+
+  .format-bg-media {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 767px) {
+    /* Мобилка: фон появляется по скроллу — видимость (autoAlpha)
+       ведёт JS (format-bg.ts). */
+    .format-bg {
+      display: block;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Описание поверх открытого фона карточки: приглушённый тон
+       (--color-muted) на плейсхолдере/будущем фото контраст не держит —
+       как у service-bg, текст над медиа берёт полную силу чернил. */
+    .format-desc {
+      color: var(--color-ink);
+    }
+
+    /* Мобайл: карточки в столбик, волосяные линии между ними. */
+    .format-item + .format-item {
+      padding-top: var(--space-l);
+      border-top: 1px solid var(--color-line);
+    }
+  }
+
+  /* Десктоп: колонки, вертикальные волосяные линии между ними. */
+  @media (min-width: 768px) {
+    .format-item + .format-item {
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+      padding-left: var(--space-l);
+    }
+  }
+
+  /* Растяжка карточек на весь кадр — только при scripting: кадр фиксирован
+     пином с overflow hidden (панель — flex-column высотой 100dvh), и
+     grid-template-rows: 1fr растягивает карточки на высоту кадра.
+     Без JS и на мобайле панель — вертикальный поток с min-height 100svh:
+     тянуться карточкам нельзя, иначе пустота растёт вместе с контентом. */
+  @media (scripting: enabled) and (min-width: 768px) {
+    /* Фолбэк для браузеров без subgrid (ветка @supports ниже): каркас
+       карточки flex'ом — заголовок вверху, слот растягивается на остаток
+       своей карточки, описание прижато к низу кадра. Цена фолбэка: слоты
+       и начала описаний разной высоты (растут от разной длины описаний);
+       низы описаний выровнены. Без JS и на мобиле слот живёт по
+       aspect-ratio естественной высоты. */
+    .home-formats .formats-grid {
+      flex: 1;
+      grid-template-rows: 1fr;
+    }
+
+    .format-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .format-media {
+      flex: 1 1 0px;
+      min-height: 0;
+      aspect-ratio: auto;
+      margin-top: var(--space-m);
+    }
+
+    .format-desc {
+      margin-top: var(--space-m);
+    }
+
+    /* Ряды общие для всех трёх колонок: заголовок / слот / описание.
+       Ряд слота 1fr — плейсхолдеры одной высоты у всех карточек, ряд
+       описания стартует на одной линии (описания прижаты к низу кадра,
+       «рваный» низ остаётся внутри ряда). Фолбэк без subgrid — flex
+       выше: слот тянется на остаток своей карточки, низы описаний
+       выровнены, а их начала и высоты слотов — нет. Крайний случай: если
+       на узком десктопе заголовок переносится на две строки, ряд auto
+       берёт высоту самого высокого заголовка — слоты остаются выровнены. */
+    @supports (grid-template-rows: subgrid) {
+      .home-formats .formats-grid {
+        grid-template-rows: auto 1fr auto;
+        gap: var(--space-m) var(--space-l);
+      }
+
+      .format-item {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+      }
+
+      .format-media {
+        flex: none;
+        min-height: 0;
+        aspect-ratio: auto;
+        margin-top: 0; /* интервалы несёт row-gap общей сетки */
+      }
+
+      .format-desc {
+        margin-top: 0;
+      }
+    }
+  }
+
+  /* ── Глава 05 — FAQ (перенесено из about.css §FAQ без изменений) ──
+     Открытые пары, волосяные линии между вопросами. В горизонтальном
+     кадре 6 пар в один столбец не влезают в 100dvh — на десктопе
+     раскладываем 3+3; мобайл и no-JS остаются колонкой. */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    max-width: calc(80.2 * var(--scale));
+    margin-top: var(--space-l);
+
+    @media (scripting: enabled) and (min-width: 768px) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0 var(--space-l);
+      max-width: none;
+      align-content: start;
+
+      /* линии только между строками сетки (пары 3–6), внутри колонки
+         их нет */
+      .faq-item + .faq-item {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .faq-item:nth-child(n + 3) {
+        padding-top: var(--space-l);
+        border-top: 1px solid var(--color-line);
+      }
+    }
+  }
+
+  .faq-item + .faq-item {
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .faq-q {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--text-lg);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .faq-a {
+    max-width: calc(61.2 * var(--scale));
+    margin-top: var(--space-s);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
 }

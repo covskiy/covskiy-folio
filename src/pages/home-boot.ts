@@ -11,6 +11,7 @@ import { initFooterReveal } from "../anim/footer-reveal";
 import { initWorkHover } from "../anim/work-hover";
 import { initPhoneScene } from "../anim/phone-scene";
 import { initServiceBg } from "../anim/service-bg";
+import { initFormatBg } from "../anim/format-bg";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { safeRefresh } from "../anim/lenis";
 import { tabletNoticeMq } from "../anim/tablet-orientation-notice";
@@ -57,6 +58,13 @@ const bootStory = () => {
     cleanups.push(
       initServiceBg(services, { containerAnimation: () => storyApi.containerAnimation }),
     );
+  }
+
+  const formats = story.querySelector<HTMLElement>("[data-section='home-formats']");
+  if (formats) {
+    // Фон карточек форматов: появление по скроллу на мобиле (format-bg.ts),
+    // на десктопе фон не живёт — изображение карточки в inline-слоте.
+    cleanups.push(initFormatBg(formats));
   }
 
   const footer = story.querySelector<HTMLElement>("[data-section='home-footer']");
