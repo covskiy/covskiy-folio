@@ -93,8 +93,9 @@
   строкой файла);
 - тесты ко-локально с кодом: `src/**/*.test.ts`, явные импорты из
   `vitest`;
-- запуск — `npm run test`; в pre-commit тесты не входят (там oxfmt +
-  oxlint + typecheck) — прогонять вручную наряду с lint и typecheck;
+- запуск — `npm run test`; unit входят в pre-commit (после lint-staged и
+  typecheck: `npx lint-staged && npm run typecheck && npm test`); E2E в хук
+  не входят (~45 с + браузер) — `npm run test:e2e` руками перед сдачей;
 - язык кейсов — русский.
 
 Тело кейса — **Arrange-Act-Assert**: собрать вход → выполнить одно
