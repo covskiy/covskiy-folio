@@ -815,7 +815,10 @@
              поверхность: заголовок вверху, описание прижато к низу, между
              ними — плейсхолдер «будущего изображения» (один образ в двух
              геометриях: inline-слот на десктопе, фон карточки на мобиле —
-             владелец anim/format-bg.ts). Тексты — из главы «Форматы»
+             владелец anim/format-bg.ts). На десктопе inline-слоты
+             раскрываются общим image-reveal.ts (шторка по
+             containerAnimation); на мобиле слоты скрыты — образ живёт
+             фоном карточки (format-bg.ts). Тексты — из главы «Форматы»
              страницы /about. -->
           <section
             class="panel panel--cream home-formats"
@@ -847,16 +850,19 @@
                   </div>
                 </div>
                 <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
-                <div class="format-media" aria-hidden="true">
-                  <svg
-                    class="work-cover work-cover--linen"
-                    viewBox="0 0 401 225"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="225"></rect>
-                    <path d="M0 0L401 225"></path>
-                  </svg>
+                <div class="format-media" data-reveal-image-shell aria-hidden="true">
+                  <span class="format-media-shade" data-reveal-image-overlay></span>
+                  <span class="format-media-frame" data-reveal-image>
+                    <svg
+                      class="work-cover work-cover--linen"
+                      viewBox="0 0 401 225"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="225"></rect>
+                      <path d="M0 0L401 225"></path>
+                    </svg>
+                  </span>
                 </div>
                 <p class="format-desc" data-reveal-line>
                   Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу —
@@ -881,16 +887,19 @@
                   </div>
                 </div>
                 <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
-                <div class="format-media" aria-hidden="true">
-                  <svg
-                    class="work-cover work-cover--bronze"
-                    viewBox="0 0 401 225"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="225"></rect>
-                    <path d="M0 0L401 225"></path>
-                  </svg>
+                <div class="format-media" data-reveal-image-shell aria-hidden="true">
+                  <span class="format-media-shade" data-reveal-image-overlay></span>
+                  <span class="format-media-frame" data-reveal-image>
+                    <svg
+                      class="work-cover work-cover--bronze"
+                      viewBox="0 0 401 225"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="225"></rect>
+                      <path d="M0 0L401 225"></path>
+                    </svg>
+                  </span>
                 </div>
                 <p class="format-desc" data-reveal-line>
                   Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
@@ -915,16 +924,19 @@
                   </div>
                 </div>
                 <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
-                <div class="format-media" aria-hidden="true">
-                  <svg
-                    class="work-cover work-cover--smoke"
-                    viewBox="0 0 401 225"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="225"></rect>
-                    <path d="M0 0L401 225"></path>
-                  </svg>
+                <div class="format-media" data-reveal-image-shell aria-hidden="true">
+                  <span class="format-media-shade" data-reveal-image-overlay></span>
+                  <span class="format-media-frame" data-reveal-image>
+                    <svg
+                      class="work-cover work-cover--smoke"
+                      viewBox="0 0 401 225"
+                      preserveAspectRatio="none"
+                      focusable="false"
+                    >
+                      <rect width="401" height="225"></rect>
+                      <path d="M0 0L401 225"></path>
+                    </svg>
+                  </span>
                 </div>
                 <p class="format-desc" data-reveal-line>
                   Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
