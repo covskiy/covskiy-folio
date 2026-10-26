@@ -115,6 +115,31 @@
     }
   }
 
+  .tagline-logo {
+    display: inline-block;
+    width: auto;
+    height: 1em;
+    vertical-align: -0.12em;
+  }
+
+  /* Оптическая посадка в строку: у вордмарков разная плотность viewBox
+     (у React буквы занимают ~53% высоты кадра, GSAP кропнут по буквам,
+     у Node.js гекс выше строчных). Подогнано под кап-высоту Onest. */
+  .tagline-logo--react {
+    height: 1.34em;
+    vertical-align: -0.33em;
+  }
+
+  .tagline-logo--gsap {
+    height: 0.72em;
+    vertical-align: -0.05em;
+  }
+
+  .tagline-logo--nodejs {
+    height: 1.1em;
+    vertical-align: -0.05em;
+  }
+
   .hero-title {
     display: flex;
     flex-direction: column;
