@@ -12,6 +12,7 @@
 
   .footer-where {
     font-size: calc(1.1 * var(--scale));
+    font-size: var(--text-sm);
     text-transform: uppercase;
     line-height: 1.4;
     color: var(--color-line); /* приглушённый «дым» на тёмном, как hero-meta */
@@ -77,6 +78,7 @@
       position: absolute;
       right: calc(6.4 * var(--scale));
       bottom: calc(var(--space-l) + 8 * var(--scale));
+      font-size: var(--text-lg);
       text-align: right;
       white-space: nowrap;
     }
