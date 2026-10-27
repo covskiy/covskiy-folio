@@ -105,35 +105,49 @@
     --space-m: calc(2.4 * var(--scale));
     --space-l: calc(4.8 * var(--scale));
 
-    /* ── Типографика: базовая лестница (14/16/18/20/24px на холсте 1440) ── */
+    /* ── Типографика: базовая лестница ──
+       11/14/16/18/20/24/32px на холсте 1440. Лестница — сырые ступени;
+       роли ниже собирают из них рецепты (гарнитура + вес + кегль +
+       интерлиньяж). Компоненты берут роль, а не ступень. */
+    --text-xs: calc(1.1 * var(--scale));
     --text-sm: calc(1.4 * var(--scale));
     --text-base: calc(1.6 * var(--scale));
     --text-lg: calc(1.8 * var(--scale));
     --text-xl: calc(2 * var(--scale));
     --text-2xl: calc(2.4 * var(--scale));
+    --text-3xl: calc(3.2 * var(--scale));
+
+    /* ── Типографика: роли заголовков ──
+       Роль — полный рецепт: семейство, вес, кегль, интерлиньяж. Трекинг
+       семейства — --tracking-display; регистр задаёт компонент. Цвет,
+       ширина и отступы в роль не входят. Тело текста (body/label/meta) —
+       следующий проход, пока живёт на ступенях лестницы.
+       --type-mega: h1 hero и h2 футера — один кегль: h1 самый крупный,
+       футер его повторяет (было 14 против 13).
+       --type-statement: акцентная строка h1, регистр как в тексте.
+       --type-slide-title: заголовок PWA-слайда главы 03.
+       --type-card-title: h3 карточек услуг и форматов (единая ступень 2.4;
+       услуги были 3.2, форматы — 2.0).
+       --type-heading-s: h2 глав, кикер «Глава NN» и h3 FAQ (1.8). */
+    --type-mega: var(--font-weight-display) calc(13 * var(--scale)) / 1 var(--font-display);
+    --type-statement: var(--font-weight-display) calc(6.4 * var(--scale)) / 1.1 var(--font-display);
+    --type-slide-title: var(--font-weight-display) var(--text-3xl) / 1.2 var(--font-display);
+    --type-card-title: var(--font-weight-display) var(--text-2xl) / 1.2 var(--font-display);
+    --type-heading-s: var(--font-weight-display) var(--text-lg) / 1.2 var(--font-display);
+    --tracking-display: -0.02em;
 
     /* Размеры конкретных секций эталона — включать по мере сборки
-       страниц: hero-заголовок, слот года в рельсе, крупный текст списков,
-       портрет, строки клиентов. */
-    /* Кегль h1 hero: эталонные 18.1u были под имя-гигант; заголовку
-       «Fullstack / инженер» в две строки рядом с портретом хватает 13
-       (FULLSTACK 9 знаков ≈ 82u в копирайт-колонке ~99u). */
-    --hero-title-fs: calc(13 * var(--scale));
+       страниц: слот года в рельсе, портрет, строки клиентов. */
     --year-slot: calc(18.1 * var(--scale));
-    --list-fs: calc(6.4 * var(--scale));
-    --display-fs: calc(3.2 * var(--scale));
+    --display-fs: var(--text-3xl);
     --cta-fs: calc(2.3 * var(--scale));
     --portrait-w: calc(29.4 * var(--scale));
     --portrait-h: calc(39.2 * var(--scale));
     --client-row-height: calc(5.04 * var(--scale));
     /* Имя в hero about: меньше hero-имени home (эталон 8.6 против 18.1). */
     --about-name-fs: calc(8.6 * var(--scale));
-    /* Заголовок футера: name-fs для «СВЯЗАТЬСЯ» одним словом шире эталонного
-       «Next chapter» в две строки — наезжает на nav в правом верхнем углу;
-       своя ступень в 14 юнитов. */
-    --footer-title-fs: calc(14 * var(--scale));
     /* Кегль home-списка работ: Russo One шире serif эталона, «Печатный
-       конвейер» не влезает в его колонку 61.2u на --list-fs 6.4u —
+       конвейер» не влезает в его колонку 61.2u на ступени 6.4u —
        список живёт в колонке 72u на своём кегле (см. PROGRESS, грабли). */
     --work-item-fs: calc(5 * var(--scale));
 
@@ -143,10 +157,10 @@
        (проверено на свотч-странице и hero). FULLSTACK (9 знаков) короче
        РАЗРАБОТКА (10) — запас сохраняется. */
     @media (max-width: 767px) {
-      --hero-title-fs: calc(4.6 * var(--scale));
+      --type-mega: var(--font-weight-display) calc(4.6 * var(--scale)) / 1 var(--font-display);
+      --type-statement: var(--font-weight-display) calc(4 * var(--scale)) / 1.1 var(--font-display);
       --about-name-fs: calc(7 * var(--scale));
       --work-item-fs: calc(2.6 * var(--scale));
-      --footer-title-fs: calc(4.6 * var(--scale));
     }
 
     /* ── Каркас шапки ──

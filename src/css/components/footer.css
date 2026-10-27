@@ -5,11 +5,8 @@
      к левому верху, контакты — к левому низу, навигация — к правому
      верху; нижняя строка живёт в потоке и прибивается margin-top: auto. */
   .footer-title {
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-display);
-    font-size: var(--footer-title-fs);
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font: var(--type-mega);
+    letter-spacing: var(--tracking-display);
     text-transform: uppercase;
   }
 

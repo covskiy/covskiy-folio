@@ -54,13 +54,12 @@
     --color-accent: var(--color-accent-hot);
   }
 
-  /* Заголовочная пара секций: номер главы + служебная подпись. */
+  /* Заголовочная пара секций: номер главы + название. Роль --type-heading-s
+     обслуживает h2 главы, кикер «Глава NN» и h3 FAQ: один кегль и
+     интерлиньяж на всех главах home. */
   .panel-label {
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-display);
-    font-size: var(--text-lg);
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font: var(--type-heading-s);
+    letter-spacing: var(--tracking-display);
     text-transform: uppercase;
   }
 

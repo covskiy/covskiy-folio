@@ -143,11 +143,8 @@
   .hero-title {
     display: flex;
     flex-direction: column;
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-display);
-    font-size: var(--hero-title-fs);
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font: var(--type-mega);
+    letter-spacing: var(--tracking-display);
     text-transform: uppercase;
   }
 
@@ -159,23 +156,18 @@
   }
 
   /* Третья часть заголовка — «чуть меньшим размером» (REF_NOTES):
-     крупный текст списков вместо гиганта --hero-title-fs, цвет — глоу.
-     На мобиле --list-fs (6.4 юнита) шире экрана — своя ступень.
+     role --type-statement вместо гиганта --type-mega, цвет — глоу.
+     На мобиле кегль роли падает до 4u (tokens.css).
      order: -1 — визуально первая строка (eyebrow); в DOM остаётся
      третьей — от порядка зависят слова прелоадера и состав h1 для SEO. */
   .hero-title-part {
     display: block;
     order: -1;
     margin-bottom: var(--space-s);
-    font-size: var(--list-fs);
-    line-height: 1.1;
+    font: var(--type-statement);
     letter-spacing: 0;
     text-transform: none;
     color: var(--color-accent);
-
-    @media (max-width: 767px) {
-      font-size: calc(4 * var(--scale));
-    }
   }
 
   .hero-meta {
@@ -446,6 +438,8 @@
 
   .services-head-top .service-title {
     margin-bottom: auto;
+    /* заголовок слайда крупнее карточек той же главы: 3.2 против 2.4 */
+    font: var(--type-slide-title);
   }
 
   .services-head-bottom {
@@ -1138,11 +1132,8 @@
   }
 
   .service-title {
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-display);
-    font-size: var(--display-fs);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font: var(--type-card-title);
+    letter-spacing: var(--tracking-display);
     text-transform: uppercase;
   }
 
@@ -1193,11 +1184,8 @@
   }
 
   .format-title {
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-display);
-    font-size: var(--text-xl);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font: var(--type-card-title);
+    letter-spacing: var(--tracking-display);
     text-transform: uppercase;
   }
 
@@ -1387,11 +1375,8 @@
   }
 
   .faq-q {
-    font-family: var(--font-display);
-    font-weight: var(--font-weight-display);
-    font-size: var(--text-lg);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font: var(--type-heading-s);
+    letter-spacing: var(--tracking-display);
     text-transform: uppercase;
   }
 
