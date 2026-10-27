@@ -79,7 +79,7 @@
                 <span class="menu-num" data-menu-num><span data-line>03.</span></span>
                 <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
               </a>
-              <a data-nav-item href="mailto:hi@example.com">
+              <a data-nav-item href="mailto:covskiy@yandex.ru">
                 <span class="menu-num" data-menu-num><span data-line>04.</span></span>
                 <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
               </a>
@@ -88,14 +88,14 @@
               <a
                 data-social-link
                 data-to-link-underline
-                href="https://t.me/username"
+                href="https://t.me/devCovskiy"
                 target="_blank"
                 rel="noreferrer"
               >
-                <span data-line>Telegram — @username</span>
+                <span data-line>Telegram — @devCovskiy</span>
               </a>
-              <a data-social-link data-to-link-underline href="mailto:hi@example.com">
-                <span data-line>hi@example.com</span>
+              <a data-social-link data-to-link-underline href="mailto:covskiy@yandex.ru">
+                <span data-line>covskiy@yandex.ru</span>
               </a>
             </nav>
           </div>
@@ -302,31 +302,90 @@
               </h2>
             </div>
             <div class="footer-contact" data-footer-contact>
-              <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts -->
-              <p class="mini-label">
-                <span class="line-mask"><span data-line>Контакты</span></span>
+              <!-- строки контактов — ручные маски: каскад ведёт footer-reveal.ts;
+                   раскладка — сетка «метка : значение», схема областей в footer.css -->
+              <p class="mini-label footer-contact-heading">
+                <span class="line-mask"><span data-line>Контакты :</span></span>
               </p>
-              <a class="footer-email" data-to-link-underline href="mailto:hi@example.com">
-                <span class="line-mask"><span data-line>hi@example.com</span></span>
+              <p class="mini-label footer-contact-label footer-contact-label--mail">
+                <span class="line-mask"><span data-line>Почта</span></span>
+              </p>
+              <button
+                class="footer-copy footer-copy--mail"
+                type="button"
+                data-copy-contact="covskiy@yandex.ru"
+                aria-label="Скопировать почту"
+              >
+                <svg class="contact-copy-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 12.7L4 6.5H20L12 12.7Z" fill="currentColor" />
+                </svg>
+              </button>
+              <a class="footer-email" data-to-link-underline href="mailto:covskiy@yandex.ru">
+                <span class="line-mask"><span data-line>covskiy@yandex.ru</span></span>
               </a>
+              <p class="mini-label footer-contact-label footer-contact-label--tg">
+                <span class="line-mask"><span data-line>Телеграм</span></span>
+              </p>
+              <button
+                class="footer-copy footer-copy--tg"
+                type="button"
+                data-copy-contact="@devCovskiy"
+                aria-label="Скопировать телеграм"
+              >
+                <svg class="contact-copy-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 12L20 4.5L15 20L10 14L4 12Z" fill="currentColor" />
+                </svg>
+              </button>
               <a
                 class="footer-link"
                 data-to-link-underline
-                href="https://t.me/username"
+                href="https://t.me/devCovskiy"
                 target="_blank"
                 rel="noreferrer"
               >
-                <span class="line-mask"><span data-line>Telegram — @username</span></span>
+                <span class="line-mask"><span data-line>@devCovskiy</span></span>
               </a>
-              <p class="footer-hint">Не любите формы — пишите напрямую: почта или Telegram.</p>
+              <p class="footer-bot-hint footer-contact-label">
+                <span class="line-mask"
+                  ><span data-line>Нужен телефон — запросите у бота</span></span
+                >
+              </p>
+              <button
+                class="footer-copy footer-copy--bot"
+                type="button"
+                data-copy-contact="@botCovskiy"
+                aria-label="Скопировать телеграм-бота"
+              >
+                <svg class="contact-copy-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 3L13 11L21 12L13 13L12 21L11 13L3 12L11 11L12 3Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+              <a
+                class="footer-bot-link"
+                data-to-link-underline
+                href="https://t.me/botCovskiy"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span class="line-mask"><span data-line>@botCovskiy</span></span>
+              </a>
             </div>
             <nav class="footer-nav" aria-label="Разделы">
               <a href="/" data-to-link-underline>Главная</a>
               <a href="/works.html" data-to-link-underline>Работы</a>
             </nav>
             <div class="footer-bottom">
-              <p>© <span data-year>2026</span> — Covskiy™</p>
-              <p>Folio — Edition</p>
+              <p class="footer-bottom-cell">
+                <span class="footer-bottom-mobile">© <span data-year>2026</span> — Covskiy™</span>
+                <span class="footer-bottom-desktop">(GMT+5) Екатеринбург</span>
+              </p>
+              <p class="footer-bottom-cell">
+                <span class="footer-bottom-mobile">Folio — Edition</span>
+                <span class="footer-bottom-desktop">Доступен для проектов</span>
+              </p>
             </div>
           </footer>
         </main>

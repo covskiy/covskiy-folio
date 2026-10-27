@@ -16,6 +16,7 @@ import { prefersReducedMotion } from "../anim/motion";
 import { onScrollLockChange } from "../anim/scroll-lock";
 import { markIntroDone, markIntroStart, markPageReady, onIntroDone } from "../anim/gate";
 import { initFromUnderlines, initToUnderlines } from "../anim/underline";
+import { initCopyContacts } from "../anim/copy";
 import { initPageTransitions } from "../anim/transition";
 import { initFullscreenMenu } from "../anim/menu";
 import { initTabletOrientationNotice } from "../anim/tablet-orientation-notice";
@@ -91,7 +92,9 @@ if (document.body.dataset.page !== "home") {
 }
 
 // Подчёркивания: CSS-стейт-машина без GSAP, на всех страницах.
-cleanups.push(initFromUnderlines(document), initToUnderlines(document));
+// Копирование контактов футера — заодно: кнопок на works/* нет, модуль
+// вернёт пустой cleanup.
+cleanups.push(initFromUnderlines(document), initToUnderlines(document), initCopyContacts(document));
 
 // Переходы между страницами (Фаза 4): перехват кликов + шторка
 // «покрыть → уйти»; сброс шторки на pagehide модуль ведёт сам.
