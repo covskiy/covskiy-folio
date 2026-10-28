@@ -10,6 +10,13 @@
     text-transform: uppercase;
   }
 
+  /* Точка после «Связаться» — постоянный тёплый акцент панели; в reveal
+     уезжает последним «словом» (за счёт data-name-line-text её ведёт
+     footer-reveal наравне со словами заголовка). */
+  .footer-title-dot {
+    color: var(--color-accent-hot);
+  }
+
   .footer-where {
     font-size: calc(1.1 * var(--scale));
     font-size: var(--text-sm);
@@ -48,6 +55,12 @@
   .footer-bot-hint {
     text-transform: none;
     font-size: var(--text-lg);
+  }
+
+  /* Подсказка приглушена до «дыма» (--color-line, как footer-where):
+     значения и бот-ряд выходят на первый план иерархии. */
+  .footer-bot-hint {
+    color: var(--color-line);
   }
 
   .footer-contact-label--mail {
@@ -173,6 +186,15 @@
   .footer-email:hover,
   .footer-link:hover,
   .footer-bot-link:hover {
+    color: var(--color-accent-hot);
+  }
+
+  /* Бот-ряд — постоянный CTA-акцент панели (телефон запрашивают у бота):
+     иконка и ник всегда hot; hover цвет не меняет — сигнал
+     интерактивности несёт подчёркивание. Правило стоит после общего
+     блока значений: при равной специфичности каскад решает порядок. */
+  .footer-copy--bot,
+  .footer-bot-link {
     color: var(--color-accent-hot);
   }
 
