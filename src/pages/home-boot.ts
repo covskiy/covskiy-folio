@@ -10,6 +10,7 @@ import { initScrollLineReveals } from "../anim/reveals";
 import { initFooterReveal } from "../anim/footer-reveal";
 import { initWorkHover } from "../anim/work-hover";
 import { initPhoneScene } from "../anim/phone-scene";
+import { initPhoneScreen } from "../anim/phone-screen";
 import { initServiceBg } from "../anim/service-bg";
 import { initFormatBg } from "../anim/format-bg";
 import { initScrollImageReveals } from "../anim/image-reveal";
@@ -53,6 +54,10 @@ const bootStory = () => {
   if (services) {
     cleanups.push(
       initPhoneScene(services, { containerAnimation: () => storyApi.containerAnimation }),
+    );
+    // Экран телефона: клик-демка «Передать показания» (phone-screen.ts)
+    cleanups.push(
+      initPhoneScreen(services, { containerAnimation: () => storyApi.containerAnimation }),
     );
     // Фон карточек услуг: ховер на десктопе, появление по скроллу на
     // мобиле (service-bg.ts).

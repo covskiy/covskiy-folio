@@ -767,15 +767,29 @@
                               </div>
                               <div class="ps-card">
                                 <p class="ps-label">Электроэнергия</p>
-                                <p class="ps-value">4 512 <span>кВт·ч</span></p>
-                                <p class="ps-delta">−3% к прошлому месяцу</p>
+                                <p class="ps-value">
+                                  <span class="ps-num" data-ps-value-electric>4 512</span>
+                                  <span>кВт·ч</span>
+                                </p>
+                                <p class="ps-delta" data-ps-delta-electric>−3% к прошлому месяцу</p>
                               </div>
                               <div class="ps-card">
                                 <p class="ps-label">Холодная вода</p>
-                                <p class="ps-value">128 <span>м³</span></p>
-                                <p class="ps-delta">+1% к прошлому месяцу</p>
+                                <p class="ps-value">
+                                  <span class="ps-num" data-ps-value-water>128</span>
+                                  <span>м³</span>
+                                </p>
+                                <p class="ps-delta" data-ps-delta-water>+1% к прошлому месяцу</p>
                               </div>
-                              <div class="ps-cta">Передать показания</div>
+                              <!-- Демо-кнопка экрана: клики ведёт phone-screen.ts
+                                   (стейт idle/sending/accepted через data-ps-state
+                                   на data-phone-scene); сцена под aria-hidden —
+                                   интерактив зрячий, клавиатурой не водится -->
+                              <!-- Демо-кнопка экрана: клики ведёт phone-screen.ts
+                                   (стейт idle/sending/accepted через data-ps-state
+                                   на data-phone-scene); сцена под aria-hidden —
+                                   интерактив зрячий, клавиатурой не водится -->
+                              <div class="ps-cta" data-ps-submit>Передать показания</div>
                             </div>
                           </div>
                           <div class="phone-face phone-back">

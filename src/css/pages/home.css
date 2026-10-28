@@ -768,6 +768,8 @@
     height: calc(1.1 * var(--scale));
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #2a3a44, #04070a 70%);
+    /* декоративный слой — не перекрывает клики демо-кнопки */
+    pointer-events: none;
   }
 
   /* Блик стекла поверх экрана — диагональ под ключевой свет.
@@ -799,6 +801,9 @@
       calc(var(--tilt-x) * var(--glare-y) * var(--scale)),
       0
     );
+    /* блик — декоративный слой поверх всего экрана; без этого он глотает
+       и click, и hover демо-кнопки (elementFromPoint отдавал phone-screen) */
+    pointer-events: none;
   }
 
   /* ── Псевдо-UI экрана: концепт-экран PWA (показания счётчиков) ── */
@@ -868,6 +873,13 @@
     color: var(--color-muted);
   }
 
+  /* число в отдельном спане (data-ps-value-* ведёт phone-screen.ts):
+     размер и цвет — как у строки ps-value, отбор единиц не задевает */
+  .ps-value .ps-num {
+    font-size: inherit;
+    color: inherit;
+  }
+
   .ps-delta {
     margin-top: calc(0.4 * var(--scale));
     font-size: calc(1 * var(--scale));
@@ -883,6 +895,84 @@
     font-size: calc(1.3 * var(--scale));
     font-weight: var(--font-weight-medium);
     text-align: center;
+  }
+
+  /* Демо-кнопка экрана (phone-screen.ts): стейты — data-ps-state на
+     data-phone-scene, вся графика состояний здесь; JS ставит только
+     атрибут и тексты. Правила под scripting: без JS ни атрибутов, ни
+     слушателей — кнопка остаётся декоративным кадром сцены (hover и
+     transition тоже, чтобы интерактив не «жил» без функциональности).
+     reduce гейтится в модуле (не инициализируется — атрибуты не
+     ставятся), но hover-движение дополнительно отсечено медией. */
+  @media (scripting: enabled) {
+    .ps-cta {
+      position: relative; /* полоска-прогресс позиционируется от кнопки */
+      overflow: hidden; /* полоска-шторка обрезается радиусом кнопки */
+      cursor: pointer;
+      user-select: none;
+      transition:
+        transform 0.25s var(--ease-out),
+        filter 0.25s var(--ease-out);
+    }
+
+    .ps-cta:active {
+      transform: scale(0.97);
+      transition-duration: 0.08s;
+    }
+
+    /* sending: полоска-шторка слева направо; duration синхронна с
+       SUBMIT_DUR в phone-screen.ts — меняются вместе */
+    .phone-scene[data-ps-state="sending"] .ps-cta::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--color-milk), transparent 82%);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: ps-cta-strip 1.1s linear forwards;
+    }
+
+    /* accepted: числа тикнули, значения вспыхивают акцентом и гаснут,
+       дельта подскакивает; сам текст кнопки меняет модуль («Принято ✓») */
+    .phone-scene[data-ps-state="accepted"] .ps-value .ps-num {
+      animation: ps-value-flash 0.9s var(--ease-out) forwards;
+    }
+
+    .phone-scene[data-ps-state="accepted"] .ps-delta {
+      animation: ps-delta-bump 0.5s var(--ease-out);
+    }
+  }
+
+  @media (scripting: enabled) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ps-cta:hover {
+      transform: scale(1.03);
+      filter: brightness(1.08);
+    }
+  }
+
+  @keyframes ps-cta-strip {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes ps-value-flash {
+    0% {
+      color: var(--color-accent);
+    }
+    60% {
+      color: var(--color-accent);
+    }
+    100% {
+      color: inherit;
+    }
+  }
+
+  @keyframes ps-delta-bump {
+    50% {
+      transform: scale(1.15);
+      transform-origin: left center;
+    }
   }
 
   /* Спинка: остров камер и две линзы — виден, пока телефон ребром. */
