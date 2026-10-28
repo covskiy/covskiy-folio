@@ -68,6 +68,8 @@
 
   .footer-bot-hint {
     grid-area: hint;
+    /* воздух перед бот-блоком: рядовой зазор 0.8 + --space-s */
+    margin-top: var(--space-s);
   }
 
   /* Хинт живёт в области на всю ширину грида (kind "hint hint hint").
@@ -86,7 +88,6 @@
 
   .footer-bot-link {
     grid-area: bot;
-    color: var(--color-milk);
   }
 
   /* Кнопки копирования: иконка в средней колонке, всегда видима. */
@@ -149,21 +150,16 @@
     opacity: 1;
   }
 
-  .footer-email {
-    font-size: var(--text-2xl);
-  }
-
-  .footer-link {
-    font-size: var(--text-base);
-  }
-
   .footer-email,
   .footer-link,
   .footer-bot-link {
     display: inline-flex;
     align-items: baseline;
+    /* единое оформление трёх значений: кегль и цвет — один на все строки */
+    font-size: var(--text-xl);
     font-weight: var(--font-weight-medium);
     line-height: 1.2;
+    color: var(--color-milk);
   }
 
   .footer-email:hover,
