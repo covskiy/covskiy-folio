@@ -18,6 +18,7 @@
   }
 
   .footer-where {
+    margin-top: var(--space-m);
     font-size: calc(1.1 * var(--scale));
     font-size: var(--text-sm);
     text-transform: uppercase;
@@ -137,6 +138,31 @@
     height: 100%;
   }
 
+  /* Transform-отклик иконки: hover приподнимает, нажатие вдавливает
+     (короткий переход, на отпускании — обычный 0.3s, пружинит обратно).
+     Включается атрибутом data-icons-ready, который ставит footer-reveal.ts
+     в onComplete входного таймлайна: пока GSAP ведёт transform иконки
+     (вход в каскаде + clearProps в конце твина), CSS-переход не должен
+     конкурировать с покадровыми апдейтами — иначе выдаёт «резину».
+     Веток prefers-reduced-motion здесь не нужно: атрибут ставится только
+     анимационной веткой модуля (reduce и no-JS его не получат), движение
+     не включается. Ховер — только для указателей: на таче :active
+     остаётся тактильным откликом тапа, hover-скачок бесполезен. */
+  [data-icons-ready] .footer-copy svg {
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    [data-icons-ready] .footer-copy:hover svg {
+      transform: scale(1.12);
+    }
+  }
+
+  [data-icons-ready] .footer-copy:active svg {
+    transform: scale(0.92);
+    transition-duration: 0.1s;
+  }
+
   .footer-copy--mail {
     grid-area: mail-icon;
   }
@@ -169,6 +195,29 @@
 
   .footer-copy.is-copied::after {
     opacity: 1;
+  }
+
+  /* Пульс иконки при копировании: класс .is-copied (copy.ts снимает его
+     через 1.5с) перезапускает keyframes — прожим и отскок синхронно
+     с плашкой. Тоже под data-icons-ready: пока иконку ведёт вход в
+     footer-reveal, GSAP-фреймы пульса не должны смешиваться. */
+  @keyframes copy-icon-pulse {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(0.85);
+    }
+    70% {
+      transform: scale(1.12);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  [data-icons-ready] .footer-copy.is-copied svg {
+    animation: copy-icon-pulse 0.45s var(--ease-out);
   }
 
   .footer-email,

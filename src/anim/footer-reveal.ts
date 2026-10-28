@@ -13,7 +13,12 @@ gsap.registerPlugin(ScrollTrigger);
 
     Отличие от эталона (осознанное): контакт ищется по [data-footer-contact],
     а не по data-reveal-line — владелец один (этот модуль), двойных
-    армирований с общим скроллером нет. */
+    армирований с общим скроллером нет. Второе отличие: иконки копий
+    ([data-copy-contact] svg) входят «popcorn»-ом со строками своих
+    значений (эталон держит их статичными) — scale 0.6 → 1, back.out(1.7),
+    0.6s; позиции — те же шаги ±0.12, что у строк. По завершении входа
+    ставится data-icons-ready — включает CSS-отклик (hover/пульс
+    копирования, footer.css). */
 
 export type FooterRevealOptions = {
   containerAnimation?: (() => gsap.core.Animation | null) | gsap.core.Animation | null;
@@ -57,6 +62,8 @@ export function initFooterReveal(
     const tl = gsap.timeline({
       onComplete: () => {
         for (const w of words) gsap.set(w, { clearProps: "willChange" });
+        // иконки «живые»: включает CSS transform-отклик (footer.css)
+        contact.setAttribute("data-icons-ready", "");
       },
     });
     // строки заголовка скрыты CSS (anim.css) — открываем в старте
@@ -80,6 +87,10 @@ export function initFooterReveal(
       { opacity: 1 },
       `>-=${0.8 * scale + 0.13 * scale * Math.max(0, words.length - 1)}`,
     );
+    // якорь позиций иконок — старт контактов; строковый каскад ниже
+    // цепляется «<0.12» и его не трогаем, поэтому после вставки иконок
+    // позиции иконок держим на метке, а не на «<»/«>»
+    tl.addLabel("contact-start", "<");
     tl.set(lines, { willChange: "transform", force3D: true }, "<");
     lines.forEach((line, i) => {
       tl.fromTo(
@@ -87,6 +98,31 @@ export function initFooterReveal(
         { yPercent: 102, opacity: 1, force3D: true },
         { yPercent: 0, opacity: 1, duration: 1 * scale, ease: "power3.out", force3D: true },
         i === 0 ? "<" : "<0.12",
+      );
+    });
+    // Иконки-копии: popcorn-вход со строкой значения своей строки
+    // (осознанное отличие от эталона — там иконки статичны). Отбор по
+    // существующему data-хуку [data-copy-contact] (порядок DOM:
+    // mail/tg/bot = порядок строк). autoAlpha в from применяется сразу
+    // (immediateRender) — до своего твина иконка невидима даже при
+    // видимом блоке; clearProps в конце возвращает иконку под чистый
+    // CSS (иначе inline-трансформа перекрыла бы hover-правила footer.css).
+    const ICON_AT_LINE = [2, 4, 7]; // mail / tg / bot → индекс строки значения
+    const icons = [...contact.querySelectorAll<HTMLElement>("button[data-copy-contact] svg")];
+    icons.forEach((icon, i) => {
+      tl.fromTo(
+        icon,
+        { autoAlpha: 0, scale: 0.6 },
+        {
+          autoAlpha: 1,
+          scale: 1,
+          duration: 0.6 * scale,
+          ease: "back.out(1.7)",
+          onComplete: () => {
+            gsap.set(icon, { clearProps: "opacity,visibility,transform" });
+          },
+        },
+        `contact-start+=${0.12 * ICON_AT_LINE[i]}`,
       );
     });
     tweens.push(tl);
