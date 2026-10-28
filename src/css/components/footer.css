@@ -25,14 +25,14 @@
     column-gap: calc(1.2 * var(--scale));
     row-gap: calc(0.8 * var(--scale));
     margin-top: var(--space-l);
-    /* Метка/иконка/значение — тройки в двух рядах; подсказка — полный
-       ряд, бот-иконка и бот прижаты в нижний правый угол. */
+    /* Метка/иконка/значение — тройки в двух рядах; первая часть подсказки —
+       полный ряд, вторая встаёт в ряд с бот-иконкой и ботом. */
     grid-template-areas:
       "heading      heading      heading"
       "mail-label   mail-icon    mail-value"
       "tg-label     tg-icon      tg-value"
-      "hint         hint         hint"
-      ".            bot-icon     bot";
+      "hint-beg     hint-beg     hint-beg"
+      "hint-end     bot-icon     bot";
   }
 
   .footer-contact-heading {
@@ -66,23 +66,31 @@
     grid-area: tg-value;
   }
 
-  .footer-bot-hint {
-    grid-area: hint;
+  .footer-bot-hint--beg {
+    grid-area: hint-beg;
     /* воздух перед бот-блоком: рядовой зазор 0.8 + --space-s */
     margin-top: var(--space-s);
   }
 
-  /* Хинт живёт в области на всю ширину грида (kind "hint hint hint").
-     width: 0 снимает его вклад в max-content-размеры треков иначе текст
-     в одну строку раздувал бы колонку auto; min-width: 100% заполняет
-     область грида, внутри которой текст переносится, а reveal (yPercent
-     у [data-line]) работает как у остальных строк. */
-  .footer-bot-hint .line-mask {
+  .footer-bot-hint--end {
+    grid-area: hint-end;
+  }
+
+  /* Первая часть подсказки живёт в области на всю ширину грида.
+     width: 0 снимает её вклад в max-content-размеры треков — иначе
+     spanning-элемент раздувает колонку auto (замер: +188px в колонку
+     меток); min-width: 100% заполняет область, а white-space: normal
+     переносит текст, если он не влез (специфичность 0,4,0 — перекрывает
+     nowrap из anim.css независимо от порядка импортов). Вторая часть
+     (--end) — обычная строка-метка в первой колонке, рядом с бот-иконкой
+     и ботом; reveal (yPercent у [data-line]) работает как у остальных
+     строк. */
+  .footer-bot-hint--beg .line-mask {
     width: 0;
     min-width: 100%;
   }
 
-  .footer-bot-hint [data-line] {
+  .footer-bot-hint--beg .line-mask > [data-line] {
     white-space: normal;
   }
 
