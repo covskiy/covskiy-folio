@@ -6,6 +6,8 @@ import { revealLines, hideLines } from "./lines";
 import { initToUnderlines } from "./underline";
 import { applyTheme, type HeaderTheme } from "./header-theme";
 import { setTransitionColor, routeColor, coverThenNavigate } from "./transition";
+import { scrollToStoryPanel } from "./horizontal-story";
+import { smoothScrollTo } from "./lenis";
 import { onIntroDone } from "./gate";
 
 /** Полноэкранное меню <dialog> (порт kit/menu.js). Параметры — из
@@ -66,11 +68,17 @@ const HEADER_MENU_THEME: HeaderTheme = {
   border: "var(--color-line-dark)",
 };
 
+/** Маршрут без хеша и суффиксов: /index.html → / (vite-MPA). Нужен
+    и ссылкой-якорем «/#…» — там маршрут важен, хеш не имеет значения. */
+export function currentPath(): string {
+  const raw = window.location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+  return raw === "/index" ? "/" : raw || "/";
+}
+
 /** Активный пункт по pathname/hash. /index.html и / — один дом;
     /about.html-суффиксы срезаются (vite-MPA). */
 export function matchesLocation(href: string): boolean {
-  const raw = window.location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
-  const path = raw === "/index" ? "/" : raw || "/";
+  const path = currentPath();
   const hash = window.location.hash;
   if (href === "/") return path === "/" && (hash === "" || hash === "#" || hash === "#site-top");
   if (href.startsWith("/#")) return path === "/" && hash === href.slice(1);
@@ -303,7 +311,9 @@ export function initFullscreenMenu(): () => void {
 
   // ссылки меню: "#" — просто закрыть; активная — закрыть без reload
   // (решение Фазы 4); внутренние — шторка цветом маршрута, меню гаснет
-  // под ней мгновенно; внешние (mailto и пр.) — мимо перехвата.
+  // под ней мгновенно; внешние (mailto и пр.) — мимо перехвата;
+  // якорь «/#…» — не переход, а скролл к цели на своей странице
+  // (scrollToStoryPanel, «Контакты» → слайд/футер контактов).
   // Клик во время раскрытия не глотается: шторка цвета маршрута стартует
   // сразу, раскрытие доигрывает под ней и гаснет при полном покрытии.
   // После фиксации намерения (pendingNav) ввод меню игнорируется;
@@ -318,6 +328,34 @@ export function initFullscreenMenu(): () => void {
         return;
       }
       if (isExternal(a)) return;
+      // Якорь (/#…): нативный переход не годится. На home цель живёт
+      // внутри transformed-контейнера пина (hash-скролл её не находит) —
+      // ведём историю к панели сами, прогоном по расстоянию (reveal'ы
+      // панелей честно отстреляют по пути). На вертикальных страницах
+      // (works/about — свои футеры с id="contact") — плавный скролл к
+      // своим контактам, без переезда на home. Цели нет (вдруг ссылку
+      // сняли) — дальше общий поток: шторка и внутренний переезд.
+      if (href.startsWith("/#")) {
+        const anchorTarget = document.getElementById(href.slice(2));
+        if (anchorTarget) {
+          const story = document.querySelector<HTMLElement>("[data-horizontal-story]");
+          e.preventDefault();
+          // хеш фиксируем сразу: пункт станет активным (matchesLocation),
+          // URL честно отдаёт «мы на контактах» даже при перезагрузке
+          history.replaceState(null, "", href.slice(1));
+          refreshActiveItems(menu);
+          hide({
+            force: true,
+            onDone: () => {
+              // скролллок к этому месту снят (finish до onDone)
+              if (!story || !scrollToStoryPanel(story, anchorTarget)) {
+                smoothScrollTo(anchorTarget);
+              }
+            },
+          });
+          return;
+        }
+      }
       e.preventDefault();
       if (matchesLocation(href)) {
         hide({ force: true });

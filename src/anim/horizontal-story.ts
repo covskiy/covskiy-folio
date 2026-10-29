@@ -2,7 +2,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Observer } from "gsap/Observer";
 import { prefersReducedMotion } from "./motion";
-import { safeRefresh } from "./lenis";
+import { safeRefresh, smoothScrollTo } from "./lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -38,6 +38,40 @@ export type HorizontalStory = {
   readonly containerAnimation: gsap.core.Timeline | null;
   destroy: () => void;
 };
+
+/** Программный приезд на панель истории. Цель живёт в transformed-
+    контейнере пина — rect'ом её не прицелить, позиция считается по
+    кадрам: панель — 100% пина, кадр i стоит при скролле start пина +
+    i · ширина кадра (для футера home — start + (N−1)·ширина кадра).
+
+    Прогон, не set: срабатывание по пути CA-reveal'ов панелей — нативный
+    hash-скролл и прыжок set'ом оставили бы панели слева от цели в
+    старт-состояниях (их линии старта контейнер «перепрыгнул», once-
+    триггеры onEnter не стреляют задним числом).
+
+    Позиция цели в треке — panel.offsetLeft: панели не обязаны быть по
+    100% пина (слайд услуг home — два кадра шириной с экран), кадр i при
+    скролле start пина + позиция его левого края в треке.
+
+    Пина нет — мобайл (панели стекой вертикально, transformed нет):
+    цель скроллится как обычный элемент. Цель вне истории —
+    false: фоллбек решает вызывающий. */
+export function scrollToStoryPanel(story: HTMLElement, target: HTMLElement): boolean {
+  const track = target.closest<HTMLElement>("[data-horizontal-track]");
+  if (!track || !story.contains(track)) return false;
+  const panel = target.closest<HTMLElement>("[data-horizontal-panel]");
+  const pin = story.querySelector<HTMLElement>("[data-horizontal-pin]");
+  const pinSt = pin ? ScrollTrigger.getAll().find((st) => st.pin === pin) : null;
+  if (panel && pin && pinSt) {
+    // offsetLeft не зависит от x-смещения трека (transform не меняет
+    // раскладку): до цели — сумма реальных ширин предыдущих кадров
+    smoothScrollTo(pinSt.start + panel.offsetLeft - track.offsetLeft);
+    return true;
+  }
+  // без пина панель — обычная секция вертикального потока
+  smoothScrollTo(panel ?? target);
+  return true;
+}
 
 /** Убирает pin-spacer, если после kill он остался висеть. */
 function unpin(el: Element | null) {

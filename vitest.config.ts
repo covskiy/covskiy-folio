@@ -6,5 +6,10 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    // jsdom не умеет window.matchMedia, а gsap при registerPlugin(ScrollTrigger)
+    // читает его через gsap.matchMedia() — регистрация плагина падала в
+    // тестах на модулях, тянущих ScrollTrigger. Стаб отвечает «не сматчено»:
+    // тестам, зависящим от брейкпоинтов, устраивают свои моки.
+    setupFiles: ["src/test/window-match-media.ts"],
   },
 });

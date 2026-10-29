@@ -14,6 +14,7 @@ import { initPhoneScreen } from "../anim/phone-screen";
 import { initServiceBg } from "../anim/service-bg";
 import { initFormatBg } from "../anim/format-bg";
 import { initScrollImageReveals } from "../anim/image-reveal";
+import { scrollToStoryPanel } from "../anim/horizontal-story";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { safeRefresh } from "../anim/lenis";
 import { tabletNoticeMq } from "../anim/tablet-orientation-notice";
@@ -84,6 +85,20 @@ const bootStory = () => {
     cleanups.push(
       initFooterReveal(footer, { containerAnimation: () => storyApi.containerAnimation }),
     );
+  }
+
+  // Прибытие по хешу (/#contact из меню внутренних страниц или прямой
+  // ссылкой): нативный hash-скролл не находит цель внутри пина (она
+  // живёт по горизонтали в transformed-контейнере). По этому моменту
+  // интро уже доиграло (unlockOnce → markIntroDone перед onScrollUnlock)
+  // и замок снят — bootStory и есть точка разблокировки. Прогон, не set:
+  // наход хеш-цели — редкий случай, но reveal'ы панелей по пути должны
+  // отстрелять, мы комфортно пролетаем (длина по числу кадров, см.
+  // scrollToStoryPanel).
+  const navHash = window.location.hash;
+  if (navHash.startsWith("#")) {
+    const anchorTarget = document.getElementById(navHash.slice(1));
+    if (anchorTarget && story.contains(anchorTarget)) scrollToStoryPanel(story, anchorTarget);
   }
 
   safeRefresh();
