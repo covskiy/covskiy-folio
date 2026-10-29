@@ -633,6 +633,12 @@
   .phone-scene {
     --phone-h: calc(50 * var(--scale));
     --phone-w: calc(var(--phone-h) / 2.3);
+    /* Единица псевдо-UI экрана: доля высоты телефона (--phone-h / 50),
+       чтобы содержимое экрана масштабировалось корпусом, а не холстом.
+       На десктопе --phone-h = 50*scale → --ps-u численно равна --scale
+       (экран не меняется); на мобиле корпус уменьшен — уменьшается
+       и вёрстка экрана (см. docs/TASK-phone-screen-mobile.md). */
+    --ps-u: calc(var(--phone-h) / 50);
     --phone-d: calc(var(--phone-w) * 0.11);
     --phone-r: calc(var(--phone-w) * 0.055);
     /* Наклон телефона в градусах: ось X — вверх-вниз, ось Y — влево-вправо.
@@ -758,14 +764,17 @@
     color: var(--color-milk);
   }
 
-  /* Точка фронтальной камеры — «дырка» в матрице сверху по центру. */
+  /* Точка фронтальной камеры — «дырка» в матрице сверху по центру.
+     Размер — в --ps-u: дырка принадлежит корпусу и на мобиле жмётся
+     вместе с ним (--scale давал бы на мобиле точку вдвое крупнее
+     пропорции). На десктопе --ps-u = --scale, кадр не меняется. */
   .phone-screen::before {
     content: "";
     position: absolute;
-    top: calc(1 * var(--scale));
-    left: calc(50% - 0.55 * var(--scale));
-    width: calc(1.1 * var(--scale));
-    height: calc(1.1 * var(--scale));
+    top: calc(1 * var(--ps-u));
+    left: calc(50% - 0.55 * var(--ps-u));
+    width: calc(1.1 * var(--ps-u));
+    height: calc(1.1 * var(--ps-u));
     border-radius: 50%;
     background: radial-gradient(circle at 35% 35%, #2a3a44, #04070a 70%);
     /* декоративный слой — не перекрывает клики демо-кнопки */
@@ -806,70 +815,72 @@
     pointer-events: none;
   }
 
-  /* ── Псевдо-UI экрана: концепт-экран PWA (показания счётчиков) ── */
+  /* ── Псевдо-UI экрана: концепт-экран PWA (показания счётчиков) ──
+     Все размеры — в --ps-u (доля высоты телефона): экран масштабируется
+     корпусом, а не холстом (doc: docs/TASK-phone-screen-mobile.md). */
   .ps-status {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: calc(1 * var(--scale)) calc(1.8 * var(--scale)) 0;
+    padding: calc(1 * var(--ps-u)) calc(1.8 * var(--ps-u)) 0;
     font-family: var(--font-body);
-    font-size: calc(1.3 * var(--scale));
+    font-size: calc(1.3 * var(--ps-u));
     font-weight: var(--font-weight-medium);
     font-feature-settings: "tnum";
   }
 
   .ps-battery {
-    width: calc(2.4 * var(--scale));
-    height: calc(1.2 * var(--scale));
-    padding: calc(0.15 * var(--scale));
+    width: calc(2.4 * var(--ps-u));
+    height: calc(1.2 * var(--ps-u));
+    padding: calc(0.15 * var(--ps-u));
     border: 1px solid color-mix(in srgb, var(--color-milk), transparent 40%);
-    border-radius: calc(0.3 * var(--scale));
+    border-radius: calc(0.3 * var(--ps-u));
     background: linear-gradient(var(--color-milk), var(--color-milk)) 0 0 / 70% 100% no-repeat
       content-box;
   }
 
   .ps-header {
-    margin-top: calc(3.4 * var(--scale));
-    padding: 0 calc(1.8 * var(--scale));
+    margin-top: calc(3.4 * var(--ps-u));
+    padding: 0 calc(1.8 * var(--ps-u));
   }
 
   .ps-title {
     font-family: var(--font-display);
-    font-size: calc(2.4 * var(--scale));
+    font-size: calc(2.4 * var(--ps-u));
     line-height: 1.2;
     letter-spacing: -0.02em;
     text-transform: uppercase;
   }
 
   .ps-sub {
-    margin-top: calc(0.4 * var(--scale));
-    font-size: calc(1.1 * var(--scale));
+    margin-top: calc(0.4 * var(--ps-u));
+    font-size: calc(1.1 * var(--ps-u));
     color: var(--color-muted);
   }
 
   .ps-card {
-    margin: calc(1.6 * var(--scale)) calc(1.8 * var(--scale)) 0;
-    padding: calc(1.4 * var(--scale)) calc(1.6 * var(--scale));
+    margin: calc(1.6 * var(--ps-u)) calc(1.8 * var(--ps-u)) 0;
+    padding: calc(1.4 * var(--ps-u)) calc(1.6 * var(--ps-u));
     border: 1px solid color-mix(in srgb, var(--color-line-dark), transparent 40%);
-    border-radius: calc(1.2 * var(--scale));
+    border-radius: calc(1.2 * var(--ps-u));
     background: color-mix(in srgb, var(--color-forge-deep), transparent 35%);
   }
 
   .ps-label {
-    font-size: calc(1.1 * var(--scale));
+    font-size: calc(1.1 * var(--ps-u));
     color: var(--color-muted);
   }
 
   .ps-value {
-    margin-top: calc(0.4 * var(--scale));
+    margin-top: calc(0.4 * var(--ps-u));
     font-family: var(--font-display);
-    font-size: calc(2.4 * var(--scale));
+    font-size: calc(2.4 * var(--ps-u));
     line-height: 1.2;
   }
 
   .ps-value span {
     font-family: var(--font-body);
-    font-size: calc(1.2 * var(--scale));
+    font-size: calc(1.2 * var(--ps-u));
     color: var(--color-muted);
   }
 
@@ -881,20 +892,64 @@
   }
 
   .ps-delta {
-    margin-top: calc(0.4 * var(--scale));
-    font-size: calc(1 * var(--scale));
+    margin-top: calc(0.4 * var(--ps-u));
+    font-size: calc(1 * var(--ps-u));
     color: var(--color-accent); /* внутри panel--forge это раскалённый глоу */
   }
 
   .ps-cta {
-    margin: auto calc(1.8 * var(--scale)) calc(2 * var(--scale));
-    padding: calc(1.2 * var(--scale)) 0;
-    border-radius: calc(2 * var(--scale));
+    margin: auto calc(1.8 * var(--ps-u)) calc(2 * var(--ps-u));
+    padding: calc(1.2 * var(--ps-u)) 0;
+    border-radius: calc(2 * var(--ps-u));
     background: linear-gradient(180deg, var(--color-phone-copper-hi), var(--color-phone-copper));
     color: var(--color-forge-deep);
-    font-size: calc(1.3 * var(--scale));
+    font-size: calc(1.3 * var(--ps-u));
     font-weight: var(--font-weight-medium);
     text-align: center;
+  }
+
+  /* Мобильные кеги экрана: пропорциональная база выше сама съёживается
+     вместе с корпусом и на мобиле даёт нечитаемую миниатюру — ключевые
+     кеги подняты от неё до потолка, который держит горизонтальная
+     вписанность экрана (не скрытие карточек). Поля и разрывы карточек
+     при этом поджаты, чтобы подъём кеглей не вытолкнул контент.
+     Числа и потолок — docs/TASK-phone-screen-mobile.md. */
+  @media (max-width: 767px) {
+    /* Кегль title/value различен: потолок у каждого свой и держится
+       горизонтальной вписанностью экрана — «ПОКАЗАНИЯ» в display-шрифте
+       занимает ~6.2px на 1px кегля, цифры с единицами заметно уже. */
+    .ps-title {
+      font-size: calc(2.7 * var(--ps-u));
+    }
+
+    .ps-value {
+      font-size: calc(3.2 * var(--ps-u));
+    }
+
+    .ps-sub,
+    .ps-label,
+    .ps-delta {
+      font-size: calc(1.4 * var(--ps-u));
+    }
+
+    /* единицы («кВт·ч») растут вслед за значением, но остаются мета-текстом */
+    .ps-value span {
+      font-size: calc(1.5 * var(--ps-u));
+    }
+
+    .ps-header {
+      padding: 0 calc(1.2 * var(--ps-u));
+    }
+
+    .ps-card {
+      margin: calc(1.2 * var(--ps-u)) calc(1.2 * var(--ps-u)) 0;
+      padding: calc(1 * var(--ps-u)) calc(1.2 * var(--ps-u));
+    }
+
+    .ps-cta {
+      margin-inline: calc(1.2 * var(--ps-u));
+      font-size: calc(1.55 * var(--ps-u));
+    }
   }
 
   /* Демо-кнопка экрана (phone-screen.ts): стейты — data-ps-state на
@@ -1200,8 +1255,12 @@
 
   @media (max-width: 767px) {
     .phone-scene {
-      /* мобильный холст 39 ед.: телефон чуть уже половины экрана */
-      --phone-h: calc(26 * var(--scale));
+      /* мобильный холст 39 ед.; телефон поднят до 34 ед. (~137px ширины
+         при 360) — экран телефона остаётся читаемым кадром, а не
+         миниатюрой: строка «01 PWA» + телефон умещаются в 360, а панель
+         главы на мобиле — вертикальный поток, высота не режется.
+         docs/TASK-phone-screen-mobile.md, ход 2. */
+      --phone-h: calc(34 * var(--scale));
     }
 
     .phone-stage {
