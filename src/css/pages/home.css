@@ -96,12 +96,17 @@
      сразу после заголовка. */
   .hero-sign {
     margin-top: var(--space-m);
+    margin-bottom: var(--space-m);
     font-family: var(--font-display);
     font-weight: var(--font-weight-display);
     font-size: var(--text-2xl);
     line-height: 1;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+
+    @media (min-width: 768px) {
+      margin-bottom: var(--space-l);
+    }
   }
 
   .hero-tagline {

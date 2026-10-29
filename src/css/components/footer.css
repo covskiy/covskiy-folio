@@ -32,7 +32,7 @@
     grid-template-columns: auto var(--space-m) minmax(0, max-content);
     column-gap: calc(1.2 * var(--scale));
     row-gap: calc(0.8 * var(--scale));
-    margin-top: var(--space-l);
+    margin-top: var(--space-xxl);
     /* Метка/иконка/значение — тройки в двух рядах; первая часть подсказки —
        полный ряд, вторая встаёт в ряд с бот-иконкой и ботом. */
     grid-template-areas:
@@ -252,7 +252,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: calc(0.5 * var(--scale));
-    margin-top: var(--space-l);
+    margin-top: var(--space-xxl);
     font-size: var(--text-2xl);
     font-weight: var(--font-weight-medium);
     line-height: 1.2;
