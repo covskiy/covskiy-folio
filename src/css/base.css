@@ -26,6 +26,20 @@
     background: var(--color-paper);
   }
 
+  /* Системная подсветка нажатия на таче (Android/Chromium) рисуется
+     синим прямоугольником по border-box и не уважает border-radius —
+     поверх скруглённых кнопок выходит «bounding box». Отклик на нажатие
+     на проекте несут собственные :active-состояния компонентов, поэтому
+     подсветка выключена глобально на всех элементах (клик-цели разные:
+     ссылки, кнопки и div-кнопки вроде .ps-cta). Keyboard-фокус это не
+     задевает: :focus-visible — отдельный механизм, им подсветка не
+     управляется. */
+  *,
+  ::before,
+  ::after {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   a {
     color: inherit;
     text-decoration: none;
