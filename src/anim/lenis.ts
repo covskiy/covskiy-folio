@@ -53,6 +53,12 @@ export function smoothScrollTo(target: ScrollTarget): void {
     native();
     return;
   }
+  // Программный скролл часто следует сразу за сменой layout (прибытие по
+  // хешу на home: пин только что вставил спейсер, документ вырос), а limit
+  // Lenis перемеряется ResizeObserver'ом с дебаунсом 250 мс — scrollTo
+  // клампит цель к устаревшему limit и молча съедает скролл (цель совпала
+  // с текущей позицией → ранний выход до старта анимации).
+  instance.resize();
   instance.scrollTo(target, { duration: 1.6 });
 }
 
