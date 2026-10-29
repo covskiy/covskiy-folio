@@ -13,13 +13,12 @@
   /* Точка после «Связаться» — постоянный тёплый акцент панели; в reveal
      уезжает последним «словом» (за счёт data-name-line-text её ведёт
      footer-reveal наравне со словами заголовка). */
-  .footer-title-dot {
+  .footer-title-accent {
     color: var(--color-accent-hot);
   }
 
   .footer-where {
     margin-top: var(--space-m);
-    font-size: calc(1.1 * var(--scale));
     font-size: var(--text-sm);
     text-transform: uppercase;
     line-height: 1.4;
@@ -304,7 +303,7 @@
       position: absolute;
       right: calc(6.4 * var(--scale));
       bottom: calc(var(--space-l) + 8 * var(--scale));
-      font-size: var(--text-lg);
+      font-size: var(--text-xl);
       text-align: right;
       white-space: nowrap;
     }

@@ -119,11 +119,15 @@
       margin-bottom: auto;
     }
   }
+  .rail-name-tm {
+    vertical-align: super;
+    font-size: 0.6em;
+  }
 
   .rail-year {
     @media (min-width: 768px) {
       /* gap на края контейнера не действует — нижний воздух года это маржин */
-      margin-bottom: var(--spacing);
+      margin-bottom: var(--space-m);
     }
   }
 
