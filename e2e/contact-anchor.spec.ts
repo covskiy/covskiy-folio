@@ -1,12 +1,14 @@
 /** E2E якоря «Контакты» (/#contact) — docs/TESTING.md §5.
-    Два сценария одного arrival: прямой заход по ссылке с хешем и клик
-    пункта меню на home. Цель в обоих случаях — слайд контактов горизонтальной
-    истории: его левый край прижат к вьюпорту (скролл пина = pinStart +
-    panel.offsetLeft − track.offsetLeft), считаем чёрным ящиком через rect.
+    Три сценария: прямой заход по ссылке с хешем, клик пункта меню на home
+    и переход со страницы кейса (works/*.html) на футер контактов works.
+    Цель на home — слайд контактов горизонтальной истории (левый край прижат
+    к вьюпорту, скролл пина = pinStart + panel.offsetLeft − track.offsetLeft),
+    на works — вертикальный футер, доставляет нативный fragment-прыжок.
     Формат кейсов — Given-When-Then через test.step; waitForTimeout — только
     для позиционирования ввода во времени, места помечены. */
 import { test, expect, type Page } from "@playwright/test";
 import {
+  assertArrival,
   assertConsoleClean,
   captureConsole,
   clickNavItem,
@@ -96,6 +98,40 @@ test.describe("Якорь /#contact на home", () => {
       expect(
         await page.evaluate(() => (window as unknown as Record<string, unknown>).__e2eSameDoc),
       ).toBe(true);
+    });
+
+    await assertConsoleClean(page);
+  });
+
+  test("Кейс works/*.html: «Контакты» ведёт переходом на футер контактов /works", async ({
+    page,
+  }) => {
+    captureConsole(page);
+
+    /** Футер контактов виден во вьюпорте (нативный fragment-прыжок довёл). */
+    const footerInView = (): Promise<boolean> =>
+      page.evaluate(() => {
+        const r = document.getElementById("contact")!.getBoundingClientRect();
+        return window.scrollY > 0 && r.top < window.innerHeight && r.bottom > 0;
+      });
+
+    await test.step("Given: страница кейса, меню раскрыто", async () => {
+      await page.goto("/works/meter-reading.html");
+      // на внутренних страницах гейт открыт сразу — бургер включён
+      await openMenu(page);
+      // позиционирование ввода: клик после конца анимации раскрытия (0.88 s)
+      await page.waitForTimeout(1500);
+    });
+
+    await test.step("When: клик по пункту «Контакты»", async () => {
+      await clickNavItem(page, "/works.html#contact");
+    });
+
+    await test.step("Then: шторка привела на /works#contact, футер в вьюпорте", async () => {
+      await assertArrival(page, "/works");
+      expect(new URL(page.url()).hash).toBe("#contact");
+      // нативный fragment-скролл на вертикальной странице доставляет к футеру
+      await expect.poll(footerInView, { timeout: 5_000 }).toBe(true);
     });
 
     await assertConsoleClean(page);
