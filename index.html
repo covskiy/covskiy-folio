@@ -555,7 +555,12 @@
             </div>
 
             <div class="work-col">
-              <ul class="work-list" data-work-list>
+              <!-- Оверрайд старта CA-триггера: эталонное «left 50%» стреляет на
+                   сеттле панели — .work-col прижат к правому краю кадра, его
+                   левый край пересекает линию 50% вьюпорта только у конца
+                   въезда. «left 80%» — список начинает reveal заездом кадра
+                   (work-hover.ts). -->
+              <ul class="work-list" data-work-list data-reveal-horizontal-start="left 80%">
                 <li>
                   <!-- пункты ведут напрямую на кейсы (как у эталона);
                        цвет шторки — paper кейсов -->

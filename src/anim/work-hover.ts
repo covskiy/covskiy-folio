@@ -10,7 +10,11 @@ gsap.registerPlugin(ScrollTrigger);
     reveal строк 1s / staggerEach 0.12 + линии scaleX 1 stagger 0.12;
     hover-линия — scaleX 1 за 1s power3.out (enter), 0 за 0.3s (leave);
     затемнение соседей 0.25; превью scale 0→1 за 0.45s power3.out;
-    появление пункта в пине — start «left 50%».
+    появление пункта в пине — start «left 50%» — в эталонной геометрии
+    списка (узкая колонка); в нашей список шире и прижат к правому краю
+    кадра (home.css: align-self flex-end, 72u), линия «50%» пересекается
+    им у самого сеттла панели, поэтому эталонный дефолт сдвигается
+    оверрайдом data-reveal-horizontal-start в разметке («left 80%»).
 
     Аккуратность эталона сохранена: pointer-позиция слушается на
     document, hover восстанавливается после горизонтального скролла
@@ -240,9 +244,13 @@ export function initWorkHover(
 
   const mm = gsap.matchMedia();
   mm.add("(min-width: 768px)", () => {
+    // эталонный «left 50%» бьёт точно по его геометрии списка; у нас список
+    // прижат к правому краю кадра, и дефолт стрелял бы на сеттле панели —
+    // оверрайд «left 80%» живёт в разметке (index.html), как у [data-reveal-line]
+    const start = ca ? (list.dataset.revealHorizontalStart ?? "left 50%") : "top 85%";
     armReveal({
       containerAnimation: ca ?? undefined,
-      start: ca ? "left 50%" : "top 85%",
+      start,
     });
     const st = ScrollTrigger.create({
       trigger: section,
