@@ -90,13 +90,23 @@
     line-height: 1.4;
   }
 
+  /* Таблица деталей: колонки разделяются между строками через subgrid —
+     метка по widest («Клиент»), значения стоят в одну колонку и не
+     гуляют от строки к строке (фидбек 2026-11-03). Волосные линии —
+     absolute внутри .case-tr, на треки не влияют. */
   .case-table {
+    display: grid;
     min-width: 0;
+    grid-template-columns: max-content 1fr;
   }
 
   .case-tr {
     position: relative;
-    display: flex;
+    display: grid;
+    grid-column: 1 / -1;
+    /* фолбэк без subgrid: фиксированная метка */
+    grid-template-columns: calc(8 * var(--scale)) 1fr;
+    grid-template-columns: subgrid;
     gap: var(--space-m);
     padding: calc(1 * var(--scale)) 0;
     font-size: var(--text-base);
@@ -123,7 +133,6 @@
 
   .case-td {
     min-width: 0;
-    flex: 1;
   }
 
   /* значения таблицы переносятся, а не живут одной строкой: маска
@@ -141,7 +150,6 @@
   .case-scope {
     display: flex;
     min-width: 0;
-    flex: 1;
     flex-direction: column;
     gap: calc(0.4 * var(--scale));
     list-style: none;
@@ -150,7 +158,6 @@
   .case-live {
     display: inline-flex;
     min-width: 0;
-    flex: 1;
     align-items: center;
   }
 
@@ -252,15 +259,6 @@
 
     .case-text {
       font-size: var(--text-base);
-    }
-
-    /* метка строки таблицы — по содержимому (короткие «Клиент/Год/Роль»),
-       значение получает остальную ширину строки: длинные роли остаются
-       в колонке, а не выдавливаются в галерею. first-of-type, а не
-       first-child: у строки «Клиент» первым ребёнком идёт волосяная
-       линия (span.case-line) */
-    .case-tr > .case-td:first-of-type {
-      flex: 0 0 auto;
     }
 
     .case-next {
