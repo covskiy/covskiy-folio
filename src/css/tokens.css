@@ -162,7 +162,10 @@
     @media (max-width: 767px) {
       --type-mega: var(--font-weight-display) calc(4.6 * var(--scale)) / 1 var(--font-display);
       --type-statement: var(--font-weight-display) calc(4 * var(--scale)) / 1.1 var(--font-display);
-      --about-name-fs: calc(7 * var(--scale));
+      /* «Константин» — самое длинное слово имени (5.8em в Russo One,
+         замер 2026-11): 5.8 × 5.6 = 32.5u против 34.2u контента
+         (39u минус паддинги) — влезает на любом мобильном ширине. */
+      --about-name-fs: calc(5.6 * var(--scale));
       --work-item-fs: calc(2.6 * var(--scale));
     }
 

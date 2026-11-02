@@ -6,6 +6,7 @@ import { initScrollLineReveals } from "../anim/reveals";
 import { initScrollImageReveals } from "../anim/image-reveal";
 import { initFooterReveal } from "../anim/footer-reveal";
 import { initAboutHero } from "../anim/about-hero";
+import { initCareerAccordion } from "../anim/career-accordion";
 import { safeRefresh } from "../anim/lenis";
 
 // about — горизонтальная история (решение 2026-10-05): 3 кадра (проза
@@ -28,6 +29,9 @@ const containerAnimation = () => storyApi?.containerAnimation ?? null;
 
 const hero = document.querySelector<HTMLElement>("[data-section='about-hero']");
 if (hero) cleanups.push(initAboutHero(hero));
+
+const career = document.querySelector<HTMLElement>("[data-section='about-career']");
+if (career) cleanups.push(initCareerAccordion(career, { containerAnimation }));
 
 const footer = document.querySelector<HTMLElement>("[data-section='about-footer']");
 if (footer) {
