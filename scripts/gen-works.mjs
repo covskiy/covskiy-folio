@@ -291,11 +291,6 @@ ${CHROME}
                 </div>
               </div>
             </div>
-
-            <div class="case-next case-next--desktop">
-              <p class="case-label" data-work-detail-reveal>${mask("Следующий проект")}</p>
-              ${nextLink(d)}
-            </div>
           </div>
 
           <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
@@ -309,7 +304,13 @@ ${CHROME}
               ${figuresLoop(d)}
             </div>
 
-            <div class="case-next case-next--mobile">
+            <!-- «Следующий проект» — после ленты, в хвосте галереи:
+                 не мелькает в копи-колонке во время просмотра слайдов,
+                 переход — по желанию после полного просмотра. Именно
+                 sibling галереи-ленты (не внутри неё): sticky-фигуры
+                 ограничены content-box gallery-content и на максимальном
+                 скролле освободят место этому блоку. -->
+            <div class="case-next">
               <p class="case-label" data-work-detail-reveal>${mask("Следующий проект")}</p>
               ${nextLink(d)}
             </div>

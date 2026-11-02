@@ -126,6 +126,18 @@
     flex: 1;
   }
 
+  /* значения таблицы переносятся, а не живут одной строкой: маска
+     строки в ячейке тянется на ширину ячейки (не max-content), иначе
+     длинная роль вытекает из полуколонки под плейсхолдер галереи
+     (фидбек 2026-11-03) */
+  .case-table .line-mask {
+    width: auto;
+  }
+
+  .case-table .line-mask > [data-line] {
+    white-space: normal;
+  }
+
   .case-scope {
     display: flex;
     min-width: 0;
@@ -157,13 +169,13 @@
     height: auto;
   }
 
-  /* «Следующий проект»: на мобайле живёт в хвосте галереи,
-     на десктопе — внизу copy-колонки (justify-content: space-between) */
-  .case-next--desktop {
-    display: none;
-  }
-
-  .case-next--mobile {
+  /* «Следующий проект» — в хвосте галереи, после ленты слайдов:
+     пока листаются кадры, ссылка не мелькает в копи-колонке (фидбек
+     2026-11-03). Сиблинг gallery-content, а не его ребёнок: sticky-
+     фигуры ограничены content-box ленты и на максимальном скролле
+     освобождают место этому блоку. Грид-рядом секции блок класть
+     нельзя: при height 100dvh авторазмер первого ряда схлопывается */
+  .case-next {
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -220,7 +232,6 @@
 
     .case-copy {
       min-height: 100dvh;
-      justify-content: space-between;
       padding: var(--space-l) calc(var(--header-strip) + var(--space-l)) var(--space-l)
         var(--space-l);
     }
@@ -243,18 +254,23 @@
       font-size: var(--text-base);
     }
 
-    .case-next--desktop {
-      display: flex;
+    /* метка строки таблицы — по содержимому (короткие «Клиент/Год/Роль»),
+       значение получает остальную ширину строки: длинные роли остаются
+       в колонке, а не выдавливаются в галерею. first-of-type, а не
+       first-child: у строки «Клиент» первым ребёнком идёт волосяная
+       линия (span.case-line) */
+    .case-tr > .case-td:first-of-type {
+      flex: 0 0 auto;
+    }
+
+    .case-next {
       flex-direction: row;
       gap: var(--space-m);
+      padding: var(--space-l) var(--space-m);
     }
 
-    .case-next--desktop .case-label {
+    .case-next .case-label {
       padding-top: calc(0.5 * var(--scale));
-    }
-
-    .case-next--mobile {
-      display: none;
     }
 
     .case-next-link {
