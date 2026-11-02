@@ -1,9 +1,12 @@
 // Генератор кейс-страниц works/<case>.html из scripts/works-data.json.
 // Запуск: npm run gen:works (или node scripts/gen-works.mjs).
-// Тексты и факты кейсов ведутся в works-data.json (черновики — в
-// reference/REF_NOTES.md); works.html генератор НЕ трогает — карточки
-// там правятся руками. Сгенерированные страницы коммитятся.
+// Тексты и факты кейсов ведутся в works-data.json (черновики и
+// согласование — в PROGRESS.md, раздел «Материалы»); works.html
+// генератор НЕ трогает — карточки там правятся руками.
+// Сгенерированные страницы коммитятся.
 // Образец структуры — reference/scripts/gen-works-html.mjs эталона.
+// figureNotes — необязательные заметки/промты будущих иллюстраций:
+// попадают в разметку HTML-комментариями внутри фигур галереи.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,6 +27,16 @@ for (const [id, d] of Object.entries(data)) {
   if (!Array.isArray(d.figures) || d.figures.length === 0 || d.figures.some((t) => !TONES.has(t))) {
     throw new Error(
       `works-data.json: ${id}.figures → непустой массив тонов (${[...TONES].join(", ")})`,
+    );
+  }
+  if (
+    d.figureNotes !== undefined &&
+    (!Array.isArray(d.figureNotes) ||
+      d.figureNotes.length !== d.figures.length ||
+      d.figureNotes.some((n) => typeof n !== "string" || n.includes("--")))
+  ) {
+    throw new Error(
+      `works-data.json: ${id}.figureNotes → массив строк той же длины, что figures, без «--» (ломает HTML-комментарий)`,
     );
   }
 }
@@ -66,8 +79,10 @@ const nextLink = (d) =>
 // по конвенции совпадает с tone карточки). Ленту ведёт anim/case-gallery.ts
 const figuresLoop = (d) =>
   d.figures
-    .map(
-      (t) => `<figure class="case-fig">
+    .map((t, i) => {
+      // заметка/промт иллюстрации — комментарием, чтобы не мешать разметке
+      const comment = d.figureNotes ? `\n                <!-- ${d.figureNotes[i]} -->` : "";
+      return `<figure class="case-fig">${comment}
                 <div class="case-fig-media">
                   <svg
                     class="work-cover work-cover--${t}"
@@ -79,8 +94,8 @@ const figuresLoop = (d) =>
                     <path d="M0 0L401 300"></path>
                   </svg>
                 </div>
-              </figure>`,
-    )
+              </figure>`;
+    })
     .join("\n              ");
 
 // ── Общая обвязка страницы: шапка, меню, планшетный notice ──
@@ -120,8 +135,8 @@ const CHROME = `
 
       <span class="rail-text">Folio — Edition</span>
       <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
-      <a class="rail-name" href="/">Covskiy™</a>
-      <span class="rail-year">©2026</span>
+      <a class="rail-name" href="/">Covskiy<span class="rail-name-tm"> TM</span></a>
+      <span class="rail-year">© 2026</span>
       <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
     </header>
 
@@ -154,7 +169,7 @@ const CHROME = `
                 <span class="menu-num" data-menu-num><span data-line>03.</span></span>
                 <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
               </a>
-              <a data-nav-item href="mailto:hi@example.com">
+              <a data-nav-item href="/works.html#contact">
                 <span class="menu-num" data-menu-num><span data-line>04.</span></span>
                 <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
               </a>
@@ -163,14 +178,14 @@ const CHROME = `
               <a
                 data-social-link
                 data-to-link-underline
-                href="https://t.me/username"
+                href="https://t.me/devCovskiy"
                 target="_blank"
                 rel="noreferrer"
               >
-                <span data-line>Telegram — @username</span>
+                <span data-line>Telegram — @devCovskiy</span>
               </a>
-              <a data-social-link data-to-link-underline href="mailto:hi@example.com">
-                <span data-line>hi@example.com</span>
+              <a data-social-link data-to-link-underline href="mailto:covskiy@yandex.ru">
+                <span data-line>covskiy@yandex.ru</span>
               </a>
             </nav>
           </div>
