@@ -47,13 +47,32 @@
     "preview": null,
     "description": "Кейс Covskiy™: этот сайт — портфолио на Vite + TypeScript + GSAP.",
     "overview": "Портфолио, собранное как витрина подхода: MPA на Vite и TypeScript, каскадные слои CSS, анимации на GSAP и Lenis, кейс-страницы генерируются из JSON-данных. Всё, что сайт демонстрирует, на нём же и работает — от вступительной заставки на чистом rAF до горизонтальной истории опыта.",
-    "next": "meter-reading",
+    "next": "telegram-bot",
     "tone": "ink",
     "figures": ["ink", "linen", "bronze"],
     "figureNotes": [
       "Реальный скриншот (не генерация): hero home — имя после вступительной заставки.",
       "Реальный скриншот: works — горизонтальный трек карточек в драйве.",
       "Реальный скриншот: about — кадр «Опыт» с раскрытой записью аккордеона."
+    ]
+  },
+  "telegram-bot": {
+    "title": "Бот-визитка: ассистент в Telegram",
+    "shortTitle": "Бот-визитка",
+    "category": "Чат-боты",
+    "year": "2026",
+    "client": "Личный проект",
+    "scope": ["Проектирование диалогов", "Разработка", "LLM-интеграция"],
+    "preview": "https://t.me/botCovskiy",
+    "description": "Кейс Covskiy™: бот-визитка в Telegram — LLM-ответы по справочнику с фоллбеком на команды.",
+    "overview": "Телеграм-ассистент, который закрывает первичные вопросы о проектах, стеке и условиях без человека: LLM отвечает по заранее заложенному справочному тексту, а служебные и спорные сценарии уходят в фоллбек на набор /команд. Диалог спроектирован от обратного: телефон выдаётся по команде, остальное клиент спрашивает сам и получает ответ из справочника, а не выдумку модели. Адрес — живой бот из контактов: @botCovskiy.",
+    "next": "meter-reading",
+    "tone": "linen",
+    "figures": ["linen", "bronze", "ink"],
+    "figureNotes": [
+      "Prompt (mood, hero): hand holding a smartphone with a messaging app open, dark ink-brown palette, warm rim light, blurred chat glow on the screen, no readable text, no logos, 4:3. Hero slot later reserved for a hand-made concept chat mockup with label «концепт» (see PROGRESS).",
+      "Prompt (mood): abstract constellation of glowing nodes linked by thin lines, suggesting an LLM answering from a small curated knowledge base, deep bronze palette, soft bokeh, minimal editorial style, 4:3.",
+      "Prompt (mood): smartphone lying face up on a desk next to a notebook and pen, screen glowing softly out of focus, warm linen tones, quiet evening light, no readable text, 4:3."
     ]
   }
 }
