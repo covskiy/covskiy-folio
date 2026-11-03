@@ -287,6 +287,149 @@
     }
   }
 
+  /* ── Стрелка-приглашение аккордеона ──
+     Три вертикальных шеврона: покой — волна opacity по очереди,
+     hover/focus/open — волна гаснет, последний вытягивается вниз.
+     Состояние читаем из data-career-open и :hover/:focus-visible,
+     JS не нужен. Без JS стрелки нет: аккордеон не работает. */
+  .career-arrow {
+    display: none;
+  }
+
+  @media (scripting: enabled) {
+    .career-row {
+      position: relative;
+    }
+
+    .career-arrow {
+      --career-chev-w: calc(1.6 * var(--scale));
+      --career-chev-h: calc(var(--career-chev-w) * 0.78);
+      --career-chev-gap: calc(0.2 * var(--scale));
+
+      position: absolute;
+      z-index: 1;
+      top: var(--space-s);
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--career-chev-gap);
+      transform-origin: center;
+      transition: transform 0.4s var(--ease-in-out);
+    }
+
+    .career-arrow-chev {
+      display: block;
+      width: var(--career-chev-w);
+      height: var(--career-chev-h);
+      background: var(--color-muted);
+      opacity: 0.45;
+      /* Вертикальный шеврон: выемка сверху по центру, остриё снизу */
+      clip-path: polygon(0% 0%, 50% 50%, 100% 0%, 100% 50%, 50% 100%, 0% 50%);
+      transition:
+        background-color 0.3s var(--ease-in-out),
+        opacity 0.3s var(--ease-in-out),
+        clip-path 0.45s var(--ease-in-out);
+    }
+
+    /* Последний шеврон: слот в 1.5 раза длиннее, в покое занят на 2/3
+       (тело совпадает с первыми двумя), на hover вытягивается на весь
+       слот. Отрицательный margin убирает пустой запас из высоты обёртки,
+       чтобы при повороте на 180° стрелка не «съезжала». */
+    .career-arrow-chev:last-child {
+      height: calc(var(--career-chev-h) * 1.5);
+      margin-bottom: calc(var(--career-chev-h) * -0.5);
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 33.3%, 50% 66.7%, 0% 33.3%);
+    }
+
+    .career-row:hover .career-arrow-chev,
+    .career-row:has([data-career-toggle]:focus-visible) .career-arrow-chev,
+    .career-row[data-career-open] .career-arrow-chev {
+      background: var(--color-milk);
+      opacity: 0.9;
+    }
+
+    .career-row:hover .career-arrow-chev:last-child,
+    .career-row:has([data-career-toggle]:focus-visible) .career-arrow-chev:last-child,
+    .career-row[data-career-open] .career-arrow-chev:last-child {
+      background: var(--color-accent);
+      opacity: 1;
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 66.7%, 50% 100%, 0% 66.7%);
+    }
+
+    /* Раскрыто — стрелка смотрит вверх (свернуть) */
+    .career-row[data-career-open] .career-arrow {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .career-arrow-chev {
+        animation: career-chevron-march 3.6s ease-in-out infinite;
+      }
+
+      .career-arrow-chev:nth-child(2) {
+        animation-delay: 1.2s;
+      }
+
+      .career-arrow-chev:nth-child(3) {
+        animation-delay: 2.4s;
+      }
+
+      .career-row:hover .career-arrow-chev,
+      .career-row:has([data-career-toggle]:focus-visible) .career-arrow-chev,
+      .career-row[data-career-open] .career-arrow-chev {
+        animation: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .career-arrow,
+      .career-arrow-chev {
+        transition: none;
+      }
+
+      .career-arrow-chev {
+        opacity: 0.65;
+      }
+    }
+
+    /* Мобайл: правый верхний угол строки, текст не заезжает под стрелку */
+    @media (max-width: 767px) {
+      .career-summary {
+        padding-right: calc(2.8 * var(--scale));
+      }
+    }
+
+    /* Десктоп: по центру высоты строки у правого края */
+    @media (min-width: 768px) {
+      .career-arrow {
+        top: 50%;
+        right: var(--space-m);
+        transform: translateY(-50%);
+      }
+
+      .career-row[data-career-open] .career-arrow {
+        transform: translateY(-50%) rotate(180deg);
+      }
+
+      /* запас под стрелку и скроллбар раскрытого описания */
+      .career-role {
+        padding-right: var(--space-m);
+      }
+    }
+  }
+
+  @keyframes career-chevron-march {
+    0%,
+    45%,
+    100% {
+      opacity: 0.45;
+    }
+
+    15% {
+      opacity: 1;
+    }
+  }
+
   /* На мобиле строка складывается в столбик: th-кнопка — заголовок
        аккордеона, описание раскрывается вниз. Табличная семантика
        остаётся в DOM. */
