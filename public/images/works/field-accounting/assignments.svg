@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-labelledby="assignments-title assignments-desc">
+  <title id="assignments-title">Задания и карта — Полевой учёт</title>
+  <desc id="assignments-desc">Реконструкция служебного Android-экрана с демонстрационными данными. Выбрана заявка №024: Площадка А, Промышленная улица, 12, проверка узла учёта. Ниже — условный промышленный квартал с объектами А, Б и В, без реальных координат и маршрутов. Контакт скрыт. Загруженные участки карты доступны без сети; пояснение расположено вне интерфейса.</desc>
+
+  <rect width="1200" height="1500" fill="#e6e8e5"/>
+  <g font-family="Arial, sans-serif" fill="#25323c">
+    <text x="72" y="116" font-size="64" font-weight="700">Задания и карта</text>
+    <text x="72" y="186" font-size="40">Объекты, адреса и контакты на устройстве</text>
+
+    <g aria-label="Реконструкция экрана заданий">
+      <rect x="60" y="248" width="1080" height="974" fill="#25323c"/>
+      <rect x="72" y="260" width="1056" height="950" fill="#f7f8f5"/>
+      <rect x="72" y="260" width="1056" height="68" fill="#203a50"/>
+      <text x="100" y="306" font-size="36" font-weight="700" fill="#f7f8f5">Полевой учёт</text>
+      <text x="1100" y="305" font-size="32" text-anchor="end" fill="#f7f8f5">Задания</text>
+
+      <g aria-label="Выбранная заявка №024">
+        <rect x="96" y="348" width="1008" height="310" fill="#f7f8f5" stroke="#203a50" stroke-width="3"/>
+        <rect x="96" y="348" width="8" height="310" fill="#a73d3b"/>
+        <text x="124" y="405" font-family="monospace" font-size="40" font-weight="700" fill="#203a50">№024</text>
+        <text x="290" y="405" font-size="44" font-weight="700">Площадка А</text>
+        <text x="124" y="460" font-size="40">Промышленная улица, 12</text>
+        <text x="124" y="511" font-size="40">Проверка узла учёта</text>
+        <text x="124" y="556" font-size="32">Контакт по объекту: скрыт в демонстрации</text>
+        <rect x="124" y="579" width="952" height="58" fill="#203a50"/>
+        <text x="600" y="622" font-size="40" text-anchor="middle" fill="#f7f8f5">Открыть заявку</text>
+      </g>
+
+      <g aria-label="Другие задания">
+        <rect x="96" y="676" width="494" height="78" fill="#e6e8e5"/>
+        <text x="116" y="726" font-family="monospace" font-size="40" fill="#203a50">№025</text>
+        <text x="248" y="726" font-size="38">Площадка Б</text>
+        <rect x="610" y="676" width="494" height="78" fill="#e6e8e5"/>
+        <text x="630" y="726" font-family="monospace" font-size="40" fill="#203a50">№026</text>
+        <text x="762" y="726" font-size="38">Площадка В</text>
+      </g>
+
+      <text x="96" y="802" font-size="32">Участок карты · условный квартал</text>
+      <g aria-label="Вымышленный промышленный квартал, объекты А, Б и В">
+        <rect x="96" y="824" width="1008" height="320" fill="#e6e8e5" stroke="#203a50" stroke-width="2"/>
+        <g fill="#f7f8f5">
+          <rect x="96" y="947" width="1008" height="48"/>
+          <rect x="438" y="824" width="52" height="320"/>
+          <rect x="824" y="824" width="48" height="320"/>
+        </g>
+        <g fill="#203a50" fill-opacity="0.12" stroke="#203a50" stroke-opacity="0.45" stroke-width="2">
+          <rect x="124" y="846" width="156" height="80"/>
+          <rect x="300" y="846" width="104" height="80"/>
+          <rect x="522" y="846" width="134" height="72"/>
+          <rect x="680" y="846" width="114" height="72"/>
+          <rect x="902" y="846" width="170" height="84"/>
+          <rect x="124" y="1020" width="276" height="96"/>
+          <rect x="522" y="1020" width="182" height="96"/>
+          <rect x="720" y="1020" width="78" height="96"/>
+          <rect x="902" y="1020" width="170" height="96"/>
+        </g>
+        <rect x="112" y="836" width="306" height="100" fill="none" stroke="#a73d3b" stroke-width="3"/>
+        <text x="522" y="982" font-size="28">Промышленная ул.</text>
+        <g font-size="40" font-weight="700" text-anchor="middle" fill="#f7f8f5">
+          <circle cx="370" cy="884" r="28" fill="#a73d3b"/>
+          <text x="370" y="898">А</text>
+          <circle cx="750" cy="884" r="28" fill="#203a50"/>
+          <text x="750" y="898">Б</text>
+          <circle cx="984" cy="1068" r="28" fill="#203a50"/>
+          <text x="984" y="1082">В</text>
+        </g>
+      </g>
+
+      <g aria-hidden="true">
+        <rect x="72" y="1166" width="1056" height="44" fill="#e6e8e5"/>
+        <path d="M 468 1178 L 452 1188 L 468 1198 Z" fill="none" stroke="#25323c" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="600" cy="1188" r="10" fill="none" stroke="#25323c" stroke-width="2"/>
+        <rect x="730" y="1178" width="20" height="20" fill="none" stroke="#25323c" stroke-width="2"/>
+      </g>
+    </g>
+
+    <text x="72" y="1288" font-size="40">
+      <tspan x="72" y="1288">Загруженные участки карты</tspan>
+      <tspan x="72" y="1338">доступны без сети</tspan>
+    </text>
+    <path d="M 72 1392 H 1128" fill="none" stroke="#203a50" stroke-width="1" stroke-opacity="0.35"/>
+    <text x="72" y="1448" font-size="32">Реконструкция · демонстрационные данные</text>
+  </g>
+</svg>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-labelledby="inspection-title inspection-desc">
+  <title id="inspection-title">Проверка на месте — Полевой учёт</title>
+  <desc id="inspection-desc">Реконструкция служебного Android-экрана с демонстрационными данными заявки №024, Площадка А. Показание 18 452 кВт·ч. Состояние узла: требует проверки; неисправность не зафиксирована. Признак возможного нарушения: нетипичная коммутация проводов. Примечание: требуется проверка схемы подключения. Кнопка закрывает заявку на устройстве: она сохраняется локально и ожидает отправки, а не считается доставленной серверу.</desc>
+
+  <rect width="1200" height="1500" fill="#e6e8e5"/>
+  <g font-family="Arial, sans-serif" fill="#25323c">
+    <text x="72" y="116" font-size="64" font-weight="700">Проверка на месте</text>
+    <text x="72" y="190" font-family="monospace" font-size="44" font-weight="700" fill="#203a50">№024</text>
+    <text x="242" y="190" font-size="44" font-weight="700">Площадка А</text>
+
+    <g aria-label="Реконструкция формы проверки заявки №024">
+      <rect x="60" y="240" width="1080" height="1008" fill="#25323c"/>
+      <rect x="72" y="252" width="1056" height="984" fill="#f7f8f5"/>
+      <rect x="72" y="252" width="1056" height="68" fill="#203a50"/>
+      <text x="100" y="298" font-size="36" font-weight="700" fill="#f7f8f5">Полевой учёт</text>
+      <text x="1100" y="297" font-family="monospace" font-size="32" text-anchor="end" fill="#f7f8f5">№024</text>
+
+      <g aria-label="Показание, кВт·ч: 18 452">
+        <text x="100" y="380" font-size="36">Показание, кВт·ч</text>
+        <rect x="100" y="402" width="1000" height="94" fill="#e6e8e5"/>
+        <text x="124" y="471" font-family="monospace" font-size="64" font-weight="700" fill="#203a50">18 452</text>
+      </g>
+
+      <g aria-label="Состояние узла: требует проверки">
+        <text x="100" y="539" font-size="36">Состояние узла</text>
+        <rect x="100" y="553" width="1000" height="70" fill="#e6e8e5"/>
+        <rect x="100" y="553" width="6" height="70" fill="#a73d3b"/>
+        <text x="124" y="600" font-size="40" fill="#a73d3b">Требует проверки</text>
+      </g>
+
+      <g aria-label="Неисправность: не зафиксирована">
+        <text x="100" y="663" font-size="36">Неисправность</text>
+        <rect x="100" y="677" width="1000" height="70" fill="#e6e8e5"/>
+        <text x="124" y="724" font-size="40">Не зафиксирована</text>
+      </g>
+
+      <g aria-label="Признаки возможного нарушения: нетипичная коммутация проводов">
+        <text x="100" y="783" font-size="36">Признаки возможного нарушения</text>
+        <rect x="100" y="797" width="1000" height="122" fill="#e6e8e5"/>
+        <text x="124" y="844" font-size="40">
+          <tspan x="124" y="844">Нетипичная коммутация</tspan>
+          <tspan x="124" y="891">проводов</tspan>
+        </text>
+      </g>
+
+      <g aria-label="Примечание: требуется проверка схемы подключения">
+        <text x="100" y="965" font-size="36">Примечание</text>
+        <rect x="100" y="979" width="1000" height="122" fill="#e6e8e5"/>
+        <text x="124" y="1026" font-size="40">
+          <tspan x="124" y="1026">Требуется проверка</tspan>
+          <tspan x="124" y="1073">схемы подключения</tspan>
+        </text>
+      </g>
+
+      <rect x="100" y="1121" width="1000" height="64" fill="#203a50"/>
+      <text x="600" y="1166" font-size="40" text-anchor="middle" fill="#f7f8f5">Закрыть заявку</text>
+
+      <g aria-hidden="true">
+        <rect x="72" y="1194" width="1056" height="42" fill="#e6e8e5"/>
+        <path d="M 468 1205 L 452 1215 L 468 1225 Z" fill="none" stroke="#25323c" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="600" cy="1215" r="10" fill="none" stroke="#25323c" stroke-width="2"/>
+        <rect x="730" y="1205" width="20" height="20" fill="none" stroke="#25323c" stroke-width="2"/>
+      </g>
+    </g>
+
+    <text x="72" y="1299" font-size="40">
+      <tspan x="72" y="1299">Закрытая заявка сохраняется на устройстве</tspan>
+      <tspan x="72" y="1347">и ожидает отправки</tspan>
+    </text>
+    <path d="M 72 1392 H 1128" fill="none" stroke="#203a50" stroke-width="1" stroke-opacity="0.35"/>
+    <text x="72" y="1448" font-size="32">Реконструкция · демонстрационные данные</text>
+  </g>
+</svg>

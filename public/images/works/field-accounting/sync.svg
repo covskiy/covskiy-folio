@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" role="img" aria-labelledby="sync-title sync-desc">
+  <title id="sync-title">От устройства до отдела — схема интеграции</title>
+  <desc id="sync-desc">Заявка №024, Площадка А: закрытие на устройстве, локальная очередь со статусом «Ожидает связи», передача при появлении интернета на сервер абонентского отдела, затем существующий дашборд со статусами и прикреплёнными материалами. Статус ожидания условный. Сервер и дашборд — существующая система компании, не авторская разработка. Закрыта на устройстве не означает получена сервером. Схема не описывает гарантии доставки или удаление очереди.</desc>
+
+  <rect width="1200" height="1500" fill="#e6e8e5"/>
+  <g font-family="Arial, sans-serif" fill="#25323c">
+    <text x="72" y="116" font-size="64" font-weight="700">От устройства до отдела</text>
+    <text x="72" y="186" font-size="40">Порядок передачи заявки <tspan font-family="monospace">№024</tspan></text>
+
+    <g aria-label="На устройстве: закрытие заявки и локальная очередь">
+      <rect x="72" y="238" width="1056" height="482" fill="#f7f8f5" stroke="#203a50" stroke-width="2"/>
+      <rect x="72" y="238" width="1056" height="78" fill="#203a50"/>
+      <text x="100" y="290" font-size="44" font-weight="700" fill="#f7f8f5">На устройстве</text>
+
+      <rect x="104" y="340" width="992" height="126" fill="#e6e8e5"/>
+      <rect x="104" y="340" width="8" height="126" fill="#a73d3b"/>
+      <text x="128" y="391" font-family="monospace" font-size="40" font-weight="700" fill="#203a50">№024</text>
+      <text x="294" y="391" font-size="40" font-weight="700">Площадка А</text>
+      <text x="128" y="443" font-size="42">Закрытие заявки <tspan font-family="monospace">№024</tspan></text>
+
+      <path d="M 600 482 V 514 M 585 499 L 600 514 L 615 499" fill="none" stroke="#203a50" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <rect x="104" y="532" width="992" height="172" fill="#f7f8f5" stroke="#87682f" stroke-width="3"/>
+      <text x="128" y="580" font-size="44" font-weight="700">Локальная очередь</text>
+      <path d="M 128 600 H 1072" fill="none" stroke="#87682f" stroke-width="1"/>
+      <rect x="128" y="614" width="18" height="18" fill="#87682f"/>
+      <text x="164" y="639" font-size="40" fill="#87682f">Ожидает связи</text>
+      <text x="1072" y="639" font-family="monospace" font-size="40" text-anchor="end" fill="#87682f">№024</text>
+      <text x="164" y="686" font-size="28">Название статуса условное</text>
+    </g>
+
+    <g aria-label="Передача при появлении интернета">
+      <path d="M 600 734 V 756" fill="none" stroke="#203a50" stroke-width="4"/>
+      <text x="600" y="799" font-size="40" text-anchor="middle">При появлении интернета</text>
+      <path d="M 600 816 V 862 M 585 847 L 600 862 L 615 847" fill="none" stroke="#203a50" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+    </g>
+
+    <g aria-label="В абонентском отделе: сервер и существующий дашборд компании">
+      <rect x="72" y="884" width="1056" height="366" fill="#f7f8f5" stroke="#203a50" stroke-width="2"/>
+      <rect x="72" y="884" width="1056" height="78" fill="#203a50"/>
+      <text x="100" y="936" font-size="44" font-weight="700" fill="#f7f8f5">В абонентском отделе</text>
+
+      <rect x="104" y="978" width="992" height="68" fill="#e6e8e5"/>
+      <text x="600" y="1026" font-size="40" font-weight="700" text-anchor="middle">Сервер</text>
+      <path d="M 600 1062 V 1090 M 585 1075 L 600 1090 L 615 1075" fill="none" stroke="#203a50" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+
+      <rect x="104" y="1110" width="992" height="112" fill="#e6e8e5"/>
+      <text x="128" y="1158" font-size="40" font-weight="700">Существующий дашборд</text>
+      <text x="128" y="1206" font-size="40">Статусы и прикреплённые материалы</text>
+    </g>
+
+    <text x="72" y="1294" font-size="32">
+      <tspan x="72" y="1294">Существующая система компании,</tspan>
+      <tspan x="72" y="1334">не авторская разработка</tspan>
+    </text>
+    <path d="M 72 1356 H 1128" fill="none" stroke="#203a50" stroke-width="1" stroke-opacity="0.35"/>
+    <text x="72" y="1399" font-size="40" font-weight="700" fill="#203a50">Закрыта на устройстве <tspan fill="#a73d3b">≠</tspan> получена сервером</text>
+    <text x="72" y="1448" font-size="32">Схема интеграции</text>
+  </g>
+</svg>
