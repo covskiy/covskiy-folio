@@ -1,21 +1,71 @@
 {
   "meter-reading": {
-    "title": "Обход: мобильный учёт показаний",
-    "shortTitle": "Обход",
+    "title": "Полевой учёт",
+    "shortTitle": "Полевой учёт",
+    "subtitle": "Android-приложение для проверок промышленных объектов",
     "category": "Мобильные решения",
-    "year": "2018–2019",
     "client": "Ресурсоснабжающая компания",
-    "scope": ["Интеграция с биллингом (REST API)", "Офлайн-синхронизация"],
+    "scope": ["Экраны Android-приложения", "API", "Офлайн-очередь и синхронизация"],
     "preview": null,
-    "description": "Кейс Covskiy™: «Обход» — мобильный учёт показаний для полевой работы: офлайн-сбор данных и синхронизация с биллингом.",
-    "overview": "Мобильное приложение для контролёров, которые снимают показания с контрольных счётчиков на объектах. Полевая работа означает работу без сети: данные собираются локально, а при появлении связи гарантированно доставляются в биллинговую систему — буферизация и синхронизация через REST API. Интерфейс заточен под быстрый ввод на ходу — минимум касаний, крупные поля ввода.",
+    "description": "Кейс Covskiy™: «Полевой учёт» — задания, офлайн-карта и результаты проверок в Android-приложении, связанном с системой абонентского отдела.",
+    "overview": "Задания, карта объектов и результаты проверок — на устройстве контролёра. Приложение заменило бумажный обмен с абонентским отделом и позволило работать на промышленных объектах без интернета.",
+    "sections": [
+      {
+        "label": "Задача",
+        "paragraphs": [
+          "Контролёры приезжали в абонентский отдел за адресами и контактами, выезжали на объекты, а затем возвращались с бумажными записями. Фотографии узлов передавали отдельно. Даже когда специалист работал в другом районе города, обмен информацией требовал личного присутствия.",
+          "Нужно было перенести задания и результаты проверок в мобильное приложение, встроенное в существующий процесс. Отсутствие связи на объекте не должно было останавливать работу."
+        ]
+      },
+      {
+        "label": "Решение",
+        "paragraphs": [
+          "В приложении контролёр видел предприятия, адреса, контакты и точки объектов на карте. На месте фиксировал показания, состояние узла, неисправности и признаки возможных нарушений подключения. Кеширование тайлов сохраняло доступ к ранее загруженным участкам карты без сети.",
+          "После закрытия заявка попадала в локальную очередь. При появлении интернета приложение передавало её на сервер абонентского отдела. Сотрудники видели статусы и прикреплённые материалы в существующем дашборде. Закрытие на устройстве и получение сервером были отдельными этапами."
+        ]
+      },
+      {
+        "label": "Мой вклад",
+        "paragraphs": [
+          "Работал в команде с аналитиком, тестировщиком и вторым разработчиком. Отвечал за отдельные экраны Android-приложения, API и механизм офлайн-работы с последующей синхронизацией. Серверный дашборд был частью существующей системы компании."
+        ]
+      },
+      {
+        "label": "Результат",
+        "paragraphs": [
+          "Приложение внедрили в работу примерно десяти контролёров, обслуживавших город и его промышленные районы. Они получали задания на устройства и выходили на объекты из своих мест работы — без необходимости каждый раз приезжать в абонентский отдел за адресами и возвращаться с записями.",
+          "Основным рабочим устройством стал выданный планшет. Приложение также можно было установить на телефон."
+        ]
+      }
+    ],
     "next": "print-pipeline",
     "tone": "linen",
-    "figures": ["linen", "bronze", "ink"],
+    "figures": ["linen", "linen", "linen", "linen"],
+    "figureMedia": [
+      {
+        "caption": "Контролёр на объекте: планшет и стилус вместо бумажных записей. Иллюстрация будет добавлена после генерации."
+      },
+      {
+        "src": "/images/works/field-accounting/assignments.svg",
+        "alt": "Реконструкция списка заданий и карты с точками промышленных объектов",
+        "caption": "Задания и точки объектов на устройстве. Реконструкция интерфейса, демонстрационные данные."
+      },
+      {
+        "src": "/images/works/field-accounting/inspection.svg",
+        "alt": "Реконструкция формы проверки с показаниями, состоянием узла и замечаниями",
+        "caption": "Результат проверки фиксируется на месте. Реконструкция интерфейса, демонстрационные данные."
+      },
+      {
+        "src": "/images/works/field-accounting/sync.svg",
+        "alt": "Схема передачи закрытой заявки из локальной очереди на сервер абонентского отдела при появлении интернета",
+        "caption": "Закрытие на устройстве и получение сервером — разные этапы. Схема интеграции с существующей системой."
+      }
+    ],
     "figureNotes": [
-      "Prompt (mood, hero): utility-meter reading in the field — engineer in a plain work jacket at a basement pipe manifold with rows of water meters, warm linen-beige palette, overcast soft light, shallow depth of field, editorial documentary style, no faces or logos, 4:3. Hero slot later reserved for a hand-made concept screen with label «концепт» (see PROGRESS).",
-      "Prompt (mood): macro of mechanical meter dials and serial plates, brass and bronze tones, soft window light, fine film grain, editorial industrial photography, 4:3.",
-      "Prompt (mood): dark utility room wall with sealed meters fading into shadow, deep ink-brown palette, single warm light source, quiet industrial atmosphere, no people or logos, 4:3."
+      "Use case: a photorealistic editorial cover for an anonymized Android field-inspection software case, not documentary evidence of the original project. Primary request: an unposed photograph of one field inspector recording an inspection result on a tablet beside an electrical metering and control cabinet at an operating industrial facility. Scene: outdoors under an overcast sky; an open gray painted-steel cabinet with realistically mounted metering instruments, enclosed modules, terminal rows, cable ducts and neatly routed wiring. Internal protective covers remain in place. Nearby utility pipes and structural steel establish a maintained industrial setting, with fine dust and small paint scratches rather than abandonment or heavy corrosion. Subject: an adult inspector in practical dark navy workwear with muted red shoulder and upper-chest panels, restrained reflective trim, a red safety helmet and close-fitting work gloves, all unbranded. Action: the inspector stands beside the cabinet, outside its interior working area, looks down at a tablet held at lower-chest height and records information using a slim stylus. One hand securely supports the device; the other holds the stylus with its tip touching the screen. The inspector does not touch conductors or operate electrical components. Device: an unbranded 8-to-10-inch tablet in a dark protective case, in landscape orientation, with believable size, thickness and weight. Its obliquely viewed screen suggests a simple light inspection form through rectangular fields, without requiring readable text. Moderate screen brightness and subtle daylight reflections. Composition: medium environmental photograph from approximately waist level upward, viewed from a natural standing camera position in three-quarter angle. Place the cabinet slightly left of center and inspector slightly right of center; keep the helmet, both hands, complete tablet and recognizable cabinet interior within the central 60 percent of the 4:3 frame width to allow a later portrait crop around 4:5. No excessive empty sky or ground. Camera: natural full-frame photographic perspective comparable to a 40 mm lens, moderate depth of field similar to f/5.6; hands, tablet, fabric and nearby cabinet readable, distant structures gently softer. Straight structural lines, plausible connections and proportions, no extreme bokeh or wide-angle stretching. Light: soft overcast daylight, broad restrained shadows, slightly darker cabinet interior with retained detail, natural white balance and realistic dynamic range. Preserve neutral gray steel, navy fabric and muted red accents without theatrical rim light, sunset or heavy cinematic grading. Texture: woven fabric, seams and natural folds; fine scuffs on the helmet and painted steel; distinct rubber, plastic and glass with physically consistent highlights. Constraints: one inspector, two anatomically correct hands, one tablet and one stylus; no extra fingers, fused gloves, duplicated tools, floating objects, impossible grips, sparks, smoke, company logos, readable signage, dates, watermarks, document folders, sci-fi equipment or added typography. The result should resemble ordinary fieldwork rather than stock advertising or a 3D render. For a reference-image workflow: borrow only the supplied reference's industrial environment, workwear palette, painted metal surfaces and soft daylight; create a different person and a new composition, without copying identity, company lettering, exact pose or red folder.",
+      "Hand-built vector reconstruction, not AI-generated UI and not an original screenshot. Format 4:5. Plain rectangular Android work interface with legible Cyrillic, no glossy dashboard treatment. Show assignments and an illustrative industrial map with points A, B and V, no route lines or employee tracking. Selected request 024: Site A, Industrial Street 12, metering-node inspection, contact hidden in demonstration. All names, addresses and values are synthetic. Explain outside the screen that previously loaded map tiles remain available offline; do not imply the whole city was downloaded. Label as reconstruction and demonstration data.",
+      "Hand-built vector reconstruction of request 024 at Site A, not AI-generated text and not an original screenshot. Format 4:5. Large plain fields: reading 18 452 kWh; node condition requires inspection; fault not recorded; signs of a possible violation: atypical wire connections; note: connection diagram requires inspection. These are synthetic demonstration values, not a real inspection record. Use Close request rather than Send. Explain outside the screen that the closed request is stored on the device and waits for transmission. Do not invent a camera, OCR, electronic signature or successful delivery while offline. Label as reconstruction and demonstration data.",
+      "Hand-built vector process diagram, not a generated infographic. Format 4:5. Preserve the actual sequence: request 024 is closed on the device, enters the local queue, then is sent when internet becomes available to the subscriber department server and existing dashboard containing statuses and attached materials if any. Clearly separate device and company system. Closing a request is not the same as server receipt. Do not claim exactly-once delivery, deduplication, acknowledgments, local deletion or authorship of the existing dashboard. Labels are explanatory, not original UI strings."
     ]
   },
   "print-pipeline": {

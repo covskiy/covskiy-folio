@@ -56,10 +56,8 @@ const previewCell = (url) =>
 
 // таблица деталей: Клиент / Год / (Превью, если есть) / Роль
 const detailRows = (d) => {
-  const rows = [
-    tr(td("Клиент") + td(d.client), { top: true, bottom: true }),
-    tr(td("Год") + td(d.year), { bottom: true }),
-  ];
+  const rows = [tr(td("Клиент") + td(d.client), { top: true, bottom: true })];
+  if (d.year) rows.push(tr(td("Год") + td(d.year), { bottom: true }));
   if (d.preview) rows.push(tr(td("Превью") + previewCell(d.preview), { bottom: true }));
   rows.push(
     tr(
@@ -80,11 +78,12 @@ const nextLink = (d) =>
 const figuresLoop = (d) =>
   d.figures
     .map((t, i) => {
-      // заметка/промт иллюстрации — комментарием, чтобы не мешать разметке
+      const media = d.figureMedia?.[i];
       const comment = d.figureNotes ? `\n                <!-- ${d.figureNotes[i]} -->` : "";
-      return `<figure class="case-fig">${comment}
-                <div class="case-fig-media">
-                  <svg
+      const state = media ? ` data-case-figure="${media.src ? "image" : "pending"}"` : "";
+      const image = media?.src
+        ? `<img class="case-image" src="${media.src}" alt="${media.alt}" loading="lazy" decoding="async" />`
+        : `<svg
                     class="work-cover work-cover--${t}"
                     viewBox="0 0 401 300"
                     preserveAspectRatio="none"
@@ -92,10 +91,32 @@ const figuresLoop = (d) =>
                   >
                     <rect width="401" height="300"></rect>
                     <path d="M0 0L401 300"></path>
-                  </svg>
-                </div>
+                  </svg>`;
+      const pending =
+        media && !media.src
+          ? `<div class="case-cover-pending"><span class="case-label">Иллюстрация готовится</span><p>${d.title}</p></div>`
+          : "";
+      const caption = media?.caption
+        ? `<figcaption class="case-caption">${media.caption}</figcaption>`
+        : "";
+      return `<figure class="case-fig"${state}>${comment}
+                <div class="case-fig-media">
+                  ${image}${pending}
+                </div>${caption ? `\n                ${caption}` : ""}
               </figure>`;
     })
+    .join("\n              ");
+
+const caseSections = (d) =>
+  (d.sections ?? [])
+    .map(
+      (section) => `<div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>${mask(section.label)}</h2>
+                <div class="case-body">
+                  ${section.paragraphs.map((text) => `<p class="case-text" data-work-detail-reveal>${text}</p>`).join("\n                  ")}
+                </div>
+              </div>`,
+    )
     .join("\n              ");
 
 // ── Общая обвязка страницы: шапка, меню, планшетный notice ──
@@ -276,7 +297,7 @@ ${CHROME}
               >
                 <span class="line-mask"><span data-line>${BACK_SVG} Назад</span></span>
               </a>
-              <h1 class="case-title" data-work-detail-reveal>${d.title}</h1>
+              <h1 class="case-title" data-work-detail-reveal>${d.title}</h1>${d.subtitle ? `\n              <p class="case-subtitle" data-work-detail-reveal>${d.subtitle}</p>` : ""}
             </div>
 
             <div class="case-info">
@@ -289,7 +310,7 @@ ${CHROME}
                 <div class="case-table">
               ${detailRows(d)}
                 </div>
-              </div>
+              </div>${d.sections ? `\n              ${caseSections(d)}` : ""}
             </div>
           </div>
 
