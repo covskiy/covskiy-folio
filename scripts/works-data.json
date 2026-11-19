@@ -156,22 +156,67 @@
     ]
   },
   "telegram-bot": {
-    "title": "Бот-визитка: ассистент в Telegram",
-    "shortTitle": "Бот-визитка",
+    "title": "Боты с LLM вместо FAQ",
+    "shortTitle": "Боты с LLM",
+    "subtitle": "Справочные боты: Telegram и веб-чат, ответ по справочнику и фоллбек на команды",
     "category": "Чат-боты",
     "year": "2026",
     "client": "Личный проект",
     "scope": ["Проектирование диалогов", "Разработка", "LLM-интеграция"],
     "preview": "https://t.me/botCovskiy",
-    "description": "Кейс Covskiy™: бот-визитка в Telegram — LLM-ответы по справочнику с фоллбеком на команды.",
-    "overview": "Телеграм-ассистент, который закрывает первичные вопросы о проектах, стеке и условиях без человека: LLM отвечает по заранее заложенному справочному тексту, а служебные и спорные сценарии уходят в фоллбек на набор /команд. Диалог спроектирован от обратного: телефон выдаётся по команде, остальное клиент спрашивает сам и получает ответ из справочника, а не выдумку модели. Адрес — живой бот из контактов: @botCovskiy.",
+    "description": "Кейс Covskiy™: справочные боты с нейросетью — Telegram и веб-чат отвечают по справочнику в промпте, телефон и спорные сценарии уходят в фоллбек на команды.",
+    "overview": "Бот закрывает первичные вопросы клиента — о проектах, стеке и условиях — без участия человека. Язык ответа живой, факты только из справочника: он целиком лежит в промпте вместе с последними десятью сообщениями диалога. Чего в справочнике нет, модель не додумывает: телефон и спорные сценарии уходят в фоллбек на /команды. Живой пример — бот из контактов этого сайта: @botCovskiy.",
+    "sections": [
+      {
+        "label": "Задача",
+        "paragraphs": [
+          "Первичные вопросы клиентов повторяются: чем занимаетесь, на чём пишете, как строятся условия, как связаться. Отвечать вручную — рутина, а форма «оставьте заявку» не отвечает ни на один вопрос. Кнопочный бот решает это жёстко: клиент угадывает формулировку меню или не находит нужного пункта.",
+          "Нужен был ответ живым языком на произвольный вопрос — но без риска, что модель придумает услугу, цену или условие. И без инфраструктуры, которую нечем оправдать: справочник небольшой, поиск по нему не нужен."
+        ]
+      },
+      {
+        "label": "Решение",
+        "paragraphs": [
+          "Справочник — около трёх тысяч токенов — целиком кладётся в системный промпт, к нему добавляются последние десять сообщений диалога. Этого хватает, чтобы держать контекст переписки: без векторной базы, эмбеддингов и поиска. Дёшево, предсказуемо, и нечему ломаться.",
+          "Модель отвечает только по справочнику и не додумывает то, чего в нём нет. Телефон и спорные сценарии уходят в фоллбек — набор /команд с детерминированными ответами: там, где ошибка недопустима, импровизация выключена.",
+          "Telegram и веб-чат на сайте шлют сообщения в один обработчик — serverless-функцию. Каналы разные, логика одна: справочник, история диалога и фоллбек общие, меняется только транспорт."
+        ]
+      },
+      {
+        "label": "Мой вклад",
+        "paragraphs": [
+          "Диалог спроектирован от обратного: что клиент спросит сам и получит из справочника, что бот выдаёт только по команде, где модель не должна импровизировать. Разработка — обработчик, интеграция LLM, фоллбек-команды и подключение обоих каналов."
+        ]
+      },
+      {
+        "label": "Живой пример",
+        "paragraphs": [
+          "Работающий пример — @botCovskiy из контактов этого сайта. Спросите его о проектах, стеке и условиях: ответы придут из того самого справочника. Веб-чат на сайте подключён к тому же обработчику.",
+          "Справочник — обычный текст: новые кейсы и условия дописываются в него, и бот отвечает по ним сразу. Переобучение и переразметка не нужны."
+        ]
+      }
+    ],
     "next": "meter-reading",
     "tone": "linen",
     "figures": ["linen", "bronze", "ink"],
+    "figureMedia": [
+      {
+        "title": "Веб-чат на сайте",
+        "caption": "Веб-чат: вопрос о стеке и ответ по справочнику. Реальный скриншот будет добавлен."
+      },
+      {
+        "title": "Telegram: справочник и фоллбек",
+        "caption": "Telegram: свободный вопрос — ответ по справочнику, телефон — по команде. Реальный скриншот будет добавлен."
+      },
+      {
+        "title": "Один обработчик на два канала",
+        "caption": "Telegram и веб-чат → один обработчик → ответ по справочнику или фоллбек на команды. Схема будет добавлена после генерации."
+      }
+    ],
     "figureNotes": [
-      "Prompt (mood, hero): hand holding a smartphone with a messaging app open, dark ink-brown palette, warm rim light, blurred chat glow on the screen, no readable text, no logos, 4:3. Hero slot later reserved for a hand-made concept chat mockup with label «концепт» (see PROGRESS).",
-      "Prompt (mood): abstract constellation of glowing nodes linked by thin lines, suggesting an LLM answering from a small curated knowledge base, deep bronze palette, soft bokeh, minimal editorial style, 4:3.",
-      "Prompt (mood): smartphone lying face up on a desk next to a notebook and pen, screen glowing softly out of focus, warm linen tones, quiet evening light, no readable text, 4:3."
+      "Реальный скриншот (не генерация): веб-чат на сайте — вопрос о стеке или условиях и ответ по справочнику. Снять с работающего чата; личные данные в кадре не показывать.",
+      "Реальный скриншот (не генерация): Telegram-диалог с @botCovskiy — свободный вопрос с ответом по справочнику и запрос телефона по команде. Номер в кадре скрыть или заменить демонстрационным.",
+      "Use case: an explanatory editorial architecture illustration for a software portfolio case about reference chatbots answered by an LLM. This is a deliberately composed explanatory visual, not a screenshot and not a photograph of an installation. Primary request: a portrait 4:5 composition on a flat warm off-white background, organized vertically from top to bottom. Use restrained photorealistic object illustrations with clean graphic organization, matching a calm practical editorial style. Layout: three spacious horizontal bands connected by simple downward arrows, plus one clearly marked branch at the bottom band. Stage one, two channels: show a smartphone with a generic messaging app and a small browser window with a chat widget, side by side. Both are unbranded, with soft abstract message bubbles and no readable text. Two thin arrows converge from these objects into a single point below, visually stating that both channels feed one destination. Place the temporary English label TWO CHANNELS in its own uncluttered caption area. Stage two, one handler: show a single restrained serverless function symbol, for example a modest cloud outline containing a simple lightning mark, drawn as an explanatory symbol rather than literal hardware. Beside it place two compact objects: a small document representing the reference handbook and a short stack of message cards representing the last ten messages of the dialogue. The handbook and the message stack are shown as inputs attached to the handler, not as separate stages. Temporary English label ONE HANDLER. Stage three, two answer paths: from the handler, exactly two branches lead to two small groups. The first branch shows a compact neural network symbol beside a speech bubble, meaning an answer composed from the handbook; temporary English label LLM ANSWER. The second branch shows a plain command card with a slash symbol and a short deterministic reply bubble; temporary English label COMMAND FALLBACK. Mark the branch point clearly so the reader understands the handler chooses one path per message. Style: precise, calm and practical; realistic paper and matte equipment materials, modest shadows, flat quiet background. Dark sans-serif temporary labels, each in its own empty rectangular area, no text crossing objects or arrows. These labels will be replaced with Cyrillic after generation. Constraints: exactly three bands, exactly two channels, exactly one handler, exactly two answer paths; no QR codes, no company logos, no readable personal data, no dates, no watermarks, no glowing sci-fi connections, no gradients, no glassmorphism, no cartoon styling, no vector database imagery, no search index imagery. Do not depict the model inventing facts outside the handbook. The result should read as a sober engineering diagram, not a marketing infographic."
     ]
   }
 }
