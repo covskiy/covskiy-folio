@@ -224,7 +224,7 @@
   .work-col {
     display: flex;
     flex-direction: column;
-    gap: var(--space-m);
+    gap: var(--space-l);
     width: min(100%, calc(72 * var(--scale)));
     margin-top: var(--space-l);
 
@@ -384,12 +384,23 @@
 
   .work-more {
     display: inline-flex;
-    align-items: center;
-    gap: var(--space-s);
+    align-self: flex-start;
+    padding-block: var(--space-s);
+    font-family: var(--font-body);
     font-size: var(--cta-fs);
     font-weight: var(--font-weight-medium);
     line-height: 1.2;
     white-space: nowrap;
+
+    @media (max-width: 767px) {
+      font-size: var(--text-lg);
+    }
+  }
+
+  .work-more .line-mask > [data-line] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
   }
 
   .arrow-icon {

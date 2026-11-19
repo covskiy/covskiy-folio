@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { assertArrival, assertConsoleClean, captureConsole } from "./helpers";
+import { assertArrival, assertConsoleClean, captureConsole, gotoHome } from "./helpers";
 
 for (const viewport of [
   { width: 1440, height: 900 },
@@ -72,7 +72,7 @@ test("Когда возвращаемся из кейса — карточка �
   });
 });
 
-test("Когда открыты остальные кейсы — их годы и галереи сохранены", async ({ page }) => {
+test("Когда открыты личные проекты — их годы и галереи сохранены", async ({ page }) => {
   captureConsole(page);
 
   await test.step("Given: остальные кейсы используют общий генератор", async () => {
@@ -81,7 +81,6 @@ test("Когда открыты остальные кейсы — их годы 
 
   await test.step("When: открываем каждый из остальных кейсов", async () => {
     for (const [id, year] of [
-      ["print-pipeline", "2018–2019"],
       ["this-site", "2026"],
       ["telegram-bot", "2026"],
     ]) {
@@ -96,3 +95,227 @@ test("Когда открыты остальные кейсы — их годы 
     await expect(page.locator(".case-next-link")).toHaveText("Полевой учёт");
   });
 });
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+  { width: 390, height: 844 },
+  { width: 320, height: 844 },
+]) {
+  test.describe(`Печатный конвейер — ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test("Когда открыт кейс — факты рассылки и четыре будущих слайда доступны", async ({
+      page,
+    }) => {
+      captureConsole(page);
+
+      await test.step("Given: открыта страница печатного конвейера", async () => {
+        await page.goto("/works/print-pipeline.html");
+      });
+
+      await test.step("When: загружены описание и галерея", async () => {
+        await expect(page.locator(".case-title")).toHaveText(
+          "Печатный конвейер: от квитанции до конверта",
+        );
+        await expect(page.locator(".case-info h2")).toHaveText([
+          "Задача",
+          "Решение",
+          "Мой вклад",
+          "Результат",
+        ]);
+        await expect(page.locator(".case-table")).not.toContainText("Год");
+        await expect(page.locator(".case-scope")).toContainText("SQL-запросы");
+        await expect(page.locator(".case-copy")).toContainText("Линейные штрихкоды");
+        await expect(page.locator(".case-copy")).toContainText("двух дней вместо полутора недель");
+        await expect(page.locator(".case-copy")).not.toContainText("QR");
+      });
+
+      await test.step("Then: слайды ожидают генерации, без отсутствующих изображений", async () => {
+        await expect(page.locator('.case-fig[data-case-figure="pending"]')).toHaveCount(4);
+        await expect(page.locator(".case-image")).toHaveCount(0);
+        await expect(page.locator(".case-cover-pending p")).toHaveText([
+          "От стопки листов до конвертов",
+          "От заявки до рассылки",
+          "Один комплект — один адресат",
+          "Повреждённый комплект — повторный выпуск",
+        ]);
+        await expect(page.locator(".case-caption")).toHaveCount(4);
+        await page.evaluate(() => document.fonts.ready);
+        for (const figure of await page.locator(".case-fig").all()) {
+          await figure.scrollIntoViewIfNeeded();
+          expect(
+            await figure.evaluate((el) => {
+              const media = el.querySelector(".case-fig-media")!.getBoundingClientRect();
+              const title = el.querySelector(".case-cover-pending p")!.getBoundingClientRect();
+              return (
+                title.top >= media.top - 1 &&
+                title.bottom <= media.bottom + 1 &&
+                title.left >= media.left - 1 &&
+                title.right <= media.right + 1
+              );
+            }),
+          ).toBe(true);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+        expect(
+          await page.locator(".case-page").evaluate((el) => el.scrollWidth <= el.clientWidth),
+        ).toBe(true);
+        await assertConsoleClean(page);
+      });
+    });
+  });
+}
+
+test("Когда возвращаемся из конвейера — карточка без года, описание без QR", async ({ page }) => {
+  captureConsole(page);
+
+  await test.step("Given: открыт печатный конвейер", async () => {
+    await page.goto("/works/print-pipeline.html");
+  });
+
+  await test.step("When: нажимаем Назад", async () => {
+    await page.locator("[data-work-detail-back]").click();
+    await assertArrival(page, "/works");
+  });
+
+  await test.step("Then: карточка и метаописание используют подтверждённые факты", async () => {
+    const card = page.locator("[data-works-card]").nth(1);
+    await expect(card.locator(".works-card-cat")).toHaveText("Автоматизация");
+    await expect(card.locator("h2")).toHaveText("Печатный конвейер: от квитанции до конверта");
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      /пакетная рассылка со штрихкодами/,
+    );
+    await assertConsoleClean(page);
+  });
+});
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+  { width: 390, height: 844 },
+  { width: 320, height: 844 },
+]) {
+  test.describe(`Избранные работы home — ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test("Когда открыты избранные работы — каталог отделён от двух кейсов", async ({ page }) => {
+      captureConsole(page);
+      const section = page.locator('[data-section="home-works"]');
+      const list = section.locator("[data-work-list]");
+      const catalog = section.locator(".work-more");
+
+      await test.step("Given: главная готова, второй экран открыт", async () => {
+        await gotoHome(page);
+        await expect(page.locator("[data-menu-toggle]")).toBeEnabled();
+        await page.evaluate(() => {
+          const panel = document.querySelector<HTMLElement>('[data-section="home-works"]')!;
+          const track = document.querySelector<HTMLElement>("[data-horizontal-track]")!;
+          window.scrollTo(
+            0,
+            innerWidth >= 768
+              ? panel.offsetLeft - track.offsetLeft
+              : scrollY + panel.getBoundingClientRect().top,
+          );
+        });
+        await expect
+          .poll(() => section.evaluate((el) => Math.abs(el.getBoundingClientRect().left) < 2))
+          .toBe(true);
+        await expect(list).toHaveAttribute("data-line-ready", "");
+        await expect(catalog).toHaveAttribute("data-line-ready", "");
+        await page.evaluate(() => document.fonts.ready);
+        await expect
+          .poll(() =>
+            catalog
+              .locator("[data-line]")
+              .evaluate((el) =>
+                Math.abs(new DOMMatrixReadOnly(getComputedStyle(el).transform).m42),
+              ),
+          )
+          .toBeLessThan(0.01);
+      });
+
+      await test.step("When: показаны два кейса и самостоятельный переход в каталог", async () => {
+        await expect(list.locator("[data-work-item-text-wrap]")).toHaveText([
+          "Полевой учёт",
+          "Печатный конвейер",
+        ]);
+        await expect(section.locator("[data-work-image]")).toHaveCount(2);
+        await expect(section.locator('a[href="/works/this-site.html"]')).toHaveCount(0);
+        await expect(catalog).toHaveCount(1);
+        await expect(catalog).toHaveText("Все работы");
+        await expect(catalog).toHaveAttribute("href", "/works.html");
+        await expect(list.locator(".work-more")).toHaveCount(0);
+        expect(
+          await catalog.evaluate((el) => {
+            const list = el.parentElement!.querySelector<HTMLElement>("[data-work-list]")!;
+            const style = getComputedStyle(el);
+            const line = el.querySelector("[data-line]")!.getBoundingClientRect();
+            const arrow = el.querySelector("svg")!.getBoundingClientRect();
+            return (
+              el.parentElement === list.parentElement &&
+              el.getBoundingClientRect().top - list.getBoundingClientRect().bottom >=
+                parseFloat(getComputedStyle(el.parentElement!).rowGap) - 1 &&
+              style.fontFamily.includes("Onest") &&
+              parseFloat(style.fontSize) < parseFloat(getComputedStyle(list).fontSize) &&
+              Math.abs(arrow.top + arrow.height / 2 - line.top - line.height / 2) < 1
+            );
+          }),
+        ).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+
+        if (viewport.width >= 768) {
+          await list.locator('[data-work-item-index="1"]').hover();
+          await expect
+            .poll(() =>
+              section
+                .locator('[data-work-image="1"]')
+                .evaluate((el) => getComputedStyle(el).opacity),
+            )
+            .toBe("1");
+          await expect
+            .poll(() =>
+              list
+                .locator("[data-work-item-text-wrap]")
+                .first()
+                .evaluate((el) => getComputedStyle(el).opacity),
+            )
+            .toBe("0.25");
+          await catalog.hover();
+          await expect
+            .poll(() =>
+              list
+                .locator("[data-work-item-text-wrap]")
+                .first()
+                .evaluate((el) => getComputedStyle(el).opacity),
+            )
+            .toBe("1");
+          await expect
+            .poll(() =>
+              section
+                .locator('[data-work-image="1"]')
+                .evaluate((el) => getComputedStyle(el).opacity),
+            )
+            .toBe("0");
+        }
+      });
+
+      await test.step("Then: после двух кейсов Tab ведёт к каталогу, Enter открывает все работы", async () => {
+        await list.locator('[data-work-item-index="1"]').focus();
+        await page.keyboard.press("Tab");
+        await expect(catalog).toBeFocused();
+        await page.keyboard.press("Enter");
+        await assertArrival(page, "/works");
+        await expect(page.locator("[data-works-card]")).toHaveCount(4);
+        await expect(page.locator('[data-works-card] a[href="/works/this-site.html"]')).toHaveCount(
+          1,
+        );
+      });
+    });
+  });
+}

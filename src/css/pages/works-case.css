@@ -112,12 +112,9 @@
     display: flex;
     min-height: 0;
     flex: 1;
+    aspect-ratio: 4 / 5;
     align-items: center;
     justify-content: center;
-  }
-
-  .case-fig[data-case-figure="image"] .case-fig-media {
-    aspect-ratio: 4 / 5;
   }
 
   .case-image {

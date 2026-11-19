@@ -94,7 +94,7 @@ const figuresLoop = (d) =>
                   </svg>`;
       const pending =
         media && !media.src
-          ? `<div class="case-cover-pending"><span class="case-label">Иллюстрация готовится</span><p>${d.title}</p></div>`
+          ? `<div class="case-cover-pending"><span class="case-label">Иллюстрация готовится</span><p>${media.title ?? d.title}</p></div>`
           : "";
       const caption = media?.caption
         ? `<figcaption class="case-caption">${media.caption}</figcaption>`
