@@ -1,6 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { prefersReducedMotion } from "./motion";
+import { prefersReducedMotion, scaleUnit } from "./motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -81,10 +81,6 @@ type TiltController = {
 
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
-/** Единица макета в px: на десктопе холст 1440, на мобильном 39 — те же
-    числа, что у --scale в CSS (см. constants.css). */
-const layoutUnit = (): number => window.innerWidth / (window.innerWidth < 768 ? 39 : 144);
-
 export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {}): () => void {
   const scene = scope.querySelector<HTMLElement>("[data-phone-scene]");
   if (!scene || prefersReducedMotion()) return () => {};
@@ -129,7 +125,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
     // (прозрачности перемножаются, роли не мешают).
     if (shadow) tl.fromTo(shadow, { opacity: 0 }, { opacity: 1, duration: SPIN_DUR }, SPIN_DELAY);
     if (withNudge && text)
-      tl.fromTo(text, { x: NUDGE_X * (window.innerWidth / 144) }, { x: 0, duration: 1.1 }, 0);
+      tl.fromTo(text, { x: NUDGE_X * scaleUnit() }, { x: 0, duration: 1.1 }, 0);
     return tl;
   };
 
@@ -229,7 +225,7 @@ export function initPhoneScene(scope: HTMLElement, opts: PhoneSceneOptions = {})
       setX(clamp(aimX + lean, -TILT_TOTAL_X, TILT_TOTAL_X));
       setY(clamp(aimY - lean, -TILT_TOTAL_Y, TILT_TOTAL_Y));
       // Сдвиг по той же диагонали: телефон «отстаёт» от движения контента.
-      const shift = (lean / SCROLL_LEAN_MAX) * SCROLL_SHIFT * layoutUnit();
+      const shift = (lean / SCROLL_LEAN_MAX) * SCROLL_SHIFT * scaleUnit();
       setShiftX(shift);
       setShiftY(shift);
     };
