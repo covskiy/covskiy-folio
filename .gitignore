@@ -36,3 +36,6 @@ intro/
 
 # session artifacts of AI tooling
 .zcode/
+
+# tmp files and directories
+.tmp-*
