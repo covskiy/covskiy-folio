@@ -1382,6 +1382,15 @@
      для глав 04–05: номер главы и служебная подпись — двумя лейблами
      слева; flex-wrap — на 390px два лейбла text-lg в строку не
      помещаются, второй переезжает. */
+  /* Шторка reveal'а — тон панели: фон рисунков совпадает с фоном страницы, и
+     эталонный полутон --c-shade на «пустом» слоте читается чужим блоком.
+     Мягкий полутон (полтона темнее cream) делает шторку проходящим листом
+     бумаги; механика ухода — sweepOut в image-reveal.ts. Переопределение —
+     на секции, модуль reveal общий (works, about остаются на эталоне). */
+  .home-formats {
+    --color-image-shade: var(--color-image-shade-soft);
+  }
+
   .chapter-head {
     display: flex;
     flex-wrap: wrap;
@@ -1402,11 +1411,11 @@
 
   .format-item {
     position: relative;
-    /* isolation — свой стековый контекст карточки: без него фоновый слой
-       с z-index: -1 уехал бы под фон панели (в эталоне ту же задачу
-       решает z-index: 1 на самой секции). */
     isolation: isolate;
-    overflow: hidden;
+  }
+
+  .format-stage {
+    display: contents;
   }
 
   .format-title {
@@ -1422,62 +1431,70 @@
     color: var(--color-muted);
   }
 
-  /* ── Слот «будущего изображения» карточки (десктоп) ──
-     Inline-плейсхолдер между заголовком и описанием: при scripting
-     растягивается на середину кадра (ветка ниже), без JS и на мобиле
-     живёт по aspect-ratio естественной высоты. На мобиле слота нет —
-     тот же образ (те же тональные классы work-cover) живёт фоном
-     карточки (.format-bg), владелец — anim/format-bg.ts. Размеры svg
-     даёт .work-cover (components/work-cover.css) — здесь не дублируем. */
+  /* Один медиаслот 4:5 для desktop/mobile; на мобиле он выходит
+     на всю ширину, а scripting-десктоп растягивает его по высоте кадра. */
   .format-media {
     width: 100%;
-    aspect-ratio: 401 / 225;
+    aspect-ratio: 4 / 5;
     margin-top: var(--space-m);
-
-    @media (max-width: 767px) {
-      display: none; /* на мобиле образ живёт фоном карточки */
-    }
   }
 
-  /* ── Фон карточки формата (владелец — anim/format-bg.ts) ──
-     Мобильная геометрия образа карточки: слой под текстом, поверх —
-     светлая заслонка. Тёмная заслонка service-bg тут убила бы
-     читаемость: текст карточки — ink на cream, 70% бумаги гасят тон
-     плейсхолдера под текст. Стартовые состояния — здесь, JS только
-     играет твины (правило Фазы 3); слой — декоративный aria-hidden,
-     no-JS его не показывает, поэтому без scripting-гарда. */
-  .format-bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    display: none; /* на десктопе фона нет — образ живёт в inline-слоте */
-  }
-
-  .format-bg-shade {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: color-mix(in srgb, var(--color-paper) 70%, transparent);
-  }
-
-  .format-bg-media {
-    width: 100%;
+  .format-media-frame,
+  .format-media-frame picture {
     height: 100%;
   }
 
+  /* Вписывание по высоте: ширина следует пропорции мастера 4:5, вертикального
+     кропа нет вовсе. На ландшафтных боксах по бокам остаются поля панели, на
+     узких излишек ширины уходит в обрезку с двух сторон (центрированная
+     композиция, как у cover). На слоте ровно 4:5 (мобилка, no-JS) поведение
+     прежнее. */
+  .format-media-frame picture {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .format-media-img {
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: none; /* глобальный img-лимит reset.css сжал бы картинку */
+    flex-shrink: 0;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Ландшафтные планшеты: слот узкий (до ~0.56 на 4:3 при мастере 0.9),
+     боковой кроп выходит за кольцо воздуха и режет штрихи о границу слота
+     жёсткой вертикалью. Мягкий фейд краёв растворяет линию среза — штрихи
+     сходят «на нет», как незаконченный скетч. Маска на .format-media, а не
+     на img: на узких слотах края img лежат за границей слота, фейд на нём
+     обрезался бы вместе с картинкой. На широких слотах фейд лежит в воздухе
+     (рисунок начинается дальше 8% от края) и невидим; мобилка не режет
+     штрихи вовсе (кроп 5.6% при запасе контента ~12%) — ей маска не нужна. */
+  @media (min-width: 768px) {
+    .format-media {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 8%,
+        #000 92%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+  }
+
   @media (max-width: 767px) {
-    /* Мобилка: фон появляется по скроллу — видимость (autoAlpha)
-       ведёт JS (format-bg.ts). */
-    .format-bg {
-      display: block;
-      opacity: 0;
-      visibility: hidden;
+    .format-media {
+      position: relative;
+      z-index: 1;
+      width: calc(100% + 2 * var(--space-m));
+      margin-inline: calc(-1 * var(--space-m));
+      aspect-ratio: 4 / 5;
     }
 
-    /* Описание поверх открытого фона карточки: приглушённый тон
-       (--color-muted) на плейсхолдере/будущем фото контраст не держит —
-       как у service-bg, текст над медиа берёт полную силу чернил. */
     .format-desc {
       color: var(--color-ink);
     }
@@ -1489,8 +1506,99 @@
     }
   }
 
+  @media (scripting: enabled) and (max-width: 767px) {
+    .home-formats .formats-grid {
+      gap: 0;
+    }
+
+    .home-formats .format-item {
+      min-height: calc(100svh + 56 * var(--scale));
+    }
+
+    .home-formats .format-stage {
+      position: sticky;
+      top: var(--header-strip);
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      padding-top: var(--space-s); /* воздух между шапкой и заголовком сцены */
+      background: var(--color-cream);
+    }
+
+    .home-formats .format-title {
+      grid-row: 1;
+      grid-column: 1;
+      position: relative;
+      z-index: 3;
+      padding-bottom: var(--space-s);
+      background: var(--color-cream);
+    }
+
+    .home-formats .format-media {
+      grid-row: 2;
+      grid-column: 1;
+      margin-top: 0;
+    }
+
+    /* Описание занимает весь ряд изображения: наплыв закрывает медиа целиком.
+       Верхняя кромка растворяется градиентом в картинку — лист въезжает без
+       жёсткой линии; ниже стопа градиент продолжается cream до низа коробки.
+       Фонового цвета нет: solid-подложка под градиентом свела бы прозрачную
+       зону к cream-on-cream, и кромка осталась бы резкой. Стоп — на границе
+       паддинга: сплошной cream начинается ровно там, где начинается текст,
+       штрихи рисунка за первой строкой не просвечивают. Статичный градиент
+       растрируется в слой один раз, transform-анимация перекрасок не даёт. */
+    .home-formats .format-desc {
+      grid-row: 2;
+      grid-column: 1;
+      position: relative;
+      z-index: 2;
+      margin: 0 calc(-1 * var(--space-m));
+      padding: var(--space-m);
+      background-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        var(--color-cream) var(--space-m)
+      );
+      will-change: transform;
+    }
+  }
+
+  @media (scripting: enabled) and (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    .home-formats .format-item {
+      min-height: 0;
+    }
+
+    .home-formats .format-stage {
+      position: static;
+      display: contents;
+    }
+
+    .home-formats .format-title {
+      position: relative;
+      padding-bottom: 0;
+    }
+
+    .home-formats .format-media {
+      margin-top: var(--space-m);
+    }
+
+    .home-formats .format-desc {
+      position: relative;
+      margin-top: var(--space-m);
+      padding: 0;
+      background: transparent;
+      will-change: auto;
+    }
+  }
+
   /* Десктоп: колонки, вертикальные волосяные линии между ними. */
   @media (min-width: 768px) {
+    .format-item {
+      overflow: hidden;
+    }
+
     .format-item + .format-item {
       border-top: 0;
       border-left: 1px solid var(--color-line);
@@ -1512,11 +1620,13 @@
        aspect-ratio естественной высоты. */
     .home-formats .formats-grid {
       flex: 1;
+      min-height: 0;
       grid-template-rows: 1fr;
     }
 
     .format-item {
       display: flex;
+      min-height: 0;
       flex-direction: column;
     }
 

@@ -59,9 +59,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-service-bg-reveal`                                                                             | слой фона карточки услуги (clip-path wipe)                                                           | service-bg.ts                                                                                                                                        |
 | `data-service-bg-media="desktop"/"mobile"`                                                           | картинка фона карточки: два варианта под геометрию                                                   | service-bg.ts + pages/home.css (переключение по брейкпоинту)                                                                                         |
 | `data-career-row` / `-toggle` / `-details`                                                           | строки опыта about: строка / кнопка-крошки / обёртка описания                                        | career-accordion.ts (аккордеон: состояние `data-career-open` на строке + aria-expanded, анимация — CSS; свёрнутость — pages/about.css под scripting) |
-| `data-format-item`                                                                                   | карточка формата главы 04 home                                                                       | format-bg.ts                                                                                                                                         |
-| `data-format-bg-reveal`                                                                              | слой фона карточки формата (появление по скроллу, только мобайл)                                     | format-bg.ts                                                                                                                                         |
-| `data-format-bg-media`                                                                               | медиа фона карточки: zoom по скроллу                                                                 | format-bg.ts                                                                                                                                         |
+| `data-format-item` / `data-format-desc`                                                              | карточка формата главы 04 home / описание мобильной сцены                                            | format-story.ts                                                                                                                                      |
 | `data-horizontal-story` / `-pin` / `-track` / `-panel`                                               | home и about: story, обёртки пина/трекa, панели-кадры                                                | horizontal-story.ts + panel.css (пин, тач-свайп, touch-action pan-y)                                                                                 |
 | `data-horizontal-arrow` / `-track`                                                                   | стрелка-приглашение «Листай страницу ↓» hero home (петля-маска из двух глифов)                       | horizontal-story.ts: петля до первого скролла, потом флип в →; ↓ на самом верху, петля не возобновляется (десктоп)                                   |
 | `data-year`                                                                                          | год в hero/футере                                                                                    | common.ts                                                                                                                                            |
@@ -160,12 +158,10 @@ TODO.md («Как читать kit-модули эталона»), карта з
   0.8s power3.out, параметры эталона §10; у каждой карточки два
   варианта картинки (desktop/mobile) — ветки matchMedia выбирают свой;
   reduced: ховер открывает мгновенно, на мобиле фон виден сразу
-- `format-bg.ts` — фон карточек форматов (глава 04 home): мобильная
-  ветка service-bg без ховер-раскрытия и двух геометрий — фон живёт
-  только на мобиле (на десктопе изображение карточки — inline-слот
-  .format-media), появление по скроллу (autoAlpha + scale 1.2,
-  toggleActions «play reverse play reverse»); 0.8s power3.out,
-  параметры эталона §10; reduced: фон виден сразу
+- `format-story.ts` — мобильные сцены форматов (глава 04 home): CSS
+  закрепляет заголовок и задаёт перекрытие описания с изображением,
+  GSAP scrub ведёт описание снизу вверх; reduced и no-JS — статичный
+  поток заголовок → медиа → текст
 - `menu-icon.ts` — морф бургера: split/full/collapsed через attr-твины
 - `menu.ts` — fullscreen-меню `<dialog>`: клип-ревил панели, stagger
   пунктов, Escape, inert тела (кроме шапки), скролл-лок, тема меню

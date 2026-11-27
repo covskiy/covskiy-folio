@@ -11,16 +11,28 @@ gsap.registerPlugin(ScrollTrigger);
     Структура: [data-reveal-image-shell] → [data-reveal-image-overlay]
     (шторка-полутон) + [data-reveal-image] (обёртка картинки).
 
-    Отличие от эталона (осознанное): эталон toggled Tailwind-класс
-    opacity-0 — у нас старт-состояния в anim.css под scripting-media,
-    gsap.set перекрывает их инлайном, классы не нужны. */
+    Отличия от эталона (осознанные):
+    - старт-состояния в anim.css под scripting-media, gsap.set перекрывает
+      их инлайном — эталон toggled Tailwind-класс opacity-0, классы не нужны;
+    - sweepOut (глава IV home): у эталона шторка в конце исчезает и картинка
+      появляется в один кадр — на кремовых скетчах с фоном в цвет панели это
+      читается как обруб. Здесь шторка доигрывает второй фазой: уезжает
+      вправо, открывая картинку ровно за своим левым краем (один движущийся
+      фронт), и финал совпадает с естественным концом твинов — сброс
+      resetPair ничего не меняет визуально. */
 
-const defaults = { duration: 0.7, imageDelay: 0.2, xPercent: -10, ease: "power2.out" };
+const defaults = {
+  duration: 0.7,
+  imageDelay: 0.2,
+  xPercent: -10,
+  ease: "power2.out",
+  sweepOut: false,
+};
 
 type ImageRevealOptions = Partial<typeof defaults>;
 
-const setClip = (el: HTMLElement, rightPercent: number) => {
-  el.style.clipPath = `inset(0 ${rightPercent}% 0 0)`;
+const setClip = (el: HTMLElement, rightPercent: number, leftPercent = 0) => {
+  el.style.clipPath = `inset(0 ${rightPercent}% 0 ${leftPercent}%)`;
 };
 
 function resetPair(overlay: HTMLElement, wrapper: HTMLElement) {
@@ -41,16 +53,50 @@ function primePair(overlay: HTMLElement, wrapper: HTMLElement, opts: ImageReveal
 function playPair(overlay: HTMLElement, wrapper: HTMLElement, opts: ImageRevealOptions) {
   const o = { ...defaults, ...opts };
   const tl = gsap.timeline({ onComplete: () => resetPair(overlay, wrapper) });
-  const state = { right: 100 };
+  const state = { right: 100, left: 0 };
   setClip(overlay, 100);
   gsap.set(overlay, { xPercent: 0, force3D: true });
+  // Фаза 1 (эталон): шторка заезжает слева направо, закрывая слот;
+  // картинка всё это время под клипом 100%.
   tl.to(
     state,
-    { right: 0, duration: o.duration, ease: o.ease, onUpdate: () => setClip(overlay, state.right) },
+    {
+      right: 0,
+      duration: o.duration,
+      ease: o.ease,
+      onUpdate: () => setClip(overlay, state.right, state.left),
+    },
     0,
   );
   tl.to(overlay, { xPercent: -0.001, duration: o.duration, ease: o.ease, force3D: true }, 0);
-  tl.to(wrapper, { xPercent: 0, duration: o.duration, ease: o.ease, force3D: true }, o.imageDelay);
+  if (o.sweepOut) {
+    // Фаза 2 (sweepOut): шторка уезжает вправо, картинка открывается ровно
+    // за её левым краем — фронты совпадают, кромка картинки всегда прикрыта.
+    tl.to(
+      state,
+      {
+        left: 100,
+        duration: o.duration,
+        ease: o.ease,
+        onUpdate: () => {
+          setClip(overlay, state.right, state.left);
+          setClip(wrapper, 100 - state.left);
+        },
+      },
+      o.duration,
+    );
+    tl.to(
+      wrapper,
+      { xPercent: 0, duration: o.duration, ease: o.ease, force3D: true },
+      o.duration + o.imageDelay,
+    );
+  } else {
+    tl.to(
+      wrapper,
+      { xPercent: 0, duration: o.duration, ease: o.ease, force3D: true },
+      o.imageDelay,
+    );
+  }
   return tl;
 }
 

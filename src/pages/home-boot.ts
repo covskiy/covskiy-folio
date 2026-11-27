@@ -12,7 +12,7 @@ import { initWorkHover } from "../anim/work-hover";
 import { initPhoneScene } from "../anim/phone-scene";
 import { initPhoneScreen } from "../anim/phone-screen";
 import { initServiceBg } from "../anim/service-bg";
-import { initFormatBg } from "../anim/format-bg";
+import { initFormatStory } from "../anim/format-story";
 import { initScrollImageReveals } from "../anim/image-reveal";
 import { scrollToStoryPanel } from "../anim/horizontal-story";
 import { setScrollLocked } from "../anim/scroll-lock";
@@ -69,14 +69,15 @@ const bootStory = () => {
 
   const formats = story.querySelector<HTMLElement>("[data-section='home-formats']");
   if (formats) {
-    // Фон карточек форматов: появление по скроллу на мобиле (format-bg.ts),
-    // на десктопе фон не живёт — изображение карточки в inline-слоте.
-    cleanups.push(initFormatBg(formats));
-    // Слоты будущего изображения раскрываются шторкой по containerAnimation
-    // (image-reveal.ts, десктоп); на мобиле слоты скрыты — ветка модуля
-    // безвредна.
+    cleanups.push(initFormatStory(formats));
+    // sweepOut: кремовые скетчи на панели в цвет — эталонный обруб «шторка →
+    // картинка» на них читается грязно; шторка доигрывает уходом (cream-тон
+    // шторки — в §форматов home.css).
     cleanups.push(
-      initScrollImageReveals(formats, { containerAnimation: () => storyApi.containerAnimation }),
+      initScrollImageReveals(formats, {
+        containerAnimation: () => storyApi.containerAnimation,
+        sweepOut: true,
+      }),
     );
   }
 

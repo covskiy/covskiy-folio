@@ -1037,16 +1037,8 @@
             </div>
           </section>
 
-          <!-- Глава IV — форматы: полные колонки-карточки на весь кадр —
-             перенос паттерна карточек услуг (.service-item) на светлую
-             поверхность: заголовок вверху, описание прижато к низу, между
-             ними — плейсхолдер «будущего изображения» (один образ в двух
-             геометриях: inline-слот на десктопе, фон карточки на мобиле —
-             владелец anim/format-bg.ts). На десктопе inline-слоты
-             раскрываются общим image-reveal.ts (шторка по
-             containerAnimation); на мобиле слоты скрыты — образ живёт
-             фоном карточки (format-bg.ts). Тексты — из главы «Форматы»
-             страницы /about. -->
+          <!-- Глава IV — форматы: одна карточка заголовок → изображение → текст;
+               десктоп — три колонки, мобилка — sticky-сцена заголовка с изображением. -->
           <section
             class="panel panel--cream home-formats"
             data-section="home-formats"
@@ -1062,114 +1054,138 @@
             </div>
             <div class="formats-grid">
               <article class="format-item" data-format-item>
-                <div class="format-bg" data-format-bg-reveal aria-hidden="true">
-                  <span class="format-bg-shade"></span>
-                  <div class="format-bg-media" data-format-bg-media>
-                    <svg
-                      class="work-cover work-cover--linen"
-                      viewBox="0 0 401 600"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="600"></rect>
-                      <path d="M0 0L401 600"></path>
-                    </svg>
+                <div class="format-stage" data-format-stage>
+                  <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
+                  <div class="format-media" data-reveal-image-shell aria-hidden="true">
+                    <span class="format-media-shade" data-reveal-image-overlay></span>
+                    <span class="format-media-frame" data-reveal-image>
+                      <picture>
+                        <source
+                          media="(min-width: 768px)"
+                          type="image/webp"
+                          sizes="(min-width: 768px) 30vw"
+                          srcset="
+                            ./src/assets/services/01-hourly-desktop-1200.webp 1200w,
+                            ./src/assets/services/01-hourly-desktop-1800.webp 1800w
+                          "
+                        />
+                        <source
+                          media="(max-width: 767px)"
+                          type="image/webp"
+                          sizes="100vw"
+                          srcset="
+                            ./src/assets/services/01-hourly-mobile-800.webp    800w,
+                            ./src/assets/services/01-hourly-desktop-1200.webp 1200w
+                          "
+                        />
+                        <img
+                          class="format-media-img"
+                          src="./src/assets/services/01-hourly-mobile-800.png"
+                          width="800"
+                          height="888"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
+                    </span>
                   </div>
+                  <p class="format-desc" data-reveal-line data-format-desc>
+                    Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу —
+                    иду чинить или дорабатывать. Без бюрократии, но с честным отчётом по часам;
+                    ставка зависит от стека и состояния проекта.
+                  </p>
                 </div>
-                <h3 class="format-title" data-reveal-line>Текучка и небольшие фичи</h3>
-                <div class="format-media" data-reveal-image-shell aria-hidden="true">
-                  <span class="format-media-shade" data-reveal-image-overlay></span>
-                  <span class="format-media-frame" data-reveal-image>
-                    <svg
-                      class="work-cover work-cover--linen"
-                      viewBox="0 0 401 225"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="225"></rect>
-                      <path d="M0 0L401 225"></path>
-                    </svg>
-                  </span>
-                </div>
-                <p class="format-desc" data-reveal-line>
-                  Почасовая оплата: обсуждаем задачу, вы даёте доступ к репозиторию или серверу —
-                  иду чинить или дорабатывать. Без бюрократии, но с честным отчётом по часам; ставка
-                  зависит от стека и состояния проекта.
-                </p>
               </article>
 
               <article class="format-item" data-format-item>
-                <div class="format-bg" data-format-bg-reveal aria-hidden="true">
-                  <span class="format-bg-shade"></span>
-                  <div class="format-bg-media" data-format-bg-media>
-                    <svg
-                      class="work-cover work-cover--bronze"
-                      viewBox="0 0 401 600"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="600"></rect>
-                      <path d="M0 0L401 600"></path>
-                    </svg>
+                <div class="format-stage" data-format-stage>
+                  <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
+                  <div class="format-media" data-reveal-image-shell aria-hidden="true">
+                    <span class="format-media-shade" data-reveal-image-overlay></span>
+                    <span class="format-media-frame" data-reveal-image>
+                      <picture>
+                        <source
+                          media="(min-width: 768px)"
+                          type="image/webp"
+                          sizes="(min-width: 768px) 30vw"
+                          srcset="
+                            ./src/assets/services/02-project-desktop-1200.webp 1200w,
+                            ./src/assets/services/02-project-desktop-1800.webp 1800w
+                          "
+                        />
+                        <source
+                          media="(max-width: 767px)"
+                          type="image/webp"
+                          sizes="100vw"
+                          srcset="
+                            ./src/assets/services/02-project-mobile-800.webp    800w,
+                            ./src/assets/services/02-project-desktop-1200.webp 1200w
+                          "
+                        />
+                        <img
+                          class="format-media-img"
+                          src="./src/assets/services/02-project-mobile-800.png"
+                          width="800"
+                          height="888"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
+                    </span>
                   </div>
+                  <p class="format-desc" data-reveal-line data-format-desc>
+                    Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
+                    составляем ТЗ. Дальше работа идёт атомарными задачами короткими итерациями — вы
+                    видите прогресс и корректируете курс.
+                  </p>
                 </div>
-                <h3 class="format-title" data-reveal-line>Проект с нуля</h3>
-                <div class="format-media" data-reveal-image-shell aria-hidden="true">
-                  <span class="format-media-shade" data-reveal-image-overlay></span>
-                  <span class="format-media-frame" data-reveal-image>
-                    <svg
-                      class="work-cover work-cover--bronze"
-                      viewBox="0 0 401 225"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="225"></rect>
-                      <path d="M0 0L401 225"></path>
-                    </svg>
-                  </span>
-                </div>
-                <p class="format-desc" data-reveal-line>
-                  Начинаем не с кода, а с разговора: фиксируем корень проблемы, собираем контекст,
-                  составляем ТЗ. Дальше работа идёт атомарными задачами короткими итерациями — вы
-                  видите прогресс и корректируете курс.
-                </p>
               </article>
 
               <article class="format-item" data-format-item>
-                <div class="format-bg" data-format-bg-reveal aria-hidden="true">
-                  <span class="format-bg-shade"></span>
-                  <div class="format-bg-media" data-format-bg-media>
-                    <svg
-                      class="work-cover work-cover--smoke"
-                      viewBox="0 0 401 600"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="600"></rect>
-                      <path d="M0 0L401 600"></path>
-                    </svg>
+                <div class="format-stage" data-format-stage>
+                  <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
+                  <div class="format-media" data-reveal-image-shell aria-hidden="true">
+                    <span class="format-media-shade" data-reveal-image-overlay></span>
+                    <span class="format-media-frame" data-reveal-image>
+                      <picture>
+                        <source
+                          media="(min-width: 768px)"
+                          type="image/webp"
+                          sizes="(min-width: 768px) 30vw"
+                          srcset="
+                            ./src/assets/services/03-communication-desktop-1200.webp 1200w,
+                            ./src/assets/services/03-communication-desktop-1800.webp 1800w
+                          "
+                        />
+                        <source
+                          media="(max-width: 767px)"
+                          type="image/webp"
+                          sizes="100vw"
+                          srcset="
+                            ./src/assets/services/03-communication-mobile-800.webp    800w,
+                            ./src/assets/services/03-communication-desktop-1200.webp 1200w
+                          "
+                        />
+                        <img
+                          class="format-media-img"
+                          src="./src/assets/services/03-communication-mobile-800.png"
+                          width="800"
+                          height="888"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
+                    </span>
                   </div>
+                  <p class="format-desc" data-reveal-line data-format-desc>
+                    Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
+                    приехать в Екатеринбург: NDA перед началом, обсуждение ключевых решений, показ
+                    промежуточного результата.
+                  </p>
                 </div>
-                <h3 class="format-title" data-reveal-line>Коммуникация и встречи</h3>
-                <div class="format-media" data-reveal-image-shell aria-hidden="true">
-                  <span class="format-media-shade" data-reveal-image-overlay></span>
-                  <span class="format-media-frame" data-reveal-image>
-                    <svg
-                      class="work-cover work-cover--smoke"
-                      viewBox="0 0 401 225"
-                      preserveAspectRatio="none"
-                      focusable="false"
-                    >
-                      <rect width="401" height="225"></rect>
-                      <path d="M0 0L401 225"></path>
-                    </svg>
-                  </span>
-                </div>
-                <p class="format-desc" data-reveal-line>
-                  Рутина — в Telegram или любом доступном в РФ сервисе. Для крупных проектов готов
-                  приехать в Екатеринбург: NDA перед началом, обсуждение ключевых решений, показ
-                  промежуточного результата.
-                </p>
               </article>
             </div>
           </section>
