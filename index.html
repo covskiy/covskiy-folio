@@ -51,6 +51,11 @@
         </svg>
       </a>
 
+      <!-- Лейбл текущей главы (scrollspy, mobile-only): текст пишет
+           anim/header-chapter.ts по data-header-label секций ниже.
+           Порядок DOM = порядок колонок grid-топбара. -->
+      <span class="header-chapter" data-header-chapter aria-hidden="true"></span>
+
       <button
         class="menu-toggle"
         data-menu-toggle
@@ -542,10 +547,12 @@
                появления настоящих). Имена короткие, полные — на /works. -->
           <section
             class="panel panel--paper works-panel"
+            id="home-works"
             data-section="home-works"
             data-header-bg="var(--color-paper)"
             data-header-text="var(--color-ink)"
             data-header-border="var(--color-line-light)"
+            data-header-label="II · Работы"
             data-horizontal-panel
             aria-label="Работы"
           >
@@ -692,10 +699,12 @@
              будущих фаз. -->
           <section
             class="panel panel--forge"
+            id="home-services"
             data-section="home-services"
             data-header-bg="var(--color-forge)"
             data-header-text="var(--color-milk)"
             data-header-border="var(--color-line-dark)"
+            data-header-label="III · Услуги"
             data-horizontal-panel
             aria-label="Услуги"
           >
@@ -1041,10 +1050,12 @@
                десктоп — три колонки, мобилка — sticky-сцена заголовка с изображением. -->
           <section
             class="panel panel--cream home-formats"
+            id="home-formats"
             data-section="home-formats"
             data-header-bg="var(--color-cream)"
             data-header-text="var(--color-ink)"
             data-header-border="var(--color-line-light)"
+            data-header-label="IV · Форматы сотрудничества"
             data-horizontal-panel
             aria-label="Форматы сотрудничества"
           >
@@ -1197,10 +1208,12 @@
              у соседних глав home. -->
           <section
             class="panel panel--paper home-faq"
+            id="home-faq"
             data-section="home-faq"
             data-header-bg="var(--color-paper)"
             data-header-text="var(--color-ink)"
             data-header-border="var(--color-line-light)"
+            data-header-label="V · Частые вопросы"
             data-horizontal-panel
             aria-label="Частые вопросы"
           >
@@ -1395,6 +1408,7 @@
             data-header-bg="var(--color-forge-deep)"
             data-header-text="var(--color-milk)"
             data-header-border="var(--color-line-dark)"
+            data-header-label="Контакты"
             data-horizontal-panel
             role="contentinfo"
             aria-label="Контакты"

@@ -6,9 +6,13 @@
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 110;
-    display: flex;
+    /* мобайл — топ-бар в три колонки: логотип | лейбл главы | бургер.
+       Колонки детей закреплены явно: на страницах без слота лейбла
+       (about/works) детей двое, и автоплейсмент уронил бы бургер в
+       среднюю 1fr-колонку. Десктоп возвращает флекс-рельс */
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    justify-content: space-between;
     height: var(--header-strip);
     padding: calc(var(--spacing) * 4) calc(var(--spacing) * 5);
     background: var(--header-bg);
@@ -25,6 +29,7 @@
       height: auto;
       /* высоту топ-бара сбросить: рельс растягивается по inset */
       width: var(--header-strip);
+      display: flex;
       flex-direction: column;
       justify-content: flex-start;
       /* 52px эталона: воздух под ячейкой меню; gap действует между
@@ -54,6 +59,7 @@
   .header-logo {
     display: inline-flex;
     align-items: center;
+    grid-column: 1; /* в flex-рельсе (десктоп) свойство мёртвое */
 
     @media (min-width: 768px) {
       display: none;
@@ -65,10 +71,35 @@
     height: var(--header-icon);
   }
 
+  /* Лейбл текущей главы в свободной середине топ-бара (scrollspy,
+     mobile-only): текст пишет anim/header-chapter.ts по
+     data-header-label секции под шапкой. Цвет — currentColor:
+     перекраска шапки по секциям достаётся бесплатно. Без JS слот
+     пустой — прогрессия как у rail-progress. Кегль — как у
+     mini-label (--text-sm): 11px читался мелковато на фоне
+     карточек главы. */
+  .header-chapter {
+    display: none;
+
+    @media (max-width: 767px) {
+      display: block;
+      grid-column: 2;
+      justify-self: center;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: var(--text-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+  }
+
   .menu-toggle {
     width: auto;
     padding: 0;
     flex-shrink: 0;
+    grid-column: 3; /* в flex-рельсе (десктоп) свойство мёртвое */
 
     @media (min-width: 768px) {
       /* в оригинале md:h-16 + w-full: квадратная ячейка во всю рельсу */

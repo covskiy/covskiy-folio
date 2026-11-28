@@ -75,12 +75,33 @@ export function currentPath(): string {
   return raw === "/index" ? "/" : raw || "/";
 }
 
+/** Хеши, забранные отдельными пунктами меню (href «/#…», сейчас один —
+    #contact): на них «Главная» не претендует, активен пункт с совпавшим
+    хешем. */
+function claimedHashes(menu: HTMLDialogElement): Set<string> {
+  const hashes = new Set<string>();
+  for (const a of menu.querySelectorAll<HTMLAnchorElement>("a[data-nav-item]")) {
+    const href = a.getAttribute("href");
+    if (href?.startsWith("/#")) hashes.add(href.slice(1));
+  }
+  return hashes;
+}
+
 /** Активный пункт по pathname/hash. /index.html и / — один дом;
-    /about.html-суффиксы срезаются (vite-MPA). */
-export function matchesLocation(href: string): boolean {
+    /about.html-суффиксы срезаются (vite-MPA). Хеши глав home
+    (#home-services и пр.), которые не забрал ни один пункт, считаются
+    «Главной»: deep-link в середину страницы — та же страница, а не
+    «нигде» (с hash-sync «Главная» иначе не подсвечивалась бы никогда).
+    claimed — набор забранных хешей; без него (старый контракт, тесты)
+    «Главная» активна только при пустом/служебном хеше. */
+export function matchesLocation(href: string, claimed?: ReadonlySet<string>): boolean {
   const path = currentPath();
   const hash = window.location.hash;
-  if (href === "/") return path === "/" && (hash === "" || hash === "#" || hash === "#site-top");
+  if (href === "/") {
+    if (path !== "/") return false;
+    if (!claimed) return hash === "" || hash === "#" || hash === "#site-top";
+    return !claimed.has(hash);
+  }
   if (href.startsWith("/#")) return path === "/" && hash === href.slice(1);
   if (href.startsWith("/")) {
     // href нормализуем тем же проходом, что и pathname (vite-MPA с суффиксами)
@@ -91,9 +112,10 @@ export function matchesLocation(href: string): boolean {
 }
 
 function refreshActiveItems(menu: HTMLDialogElement): void {
+  const claimed = claimedHashes(menu);
   for (const a of menu.querySelectorAll<HTMLAnchorElement>("a[data-nav-item]")) {
     const href = a.getAttribute("href");
-    if (href && matchesLocation(href)) a.setAttribute("aria-current", "page");
+    if (href && matchesLocation(href, claimed)) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
 }
@@ -357,7 +379,7 @@ export function initFullscreenMenu(): () => void {
         }
       }
       e.preventDefault();
-      if (matchesLocation(href)) {
+      if (matchesLocation(href, claimedHashes(menu))) {
         hide({ force: true });
         return;
       }

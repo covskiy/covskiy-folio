@@ -128,7 +128,8 @@ initFullscreenMenu
 [data-section='loading'] есть?
    ├─ да (home): setSplit() + onIntroDone → morphIntroToFull()
    └─ нет:       setFullState()
-header → initHeaderTheme + initHeaderScrollProgress + scroll fan-out
+header → initHeaderTheme + initHeaderScrollProgress
+         + initHeaderChapter (лейбл главы, тот же fan-out)
 [DEV] window.__anim
 pagehide → cleanups   ← только общий boot; page-скрипты имеют свой слушатель
 ```

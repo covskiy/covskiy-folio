@@ -67,6 +67,7 @@ TODO.md («Как читать kit-модули эталона»), карта з
 | `data-header-bg` / `-text` / `-border`                                                               | секции всех страниц (значения — var()-токены)                                                        | header-theme.ts (тема шапки, хит-тест на скролле)                                                                                                    |
 | `data-theme-ready`                                                                                   | состояние, ставит JS                                                                                 | header-theme.ts (на `<header>` после первой темы); header.css включает transition                                                                    |
 | `data-header-scroll-progress`                                                                        | полоса прогресса в шапке                                                                             | header-theme.ts (scaleY рельс / scaleX мобайл)                                                                                                       |
+| `data-header-label` / `data-header-chapter`                                                          | панели home («III · Услуги»; hero без атрибута — лейбл пуст) / слот текста в `<header>`              | header-chapter.ts (лейбл главы в мобильном топ-баре; хит-тест общий с header-theme)                                                                  |
 | `data-menu` / `data-menu-panel`                                                                      | `<dialog>` меню / клип-панель ревила                                                                 | menu.ts                                                                                                                                              |
 | `data-menu-toggle`                                                                                   | кнопка бургера (disabled до page-ready)                                                              | menu.ts (включение), menu-icon.ts (морф)                                                                                                             |
 | `data-menu-icon-bar="lower"/"upper"`                                                                 | rect'ы бургера                                                                                       | menu-icon.ts (split/full/collapsed, attr-твины)                                                                                                      |
@@ -170,6 +171,10 @@ TODO.md («Как читать kit-модули эталона»), карта з
   перехват внутренних кликов, pagehide-сброс безусловно (bfcache)
 - `header-theme.ts` — тема шапки по секциям (data-header-*) + линия
   прогресса скролла; плавность — CSS transition из header.css
+- `header-chapter.ts` — лейбл текущей главы в мобильном топ-баре
+  (data-header-label → data-header-chapter); хит-тест общий с
+  header-theme (sectionUnder), смена текста — WAAPI-подъём (первый
+  выезд и reduced — мгновенно), ≥768px слот скрыт CSS
 - `works-detail.ts` — кейс-страница works/<case>: reveal-таймлайн
   загрузки (порт initWorkDetailPage); разметка генерируется
   scripts/gen-works.mjs из scripts/works-data.json. Смены фигур

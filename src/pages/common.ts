@@ -21,6 +21,7 @@ import { initPageTransitions } from "../anim/transition";
 import { initFullscreenMenu } from "../anim/menu";
 import { initTabletOrientationNotice } from "../anim/tablet-orientation-notice";
 import { initHeaderTheme, initHeaderScrollProgress } from "../anim/header-theme";
+import { initHeaderChapter } from "../anim/header-chapter";
 import { setSplit, setFullState, morphIntroToFull } from "../anim/menu-icon";
 
 // Debug-подсветка границ. Vite заменяет import.meta.env.DEV константой на
@@ -125,6 +126,8 @@ if (header) {
   cleanups.push(
     initHeaderTheme(header, { onScroll }),
     initHeaderScrollProgress(header, { onScroll }),
+    // лейбл главы в мобильном топ-баре: тот же хит-тест секций и fan-out
+    initHeaderChapter(header, { onScroll }),
   );
   const fanOut = () => {
     for (const fn of scrollSubs) fn();

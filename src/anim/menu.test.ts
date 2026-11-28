@@ -55,6 +55,33 @@ describe("matchesLocation — активный пункт меню", () => {
     });
   });
 
+  describe("с набором забранных хешей (deep-link в главы home)", () => {
+    beforeEach(() => {
+      setCurrent("/");
+    });
+
+    it("hash главы, не забранный пунктом, — «Главная» активна", () => {
+      setCurrent("/#home-services");
+      expect(matchesLocation("/", new Set(["#contact"]))).toBe(true);
+    });
+
+    it("hash, забранный пунктом («#contact»), — активен он, а не «Главная»", () => {
+      setCurrent("/#contact");
+      const claimed = new Set(["#contact"]);
+      expect(matchesLocation("/", claimed)).toBe(false);
+      expect(matchesLocation("/#contact", claimed)).toBe(true);
+    });
+
+    it("пустой hash — «Главная» активна и с набором", () => {
+      expect(matchesLocation("/", new Set(["#contact"]))).toBe(true);
+    });
+
+    it("без набора hash главы — старый контракт: «Главная» не активна", () => {
+      setCurrent("/#home-services");
+      expect(matchesLocation("/")).toBe(false);
+    });
+  });
+
   describe("текущая страница /about.html", () => {
     beforeEach(() => {
       setCurrent("/about.html");
