@@ -1190,8 +1190,10 @@
             </div>
           </section>
 
-          <!-- Глава V — FAQ: разметка главы «Частые вопросы» страницы
-             /about без изменений (открытые пары вопрос–ответ), шапка — как
+          <!-- Глава V — FAQ. Мобайл — аккордеон (владелец —
+             anim/faq-accordion.ts, состояние — data-faq-open): вопрос —
+             кнопка с приглашением-стрелкой, ответ разворачивается вниз.
+             Десктоп и no-JS — открытые пары вопрос–ответ, шапка — как
              у соседних глав home. -->
           <section
             class="panel panel--paper home-faq"
@@ -1208,58 +1210,177 @@
             </div>
 
             <div class="faq-list">
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Как формируется стоимость?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Два варианта. Для мелких правок и поддержки — почасовая ставка, объём фиксируем до
-                  начала работ. Для проектов с нуля — оценка по этапам после ТЗ: видно, за что
-                  платите, и можно остановиться на любом этапе.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Что если я не разбираюсь в технологиях?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Не нужно. Вы описываете проблему на языке бизнеса — «клиенты уходят на этапе
-                  оплаты», «менеджеры тонут в рутине», «нужно приложение для курьеров». Я перевожу
-                  это в техническое решение и объясняю без жаргона.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Что будет с кодом после завершения работы?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Код, доступы, документация передаются вам: репозиторий, серверы, ключи. Никаких
-                  «чёрных ящиков»; при необходимости проведу передачу знаний вашей команде.
-                </p>
-              </div>
-
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>
-                  А если в процессе окажется сложнее, чем мы думали?
+              <div class="faq-item" data-faq-item>
+                <h3 class="faq-q">
+                  <button
+                    class="faq-summary"
+                    type="button"
+                    data-faq-toggle
+                    data-reveal-line
+                    aria-expanded="true"
+                    aria-controls="faq-answer-1"
+                  >
+                    Как формируется стоимость?
+                  </button>
+                  <span class="faq-arrow" aria-hidden="true">
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                  </span>
                 </h3>
-                <p class="faq-a" data-reveal-line>
-                  Такое бывает. Останавливаюсь, объясняю, что изменилось, и предлагаю варианты:
-                  упростить, разбить на этапы, скорректировать срок. Сюрпризов в счёте задним числом
-                  не бывает.
-                </p>
+                <div class="faq-answer" id="faq-answer-1" data-faq-details>
+                  <div class="faq-answer-clip">
+                    <p class="faq-a" data-reveal-line>
+                      Два варианта. Для мелких правок и поддержки — почасовая ставка, объём
+                      фиксируем до начала работ. Для проектов с нуля — оценка по этапам после ТЗ:
+                      видно, за что платите, и можно остановиться на любом этапе.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Работаете с чужим кодом?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Да: аудит, рефакторинг, миграции, доработка легаси. Сначала разберусь, что и
-                  почему написано именно так, потом предложу, что улучшить. Переписывать всё с нуля
-                  ради переписывания не буду.
-                </p>
+              <div class="faq-item" data-faq-item>
+                <h3 class="faq-q">
+                  <button
+                    class="faq-summary"
+                    type="button"
+                    data-faq-toggle
+                    data-reveal-line
+                    aria-expanded="true"
+                    aria-controls="faq-answer-2"
+                  >
+                    Что если я не разбираюсь в технологиях?
+                  </button>
+                  <span class="faq-arrow" aria-hidden="true">
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                  </span>
+                </h3>
+                <div class="faq-answer" id="faq-answer-2" data-faq-details>
+                  <div class="faq-answer-clip">
+                    <p class="faq-a" data-reveal-line>
+                      Не нужно. Вы описываете проблему на языке бизнеса — «клиенты уходят на этапе
+                      оплаты», «менеджеры тонут в рутине», «нужно приложение для курьеров». Я
+                      перевожу это в техническое решение и объясняю без жаргона.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div class="faq-item">
-                <h3 class="faq-q" data-reveal-line>Подписываете NDA?</h3>
-                <p class="faq-a" data-reveal-line>
-                  Да, готов подписать до того, как увижу код или данные. Для крупных проектов это
-                  стандартная часть первой встречи; если своего шаблона нет — предложу свой.
-                </p>
+              <div class="faq-item" data-faq-item>
+                <h3 class="faq-q">
+                  <button
+                    class="faq-summary"
+                    type="button"
+                    data-faq-toggle
+                    data-reveal-line
+                    aria-expanded="true"
+                    aria-controls="faq-answer-3"
+                  >
+                    Что будет с кодом после завершения работы?
+                  </button>
+                  <span class="faq-arrow" aria-hidden="true">
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                  </span>
+                </h3>
+                <div class="faq-answer" id="faq-answer-3" data-faq-details>
+                  <div class="faq-answer-clip">
+                    <p class="faq-a" data-reveal-line>
+                      Код, доступы, документация передаются вам: репозиторий, серверы, ключи.
+                      Никаких «чёрных ящиков»; при необходимости проведу передачу знаний вашей
+                      команде.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-item" data-faq-item>
+                <h3 class="faq-q">
+                  <button
+                    class="faq-summary"
+                    type="button"
+                    data-faq-toggle
+                    data-reveal-line
+                    aria-expanded="true"
+                    aria-controls="faq-answer-4"
+                  >
+                    А если в процессе окажется сложнее, чем мы думали?
+                  </button>
+                  <span class="faq-arrow" aria-hidden="true">
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                  </span>
+                </h3>
+                <div class="faq-answer" id="faq-answer-4" data-faq-details>
+                  <div class="faq-answer-clip">
+                    <p class="faq-a" data-reveal-line>
+                      Такое бывает. Останавливаюсь, объясняю, что изменилось, и предлагаю варианты:
+                      упростить, разбить на этапы, скорректировать срок. Сюрпризов в счёте задним
+                      числом не бывает.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-item" data-faq-item>
+                <h3 class="faq-q">
+                  <button
+                    class="faq-summary"
+                    type="button"
+                    data-faq-toggle
+                    data-reveal-line
+                    aria-expanded="true"
+                    aria-controls="faq-answer-5"
+                  >
+                    Работаете с чужим кодом?
+                  </button>
+                  <span class="faq-arrow" aria-hidden="true">
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                  </span>
+                </h3>
+                <div class="faq-answer" id="faq-answer-5" data-faq-details>
+                  <div class="faq-answer-clip">
+                    <p class="faq-a" data-reveal-line>
+                      Да: аудит, рефакторинг, миграции, доработка легаси. Сначала разберусь, что и
+                      почему написано именно так, потом предложу, что улучшить. Переписывать всё с
+                      нуля ради переписывания не буду.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-item" data-faq-item>
+                <h3 class="faq-q">
+                  <button
+                    class="faq-summary"
+                    type="button"
+                    data-faq-toggle
+                    data-reveal-line
+                    aria-expanded="true"
+                    aria-controls="faq-answer-6"
+                  >
+                    Подписываете NDA?
+                  </button>
+                  <span class="faq-arrow" aria-hidden="true">
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                    <span class="faq-arrow-chev"></span>
+                  </span>
+                </h3>
+                <div class="faq-answer" id="faq-answer-6" data-faq-details>
+                  <div class="faq-answer-clip">
+                    <p class="faq-a" data-reveal-line>
+                      Да, готов подписать до того, как увижу код или данные. Для крупных проектов
+                      это стандартная часть первой встречи; если своего шаблона нет — предложу свой.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </section>

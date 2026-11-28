@@ -1674,10 +1674,12 @@
     }
   }
 
-  /* ── Глава 05 — FAQ (перенесено из about.css §FAQ без изменений) ──
-     Открытые пары, волосяные линии между вопросами. В горизонтальном
-     кадре 6 пар в один столбец не влезают в 100dvh — на десктопе
-     раскладываем 3+3; мобайл и no-JS остаются колонкой. */
+  /* ── Глава 05 — FAQ ──
+     Пары «вопрос–ответ», волосяные линии между вопросами. В
+     горизонтальном кадре 6 пар в один столбец не влезают в 100dvh — на
+     десктопе раскладываем 3+3; на мобиле — аккордеон (владелец —
+     anim/faq-accordion.ts, состояние — data-faq-open, свёрнутость и
+     стрелка-приглашение ниже), no-JS остаётся колонкой открытых пар. */
   .faq-list {
     display: flex;
     flex-direction: column;
@@ -1723,5 +1725,216 @@
     font-size: var(--text-lg);
     line-height: 1.5;
     color: var(--color-muted);
+  }
+
+  /* Вопрос — кнопка аккордеона: сброс стилевой обёртки кнопки,
+     типографику несёт h3.faq-q. На десктопе визуально неотличима от
+     прежнего текста в h3 (аккордеон там не работает — пары открыты). */
+  .faq-summary {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: left;
+  }
+
+  /* Мобайл: аккордеон. Свёрнутость и кликабельность — только при JS
+     (no-JS — пары открыты, всё видно). Приём career-details (about.css):
+     разворачивание сеткой minmax(0,0fr) → minmax(0,1fr), scroll-
+     контейнер в клипе даёт нулевой min-content — 0fr схлопывает трек
+     честно. Зазор вопроса-ответа — прежний margin-top .faq-a: внутри
+     клипа свёрнутый трек прячет его вместе с текстом. */
+  @media (scripting: enabled) and (max-width: 767px) {
+    .faq-q {
+      /* Токены шевронов — здесь, а не на .faq-arrow: по ним живёт и
+         стрелка (наследует вниз), и min-height свёрнутой пары. */
+      --faq-chev-w: calc(1.6 * var(--scale));
+      --faq-chev-h: calc(var(--faq-chev-w) * 0.78);
+      --faq-chev-gap: calc(0.2 * var(--scale));
+
+      position: relative;
+
+      /* Однострочный вопрос ниже колонки шевронов, а стрелка абсолютна
+         и высоту пары не растит — разделитель следующей пары резал её.
+         Добираем высоту до стрелки в её самом высоком состоянии: колонка
+         трёх шевронов = 3h + 2g, но на hover/focus/open последнее
+         остриё выдвигается ещё на полслота (3.5h + 2g) — калибруем по
+         растянутому состоянию, иначе при наведении остриё снова
+         пересекало разделитель. Двухстрочным запас не мешает (их текст
+         и так выше); открытая пара не меняется — вопрос сверху, ответ
+         раскрывается снизу. */
+      min-height: calc(var(--faq-chev-h) * 3.5 + var(--faq-chev-gap) * 2);
+    }
+
+    .faq-item:has([data-faq-toggle]) {
+      cursor: pointer;
+    }
+
+    /* Клик по открытому ответу — чтение/выделение текста */
+    .faq-answer {
+      cursor: auto;
+    }
+
+    /* Текст вопроса не заезжает под стрелку */
+    .faq-summary {
+      padding-right: calc(2.8 * var(--scale));
+    }
+
+    .faq-answer {
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      transition: grid-template-rows 0.5s var(--ease-out);
+    }
+
+    .faq-answer-clip {
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .faq-item[data-faq-open] .faq-answer {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .faq-answer {
+        transition: none;
+      }
+    }
+  }
+
+  /* ── Стрелка-приглашение аккордеона FAQ ──
+     Пара к .career-arrow (about.css) — при изменении синхронизировать.
+     Три вертикальных шеврона: покой — волна opacity по очереди,
+     hover/focus/open — волна гаснет, последний вытягивается вниз.
+     Отличия от career: живёт только на мобиле (аккордеон FAQ —
+     мобильный, на десктопе пары открыты); активные шевроны — ink,
+     не milk (панель paper, milk на ней невидим). Токены шевронов
+     объявлены на .faq-q — их же читает min-height свёрнутой пары.
+     Сосед кнопки внутри h3, а не внутри кнопки: кнопка — цель
+     SplitText'а reveal'а, нетекстовые элементы внутрь цели не даём.
+     Появляется вместе с вопросом: стартовое скрытие держится на
+     data-line-ready кнопки-соседа (до reveal'а вопрос тоже скрыт).
+     Без JS и на десктопе стрелки нет. */
+  .faq-arrow {
+    display: none;
+  }
+
+  @media (scripting: enabled) and (max-width: 767px) {
+    .faq-item {
+      position: relative;
+    }
+
+    .faq-arrow {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--faq-chev-gap);
+      /* Ждём reveal вопроса: data-line-ready на кнопке-соседе */
+      opacity: 0;
+      transform-origin: center;
+      transition:
+        opacity 0.3s var(--ease-out),
+        transform 0.4s var(--ease-in-out);
+    }
+
+    .faq-q:has([data-line-ready]) .faq-arrow {
+      opacity: 1;
+    }
+
+    .faq-arrow-chev {
+      display: block;
+      width: var(--faq-chev-w);
+      height: var(--faq-chev-h);
+      background: var(--color-muted);
+      opacity: 0.45;
+      /* Вертикальный шеврон: выемка сверху по центру, остриё снизу */
+      clip-path: polygon(0% 0%, 50% 50%, 100% 0%, 100% 50%, 50% 100%, 0% 50%);
+      transition:
+        background-color 0.3s var(--ease-in-out),
+        opacity 0.3s var(--ease-in-out),
+        clip-path 0.45s var(--ease-in-out);
+    }
+
+    /* Последний шеврон: слот в 1.5 раза длиннее, в покое занят на 2/3
+       (тело совпадает с первыми двумя), на hover вытягивается на весь
+       слот. Отрицательный margin убирает пустой запас из высоты
+       обёртки, чтобы при повороте на 180° стрелка не «съезжала». */
+    .faq-arrow-chev:last-child {
+      height: calc(var(--faq-chev-h) * 1.5);
+      margin-bottom: calc(var(--faq-chev-h) * -0.5);
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 33.3%, 50% 66.7%, 0% 33.3%);
+    }
+
+    .faq-item:hover .faq-arrow-chev,
+    .faq-item:has([data-faq-toggle]:focus-visible) .faq-arrow-chev,
+    .faq-item[data-faq-open] .faq-arrow-chev {
+      background: var(--color-ink);
+      opacity: 0.9;
+    }
+
+    .faq-item:hover .faq-arrow-chev:last-child,
+    .faq-item:has([data-faq-toggle]:focus-visible) .faq-arrow-chev:last-child,
+    .faq-item[data-faq-open] .faq-arrow-chev:last-child {
+      background: var(--color-accent);
+      opacity: 1;
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 66.7%, 50% 100%, 0% 66.7%);
+    }
+
+    /* Раскрыто — стрелка смотрит вверх (свернуть) */
+    .faq-item[data-faq-open] .faq-arrow {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-arrow-chev {
+        animation: faq-chevron-march 3.6s ease-in-out infinite;
+      }
+
+      .faq-arrow-chev:nth-child(2) {
+        animation-delay: 1.2s;
+      }
+
+      .faq-arrow-chev:nth-child(3) {
+        animation-delay: 2.4s;
+      }
+
+      .faq-item:hover .faq-arrow-chev,
+      .faq-item:has([data-faq-toggle]:focus-visible) .faq-arrow-chev,
+      .faq-item[data-faq-open] .faq-arrow-chev {
+        animation: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .faq-arrow,
+      .faq-arrow-chev {
+        transition: none;
+      }
+
+      .faq-arrow-chev {
+        opacity: 0.65;
+      }
+    }
+  }
+
+  /* Волна opacity шевронов — как career-chevron-march (about.css) */
+  @keyframes faq-chevron-march {
+    0%,
+    45%,
+    100% {
+      opacity: 0.45;
+    }
+
+    15% {
+      opacity: 1;
+    }
   }
 }

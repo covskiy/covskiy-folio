@@ -13,6 +13,7 @@ import { initPhoneScene } from "../anim/phone-scene";
 import { initPhoneScreen } from "../anim/phone-screen";
 import { initServiceBg } from "../anim/service-bg";
 import { initFormatStory } from "../anim/format-story";
+import { initFaqAccordion } from "../anim/faq-accordion";
 import { initScrollImageReveals } from "../anim/image-reveal";
 import { scrollToStoryPanel } from "../anim/horizontal-story";
 import { setScrollLocked } from "../anim/scroll-lock";
@@ -79,6 +80,13 @@ const bootStory = () => {
         sweepOut: true,
       }),
     );
+  }
+
+  // FAQ (глава V): мобильный аккордеон — модуль сам гейтится matchMedia,
+  // на десктопе пары открыты (состояние снимается на выходе из мобайла)
+  const faq = story.querySelector<HTMLElement>("[data-section='home-faq']");
+  if (faq) {
+    cleanups.push(initFaqAccordion(faq));
   }
 
   const footer = story.querySelector<HTMLElement>("[data-section='home-footer']");
