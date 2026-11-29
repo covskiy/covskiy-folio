@@ -38,4 +38,5 @@ intro/
 .zcode/
 
 # tmp files and directories
+.tmp/
 .tmp-*
