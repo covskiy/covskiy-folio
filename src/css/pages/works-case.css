@@ -124,6 +124,29 @@
     object-fit: contain;
   }
 
+  /* picture-обёртка адаптивных фигур не участвует в layout */
+  .case-fig-media picture {
+    display: contents;
+  }
+
+  /* hero-фото (fit: "cover" в figureMedia): на десктопе у бокса заданы
+     width и height, aspect-ratio 4/5 не действует — бокс тянется под
+     50vw × (100dvh − подпись). cover заполняет бокс кадрированием по
+     месту: субъект держится в центральных 60% ширины мастера, поэтому
+     на типовых боксах (0.75–1.32) кадр остаётся цельным. Векторные
+     слайды остаются в contain — их резать нельзя. */
+  .case-fig--cover .case-image {
+    object-fit: cover;
+  }
+
+  /* узкие портретные боксы (планшет 768–1024 portrait: ~0.31–0.41) —
+     cover ушёл бы в субъекта, показываем целиком с полями */
+  @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    .case-fig--cover .case-image {
+      object-fit: contain;
+    }
+  }
+
   .case-caption {
     flex-shrink: 0;
     padding: var(--space-s) var(--space-m);

@@ -170,10 +170,10 @@
           <div class="works-viewport" data-works-viewport>
             <ul class="works-track" data-works-track aria-label="Проекты">
               <li class="works-card" data-works-card>
-                <!-- ⟨категория·год⟩ — факты на уточнение; обложка —
-                     тональный плейсхолдер (components/work-cover.css:
-                     светлый linen / бронза / уголь — кейсы различимы,
-                     пока нет реальных обложек) -->
+                <!-- обложка — реальный кадр (public/images/works/
+                     field-accounting), srcset 800/1440/2048; у карточек
+                     без обложек остаётся тональный плейсхолдер
+                     (components/work-cover.css) -->
                 <!-- карточки ведут на кейс-страницы (works/<case>.html,
                      генератор — scripts/gen-works.mjs): шторку красит
                      карта маршрутов transition.ts (#faf9f6).
@@ -187,15 +187,19 @@
                     <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
                       <span class="works-card-shade" data-reveal-image-overlay></span>
                       <span class="works-card-frame" data-reveal-image>
-                        <svg
-                          class="work-cover work-cover--linen"
-                          viewBox="0 0 401 300"
-                          preserveAspectRatio="none"
-                          focusable="false"
-                        >
-                          <rect width="401" height="300"></rect>
-                          <path d="M0 0L401 300"></path>
-                        </svg>
+                        <img
+                          class="work-cover"
+                          src="/images/works/field-accounting/meter-reading-card-800.webp"
+                          srcset="
+                            /images/works/field-accounting/meter-reading-card-800.webp   800w,
+                            /images/works/field-accounting/meter-reading-card-1440.webp 1440w,
+                            /images/works/field-accounting/meter-reading-card-2048.webp 2048w
+                          "
+                          sizes="(max-width: 767px) 90vw, 28vw"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </span>
                     </span>
                   </a>

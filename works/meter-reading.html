@@ -310,38 +310,47 @@
                  WebGL-волна эталона — опционально в самом конце
                  (см. TODO Фаза 5). -->
             <div class="case-gallery-content" data-lenis-gallery-content>
-              <figure class="case-fig" data-case-figure="pending">
+              <figure class="case-fig case-fig--cover" data-case-figure="image">
                 <!-- Use case: a photorealistic editorial cover for an anonymized Android field-inspection software case, not documentary evidence of the original project. Primary request: an unposed photograph of one field inspector recording an inspection result on a tablet beside an electrical metering and control cabinet at an operating industrial facility. Scene: outdoors under an overcast sky; an open gray painted-steel cabinet with realistically mounted metering instruments, enclosed modules, terminal rows, cable ducts and neatly routed wiring. Internal protective covers remain in place. Nearby utility pipes and structural steel establish a maintained industrial setting, with fine dust and small paint scratches rather than abandonment or heavy corrosion. Subject: an adult inspector in practical dark navy workwear with muted red shoulder and upper-chest panels, restrained reflective trim, a red safety helmet and close-fitting work gloves, all unbranded. Action: the inspector stands beside the cabinet, outside its interior working area, looks down at a tablet held at lower-chest height and records information using a slim stylus. One hand securely supports the device; the other holds the stylus with its tip touching the screen. The inspector does not touch conductors or operate electrical components. Device: an unbranded 8-to-10-inch tablet in a dark protective case, in landscape orientation, with believable size, thickness and weight. Its obliquely viewed screen suggests a simple light inspection form through rectangular fields, without requiring readable text. Moderate screen brightness and subtle daylight reflections. Composition: medium environmental photograph from approximately waist level upward, viewed from a natural standing camera position in three-quarter angle. Place the cabinet slightly left of center and inspector slightly right of center; keep the helmet, both hands, complete tablet and recognizable cabinet interior within the central 60 percent of the 4:3 frame width to allow a later portrait crop around 4:5. No excessive empty sky or ground. Camera: natural full-frame photographic perspective comparable to a 40 mm lens, moderate depth of field similar to f/5.6; hands, tablet, fabric and nearby cabinet readable, distant structures gently softer. Straight structural lines, plausible connections and proportions, no extreme bokeh or wide-angle stretching. Light: soft overcast daylight, broad restrained shadows, slightly darker cabinet interior with retained detail, natural white balance and realistic dynamic range. Preserve neutral gray steel, navy fabric and muted red accents without theatrical rim light, sunset or heavy cinematic grading. Texture: woven fabric, seams and natural folds; fine scuffs on the helmet and painted steel; distinct rubber, plastic and glass with physically consistent highlights. Constraints: one inspector, two anatomically correct hands, one tablet and one stylus; no extra fingers, fused gloves, duplicated tools, floating objects, impossible grips, sparks, smoke, company logos, readable signage, dates, watermarks, document folders, sci-fi equipment or added typography. The result should resemble ordinary fieldwork rather than stock advertising or a 3D render. For a reference-image workflow: borrow only the supplied reference's industrial environment, workwear palette, painted metal surfaces and soft daylight; create a different person and a new composition, without copying identity, company lettering, exact pose or red folder. -->
                 <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--linen"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
-                  <div class="case-cover-pending">
-                    <span class="case-label">Иллюстрация готовится</span>
-                    <p>Полевой учёт</p>
-                  </div>
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      srcset="
+                        /images/works/field-accounting/meter-reading-cover-800.webp   800w,
+                        /images/works/field-accounting/meter-reading-cover-1229.webp 1229w
+                      "
+                      sizes="100vw" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/meter-reading-card-2048.webp"
+                      srcset="
+                        /images/works/field-accounting/meter-reading-card-800.webp   800w,
+                        /images/works/field-accounting/meter-reading-card-1440.webp 1440w,
+                        /images/works/field-accounting/meter-reading-card-2048.webp 2048w
+                      "
+                      sizes="40vw"
+                      alt="Контролёр фиксирует результат проверки на планшете у шкафа узла учёта"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
                 <figcaption class="case-caption">
-                  Контролёр на объекте: планшет и стилус вместо бумажных записей. Иллюстрация будет
-                  добавлена после генерации.
+                  Контролёр на объекте: планшет и стилус вместо бумажных записей.
+                  Концепт-иллюстрация, демонстрационные данные.
                 </figcaption>
               </figure>
               <figure class="case-fig" data-case-figure="image">
                 <!-- Hand-built vector reconstruction, not AI-generated UI and not an original screenshot. Format 4:5. Plain rectangular Android work interface with legible Cyrillic, no glossy dashboard treatment. Show assignments and an illustrative industrial map with points A, B and V, no route lines or employee tracking. Selected request 024: Site A, Industrial Street 12, metering-node inspection, contact hidden in demonstration. All names, addresses and values are synthetic. Explain outside the screen that previously loaded map tiles remain available offline; do not imply the whole city was downloaded. Label as reconstruction and demonstration data. -->
                 <div class="case-fig-media">
-                  <img
-                    class="case-image"
-                    src="/images/works/field-accounting/assignments.svg"
-                    alt="Реконструкция списка заданий и карты с точками промышленных объектов"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <picture
+                    ><img
+                      class="case-image"
+                      src="/images/works/field-accounting/assignments.svg"
+                      alt="Реконструкция списка заданий и карты с точками промышленных объектов"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
                 <figcaption class="case-caption">
                   Задания и точки объектов на устройстве. Реконструкция интерфейса, демонстрационные
@@ -351,13 +360,14 @@
               <figure class="case-fig" data-case-figure="image">
                 <!-- Hand-built vector reconstruction of request 024 at Site A, not AI-generated text and not an original screenshot. Format 4:5. Large plain fields: reading 18 452 kWh; node condition requires inspection; fault not recorded; signs of a possible violation: atypical wire connections; note: connection diagram requires inspection. These are synthetic demonstration values, not a real inspection record. Use Close request rather than Send. Explain outside the screen that the closed request is stored on the device and waits for transmission. Do not invent a camera, OCR, electronic signature or successful delivery while offline. Label as reconstruction and demonstration data. -->
                 <div class="case-fig-media">
-                  <img
-                    class="case-image"
-                    src="/images/works/field-accounting/inspection.svg"
-                    alt="Реконструкция формы проверки с показаниями, состоянием узла и замечаниями"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <picture
+                    ><img
+                      class="case-image"
+                      src="/images/works/field-accounting/inspection.svg"
+                      alt="Реконструкция формы проверки с показаниями, состоянием узла и замечаниями"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
                 <figcaption class="case-caption">
                   Результат проверки фиксируется на месте. Реконструкция интерфейса,
@@ -367,13 +377,14 @@
               <figure class="case-fig" data-case-figure="image">
                 <!-- Hand-built vector process diagram, not a generated infographic. Format 4:5. Preserve the actual sequence: request 024 is closed on the device, enters the local queue, then is sent when internet becomes available to the subscriber department server and existing dashboard containing statuses and attached materials if any. Clearly separate device and company system. Closing a request is not the same as server receipt. Do not claim exactly-once delivery, deduplication, acknowledgments, local deletion or authorship of the existing dashboard. Labels are explanatory, not original UI strings. -->
                 <div class="case-fig-media">
-                  <img
-                    class="case-image"
-                    src="/images/works/field-accounting/sync.svg"
-                    alt="Схема передачи закрытой заявки из локальной очереди на сервер абонентского отдела при появлении интернета"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <picture
+                    ><img
+                      class="case-image"
+                      src="/images/works/field-accounting/sync.svg"
+                      alt="Схема передачи закрытой заявки из локальной очереди на сервер абонентского отдела при появлении интернета"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
                 <figcaption class="case-caption">
                   Закрытие на устройстве и получение сервером — разные этапы. Схема интеграции с

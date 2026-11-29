@@ -43,7 +43,14 @@
     "figures": ["linen", "linen", "linen", "linen"],
     "figureMedia": [
       {
-        "caption": "Контролёр на объекте: планшет и стилус вместо бумажных записей. Иллюстрация будет добавлена после генерации."
+        "src": "/images/works/field-accounting/meter-reading-card-2048.webp",
+        "srcset": "/images/works/field-accounting/meter-reading-card-800.webp 800w, /images/works/field-accounting/meter-reading-card-1440.webp 1440w, /images/works/field-accounting/meter-reading-card-2048.webp 2048w",
+        "sizes": "40vw",
+        "mobileSrcset": "/images/works/field-accounting/meter-reading-cover-800.webp 800w, /images/works/field-accounting/meter-reading-cover-1229.webp 1229w",
+        "mobileSizes": "100vw",
+        "fit": "cover",
+        "alt": "Контролёр фиксирует результат проверки на планшете у шкафа узла учёта",
+        "caption": "Контролёр на объекте: планшет и стилус вместо бумажных записей. Концепт-иллюстрация, демонстрационные данные."
       },
       {
         "src": "/images/works/field-accounting/assignments.svg",

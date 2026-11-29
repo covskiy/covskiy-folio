@@ -81,8 +81,17 @@ const figuresLoop = (d) =>
       const media = d.figureMedia?.[i];
       const comment = d.figureNotes ? `\n                <!-- ${d.figureNotes[i]} -->` : "";
       const state = media ? ` data-case-figure="${media.src ? "image" : "pending"}"` : "";
+      // srcset/sizes — опциональные тиры десктопа; mobileSrcset — тиры
+      // мобильного source (picture): на мобиле hero отдаётся портретным
+      // кропом (4:5), на десктопе мастером 4:3 под object-fit: cover
+      const srcsetAttrs = media?.srcset
+        ? ` srcset="${media.srcset}"${media.sizes ? ` sizes="${media.sizes}"` : ""}`
+        : "";
+      const mobileSource = media?.mobileSrcset
+        ? `<source media="(max-width: 767px)" srcset="${media.mobileSrcset}"${media.mobileSizes ? ` sizes="${media.mobileSizes}"` : ""} />`
+        : "";
       const image = media?.src
-        ? `<img class="case-image" src="${media.src}" alt="${media.alt}" loading="lazy" decoding="async" />`
+        ? `<picture>${mobileSource}<img class="case-image" src="${media.src}"${srcsetAttrs} alt="${media.alt}" loading="lazy" decoding="async" /></picture>`
         : `<svg
                     class="work-cover work-cover--${t}"
                     viewBox="0 0 401 300"
@@ -99,7 +108,8 @@ const figuresLoop = (d) =>
       const caption = media?.caption
         ? `<figcaption class="case-caption">${media.caption}</figcaption>`
         : "";
-      return `<figure class="case-fig"${state}>${comment}
+      const coverClass = media?.fit === "cover" ? " case-fig--cover" : "";
+      return `<figure class="case-fig${coverClass}"${state}>${comment}
                 <div class="case-fig-media">
                   ${image}${pending}
                 </div>${caption ? `\n                ${caption}` : ""}
