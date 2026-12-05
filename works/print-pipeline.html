@@ -318,92 +318,81 @@
                  WebGL-волна эталона — опционально в самом конце
                  (см. TODO Фаза 5). -->
             <div class="case-gallery-content" data-lenis-gallery-content>
-              <figure class="case-fig" data-case-figure="pending">
+              <figure class="case-fig case-fig--cover" data-case-figure="image">
                 <!-- Use case: a photorealistic editorial cover for a software portfolio case about scheduled document printing and automated envelope preparation. This is an illustrative scene, not documentary evidence of a specific historical installation. Scene: a practical office mailroom inside a utility company's administrative building. Clean but ordinary working surroundings, a neutral painted wall, a durable gray floor and restrained office lighting. The environment is maintained and functional rather than luxurious, abandoned or theatrically industrial. Primary subject: one generic floor-standing commercial folder-inserter machine. It is a substantial waist-height unit on an integrated cabinet base, approximately the overall bulk of a compact office cabinet, not a small desktop gadget and not a huge factory production line. The machine has light gray painted metal housings, modest dark blue panels, believable seams, fasteners and guarded paper-handling mechanisms. It must not resemble a printing press, a photocopier, a packaging robot or a parcel conveyor. Paper handling: show a clearly identifiable document input tray holding a squared stack of several hundred white A4 sheets. The individual paper edges form fine parallel lines; the stack has believable thickness and weight. Show a separate envelope supply and a compact output area containing a neat accumulation of finished white window envelopes. The input sheets and output envelopes should be visually distinguishable and logically connected by the machine's enclosed processing body. Documents: small black administrative print and a narrow linear barcode are faintly visible on the uppermost input sheet. Use ordinary monochrome document printing, not colorful brochures. The finished envelopes have a modest transparent address window with a white document visible behind it. All text is synthetic and secondary; do not attempt readable personal information. Composition: natural three-quarter view from approximately a standing person's lower-chest camera height. Keep the machine's main body, document input and envelope output inside the central 60 percent of the landscape frame width, allowing a later portrait crop. Show enough floor to establish that the machine is floor-standing. Avoid oversized empty walls and excessive negative space. Format: landscape 4:3 with a safe central crop around 4:5. Photography: realistic perspective comparable to a 40 mm full-frame lens, moderate depth of field comparable to f/5.6. Keep the machine, input stack and output envelopes in clear focus. Distant room details may be gently softer. No wide-angle stretching or extreme miniature-effect blur. Lighting and materials: soft side daylight mixed with restrained neutral overhead light. Preserve detail in white paper without clipping. Show subtle paint wear, fine dust in seams, lightly scuffed plastic and physically plausible highlights on transparent guards. Neutral white paper, cool gray equipment and a slightly warm room; no heavy bronze color cast. Constraints: no people, company logos, readable branding, QR codes, dates, watermarks, sparks, smoke, exposed dangerous mechanisms, floating sheets or impossible paper paths. No giant display screens or futuristic interfaces. The result should look like an ordinary commercial mailroom photograph rather than glossy stock advertising or a 3D product render. -->
                 <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--bronze"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
-                  <div class="case-cover-pending">
-                    <span class="case-label">Иллюстрация готовится</span>
-                    <p>От стопки листов до конвертов</p>
-                  </div>
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      type="image/webp"
+                      srcset="
+                        /images/works/field-accounting/envelop-cover-800.webp   800w,
+                        /images/works/field-accounting/envelop-cover-1229.webp 1229w
+                      "
+                      sizes="100vw" />
+                    <source
+                      media="(max-width: 767px)"
+                      type="image/png"
+                      srcset="/images/works/field-accounting/envelop-cover-800.png" />
+                    <source
+                      type="image/webp"
+                      srcset="
+                        /images/works/field-accounting/envelop-card-800.webp   800w,
+                        /images/works/field-accounting/envelop-card-1440.webp 1440w,
+                        /images/works/field-accounting/envelop-card-2048.webp 2048w
+                      "
+                      sizes="40vw" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/envelop-card-800.png"
+                      alt="Конвертовальная машина: готовые письма на выходе и стопка запечатанных конвертов"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
                 <figcaption class="case-caption">
-                  Напольная конвертовальная машина: документы на входе и готовые конверты на выходе.
-                  Иллюстрация будет добавлена после генерации.
+                  Готовые письма на выходе конвертовальной машины. Концепт-иллюстрация,
+                  демонстрационные данные.
                 </figcaption>
               </figure>
-              <figure class="case-fig" data-case-figure="pending">
-                <!-- Use case: an explanatory editorial process illustration for a software case about preparing scheduled document mailings. The image must clearly distinguish software preparation from the envelope machine's physical work. Primary request: a portrait 4:5 composition with exactly four horizontal stages arranged vertically from top to bottom. Use restrained photorealistic object illustrations on a flat warm off-white background, with clean graphic organization. This is a deliberately composed explanatory visual, not an original software screenshot and not a photograph of an actual installation. Layout: four spacious horizontal bands of equal visual importance. Each band contains a compact object group and one separate rectangular caption area. Connect adjacent bands using exactly one simple downward arrow in each gap. No branches, feedback loops or additional arrows. Maintain generous margins and enough empty space for readable Cyrillic captions to be added later. Stage one, departmental requests and the scheduled queue: show several small administrative request forms collected into an orderly document tray. Add a small simple calendar symbol without a year or numbered dates. The forms represent requests submitted by different departments and held until the scheduled print run, not incoming physical mail. Stage two, billing data and document preparation: show a restrained database symbol beside a document template and a three-page output preview. The database is an explanatory symbol, not a literal piece of hardware. The template has rectangular address and body-text zones. The page preview suggests pagination and document preparation. Do not invent a detailed software dashboard, programming interface or employee-facing application screen. Stage three, common print stream: show a compact office printer producing a continuous ordered batch of white A4 sheets into a squared output stack. A visible three-sheet packet near the stack carries narrow linear barcode placeholders in matching page corners. The printed sheets remain in their existing packet order; do not suggest that the envelope machine later sorts randomly mixed pages. Stage four, envelope preparation: show a generic substantial floor-standing folder-inserter, with an A4 input stack and a small collection of finished white window envelopes. Use ordinary gray equipment with dark blue panels. The machine should read as a compact commercial mailroom unit, not a desktop accessory or a large factory line. Caption placeholders: use the following short temporary English labels, one per stage: REQUEST QUEUE; DATA AND TEMPLATES; BATCH PRINTING; FINISHED ENVELOPES. Place each label in its own uncluttered area, with dark sans-serif letters and no text crossing objects or arrows. These labels will be replaced with Cyrillic after generation. Style: precise, calm and practical. Realistic white paper, fine toner marks, modest shadows and believable equipment materials. Keep the background flat and quiet. Avoid gradients, decorative badges, glowing connections, glassmorphism and cartoon styling. Constraints: exactly four stages in the stated order. No QR codes, financial payment symbols, postal delivery vehicles, invented throughput numbers, dates, company branding or claims of automatic error recovery. Do not depict the envelope machine as calculating billing data or generating documents. -->
+              <figure class="case-fig" data-case-figure="image">
+                <!-- Hand-built vector slide, not an AI-generated image and not an original project document. Format 4:3. Layout of a printed sheet from the mailing packet with callouts explaining how the folder-inserter reads the packet: a service linear barcode «Page N of M» and the transparent window zone of a DL envelope (90×45 mm) that keeps the recipient address visible. All names, addresses and account numbers are synthetic demonstration data. -->
                 <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--linen"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
-                  <div class="case-cover-pending">
-                    <span class="case-label">Иллюстрация готовится</span>
-                    <p>От заявки до рассылки</p>
-                  </div>
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      srcset="/images/works/field-accounting/Envelop-page-1-mobile.svg" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/Envelop-page-1-desktop.svg"
+                      alt="Разметка печатаемого листа: служебный штрихкод «Page N of M» и зона окна конверта DL со сносками"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
                 <figcaption class="case-caption">
-                  Заявки отделов → данные биллинга и шаблоны SSRS → пакетная печать → конверты.
-                  Объясняющий визуал будет добавлен после генерации.
+                  Разметка листа: штрихкод комплекта и зона прозрачного окна конверта. Сноски
+                  поясняют, как машина читает страницы.
                 </figcaption>
               </figure>
-              <figure class="case-fig" data-case-figure="pending">
-                <!-- Use case: a photorealistic explanatory document still life for a portfolio case about barcode-marked print packets and envelope preparation. All documents are synthetic demonstration samples, not real customer correspondence or original project records. Primary request: exactly three separate white A4 portrait sheets and one empty white window envelope, photographed from directly above on a plain light gray worktable. Format: portrait 4:5. Arrangement: place the three sheets in a controlled stepped fan. The first sheet is on the left and slightly in front; the second and third extend progressively to the right. Overlap only narrow strips so that each sheet's heading area and upper-right barcode area remain visible. Keep the first sheet's address block completely unobstructed. All page edges must be straight, with physically correct rectangular proportions and consistent perspective. First sheet: a plain recipient cover sheet. Place a clearly bounded address block in the upper-left portion, below a small demonstration heading. The address block is positioned so that it could align with the window of a business envelope after folding. Leave substantial clean space around the block for later text replacement. Below it, include a restrained packet summary with a few short lines rather than a full invoice, detailed financial table or decorative letterhead. Second sheet: an administrative notification about changes to contract terms. Use one simple heading, several short paragraphs and a small reference area. The content is illustrative only and must not look like a real legal notice from a named organization. Third sheet: an attachment to the notification. Use one heading, a simple small table and a few short explanatory lines. It belongs to the same recipient packet as the first and second sheets. Machine marking: place one small horizontal linear barcode placeholder in the upper-right corner of each sheet, with a clear white margin around the bars and a separate small text line underneath. The three markings should have a visually related appearance but may differ in their page-sequence details. Use parallel black bars, not QR codes, matrix codes or decorative patterns. These are visual placeholders to be replaced by deterministic demonstration barcodes later; do not imply that generated markings are scannable or match a known machine protocol. Temporary text: use short plain English headings RECIPIENT, NOTICE and ATTACHMENT. Use low-detail monochrome body text confined to tidy rectangular zones. Do not generate long readable legal paragraphs. All text zones should be easy to select with a mask and replace with correct Cyrillic. Envelope: position one empty white business envelope below the sheets, without covering their important content. It has a transparent address window and believable paper seams. The window is empty because this is a layout demonstration, not a finished assembled mailing. Photography: near-orthographic overhead perspective comparable to a 50 mm lens, with all three sheets sharply focused. Soft daylight from the upper-left, shallow natural shadows under paper edges and realistic white-paper texture. Subtle toner irregularity and extremely slight natural paper curl, but no dramatic folds or damaged sheets. Constraints: exactly three A4 sheets and one envelope. No hands, pens, paper clips, wax seals, branding, signatures, real names, account numbers, monetary amounts, dates, watermarks or QR codes. No fused pages, duplicated corners, impossible overlapping layers or heavy perspective distortion. The documents should resemble ordinary office printouts rather than designed marketing stationery. -->
+              <figure class="case-fig" data-case-figure="image">
+                <!-- Hand-built vector slide, not an original project document. Format 4:3. Second sheet of the same demonstration packet: an attachment to the payment notice with a table of meter readings. The service barcode and the «Лист 2 из 2» marking tie the sheet to the same recipient as the first sheet. All names, addresses and values are synthetic demonstration data. -->
                 <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--linen"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
-                  <div class="case-cover-pending">
-                    <span class="case-label">Иллюстрация готовится</span>
-                    <p>Один комплект — один адресат</p>
-                  </div>
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      srcset="/images/works/field-accounting/Envelop-page-2-mobile.svg" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/Envelop-page-2-desktop.svg"
+                      alt="Второй лист комплекта: приложение к счёту-извещению с расшифровкой показаний приборов учёта"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
                 <figcaption class="case-caption">
-                  Три демонстрационных листа: адрес под окно конверта, уведомление и приложение.
-                  Иллюстрация и маркировка не воспроизводят исходные документы.
-                </figcaption>
-              </figure>
-              <figure class="case-fig" data-case-figure="pending">
-                <!-- Use case: an explanatory photorealistic editorial illustration showing how a damaged document packet is removed from a mailing batch and reprinted. This is a staged visual explanation, not a photograph of a real incident. Primary request: a portrait 4:5 composition with three clearly separated horizontal scenes arranged vertically. Use a consistent neutral office worktable, realistic paper and restrained daylight across all three scenes. Each scene has its own clean caption area, and the reading direction is top to bottom. Top scene, damaged packet removed: show exactly one three-sheet A4 packet placed separately from an intact squared batch of printouts. The damaged packet has a realistic paper-feed crease, a compressed corner and one slightly torn edge. It is still recognizable as a document packet, not shredded paper or a pile of unrelated scraps. Its separation from the intact stack communicates manual removal. Keep the intact batch clean and ordered. Do not show hands reaching into an operating machine. Middle scene, reprinting: show a modest office printer producing a clean replacement document packet. A fresh white sheet is visible at the output, with two additional clean sheets forming a small packet nearby. The scene should communicate a new print run for the affected documents, not ironing, taping or digitally repairing the damaged originals. Do not depict the printer as performing envelope insertion. Bottom scene, replacement ready: show a clean three-sheet A4 packet with squared edges beside an empty white window envelope. The packet has simple monochrome administrative print and small linear barcode placeholders in corresponding upper-right page corners. Keep the address area on the first sheet visible. This scene represents a replacement ready for subsequent envelope preparation, not proof of postal delivery. Visual continuity: the damaged and replacement packets belong to the same synthetic example, indicated by similar heading placement, address-block layout and barcode locations. Exact readable identifiers will be added later. The original damaged packet is not magically transformed into the replacement; they are separate physical sets. Temporary captions: use only the short English labels REMOVE DAMAGED PACKET, REPRINT and REPLACEMENT READY. Put each in a separate uncluttered rectangular caption zone. Add at most one simple downward arrow between adjacent scenes, outside the photographed objects. Photography and texture: believable A4 proportions, distinct sheet edges, natural paper thickness and fine toner detail. Show realistic compression creases on the damaged packet without excessive dirt. Use soft side daylight, neutral white balance and moderate contrast. Keep each scene clearly focused; no extreme bokeh or cinematic lighting. Constraints: no automatic robotic recovery, no paper being repaired in place, no success checkmarks implying guaranteed completeness, no postal delivery imagery, QR codes, personal data, dates, company branding or invented machine controls. No extra hands, duplicated sheets or impossible paper geometry. The image must clearly convey manual exception handling followed by a fresh document print. -->
-                <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--linen"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
-                  <div class="case-cover-pending">
-                    <span class="case-label">Иллюстрация готовится</span>
-                    <p>Повреждённый комплект — повторный выпуск</p>
-                  </div>
-                </div>
-                <figcaption class="case-caption">
-                  Повреждённый комплект извлекают вручную, затем документы печатают заново.
-                  Объясняющий визуал будет добавлен после генерации.
+                  Второй лист комплекта — приложение с расшифровкой показаний. Демонстрационные
+                  данные.
                 </figcaption>
               </figure>
             </div>

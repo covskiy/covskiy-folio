@@ -87,11 +87,17 @@ const figuresLoop = (d) =>
       const srcsetAttrs = media?.srcset
         ? ` srcset="${media.srcset}"${media.sizes ? ` sizes="${media.sizes}"` : ""}`
         : "";
+      // PNG-фолбэк (pngSrc / mobilePngSrc — минимальный тир): браузеру без
+      // WebP источники маркируются type="image/webp", а <img> остаётся
+      // без srcset — иначе фолбэк выбрал бы WebP-строки из srcset
+      const png = media?.pngSrc;
+      const webpType = png ? ` type="image/webp"` : "";
       const mobileSource = media?.mobileSrcset
-        ? `<source media="(max-width: 767px)" srcset="${media.mobileSrcset}"${media.mobileSizes ? ` sizes="${media.mobileSizes}"` : ""} />`
+        ? `<source media="(max-width: 767px)"${webpType} srcset="${media.mobileSrcset}"${media.mobileSizes ? ` sizes="${media.mobileSizes}"` : ""} />${media.mobilePngSrc ? `<source media="(max-width: 767px)" type="image/png" srcset="${media.mobilePngSrc}" />` : ""}`
         : "";
+      const desktopSource = png && media.srcset ? `<source${webpType}${srcsetAttrs} />` : "";
       const image = media?.src
-        ? `<picture>${mobileSource}<img class="case-image" src="${media.src}"${srcsetAttrs} alt="${media.alt}" loading="lazy" decoding="async" /></picture>`
+        ? `<picture>${mobileSource}${desktopSource}<img class="case-image" src="${png ?? media.src}"${png ? "" : srcsetAttrs} alt="${media.alt}" loading="lazy" decoding="async" /></picture>`
         : `<svg
                     class="work-cover work-cover--${t}"
                     viewBox="0 0 401 300"

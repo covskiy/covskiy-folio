@@ -647,10 +647,9 @@
             </div>
 
             <!-- Слот hover-превью: placeholder + по слоту на кейс.
-                 Слот 0 — реальная обложка «Полевой учёт» (кроп 401:225,
-                 srcset 800/1440/2048); остальные — тональные
-                 плейсхолдеры, как на карточках /works
-                 (components/work-cover.css). -->
+                 Слоты 0–1 — обложки «Полевой учёт» и «Печатный конвейер»
+                 (кроп 401:225, srcset 800/1440/2048; WebP с PNG-фолбеком
+                 по минимальному тиру). -->
             <div class="work-preview" data-work-preview aria-hidden="true">
               <span class="work-placeholder" data-work-placeholder>
                 <svg
@@ -679,15 +678,22 @@
                 />
               </span>
               <span class="work-preview-image" data-work-image="1">
-                <svg
-                  class="work-cover work-cover--bronze"
-                  viewBox="0 0 401 300"
-                  preserveAspectRatio="none"
-                  focusable="false"
-                >
-                  <rect width="401" height="300"></rect>
-                  <path d="M0 0L401 300"></path>
-                </svg>
+                <picture
+                  ><source
+                    type="image/webp"
+                    srcset="
+                      /images/works/field-accounting/envelop-preview-800.webp   800w,
+                      /images/works/field-accounting/envelop-preview-1440.webp 1440w,
+                      /images/works/field-accounting/envelop-preview-2048.webp 2048w
+                    "
+                    sizes="28vw" />
+                  <img
+                    class="work-cover"
+                    src="/images/works/field-accounting/envelop-preview-800.png"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                /></picture>
               </span>
             </div>
 

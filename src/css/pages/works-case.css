@@ -308,6 +308,19 @@
     overflow: hidden;
   }
 
+  /* Мобильные не-hero слайды: не сжимать в 4/5 — контентная высота;
+     hero .case-fig--cover и pending не трогаем. */
+  @media (max-width: 767px) {
+    .case-fig[data-case-figure="image"]:not(.case-fig--cover) .case-fig-media {
+      aspect-ratio: auto;
+      flex: 0 0 auto;
+    }
+
+    .case-fig[data-case-figure="image"]:not(.case-fig--cover) .case-image {
+      height: auto;
+    }
+  }
+
   /* Плейсхолдер фигуры — общий блок components/work-cover.css: тон
      кейса пишет генератор (поле works-data.json «tone»), чтобы hero
      перекликался со своей карточкой на works */

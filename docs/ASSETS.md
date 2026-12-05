@@ -247,9 +247,9 @@ viewport; целевая плотность считается так:
 ## Часть 3. Обложки и иллюстрации работ
 
 Слоты: карточка на `/works`, hero в галерее кейс-страницы, hover-превью
-на home (глава II). Статус на 2026-11-30: кейс 01 `meter-reading`
-(«Полевой учёт») — фото-обложка подключена; кейсы 2–4 — тональные
-плейсхолдеры.
+на home (глава II). Статус на 2026-12-04: кейс 01 `meter-reading`
+(«Полевой учёт») и кейс 02 `print-pipeline` («Печатный конвейер») —
+обложки подключены; кейсы 3–4 — тональные плейсхолдеры.
 
 ### Откуда что берётся (два пайплайна)
 
@@ -259,7 +259,13 @@ viewport; целевая плотность считается так:
   репозиторий не идут. Экспорт WebP q80 — в
   `public/images/works/field-accounting/` (каталог унаследовал имя
   `field-accounting` от ранних экспортов; файлы — по слагу кейса:
-  `meter-reading-{card|cover|preview}-{ширина}.webp`).
+  `meter-reading-{card|cover|preview}-{ширина}.webp`, кейс 02 —
+  `envelop-*` и `Envelop-page-*.svg`).
+- PNG-фолбэк: для каждой группы — минимальный тир `*-800.png` (8 webp +
+  3 png на кейс). В `<picture>` WebP-источники маркируются
+  `type="image/webp"`, PNG идёт последним `<source type="image/png">`, а
+  `src` у `<img>` — PNG без `srcset` (иначе браузер без WebP выбрал бы
+  WebP-строки из srcset). Кейс 01 фолбэк ждёт своей очереди.
 - В `src/assets/` обложки работ не кладутся — см. правило путей ниже.
 
 Векторные слайды кейса (OpenPencil):
@@ -336,6 +342,12 @@ Hero-«показ» на десктопе — вписанный по высот
 | Hero мобайл (`<source>` picture) | `cover-800` 800×1000 · `cover-1229` 1229×1536                              | `100vw`                                                   |
 | Превью home                      | `preview-800` 800×448 · `preview-1440` 1440×808 · `preview-2048` 2048×1149 | `28vw`                                                    |
 
+Векторный слайд в двух вёрстках: `Envelop-page-1` — сноски сверху
+(мобайл, 794×1799) или справа от листа (десктоп, 1154×1149). Один
+`figureMedia` отдаёт оба варианта: `src` — десктопный файл,
+`mobileSrcset` — мобильный (тот же `<source media="(max-width: 767px)">`,
+что и портретный кроп hero).
+
 ### Поведение hero на рантайме (fit: "cover")
 
 - У бокса на десктопе заданы width и height — `aspect-ratio: 4/5` из
@@ -348,26 +360,29 @@ Hero-«показ» на десктопе — вписанный по высот
   отдаёт портретный кроп — заполнение точное, кропа CSS нет.
 - Планшет 768–1024 portrait (бокс ~0.31–0.41): фолбэк на `contain` в
   `works-case.css` — cover ушёл бы в субъекта.
-- Векторные слайды 2–4 — всегда `contain`: UI резать нельзя.
+- Векторные слайды 2+ — всегда `contain`: UI резать нельзя.
 
 ### Контракт figureMedia (gen-works.mjs)
 
 `src` и `alt` — обязательны; `srcset`/`sizes` — тиры десктопа;
 `mobileSrcset`/`mobileSizes` — мобильный `<source media="(max-width:
 767px)">` внутри `picture`; `fit: "cover"` — вешает класс
-`case-fig--cover`; `caption` — подпись под фигурой. Все поля кроме
-`src`/`alt` опциональны: слайды 2–4 живут без srcset и fit.
+`case-fig--cover`; `caption` — подпись под фигурой; `pngSrc`/
+`mobilePngSrc` — PNG-фолбэк минимального тира (с ним десктопные тиры
+уходят в `<source type="image/webp">`, без него — в `srcset` у `img`,
+как раньше). Все поля кроме `src`/`alt` опциональны: векторные слайды
+живут без srcset и fit.
 
-### Чек-лист производства (кейсы 2–4)
+### Чек-лист производства (кейсы 3–4)
 
 - [ ] Мастер 4:3 (субъект в центральных 60%) + кропы 4:5 и 401:225
-- [ ] Экспорт 8 webp по таблице выше, метаданные DPI стереть
-- [ ] `figureMedia[0]` в works-data.json (src/srcset/sizes/mobileSrcset/
-      mobileSizes/fit/alt/caption), `preview` не трогать — это ссылка
-      «Открыть ↗» в таблице кейса, не картинка
-- [ ] works.html карточка: svg-заглушка → `<img class="work-cover">` со
-      srcset; index.html слот `data-work-image="N"` → img с
-      preview-кропами
+- [ ] Экспорт 8 webp + 3 png-фолбэка по таблице выше, метаданные DPI стереть
+- [ ] `figureMedia[0]` в works-data.json (src/srcset/sizes/pngSrc/
+      mobileSrcset/mobileSizes/mobilePngSrc/fit/alt/caption), `preview`
+      не трогать — это ссылка «Открыть ↗» в таблице кейса, не картинка
+- [ ] works.html карточка: svg-заглушка → `<picture>` с
+      `<img class="work-cover">`; index.html слот `data-work-image="N"` →
+      picture с preview-кропами
 - [ ] Перегенерация `npm run gen:works`, потом `npm run format` и
       проверка currentSrc на 390@2× / 1440@1× / 1440@2× / 2560@2×
 

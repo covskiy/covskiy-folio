@@ -30,13 +30,17 @@ for (const viewport of [
 
       await test.step("Then: реконструкции загружаются и не обрезаются по горизонтали", async () => {
         const images = page.locator(".case-image");
-        await expect(images).toHaveCount(3);
+        await expect(images).toHaveCount(4);
+        // hero — фото-обложка, за ним три векторные реконструкции
         for (const image of await images.all()) {
           await image.scrollIntoViewIfNeeded();
           await expect
             .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
-            .toBe(1200);
+            .toBeGreaterThan(0);
           await expect(image).toHaveAttribute("alt", /.+/);
+        }
+        for (const name of ["assignments", "inspection", "sync"]) {
+          await expect(page.locator(`.case-image[src$="/${name}.svg"]`)).toHaveCount(1);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
@@ -105,9 +109,7 @@ for (const viewport of [
   test.describe(`Печатный конвейер — ${viewport.width}×${viewport.height}`, () => {
     test.use({ viewport });
 
-    test("Когда открыт кейс — факты рассылки и четыре будущих слайда доступны", async ({
-      page,
-    }) => {
+    test("Когда открыт кейс — факты рассылки и три слайда доступны", async ({ page }) => {
       captureConsole(page);
 
       await test.step("Given: открыта страница печатного конвейера", async () => {
@@ -131,32 +133,35 @@ for (const viewport of [
         await expect(page.locator(".case-copy")).not.toContainText("QR");
       });
 
-      await test.step("Then: слайды ожидают генерации, без отсутствующих изображений", async () => {
-        await expect(page.locator('.case-fig[data-case-figure="pending"]')).toHaveCount(4);
-        await expect(page.locator(".case-image")).toHaveCount(0);
-        await expect(page.locator(".case-cover-pending p")).toHaveText([
-          "От стопки листов до конвертов",
-          "От заявки до рассылки",
-          "Один комплект — один адресат",
-          "Повреждённый комплект — повторный выпуск",
-        ]);
-        await expect(page.locator(".case-caption")).toHaveCount(4);
-        await page.evaluate(() => document.fonts.ready);
-        for (const figure of await page.locator(".case-fig").all()) {
-          await figure.scrollIntoViewIfNeeded();
-          expect(
-            await figure.evaluate((el) => {
-              const media = el.querySelector(".case-fig-media")!.getBoundingClientRect();
-              const title = el.querySelector(".case-cover-pending p")!.getBoundingClientRect();
-              return (
-                title.top >= media.top - 1 &&
-                title.bottom <= media.bottom + 1 &&
-                title.left >= media.left - 1 &&
-                title.right <= media.right + 1
-              );
-            }),
-          ).toBe(true);
+      await test.step("Then: слайды загружаются, WebP без PNG-фолбэка", async () => {
+        await expect(page.locator(".case-fig")).toHaveCount(3);
+        await expect(page.locator('.case-fig[data-case-figure="pending"]')).toHaveCount(0);
+        await expect(page.locator(".case-caption")).toHaveCount(3);
+        const mobile = viewport.width < 768;
+        const images = page.locator(".case-image");
+        await expect(images).toHaveCount(3);
+        for (const image of await images.all()) {
+          await image.scrollIntoViewIfNeeded();
+          await expect
+            .poll(() => image.evaluate((el: HTMLImageElement) => el.naturalWidth))
+            .toBeGreaterThan(0);
+          await expect(image).toHaveAttribute("alt", /.+/);
+          // src — PNG-фолбэк по контракту; реальный выбор источника — currentSrc
+          expect(await image.evaluate((el: HTMLImageElement) => el.currentSrc)).not.toMatch(
+            /\.png$/,
+          );
         }
+        // hero: портретный кроп на мобиле, мастер 4:3 на десктопе
+        expect(await images.nth(0).evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(
+          mobile ? /envelop-cover-\d+\.webp$/ : /envelop-card-\d+\.webp$/,
+        );
+        // разметка листа: сноски сверху на мобиле, справа на десктопе
+        expect(await images.nth(1).evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(
+          mobile ? /Envelop-page-1-mobile\.svg$/ : /Envelop-page-1-desktop\.svg$/,
+        );
+        expect(await images.nth(2).evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(
+          mobile ? /Envelop-page-2-mobile\.svg$/ : /Envelop-page-2-desktop\.svg$/,
+        );
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );

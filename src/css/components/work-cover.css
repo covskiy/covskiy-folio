@@ -20,6 +20,14 @@
     }
   }
 
+  /* picture — инлайн по умолчанию: разворачиваем в блочный слой 100%
+     (то же, что service-bg-media / format-media-frame на home). */
+  picture:has(> .work-cover) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   /* светлая жесть / бронза / уголь — соседние карточки контрастны */
   .work-cover--bronze {
     rect {
