@@ -115,8 +115,7 @@
     }
   }
 
-  /* Слот портрета: ассет ⟨…⟩; плейсхолдер — тот же приём, что обложки
-     works; при появлении фото svg меняется на <img> */
+  /* Слот портрета: WebP-тиры 530/1060/1600, минимальный PNG — фоллбэк */
   .about-portrait {
     width: 100%;
     aspect-ratio: 636 / 900;
@@ -128,19 +127,17 @@
     }
   }
 
+  .about-portrait-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
   .about-portrait-cover {
     display: block;
     width: 100%;
     height: 100%;
-
-    rect {
-      fill: var(--color-line);
-    }
-
-    path {
-      fill: none;
-      stroke: var(--color-bronze);
-    }
+    object-fit: cover;
   }
 
   /* ── Опыт: строки-крошки, описания — аккордеоном ──

@@ -504,23 +504,31 @@
               </h1>
             </div>
 
-            <!-- Слот портрета: ассет ⟨…⟩, плейсхолдер — приём about-portrait;
-                   при появлении ЧБ-фото svg меняется на <img>. На мобайле
-                   рисунок скрыт — плейсхолдер перегружает мобильный кадр,
-                   подпись остаётся в потоке и столбик областей грида сам
-                   собирает линию «Fullstack инженер Константин Ковский».
-                   figcaption приписан к картинке — на десктопе она есть. -->
+            <!-- Слот портрета: WebP-тиры 720/1080, минимальный PNG — фоллбэк
+                   для браузеров без WebP. На мобайле рисунок скрыт — подпись
+                   остаётся в потоке и столбик областей грида сам собирает
+                   линию «Fullstack инженер Константин Ковский». figcaption
+                   приписан к картинке — на десктопе она есть. -->
             <figure class="hero-portrait">
-              <svg
-                class="hero-portrait-cover"
-                viewBox="0 0 636 900"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <rect width="636" height="900"></rect>
-                <path d="M0 0L636 900"></path>
-              </svg>
+              <picture class="hero-portrait-media">
+                <source
+                  type="image/webp"
+                  sizes="20.4vw"
+                  srcset="
+                    ./src/assets/home/portrait-hero-720.webp   720w,
+                    ./src/assets/home/portrait-hero-1080.webp 1080w
+                  "
+                />
+                <img
+                  class="hero-portrait-cover"
+                  src="./src/assets/home/portrait-hero-720.png"
+                  width="720"
+                  height="1280"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
               <figcaption class="hero-sign">Константин Ковский</figcaption>
             </figure>
             <div class="hero-meta" data-hero-meta>

@@ -200,15 +200,26 @@
               <div class="about-portrait" data-reveal-image-shell aria-hidden="true">
                 <span class="about-portrait-shade" data-reveal-image-overlay></span>
                 <span class="about-portrait-frame" data-reveal-image>
-                  <svg
-                    class="about-portrait-cover"
-                    viewBox="0 0 636 900"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="636" height="900"></rect>
-                    <path d="M0 0L636 900"></path>
-                  </svg>
+                  <picture class="about-portrait-media">
+                    <source
+                      type="image/webp"
+                      sizes="(max-width: 767px) 88vw, 20.4vw"
+                      srcset="
+                        ./src/assets/home/portrait-about-750.webp   530w,
+                        ./src/assets/home/portrait-about-1500.webp 1060w,
+                        ./src/assets/home/portrait-about-2250.webp 1600w
+                      "
+                    />
+                    <img
+                      class="about-portrait-cover"
+                      src="./src/assets/home/portrait-about-750.png"
+                      width="530"
+                      height="746"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
                 </span>
               </div>
             </div>
