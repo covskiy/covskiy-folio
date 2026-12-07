@@ -140,7 +140,7 @@
 
     <div class="story">
       <main>
-        <!-- Кейс (порт эталона, variant="page"): секция со ВНУТРЕННИМ
+        <!-- Кейс (variant="page"): секция со ВНУТРЕННИМ
              скроллом (data-lenis-prevent гасит перехват Lenis), reveal-
              таймлайн ведёт anim/works-detail.ts, стили —
              pages/works-case.css. Заголовок/обзор/next-link — без ручных
@@ -159,9 +159,7 @@
         >
           <div class="case-copy">
             <div class="case-head">
-              <!-- Back ведёт на список работ (карточки живут там); у
-                   эталона Back → home, т.к. его кейс-страницы — для
-                   шаринга поверх панелей -->
+              <!-- Back ведёт на список работ: карточки живут там, а не на home -->
               <a
                 class="case-back"
                 href="/works.html"
@@ -315,8 +313,7 @@
                  works-data.json (components/work-cover.css), hero — первой.
                  Обёртку ведёт reveal-таймлайн (fade 0.72 @0.04), ленту —
                  case-gallery.ts (scrub по внутреннему скроллу секции);
-                 WebGL-волна эталона — опционально в самом конце
-                 (см. TODO Фаза 5). -->
+                 WebGL-волна — опционально в самом конце. -->
             <div class="case-gallery-content" data-lenis-gallery-content>
               <figure class="case-fig case-fig--cover" data-case-figure="image">
                 <!-- Use case: a photorealistic editorial cover for a software portfolio case about scheduled document printing and automated envelope preparation. This is an illustrative scene, not documentary evidence of a specific historical installation. Scene: a practical office mailroom inside a utility company's administrative building. Clean but ordinary working surroundings, a neutral painted wall, a durable gray floor and restrained office lighting. The environment is maintained and functional rather than luxurious, abandoned or theatrically industrial. Primary subject: one generic floor-standing commercial folder-inserter machine. It is a substantial waist-height unit on an integrated cabinet base, approximately the overall bulk of a compact office cabinet, not a small desktop gadget and not a huge factory production line. The machine has light gray painted metal housings, modest dark blue panels, believable seams, fasteners and guarded paper-handling mechanisms. It must not resemble a printing press, a photocopier, a packaging robot or a parcel conveyor. Paper handling: show a clearly identifiable document input tray holding a squared stack of several hundred white A4 sheets. The individual paper edges form fine parallel lines; the stack has believable thickness and weight. Show a separate envelope supply and a compact output area containing a neat accumulation of finished white window envelopes. The input sheets and output envelopes should be visually distinguishable and logically connected by the machine's enclosed processing body. Documents: small black administrative print and a narrow linear barcode are faintly visible on the uppermost input sheet. Use ordinary monochrome document printing, not colorful brochures. The finished envelopes have a modest transparent address window with a white document visible behind it. All text is synthetic and secondary; do not attempt readable personal information. Composition: natural three-quarter view from approximately a standing person's lower-chest camera height. Keep the machine's main body, document input and envelope output inside the central 60 percent of the landscape frame width, allowing a later portrait crop. Show enough floor to establish that the machine is floor-standing. Avoid oversized empty walls and excessive negative space. Format: landscape 4:3 with a safe central crop around 4:5. Photography: realistic perspective comparable to a 40 mm full-frame lens, moderate depth of field comparable to f/5.6. Keep the machine, input stack and output envelopes in clear focus. Distant room details may be gently softer. No wide-angle stretching or extreme miniature-effect blur. Lighting and materials: soft side daylight mixed with restrained neutral overhead light. Preserve detail in white paper without clipping. Show subtle paint wear, fine dust in seams, lightly scuffed plastic and physically plausible highlights on transparent guards. Neutral white paper, cool gray equipment and a slightly warm room; no heavy bronze color cast. Constraints: no people, company logos, readable branding, QR codes, dates, watermarks, sparks, smoke, exposed dangerous mechanisms, floating sheets or impossible paper paths. No giant display screens or futuristic interfaces. The result should look like an ordinary commercial mailroom photograph rather than glossy stock advertising or a 3D product render. -->

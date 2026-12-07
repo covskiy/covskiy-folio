@@ -140,7 +140,7 @@
 
     <div class="story">
       <main>
-        <!-- Кейс (порт эталона, variant="page"): секция со ВНУТРЕННИМ
+        <!-- Кейс (variant="page"): секция со ВНУТРЕННИМ
              скроллом (data-lenis-prevent гасит перехват Lenis), reveal-
              таймлайн ведёт anim/works-detail.ts, стили —
              pages/works-case.css. Заголовок/обзор/next-link — без ручных
@@ -159,9 +159,7 @@
         >
           <div class="case-copy">
             <div class="case-head">
-              <!-- Back ведёт на список работ (карточки живут там); у
-                   эталона Back → home, т.к. его кейс-страницы — для
-                   шаринга поверх панелей -->
+              <!-- Back ведёт на список работ: карточки живут там, а не на home -->
               <a
                 class="case-back"
                 href="/works.html"
@@ -307,8 +305,7 @@
                  works-data.json (components/work-cover.css), hero — первой.
                  Обёртку ведёт reveal-таймлайн (fade 0.72 @0.04), ленту —
                  case-gallery.ts (scrub по внутреннему скроллу секции);
-                 WebGL-волна эталона — опционально в самом конце
-                 (см. TODO Фаза 5). -->
+                 WebGL-волна — опционально в самом конце. -->
             <div class="case-gallery-content" data-lenis-gallery-content>
               <figure class="case-fig case-fig--cover" data-case-figure="image">
                 <!-- Use case: a photorealistic editorial cover for an anonymized Android field-inspection software case, not documentary evidence of the original project. Primary request: an unposed photograph of one field inspector recording an inspection result on a tablet beside an electrical metering and control cabinet at an operating industrial facility. Scene: outdoors under an overcast sky; an open gray painted-steel cabinet with realistically mounted metering instruments, enclosed modules, terminal rows, cable ducts and neatly routed wiring. Internal protective covers remain in place. Nearby utility pipes and structural steel establish a maintained industrial setting, with fine dust and small paint scratches rather than abandonment or heavy corrosion. Subject: an adult inspector in practical dark navy workwear with muted red shoulder and upper-chest panels, restrained reflective trim, a red safety helmet and close-fitting work gloves, all unbranded. Action: the inspector stands beside the cabinet, outside its interior working area, looks down at a tablet held at lower-chest height and records information using a slim stylus. One hand securely supports the device; the other holds the stylus with its tip touching the screen. The inspector does not touch conductors or operate electrical components. Device: an unbranded 8-to-10-inch tablet in a dark protective case, in landscape orientation, with believable size, thickness and weight. Its obliquely viewed screen suggests a simple light inspection form through rectangular fields, without requiring readable text. Moderate screen brightness and subtle daylight reflections. Composition: medium environmental photograph from approximately waist level upward, viewed from a natural standing camera position in three-quarter angle. Place the cabinet slightly left of center and inspector slightly right of center; keep the helmet, both hands, complete tablet and recognizable cabinet interior within the central 60 percent of the 4:3 frame width to allow a later portrait crop around 4:5. No excessive empty sky or ground. Camera: natural full-frame photographic perspective comparable to a 40 mm lens, moderate depth of field similar to f/5.6; hands, tablet, fabric and nearby cabinet readable, distant structures gently softer. Straight structural lines, plausible connections and proportions, no extreme bokeh or wide-angle stretching. Light: soft overcast daylight, broad restrained shadows, slightly darker cabinet interior with retained detail, natural white balance and realistic dynamic range. Preserve neutral gray steel, navy fabric and muted red accents without theatrical rim light, sunset or heavy cinematic grading. Texture: woven fabric, seams and natural folds; fine scuffs on the helmet and painted steel; distinct rubber, plastic and glass with physically consistent highlights. Constraints: one inspector, two anatomically correct hands, one tablet and one stylus; no extra fingers, fused gloves, duplicated tools, floating objects, impossible grips, sparks, smoke, company logos, readable signage, dates, watermarks, document folders, sci-fi equipment or added typography. The result should resemble ordinary fieldwork rather than stock advertising or a 3D render. For a reference-image workflow: borrow only the supplied reference's industrial environment, workwear palette, painted metal surfaces and soft daylight; create a different person and a new composition, without copying identity, company lettering, exact pose or red folder. -->

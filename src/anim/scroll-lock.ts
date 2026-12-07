@@ -1,4 +1,4 @@
-/** Блокировка скролла (порт kit/scroll-lock.js): overflow на html/body
+/** Блокировка скролла: overflow на html/body
     на время прелоадера и будущих оверлеев + pub/sub для подписчиков.
     Единственный владелец «замка»: модули зовут setScrollLocked, Lenis
     слушает onScrollLockChange (связка в common.ts) — прямой зависимости

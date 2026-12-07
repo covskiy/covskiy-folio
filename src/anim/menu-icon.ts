@@ -1,14 +1,14 @@
 import gsap from "gsap";
 import { prefersReducedMotion } from "./motion";
 
-/** Морфинг иконки меню (порт kit/menu-icon.js): статичная средняя
-    полоска + upper/lower rect'ы из разметки шапки. Состояния
-    (notes/animations.md §5): split — 16/16 со сдвигом (интро home),
+/** Морфинг иконки меню: статичная средняя
+    полоска + upper/lower rect'ы из разметки шапки. Состояния:
+    split — 16/16 со сдвигом (интро home),
     full — 32/32 (покой), collapsed — 0 (меню открыто: остаются две
     крайние полоски схлопнутыми, видна только средняя). Переключения —
     attr-твины rect'ов; reduced-motion — мгновенные состояния, ноль
     твинов. Полоски красятся через currentColor: тема шапки меняет
-    color с CSS-transition, ручной repaint rect'ов эталона не нужен.
+    color с CSS-transition, ручной repaint rect'ов не нужен.
 
     Хуки: [data-menu-icon-bar="lower"|"upper"]. Владелец состояний —
     common.ts (split/full по наличию интро), menu.ts (collapsed/full

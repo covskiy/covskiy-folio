@@ -4,10 +4,10 @@ import { prefersReducedMotion, scaleUnit } from "./motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** CSS 3D-сцена телефона слайда PWA (глава 03 home). Порт сценария демо
-    reference/phone3d на GSAP без three.js: всплытие ребром снизу с лёгким
-    масштабом → пауза ~0.5с → разворот экраном с «перелётом» (back.out),
-    затем покачивание в покое и наклон за курсором.
+/** CSS 3D-сцена телефона слайда PWA (глава 03 home) на GSAP без three.js:
+    всплытие ребром снизу с лёгким масштабом → пауза ~0.5с → разворот
+    экраном с «перелётом» (back.out), затем покачивание в покое и наклон
+    за курсором.
 
     Слои трансформаций разведены по элементам (см. разметку сцены):
     [data-phone-stage] — fade интро (autoAlpha), [data-phone-rig] — tilt

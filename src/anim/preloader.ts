@@ -4,8 +4,7 @@ import { prefersReducedMotion, mobileScale } from "./motion";
 import { revealLines } from "./lines";
 import { markIntroDone, markIntroStart, markPageReady, onSplashDone, onSplashLeave } from "./gate";
 
-/** Прелоадер home: хэнд-офф hero → слова заголовка → тэглайн → мета
-    (порт kit/preloader.js).
+/** Прелоадер home: хэнд-офф hero → слова заголовка → тэглайн → мета.
 
     Сцены у прелоадера больше нет: её унесли в отдельную вступительную
     заставку (anim/splash/*), которая играет ДО прихода GSAP и уходит
@@ -17,18 +16,18 @@ import { markIntroDone, markIntroStart, markPageReady, onSplashDone, onSplashLea
     заставке её нет вовсе — бургер там всё равно неактивен до готовности
     слайда, и надвигаться на уходящую заставку она не должна.
 
-    Ходы эталона сохранены (notes/animations.md §6): шапка 2.5s / power3.out
+    Тайминги сохранены: шапка 2.5s / power3.out
     (задержка 0.5s отсчитывалась от начала загрузки, где шапка проявлялась
-    поверх прелоадера; у нас шапки на заставке нет — она приходит сразу
+    поверх прелоадера; здесь шапки на заставке нет — она приходит сразу
     после ухода); слова 1.7s / stagger 0.2 / power3.out / origin «50% 100%»;
-    тэглайн stagger 0.2. Сознательное отличие от эталона: мета едет
+    тэглайн stagger 0.2. Осознанное решение: мета едет
     одновременно со словами и тэглайном, а не после них — приглашение
     к скроллу не должно догонять героя (решение 2026-10-24); к разблокировке
     скролла она успевает доехать целиком. */
 
 const CFG = {
-  // Задержка 0.5s эталона отсчитывалась от начала загрузки, где шапка
-  // проявлялась поверх прелоадера; у нас шапка приходит на фазе splash-done,
+  // Задержка 0.5s отсчитывалась от начала загрузки, где шапка
+  // проявлялась поверх прелоадера; здесь шапка приходит на фазе splash-done,
   // поэтому отдельной задержки не нужно.
   headerFade: { duration: 2.5, ease: "power3.out" },
   nameWords: {
@@ -121,7 +120,7 @@ export function initPreloader({
       duration: CFG.nameWords.duration * scale,
       ease: CFG.nameWords.ease,
       stagger: CFG.nameWords.stagger * scale,
-      force3D: false, // как в эталоне: origin-фаза без 3D-слоя
+      force3D: false, // origin-фаза без 3D-слоя
     },
     0,
   );
@@ -139,7 +138,7 @@ export function initPreloader({
       0,
     );
   }
-  // Мета — параллельно словам и тэглайну (см. отличие от эталона в шапке):
+  // Мета — параллельно словам и тэглайну (см. решение по шапке выше):
   // блок ~1.77s короче хэнд-оффа слов (~1.9s), к unlock доезжает целиком.
   if (meta.length > 0) {
     tl.add(revealLines(meta, { scale, splitCollector: splits, revertOnComplete: false }), 0);

@@ -45,7 +45,7 @@ const byId = (jobs: MorphJob[], id: string): MorphJob | undefined =>
  * Заменить пары половинок цельными путями: по группе создаётся
  * <path d = final_a + " " + final_b>, половинки прячутся. Всё в один
  * фрейм — без вспышки шва. Неполная группа (половина не заведена) —
- * devWarn и пропуск: шов остаётся, как в эталоне.
+ * devWarn и пропуск: шов остаётся.
  */
 export function swapMerged(jobs: MorphJob[]): void {
   resetMerged();

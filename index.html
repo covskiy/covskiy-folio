@@ -6,7 +6,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       // Прелоадер играет с топа: реставрацию скролла отключаем и прыгаем
-      // наверх до первой отрисовки (приём эталона).
+      // наверх до первой отрисовки — иначе реставрация перебьёт старт.
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       window.scrollTo(0, 0);
       // Заставка — раз за сессию браузера. Флаг ставим ДО первой отрисовки,
@@ -170,7 +170,7 @@
          летящим по петле, и подъём строк 2–3. Владелец — anim/splash/*,
          стили — pages/splash.css. Декорация без смысла (aria-hidden): его
          несёт заголовок hero, который поднимается под гаснущей заставкой.
-         Слой g12 — копия из сборки эталона ./intro: каретки-плейсхолдеры
+         Слой g12 — фиксированная копия svg-слоя: каретки-плейсхолдеры
          (fill → currentColor) и петля полёта дефиса. -->
     <div class="splash" data-intro-splash aria-hidden="true">
       <div class="splash-composition">
@@ -549,8 +549,8 @@
             </div>
           </section>
 
-          <!-- Глава II — работы: список-ссылки по образцу панели Chapter II
-               эталона. Владелец поведения — anim/work-hover.ts: reveal
+          <!-- Глава II — работы: список-ссылки в панели Chapter II.
+               Владелец поведения — anim/work-hover.ts: reveal
                списка, hover-линии, слот превью (обложки-плейсхолдеры до
                появления настоящих). Имена короткие, полные — на /works. -->
           <section
@@ -570,14 +570,14 @@
             </div>
 
             <div class="work-col">
-              <!-- Оверрайд старта CA-триггера: эталонное «left 50%» стреляет на
+              <!-- Оверрайд старта CA-триггера: «left 50%» стреляет на
                    сеттле панели — .work-col прижат к правому краю кадра, его
                    левый край пересекает линию 50% вьюпорта только у конца
                    въезда. «left 80%» — список начинает reveal заездом кадра
                    (work-hover.ts). -->
               <ul class="work-list" data-work-list data-reveal-horizontal-start="left 80%">
                 <li>
-                  <!-- пункты ведут напрямую на кейсы (как у эталона);
+                  <!-- пункты ведут напрямую на кейсы;
                        цвет шторки — paper кейсов -->
                   <a
                     class="work-item"
@@ -747,8 +747,8 @@
                   </p>
                 </div>
 
-                <!-- CSS 3D-сцена телефона (порт reference/phone3d без
-                   three.js): владелец anim/phone-scene.ts. Слои
+                <!-- CSS 3D-сцена телефона без three.js:
+                   владелец anim/phone-scene.ts. Слои
                    трансформаций разведены, чтобы твины не конфликтовали:
                    stage — fade интро (autoAlpha; вне 3D-цепочки, чтобы
                    opacity не схлопывал preserve-3d), rig — наклон за
@@ -1417,8 +1417,8 @@
             </div>
           </section>
 
-          <!-- Футер-контакт — последний кадр истории (как home-footer
-             эталона); внутри main теряет роль contentinfo — возвращаем
+          <!-- Футер-контакт — последний кадр истории (home-footer);
+             внутри main теряет роль contentinfo — возвращаем
              явно. main и обёртки истории закрываются после него. -->
           <footer
             class="panel panel--forge-deep contact-footer"
@@ -1433,7 +1433,7 @@
             aria-label="Контакты"
           >
             <!-- footer-where сидит у низа кадра: в пине ему нужен ранний
-                 старт (как у эталона), иначе триггер «left 80%» не выстрелит -->
+                 старт, иначе триггер «left 80%» не выстрелит -->
             <p class="footer-where" data-reveal-line data-reveal-horizontal-start="left 100%">
               <span class="footer-title-accent">Ваши идеи</span> - находят здесь форму
             </p>

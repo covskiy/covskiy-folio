@@ -1,10 +1,8 @@
 // Генератор кейс-страниц works/<case>.html из scripts/works-data.json.
 // Запуск: npm run gen:works (или node scripts/gen-works.mjs).
-// Тексты и факты кейсов ведутся в works-data.json (черновики и
-// согласование — в PROGRESS.md, раздел «Материалы»); works.html
+// Тексты и факты кейсов ведутся в works-data.json; works.html
 // генератор НЕ трогает — карточки там правятся руками.
 // Сгенерированные страницы коммитятся.
-// Образец структуры — reference/scripts/gen-works-html.mjs эталона.
 // figureNotes — необязательные заметки/промты будущих иллюстраций:
 // попадают в разметку HTML-комментариями внутри фигур галереи.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -68,8 +66,8 @@ const detailRows = (d) => {
   return rows.join("\n              ");
 };
 
-// «следующий проект» — на кейс-странице ссылка (не переключатель панелей,
-// как у эталона): цвет перехода — paper кейсов
+// «следующий проект» — на кейс-странице ссылка (не переключатель панелей):
+// цвет перехода — paper кейсов
 const nextLink = (d) =>
   `<a class="case-next-link" href="/works/${d.next}.html" data-work-detail-reveal data-transition-color="#faf9f6">${data[d.next].shortTitle}</a>`;
 
@@ -283,7 +281,7 @@ const casePage = (id, d) => `<!doctype html>
 ${CHROME}
     <div class="story">
       <main>
-        <!-- Кейс (порт эталона, variant="page"): секция со ВНУТРЕННИМ
+        <!-- Кейс (variant="page"): секция со ВНУТРЕННИМ
              скроллом (data-lenis-prevent гасит перехват Lenis), reveal-
              таймлайн ведёт anim/works-detail.ts, стили —
              pages/works-case.css. Заголовок/обзор/next-link — без ручных
@@ -302,9 +300,7 @@ ${CHROME}
         >
           <div class="case-copy">
             <div class="case-head">
-              <!-- Back ведёт на список работ (карточки живут там); у
-                   эталона Back → home, т.к. его кейс-страницы — для
-                   шаринга поверх панелей -->
+              <!-- Back ведёт на список работ: карточки живут там, а не на home -->
               <a
                 class="case-back"
                 href="/works.html"
@@ -335,8 +331,7 @@ ${CHROME}
                  works-data.json (components/work-cover.css), hero — первой.
                  Обёртку ведёт reveal-таймлайн (fade 0.72 @0.04), ленту —
                  case-gallery.ts (scrub по внутреннему скроллу секции);
-                 WebGL-волна эталона — опционально в самом конце
-                 (см. TODO Фаза 5). -->
+                 WebGL-волна — опционально в самом конце. -->
             <div class="case-gallery-content" data-lenis-gallery-content>
               ${figuresLoop(d)}
             </div>

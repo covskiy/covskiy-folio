@@ -6,16 +6,16 @@ import { safeRefresh, smoothScrollTo } from "./lenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Горизонтальная история home (порт kit/horizontal-story.js, упрощённый:
-    сцены «More work» у нас нет — трек едет линейно; мобайл остаётся
+/** Горизонтальная история home (упрощённый вариант:
+    сцены «More work» нет — трек едет линейно; мобайл остаётся
     вертикальным потоком, отдельный пин ему не нужен).
 
     Десктоп: один ScrollTrigger-пин на [data-horizontal-pin] + один
     анимируемый трек — никаких fixed-секций. x: 0 → −(scrollWidth −
-    viewport), scrub, ease none; параметры пина эталона: anticipatePin 1,
+    viewport), scrub, ease none; параметры пина: anticipatePin 1,
     invalidateOnRefresh, fastScrollEnd.
 
-    Тач-горизонталь (наш функционал, эталон гоняет пин только
+    Тач-горизонталь (свой функционал: пин гоняется только
     вертикальными свайпами): свайп влево-вправо ведёт нативный скролл
     1:1 — палец тянет трек в пине; вертикальный свайп не трогаем,
     браузер скроллит сам (Observer без preventDefault). Инерции нет —
@@ -32,7 +32,7 @@ gsap.registerPlugin(ScrollTrigger);
     («left 80%»); reveal-модули разрешают его лениво через геттер.
 
     reduced-motion: пин остаётся, но линейный — прокрутку ведёт сам
-    пользователь (у эталона так же: scrub не считается движением). */
+    пользователь (scrub не считается движением). */
 
 export type HorizontalStory = {
   readonly containerAnimation: gsap.core.Timeline | null;

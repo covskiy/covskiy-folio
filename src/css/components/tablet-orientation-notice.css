@@ -1,10 +1,9 @@
-/* Планшетный notice «поверните экран» — порт TabletOrientationNotice
-   эталона. Показ/скрытие — чистый CSS: заглушка видна только в портрете
-   планшетного диапазона 768–1024px (тот же media-query, на который
-   подписан anim/tablet-orientation-notice.ts); JS элемент не трогает,
-   он только держит замок скролла. Значения — 1:1 из классов эталона:
-   его Tailwind скейлит все spacing-утилиты (--spacing = 0.4 ед.) и
-   --text-base (1.6 ед.), поэтому здесь они в единицах --scale. */
+/* Планшетный notice «поверните экран». Показ/скрытие — чистый CSS:
+   заглушка видна только в портрете планшетного диапазона 768–1024px
+   (тот же media-query, на который подписан
+   anim/tablet-orientation-notice.ts); JS элемент не трогает,
+   он только держит замок скролла. Значения переведены в единицы --scale:
+   --spacing = 0.4 ед., --text-base = 1.6 ед. */
 @layer components {
   .tablet-orientation-notice {
     position: fixed;
@@ -26,8 +25,7 @@
   }
 
   .tablet-orientation-notice-inner {
-    /* У эталона arbitrary rem (max-w-[32rem]) — единственный размер,
-       который не скейлится: фикс 512px на любом планшете. */
+    /* Единственный нескалируемый размер — 32rem: фикс 512px на любом планшете. */
     max-width: 32rem;
   }
 
@@ -49,7 +47,7 @@
   }
 
   .tablet-orientation-notice-title {
-    /* У эталона font-serif (PP Editorial Old); наша display-пара — Russo One. */
+    /* Своя display-пара — Russo One (не serif). */
     font-family: var(--font-display);
     font-weight: var(--font-weight-display);
     font-size: var(--display-fs);

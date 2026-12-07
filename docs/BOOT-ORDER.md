@@ -304,5 +304,5 @@ inline-скрипте) — контракт в `docs/SPLASH.md`.
 - `AGENTS.md` — конвенции входа страниц и CSS.
 - `src/anim/README.md` — словарь хуков и модулей.
 - `docs/SPLASH.md` — контракт фаз и инвариантов заставки.
-- тематические заметки: `docs/LENIS-SCROLLSMOOTHER.md`,
-  `docs/SPLITTEXT-MIGRATION.md`, `docs/CA-TRIGGER-JUMP.md`.
+- `docs/ASSETS.md` — подготовка и экспорт изображений.
+- `docs/CA-TRIGGER-JUMP.md` — известная грабля с CA-триггером.

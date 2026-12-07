@@ -3,9 +3,9 @@ import type { SplitText } from "gsap/SplitText";
 import { prefersReducedMotion } from "./motion";
 import { revealLines } from "./lines";
 
-/** Кейс-страница works/<case> (порт initWorkDetailPage из kit/works.js,
-    variant="page"): входной reveal-таймлайн при загрузке. Параметры —
-    из чанка _slug_ эталона, целиком: delay 0.12; обёртка галереи fade
+/** Кейс-страница works/<case> (initWorkDetailPage, variant="page"):
+    входной reveal-таймлайн при загрузке. Параметры связаны общим
+    таймингом страницы: delay 0.12; обёртка галереи fade
     0.72 power2.out @0.04; линии таблицы scaleX 0.9 power3.out
     stagger 0.045 @0.08; каскад reveal-элементов 0.86 / staggerEach
     0.045 с шагом 0.08 между стартами от 0; Back 0.9 @0.08.
@@ -13,7 +13,7 @@ import { revealLines } from "./lines";
     Хуки: [data-work-detail-panel][data-work-detail-variant="page"],
     [data-work-detail-back], [data-work-detail-line],
     [data-work-detail-reveal], [data-lenis-gallery-content] (слот
-    галереи; WebGL-опыт эталона не переносится — см. TODO Фазы 5).
+    галереи; WebGL-опыт не переносится).
     Стартовое скрытие до старта модуля — CSS (pages/works-case.css,
     scripting-media + reduced-оверрайд), здесь — рабочие состояния.
     reduced-motion: мгновенный показ, ноль твинов.
@@ -46,7 +46,7 @@ export function initWorkDetailPage(): () => void {
   if (back) gsap.set(back, { opacity: 0 });
   if (galleryWrapper) gsap.set(galleryWrapper, { opacity: 0 });
 
-  // параметры связаны таймингом чанка — по одному не менять
+  // параметры связаны общим таймингом — по одному не менять
   const tl = gsap.timeline({ defaults: { overwrite: "auto" }, delay: 0.12 });
   if (galleryWrapper) {
     tl.to(galleryWrapper, { opacity: 1, duration: 0.72, ease: "power2.out" }, 0.04);

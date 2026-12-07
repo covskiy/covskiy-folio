@@ -5,7 +5,7 @@
 //
 // GSAP-каркас Фазы 3: регистрация плагинов — один раз здесь. Observer
 // нужен драйву works в Фазе 5; регистрация бесплатна, ставим сразу
-// (по TODO Фазы 3). Модули — в src/anim/, словарь data-хуков — в
+// (заложено с Фазы 3). Модули — в src/anim/, словарь data-хуков — в
 // src/anim/README.md.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -57,7 +57,7 @@ if (year) year.textContent = String(new Date().getFullYear());
 const cleanups: Array<() => void> = [];
 
 // Lenis: плавный скролл на всех страницах. Под reduced-motion не
-// создаём вовсе — нативный скролл (решение Фазы 3, см. PROGRESS.md).
+// создаём вовсе — нативный скролл.
 // Home стартует заблокированным: прелоадер держит страницу до конца
 // интро и открывает замок сам (scroll-lock.ts — единый владелец).
 const reduced = prefersReducedMotion();
@@ -79,7 +79,7 @@ if (tabletNoticeCleanup) cleanups.push(tabletNoticeCleanup);
 // Гейты на внутренних страницах открываются сразу: прелоадер живёт
 // только на home — там гейтами и fade'ом шапки (2.5s / delay 0.5)
 // ведёт preloader.ts (инициализация в home.ts). Внутренние страницы
-// доезжают fade'ом 0.8s power3.out — параметр эталона.
+// доезжают fade'ом 0.8s power3.out.
 const header = document.querySelector<HTMLElement>("[data-intro-header]");
 if (document.body.dataset.page !== "home") {
   markIntroStart();
@@ -136,7 +136,7 @@ if (header) {
   cleanups.push(() => window.removeEventListener("scroll", fanOut));
 }
 
-// Отладочный доступ для сверок поведения — как window.__kw у эталона:
+// Отладочный доступ для проверки поведения:
 // в консоли/тестах можно крутить timeScale, дёргать lenis.scrollTo.
 // В конце файла: lenisApi к этому моменту объявлен. Vite вырезает
 // ветку из прод-бандла.

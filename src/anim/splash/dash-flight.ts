@@ -1,5 +1,5 @@
 /**
- * Полёт дефиса по петле `dash_trajectory` (порт ./dash-flight.js эталона).
+ * Полёт дефиса по петле `dash_trajectory`.
  *
  * Идея: на петле виден ровно один отрезок stroke — «дефис». Он уезжает по
  * петле и возвращается в позицию покоя, где геометрически совпадает с
@@ -15,7 +15,7 @@
  *  - анимация offset: restOffset → restOffset − length прогоняет дефис по всей
  *    петле и возвращает в покой (период = length).
  *
- * getTotalLength() не используется: length запечён генератором эталона
+ * getTotalLength() не используется: length — фиксированные данные сцены
  * (детерминизм).
  *
  * Каждый кадр полёта зовёт onFrame(t) — на нём растут каретки
@@ -48,7 +48,7 @@ let rafId: number | null = null;
 function applyRestStyle(el: SVGElement): void {
   el.style.display = "inline";
   el.style.fill = "none";
-  // Чёрный дефис эталона заменён на раскалённый глоу палитры проекта.
+  // Дефис окрашен в раскалённый глоу палитры проекта.
   el.style.stroke = "var(--color-accent-hot)";
   el.style.strokeWidth = String(DASH.dash.h);
   el.style.strokeLinecap = "butt";

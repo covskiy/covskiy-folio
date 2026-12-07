@@ -32,7 +32,7 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      /* 52px эталона: воздух под ячейкой меню; gap действует между
+      /* 52px: воздух под ячейкой меню; gap действует между
          всеми детьми рельса, остаток места делят auto-маржины имени */
       gap: calc(var(--spacing) * 13);
       padding: 0;

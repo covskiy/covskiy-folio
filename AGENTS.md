@@ -11,7 +11,7 @@
 |                 | opencode                   | zcode                       |
 | --------------- | -------------------------- | --------------------------- |
 | ОС              | WSL2, Ubuntu 24.04         | Windows, нативно            |
-| Репозиторий     | `/mnt/t/constant`          | `T:\constant`               |
+| Репозиторий     | `/mnt/t/constant-clean`    | `T:\constant-clean`         |
 | Шелл            | bash                       | PowerShell                  |
 | Вотчер файлов   | мёртв (9p) — нужен поллинг | работает, HMR живой         |
 | `node_modules`  | linux-бинари               | win32-бинари                |
@@ -60,10 +60,9 @@ CSS: слои `reset, tokens, base, components, pages` (порядок объя�
 ### Заставка (splash)
 
 `src/anim/splash/` — вступительная заставка home: сцена на rAF без GSAP,
-данные — фиксированные копии из репозитория-эталона `./intro` (он удалён
-после переноса). **Данные и геометрию руками не править**: перегенерация
-возможна только при восстановлении эталона. Архитектура, контракт фаз,
-метрика, инварианты и рецепты проверок — `docs/SPLASH.md`.
+данные — фиксированные, генератора в репозитории нет. **Данные и геометрию
+руками не править**: они не восстанавливаются из проекта. Архитектура,
+контракт фаз, метрика, инварианты и рецепты проверок — `docs/SPLASH.md`.
 
 ## Стили (CSS)
 
@@ -84,7 +83,7 @@ CSS: слои `reset, tokens, base, components, pages` (порядок объя�
 - Размеры — через `--scale` (объявлена в `constants.css`): макетный холст 1440px,
   единица = 10px макета, коэффициент в `calc(N * var(--scale))` — это px макета
   ÷ 10. Страница масштабируется целиком, как векторный холст, включая шапку
-  (в оригинале её рельс — `w-16` = 6.4 единицы); флюидные размеры через
+  (рельс шапки — `w-16` = 6.4 единицы); флюидные размеры через
   `clamp()` не заводить. Исключение — волосяные рамки в 1px.
 
 Куда что класть:
@@ -123,19 +122,19 @@ Debug-подсветка границ компонентов (свойства, 
 
 Эквиваленты для Windows (zcode; в WSL — левая колонка):
 
-| WSL / bash          | Windows / PowerShell                     |
-| ------------------- | ---------------------------------------- |
-| `grep -rn <шаблон>` | `Select-String -Path <файлы> -Pattern`   |
-| `cat`               | `Get-Content`                            |
-| `sed -i`            | нет; правится файл, а не поток           |
-| `rm -rf <dir>`      | `Remove-Item -Recurse -Force <dir>`      |
-| `ln -s`             | `New-Item -ItemType SymbolicLink`        |
-| `chmod`             | нет (права — ACL)                        |
-| `ps` / `kill <pid>` | `Get-Process` / `Stop-Process -Id <pid>` |
-| —                   | `taskkill /F /PID <pid>`                 |
-| `ss -ltnp`          | `Get-NetTCPConnection -LocalPort <port>` |
-| `cmd1 && cmd2`      | `cmd1; cmd2` (5.1) или `&&` (pwsh 7+)    |
-| `/mnt/t/constant`   | `T:\constant`                            |
+| WSL / bash              | Windows / PowerShell                     |
+| ----------------------- | ---------------------------------------- |
+| `grep -rn <шаблон>`     | `Select-String -Path <файлы> -Pattern`   |
+| `cat`                   | `Get-Content`                            |
+| `sed -i`                | нет; правится файл, а не поток           |
+| `rm -rf <dir>`          | `Remove-Item -Recurse -Force <dir>`      |
+| `ln -s`                 | `New-Item -ItemType SymbolicLink`        |
+| `chmod`                 | нет (права — ACL)                        |
+| `ps` / `kill <pid>`     | `Get-Process` / `Stop-Process -Id <pid>` |
+| —                       | `taskkill /F /PID <pid>`                 |
+| `ss -ltnp`              | `Get-NetTCPConnection -LocalPort <port>` |
+| `cmd1 && cmd2`          | `cmd1; cmd2` (5.1) или `&&` (pwsh 7+)    |
+| `/mnt/t/constant-clean` | `T:\constant-clean`                      |
 
 pre-commit (husky + lint-staged): по стейджу oxfmt + `oxlint --fix`, затем
 typecheck. Хук реально блокирует коммит — чинить ошибки, а не обходить хук.
@@ -220,7 +219,7 @@ typecheck. Хук реально блокирует коммит — чинит�
 
 ### Windows (zcode): вотчер живой
 
-Репозиторий — обычный каталог на NTFS (`T:\constant`): inotify не нужен,
+Репозиторий — обычный каталог на NTFS (`T:\constant-clean`): inotify не нужен,
 Vite видит правки сам.
 
 - **HMR работает без поллинга.** `CHOKIDAR_USEPOLLING` не ставить: на NTFS
@@ -291,19 +290,14 @@ feat: preloader с прогрессом загрузки медиа
 
 ## Жёсткие правила
 
-1. **`reference/` — только чтение.** Это слепок rebuild-а
-   сайта (khanhnguyen.design) как эталон приёмов разметки и анимации. Не
-   редактировать, ничего из него не импортировать, в git не коммитить
-   (в `.gitignore`). Для визуального сравнения можно собрать и  
-   запускать `reference/` проект.
-2. **Стиль кода руками не править** — oxfmt на pre-commit приведёт сам.
+1. **Стиль кода руками не править** — oxfmt на pre-commit приведёт сам.
    Конфликты стиля не чинить вознёй с хуком: правки в `.oxfmtrc.jsonc`,
    не в коде.
-3. `package-lock.json` не форматировать и в lint-staged задачи не добавлять
+2. `package-lock.json` не форматировать и в lint-staged задачи не добавлять
    (исключён в `.oxfmtrc.jsonc`).
-4. Переводы строк — только LF (`* text=auto eol=lf` в `.gitattributes`;
+3. Переводы строк — только LF (`* text=auto eol=lf` в `.gitattributes`;
    `.editorconfig` согласован). Файлы хуков `.husky/` в CRLF не перекодировать.
-5. **Dev-сервер после тестового прогона — убит.** Поднятый dev-сервер
+4. **Dev-сервер после тестового прогона — убит.** Поднятый dev-сервер
    (и headless Chrome / http-серверы, которыми меряем) снимать перед тем, как
    отчитаться, — той средой, которая его поднимала (команды — в «Dev-сервер»).
    В WSL с `CHOKIDAR_USEPOLLING=1` поллинг занимает ~50% ядра и пол-памяти
@@ -316,8 +310,8 @@ feat: preloader с прогрессом загрузки медиа
 
 - Линтер/форматтер — Oxc (oxlint, oxfmt), не ESLint/Prettier — правила и
   миграции искать в их терминах.
-- Анимации (Фаза 3): gsap (+ ScrollTrigger, Observer, SplitText — разбиение
-  строк/слов) и Lenis (плавный скролл) — в зависимостях с 2026-10-05.
+- Анимации: gsap (+ ScrollTrigger, Observer, SplitText — разбиение строк/слов)
+  и Lenis (плавный скролл).
 - Стратегия тестирования — `docs/TESTING.md` (граница unit/E2E, AAA в unit /
   Given-When-Then в E2E).
 - Документация и комментарии в проекте — на русском.

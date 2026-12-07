@@ -4,10 +4,9 @@ import { prefersReducedMotion } from "./motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Фон карточек услуг (глава 03 home) — порт kit/home-services.js
-    эталона. Параметры эталона (notes/animations.md §10) сняты один в
-    один: clip-path wipe по ховеру (десктоп), появление по скроллу
-    (мобил), картинка парит yPercent, 0.8s power3.out.
+/** Фон карточек услуг (глава 03 home). Параметры: clip-path wipe по
+    ховеру (десктоп), появление по скроллу (мобил), картинка парит
+    yPercent, 0.8s power3.out.
 
     Десктоп: карточка раскрывает фон по наведению — clip-path
     inset(100% 0 0 0) → inset(0) (раскрытие снизу вверх), картинка

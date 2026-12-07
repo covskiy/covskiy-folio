@@ -2,9 +2,9 @@ import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { WORD_DELIMITER } from "./split";
 
-/** Line-reveal: маски строк + SplitText (порт kit/lines.js).
-    Параметры — из notes/animations.md §1 эталона: часть значений связана
-    формулами (footer-reveal, about-hero), по одному не менять.
+/** Line-reveal: маски строк + SplitText.
+    Часть значений связана формулами (footer-reveal, about-hero), по одному
+    не менять.
     Источник строк: приоритет у [data-line] из разметки (ручные маски
     .line-mask); иначе SplitText type:"lines" с масками на лету и
     revert'ом DOM после анимации.

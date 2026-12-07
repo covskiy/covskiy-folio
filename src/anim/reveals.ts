@@ -8,17 +8,16 @@ import type { RevealLinesOptions } from "./lines";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Скролл-инициализация [data-reveal-line] внутри контейнера
-    (порт kit/scroll-reveals.js). Каждый тег — ScrollTrigger once:true:
+/** Скролл-инициализация [data-reveal-line] внутри контейнера.
+    Каждый тег — ScrollTrigger once:true:
     при входе строка-блок раскрывается revealLines и помечается
     data-line-ready (CSS старт-состояние снимается и так — inline
     opacity от твинов; атрибут — страховка и семантика «раскрыто»).
 
-    Отличие от эталона (осознанное): эталон живёт только в
-    горизонтальных историях, где на десктопе reveal'ы висят на
-    containerAnimation («left 80%»). У нас works/about — вертикальные,
-    поэтому без containerAnimation десктопная ветка берёт вертикальный
-    start — модуль одинаково обслуживает обе геометрии. */
+    Осознанное решение: модуль обслуживает обе геометрии — горизонтальные
+    истории (десктоп, reveal'ы на containerAnimation, «left 80%») и
+    вертикальные страницы (works/about): без containerAnimation десктопная
+    ветка берёт вертикальный start. */
 
 export type ScrollRevealOptions = RevealLinesOptions & {
   /** таймлайн горизонтальной истории; геттер-функция — чтобы разрешать

@@ -5,7 +5,7 @@ import { prefersReducedMotion } from "./motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Единая точка создания Lenis (порт kit/lenis-setup.js). autoRaf —
+/** Единая точка создания Lenis. autoRaf —
     Lenis сам тикает rAF; каждый кадр скролла обновляет ScrollTrigger,
     иначе пины отстают от реальной позиции. */
 export function createLenis({ startScrollLocked = false } = {}) {

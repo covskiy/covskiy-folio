@@ -5,24 +5,23 @@ import { revealLines } from "./lines";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Глава работ: reveal списка, hover-линии пунктов и слот превью
-    (порт kit/home-work.js). Параметры эталона (notes/animations.md §10):
-    reveal строк 1s / staggerEach 0.12 + линии scaleX 1 stagger 0.12;
-    hover-линия — scaleX 1 за 1s power3.out (enter), 0 за 0.3s (leave);
-    затемнение соседей 0.25; превью scale 0→1 за 0.45s power3.out;
-    появление пункта в пине — start «left 50%» — в эталонной геометрии
-    списка (узкая колонка); в нашей список шире и прижат к правому краю
-    кадра (home.css: align-self flex-end, 72u), линия «50%» пересекается
-    им у самого сеттла панели, поэтому эталонный дефолт сдвигается
-    оверрайдом data-reveal-horizontal-start в разметке («left 80%»).
+/** Глава работ: reveal списка, hover-линии пунктов и слот превью.
+    Параметры: reveal строк 1s / staggerEach 0.12 + линии scaleX 1
+    stagger 0.12; hover-линия — scaleX 1 за 1s power3.out (enter), 0 за
+    0.3s (leave); затемнение соседей 0.25; превью scale 0→1 за 0.45s
+    power3.out; старт появления пункта в пине — «left 50%» (для узкой
+    колонки); здесь список шире и прижат к правому краю кадра
+    (home.css: align-self flex-end, 72u), линия «50%» пересекается им у
+    самого сеттла панели, поэтому старт сдвигается оверрайдом
+    data-reveal-horizontal-start в разметке («left 80%»).
 
-    Аккуратность эталона сохранена: pointer-позиция слушается на
-    document, hover восстанавливается после горизонтального скролла
-    (recompute на onUpdate пина), уход панели сбрасывает состояние.
+    Аккуратность: pointer-позиция слушается на document, hover
+    восстанавливается после горизонтального скролла (recompute на onUpdate
+    пина), уход панели сбрасывает состояние.
 
-    Текст пунктов нарезан ручными масками (.line-mask + [data-line]) — как
-    в эталоне: авто-сплит SplitText откатывается после анимации и при
-    этом пересоздаёт элементы списка (innerHTML), а вместе с ними теряет
+    Текст пунктов нарезан ручными масками (.line-mask + [data-line]):
+    авто-сплит SplitText откатывается после анимации и при этом
+    пересоздаёт элементы списка (innerHTML), а вместе с ними теряет
     inline-состояние разделителей и hover-линий — они бы гасли, а
     ссылки списка остались бы с мёртвыми обработчиками.
 
@@ -216,7 +215,7 @@ export function initWorkHover(
     list.removeEventListener("pointerleave", onLeaveList);
   });
 
-  // reveal списка: строки + линии scaleX (stagger 0.12, §10 эталона)
+  // reveal списка: строки + линии scaleX (stagger 0.12)
   let armed = false;
   const armReveal = (stOpts: ScrollTrigger.Vars) => {
     ScrollTrigger.create({
@@ -244,8 +243,8 @@ export function initWorkHover(
 
   const mm = gsap.matchMedia();
   mm.add("(min-width: 768px)", () => {
-    // эталонный «left 50%» бьёт точно по его геометрии списка; у нас список
-    // прижат к правому краю кадра, и дефолт стрелял бы на сеттле панели —
+    // «left 50%» рассчитан на узкую колонку; здесь список прижат к правому
+    // краю кадра, и дефолт стрелял бы на сеттле панели —
     // оверрайд «left 80%» живёт в разметке (index.html), как у [data-reveal-line]
     const start = ca ? (list.dataset.revealHorizontalStart ?? "left 50%") : "top 85%";
     armReveal({

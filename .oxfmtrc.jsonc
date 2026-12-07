@@ -5,5 +5,5 @@
 // фиксируется hash-ом в skills-lock.json; переформатирование ломает хеш и
 // обновление скилла.
 {
-  "ignorePatterns": ["reference/**", "dist/**", "intro/**", "package-lock.json", ".agents/**"],
+  "ignorePatterns": ["dist/**", "package-lock.json", ".agents/**"],
 }

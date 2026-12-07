@@ -28,7 +28,7 @@ const cleanups: Array<() => void> = [];
 // первом кадре, пин собирается к моменту разблокировки скролла. Под
 // reduced-motion интро пропущено — история собирается сразу, reveal-
 // модули сами ставят видимые состояния (пин при этом линейный:
-// прокрутку ведёт пользователь, как у эталона).
+// прокрутку ведёт пользователь).
 const bootStory = () => {
   const story = document.querySelector<HTMLElement>("[data-horizontal-story]");
   if (!story) return;
@@ -71,7 +71,7 @@ const bootStory = () => {
   const formats = story.querySelector<HTMLElement>("[data-section='home-formats']");
   if (formats) {
     cleanups.push(initFormatStory(formats));
-    // sweepOut: кремовые скетчи на панели в цвет — эталонный обруб «шторка →
+    // sweepOut: кремовые скетчи на панели в цвет — обруб «шторка →
     // картинка» на них читается грязно; шторка доигрывает уходом (cream-тон
     // шторки — в §форматов home.css).
     cleanups.push(
@@ -138,8 +138,6 @@ if (tabletNoticeMq.matches) {
   // Планшетный notice закрыл экран: интро под него не сжигаем — оно
   // стартует с нуля, когда viewport станет доступен (поворот в
   // ландшафт). page-ready (и с ним меню) ждут того же момента.
-  // Сознательное отличие от эталона: тот проигрывает интро под
-  // notice впустую (см. PROGRESS.md, отличия от эталона).
   const onUsable = (e: MediaQueryListEvent): void => {
     if (e.matches) return;
     tabletNoticeMq.removeEventListener("change", onUsable);

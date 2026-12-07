@@ -1,7 +1,6 @@
-/** Тема шапки по секциям + линия прогресса скролла (порт
-    kit/header-theme.js, notes/animations.md §4). Секции декларируют
-    data-header-bg/text/border — значения через var()-токены (решение
-    Фазы 4, эталон льёт сырые хексы). На скролле — геометрический
+/** Тема шапки по секциям + линия прогресса скролла. Секции декларируют
+    data-header-bg/text/border — значения через var()-токены (сырые хексы
+    не заливаются). На скролле — геометрический
     хит-тест «секция под центром шапки», её цвета пишутся в
     --header-bg/text/border на шапке. Плавность — чистый CSS
     transition 0.5s из header.css (модуль только пишет переменные),
@@ -10,7 +9,7 @@
     transition: none (иначе на светлых страницах fade-in шапки
     проигрывает тёмный дефолт как вспышку);
     полоски бургера — currentColor и перекрашиваются тем же
-    transition, ручной repaint rect'ов эталона не нужен.
+    transition, ручной repaint rect'ов не нужен.
     onScroll — pub/sub страницы (общий fan-out в common.ts). */
 
 export type HeaderTheme = { bg: string; text: string; border: string };

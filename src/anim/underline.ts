@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from "./motion";
 
-/** Подчёркивания ссылок (порт kit/underline.js): CSS-анимации + data-фазы.
+/** Подчёркивания ссылок: CSS-анимации + data-фазы.
     GSAP не участвует: JS — стейт-машина, ведёт атрибуты
     data-underline-phase (fill|clear|idle) и data-underline-filled;
     анимацию делает CSS (anim.css), синхронизация — по animationend.

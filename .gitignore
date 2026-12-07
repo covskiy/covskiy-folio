@@ -15,13 +15,6 @@ dist-ssr
 test-results/
 playwright-report/
 
-# reference material: перестроенный чужой сайт, только для локальных
-# подсказок нейросети — не публикуем
-reference/
-
-# эталон вступительной заставки: отдельный git-репозиторий, только чтение
-intro/
-
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

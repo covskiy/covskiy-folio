@@ -5,7 +5,7 @@ import { initScrollLineReveals } from "../anim/reveals";
 import { initFooterReveal } from "../anim/footer-reveal";
 import { initWorksPage } from "../anim/works";
 
-// works: входной каскад reveal'ов по таймингам эталона + виртуальный
+// works: входной каскад reveal'ов + виртуальный
 // драйв трека — оба ведёт anim/works.ts (initWorksPage). Scroll-reveal'ы
 // секции ушли: драйв не создаёт скролла, привязать раскрытие карточек
 // к ScrollTrigger не к чему (каскад играет по загрузке и на мобайле).

@@ -5,18 +5,17 @@ import { pastHorizontalStart } from "./container-start";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Image reveal: шторка clip-path на overlay + сдвиг картинки
-    (порт kit/image-reveal.js). Параметры из notes/animations.md §2:
-    0.7s power2.out, сдвиг картинки с задержкой 0.2, xPercent -10.
+/** Image reveal: шторка clip-path на overlay + сдвиг картинки.
+    Параметры: 0.7s power2.out, сдвиг картинки с задержкой 0.2, xPercent -10.
     Структура: [data-reveal-image-shell] → [data-reveal-image-overlay]
     (шторка-полутон) + [data-reveal-image] (обёртка картинки).
 
-    Отличия от эталона (осознанные):
+    Осознанные решения:
     - старт-состояния в anim.css под scripting-media, gsap.set перекрывает
-      их инлайном — эталон toggled Tailwind-класс opacity-0, классы не нужны;
-    - sweepOut (глава IV home): у эталона шторка в конце исчезает и картинка
-      появляется в один кадр — на кремовых скетчах с фоном в цвет панели это
-      читается как обруб. Здесь шторка доигрывает второй фазой: уезжает
+      их инлайном — классы opacity-0 не нужны;
+    - sweepOut (глава IV home): мгновенное исчезновение шторки и появление
+      картинки в один кадр на кремовых скетчах с фоном в цвет панели
+      читалось бы как обруб. Здесь шторка доигрывает второй фазой: уезжает
       вправо, открывая картинку ровно за своим левым краем (один движущийся
       фронт), и финал совпадает с естественным концом твинов — сброс
       resetPair ничего не меняет визуально. */
@@ -56,7 +55,7 @@ function playPair(overlay: HTMLElement, wrapper: HTMLElement, opts: ImageRevealO
   const state = { right: 100, left: 0 };
   setClip(overlay, 100);
   gsap.set(overlay, { xPercent: 0, force3D: true });
-  // Фаза 1 (эталон): шторка заезжает слева направо, закрывая слот;
+  // Фаза 1: шторка заезжает слева направо, закрывая слот;
   // картинка всё это время под клипом 100%.
   tl.to(
     state,
