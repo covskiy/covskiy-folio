@@ -1,0 +1,156 @@
+@layer components {
+  /* Анимационный каркас Фазы 3: стартовые состояния и CSS-стейт-машины,
+     общие для страниц. Владельцы хуков — модули src/anim/ (словарь —
+     src/anim/README.md). */
+
+  /* ── Маска авто-строки ──
+     SplitText (gsap) оборачивает каждую нарезанную строку в маску с
+     overflow:clip. Запас под диакритику (точки над Ё/Й) и хвосты
+     выносов даёт overflow-clip-margin: окно клипа шире бокса, но раскладка
+     не едет. В padding/margin запас переносить нельзя — маска тянула
+     высоту строки, и интерлиньяж прыгал на 0.12em на разрыв. */
+  .split-line-mask {
+    overflow-clip-margin: 0.15em;
+    contain: paint;
+  }
+
+  /* ── Маска строки ──
+     Ручные маски для [data-line]: overflow-окно + компенсация выносов
+     (padding/margin 0.1–0.2em), чтобы края букв не резались окном. */
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    width: max-content;
+    padding: 0.1em 0.2em 0;
+    margin: -0.1em -0.2em 0;
+  }
+
+  .line-mask > [data-line] {
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* ── Image-reveal: шторка ──
+     Структура shell → overlay (полутон) + image (обёртка картинки).
+     Механику клипов ведёт image-reveal.ts; здесь — геометрия слоёв и
+     стартовый клип шторки (спрятана до твина). */
+  [data-reveal-image-shell] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  [data-reveal-image-overlay] {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: var(--color-image-shade);
+    clip-path: inset(0 100% 0 0);
+    pointer-events: none;
+  }
+
+  [data-reveal-image] {
+    position: relative;
+    z-index: 10;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── Подчёркивания ссылок: CSS-стейт-машина (underline.ts) ──
+     JS ведёт фазы атрибутами, анимация — чистый CSS, синхронизация по
+     animationend (имена keyframes читает модуль — не переименовывать). */
+  [data-to-link-underline],
+  [data-from-link-underline] {
+    position: relative;
+  }
+
+  [data-to-link-underline]::after,
+  [data-from-link-underline]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.1em;
+    width: 100%;
+    height: 1px; /* волосяная линия — исключение из scale-правила */
+    background: currentColor;
+    transform: scaleX(var(--u, 0));
+    transform-origin: right;
+  }
+
+  @keyframes underline-fill-forward {
+    from {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+    to {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  @keyframes underline-clear-forward {
+    from {
+      transform: scaleX(1);
+      transform-origin: right;
+    }
+    to {
+      transform: scaleX(0);
+      transform-origin: right;
+    }
+  }
+
+  [data-underline-filled="true"]::after {
+    --u: 1;
+  }
+
+  [data-underline-phase="fill"]::after {
+    animation: underline-fill-forward 0.4s var(--ease-out) forwards;
+  }
+
+  [data-underline-phase="clear"]::after {
+    animation: underline-clear-forward 0.4s var(--ease-out) forwards;
+  }
+
+  /* ── Стартовые состояния reveal'ов ──
+     Страница обязана быть целой при выключенном JS (правило Фазы 3),
+     поэтому прячем стартовое только при включённых скриптах: JS-off —
+     ни одно правило здесь не применяется и контент виден; JS-on — CSS
+     прячет до старта модулей, FOUC нет. Каждый владелец снимает своё
+     состояние сам (data-line-ready, gsap.set) — см. src/anim/README.md. */
+  @media (scripting: enabled) {
+    /* шапка доезжает fade'ом: на внутренних страницах — 0.8s из
+       common.ts, на home — 2.5s из прелоадера */
+    [data-intro-header] {
+      opacity: 0;
+    }
+
+    /* блоки line-reveal: снимается data-line-ready + inline opacity */
+    [data-reveal-line]:not([data-line-ready]) {
+      opacity: 0;
+    }
+
+    /* обёртка картинки: открывает image-reveal в момент армирования */
+    [data-reveal-image] {
+      opacity: 0;
+    }
+
+    /* слова-заголовки (hero home, about, футер): открывает владелец —
+       слова разъезжаются по yPercent, контейнер прятать нельзя */
+    [data-name-line-text] {
+      opacity: 0;
+    }
+
+    /* футер-контакт: открывает footer-reveal в хвост слов заголовка */
+    [data-footer-contact] {
+      opacity: 0;
+    }
+
+    /* прелоадер-блоки hero home: тэглайн и мета раскрывает
+       revealLines из preloader.ts (контейнеры, строки — в масках) */
+    [data-loading-tagline],
+    [data-hero-meta] {
+      opacity: 0;
+    }
+  }
+}

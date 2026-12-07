@@ -1,0 +1,442 @@
+@layer pages {
+  /* Кейс-страница works/<case> (variant="page").
+     Секция — весь экран со ВНУТРЕННИМ скроллом: сама страница не
+     скроллится, перехват колеса Lenis гасит data-lenis-prevent (шапка
+     с темой paper стоит поверх). Десктоп — две колонки (copy | лента
+     галереи со sticky-фигурами), мобайл — стек. Хуки и reveal-таймлайн —
+     anim/works-detail.ts; разметка генерируется (scripts/gen-works.mjs). */
+  .case-page {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .case-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-l);
+    padding: calc(var(--header-strip) + var(--space-m)) var(--space-m) var(--space-l);
+  }
+
+  .case-head {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-s);
+  }
+
+  .case-back {
+    display: inline-flex;
+    max-width: 100%;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .case-back:hover {
+    opacity: 0.7;
+  }
+
+  /* стрелка и текст — одна строка внутри маски */
+  .case-back .line-mask > [data-line] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.6 * var(--scale));
+  }
+
+  .case-back svg {
+    width: calc(1.6 * var(--scale));
+    height: auto;
+  }
+
+  /* Заголовок и обзор без ручных масок: строки режет SplitType
+     (revert после reveal) — длинные русские названия переносятся */
+  .case-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(5.4 * var(--scale));
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .case-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+  }
+
+  .case-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .case-label {
+    font-size: calc(1.1 * var(--scale));
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .case-text {
+    min-width: 0;
+    font-size: var(--text-base);
+    line-height: 1.4;
+  }
+
+  .case-subtitle {
+    font-size: var(--text-lg);
+    line-height: 1.4;
+  }
+
+  .case-body {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .case-fig[data-case-figure] {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-cream);
+  }
+
+  .case-fig[data-case-figure] .case-fig-media {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    aspect-ratio: 4 / 5;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .case-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* picture-обёртка адаптивных фигур не участвует в layout */
+  .case-fig-media picture {
+    display: contents;
+  }
+
+  /* hero-фото (fit: "cover" в figureMedia): на десктопе у бокса заданы
+     width и height, aspect-ratio 4/5 не действует — бокс тянется под
+     50vw × (100dvh − подпись). cover заполняет бокс кадрированием по
+     месту: субъект держится в центральных 60% ширины мастера, поэтому
+     на типовых боксах (0.75–1.32) кадр остаётся цельным. Векторные
+     слайды остаются в contain — их резать нельзя. */
+  .case-fig--cover .case-image {
+    object-fit: cover;
+  }
+
+  /* узкие портретные боксы (планшет 768–1024 portrait: ~0.31–0.41) —
+     cover ушёл бы в субъекта, показываем целиком с полями */
+  @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    .case-fig--cover .case-image {
+      object-fit: contain;
+    }
+  }
+
+  .case-caption {
+    flex-shrink: 0;
+    padding: var(--space-s) var(--space-m);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .case-cover-pending {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--space-m);
+    padding: var(--space-l);
+  }
+
+  .case-cover-pending p {
+    max-width: 100%;
+    font: var(--type-statement);
+    overflow-wrap: anywhere;
+  }
+
+  /* Таблица деталей: колонки разделяются между строками через subgrid —
+     метка по widest («Клиент»), значения стоят в одну колонку и не
+     гуляют от строки к строке (фидбек 2026-11-03). Волосные линии —
+     absolute внутри .case-tr, на треки не влияют. */
+  .case-table {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: max-content 1fr;
+  }
+
+  .case-tr {
+    position: relative;
+    display: grid;
+    grid-column: 1 / -1;
+    /* фолбэк без subgrid: фиксированная метка */
+    grid-template-columns: calc(8 * var(--scale)) 1fr;
+    grid-template-columns: subgrid;
+    gap: var(--space-m);
+    padding: calc(1 * var(--scale)) 0;
+    font-size: var(--text-base);
+    line-height: 1.4;
+  }
+
+  /* волосяные линии таблицы: их ведёт таймлайн (scaleX 0.9 @0.08);
+     старт scaleX(0) — под scripting, чтобы без JS таблица была цела */
+  .case-line {
+    position: absolute;
+    inset-inline: 0;
+    height: 1px; /* волосяная линия — исключение из scale-правила */
+    background: var(--color-line-light);
+    pointer-events: none;
+  }
+
+  .case-tr .case-line:first-child {
+    top: 0;
+  }
+
+  .case-tr .case-line:last-child {
+    bottom: 0;
+  }
+
+  .case-td {
+    min-width: 0;
+  }
+
+  /* значения таблицы переносятся, а не живут одной строкой: маска
+     строки в ячейке тянется на ширину ячейки (не max-content), иначе
+     длинная роль вытекает из полуколонки под плейсхолдер галереи
+     (фидбек 2026-11-03) */
+  .case-table .line-mask {
+    width: auto;
+  }
+
+  .case-table .line-mask > [data-line] {
+    white-space: normal;
+  }
+
+  .case-scope {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: calc(0.4 * var(--scale));
+    list-style: none;
+  }
+
+  .case-live {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+  }
+
+  .case-live:hover {
+    opacity: 0.8;
+  }
+
+  .case-live .line-mask > [data-line] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.6 * var(--scale));
+  }
+
+  .case-live svg {
+    width: calc(1.6 * var(--scale));
+    height: auto;
+  }
+
+  /* «Следующий проект» — в хвосте галереи, после ленты слайдов:
+     пока листаются кадры, ссылка не мелькает в копи-колонке (фидбек
+     2026-11-03). Сиблинг gallery-content, а не его ребёнок: sticky-
+     фигуры ограничены content-box ленты и на максимальном скролле
+     освобождают место этому блоку. Грид-рядом секции блок класть
+     нельзя: при height 100dvh авторазмер первого ряда схлопывается */
+  .case-next {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m) var(--space-l);
+  }
+
+  .case-next-link {
+    min-width: 0;
+    font-family: var(--font-body);
+    font-size: calc(4.1 * var(--scale));
+    line-height: 1.2;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .case-next-link:hover {
+    opacity: 0.8;
+  }
+
+  .case-gallery {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .case-gallery-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: 0 var(--space-m);
+  }
+
+  .case-fig {
+    position: relative;
+    width: 100%;
+  }
+
+  .case-fig-media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Мобильные не-hero слайды: не сжимать в 4/5 — контентная высота;
+     hero .case-fig--cover и pending не трогаем. */
+  @media (max-width: 767px) {
+    .case-fig[data-case-figure="image"]:not(.case-fig--cover) .case-fig-media {
+      aspect-ratio: auto;
+      flex: 0 0 auto;
+    }
+
+    .case-fig[data-case-figure="image"]:not(.case-fig--cover) .case-image {
+      height: auto;
+    }
+  }
+
+  /* Плейсхолдер фигуры — общий блок components/work-cover.css: тон
+     кейса пишет генератор (поле works-data.json «tone»), чтобы hero
+     перекликался со своей карточкой на works */
+
+  @media (min-width: 768px) {
+    .case-page {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+
+    .case-copy {
+      min-height: 100dvh;
+      padding: var(--space-l) calc(var(--header-strip) + var(--space-l)) var(--space-l)
+        var(--space-l);
+    }
+
+    .case-title {
+      font-size: calc(9 * var(--scale));
+    }
+
+    .case-row {
+      flex-direction: row;
+      gap: var(--space-m);
+    }
+
+    .case-label {
+      width: calc(18.8 * var(--scale));
+      flex-shrink: 0;
+    }
+
+    .case-text {
+      font-size: var(--text-base);
+    }
+
+    .case-next {
+      flex-direction: row;
+      gap: var(--space-m);
+      padding: var(--space-l) var(--space-m);
+    }
+
+    .case-next .case-label {
+      padding-top: calc(0.5 * var(--scale));
+    }
+
+    .case-next-link {
+      min-width: 0;
+      flex: 1;
+      font-size: calc(4.5 * var(--scale));
+    }
+
+    .case-gallery-content {
+      gap: var(--space-m);
+      padding: 0;
+    }
+  }
+
+  /* ── Смена фигур галереи при скролле (чистый CSS, sticky-stack) ──
+     Фигуры ленты высотой в экран и position: sticky: секция скроллится
+     внутренне, каждая фигура прилипает к верху колонки, следующая
+     наезжает на неё — кадры сменяются без JS (и без скриптов тоже,
+     reduced не требуется — прокрутку ведёт сам человек). Место под
+     WebGL-волну остаётся: канвас ляжет на ту же ленту. */
+  @media (min-width: 768px) {
+    .case-gallery-content {
+      gap: 0;
+    }
+
+    .case-fig {
+      position: sticky;
+      top: 0;
+      flex-shrink: 0;
+      height: 100dvh;
+    }
+
+    /* Разделитель накатывания: слайды однотонно-светлые и при наезде
+       сливаются — у наезжающего слайда верхняя кромка подчёркнута
+       волосяной линией и мягкой тенью (лента читается как стопка
+       карточек). Первый слайд без кромки — над hero линии быть не
+       должно. 1px — волосяное исключение из --scale. */
+    .case-fig + .case-fig {
+      box-shadow:
+        0 calc(-1.2 * var(--scale)) calc(2.4 * var(--scale))
+          color-mix(in srgb, var(--color-shadow-ink) 16%, transparent),
+        0 -1px 0 var(--color-line-dark);
+    }
+
+    .case-fig-media {
+      height: 100%;
+    }
+  }
+
+  /* ── Преревил до JS ──
+     Под scripting контент спрятан до таймлайна works-detail.ts;
+     без JS и под reduced — виден (правило «страница целая»).
+     Линии таблицы прячутся под scripting и с reduced-оверрайдом,
+     как все старт-состояния. */
+  @media (scripting: enabled) {
+    .case-page [data-work-detail-reveal],
+    .case-page [data-work-detail-back] {
+      opacity: 0;
+    }
+
+    .case-page [data-work-detail-line] {
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-page [data-work-detail-reveal],
+    .case-page [data-work-detail-back] {
+      opacity: 1;
+    }
+
+    .case-page [data-work-detail-line] {
+      transform: scaleX(1);
+    }
+  }
+}

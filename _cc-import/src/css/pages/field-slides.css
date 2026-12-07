@@ -1,0 +1,102 @@
+@layer pages {
+  .field-slides {
+    max-width: calc(136 * var(--scale));
+    margin: 0 auto;
+    padding: var(--space-l) var(--space-m);
+  }
+
+  .field-slides-intro,
+  .field-cover-brief {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-m);
+  }
+
+  .field-slides-intro h1 {
+    font: var(--type-statement);
+  }
+
+  .field-slides-intro p,
+  .field-cover-brief p {
+    max-width: calc(80 * var(--scale));
+    font-size: var(--text-base);
+  }
+
+  .field-slides-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-l);
+    margin: var(--space-l) 0;
+  }
+
+  .field-slide {
+    min-width: 0;
+  }
+
+  .field-slide img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .field-slide figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding-top: var(--space-m);
+  }
+
+  .field-slide h2,
+  .field-cover-brief h2 {
+    font: var(--type-card-title);
+  }
+
+  .field-slide-downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .field-slides-link {
+    display: inline-flex;
+    padding: calc(0.8 * var(--scale)) calc(1.2 * var(--scale));
+    border: 1px solid var(--color-line-light);
+    font-size: var(--text-sm);
+  }
+
+  .field-slides-link:hover,
+  .field-slides-link:focus-visible {
+    color: var(--color-accent);
+    outline: 1px solid var(--color-accent);
+    outline-offset: calc(0.3 * var(--scale));
+  }
+
+  .field-cover-brief label {
+    font-size: var(--text-base);
+  }
+
+  .field-cover-brief textarea {
+    display: block;
+    width: 100%;
+    height: calc(32 * var(--scale));
+    padding: var(--space-m);
+    border: 1px solid var(--color-line-light);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    font: inherit;
+    resize: vertical;
+  }
+
+  .field-cover-brief textarea:focus-visible {
+    outline: 1px solid var(--color-accent);
+  }
+
+  @media (min-width: 1024px) {
+    .field-slides-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-m);
+    }
+  }
+}
