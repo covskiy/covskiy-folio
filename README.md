@@ -1,7 +1,8 @@
 # Covskiy Folio
 
-Сайт-визитка: статический MPA на **Vite** + **одна** Vercel Function, которая обслуживает
-и вебчат на сайте, и Telegram-бота. Оба канала отвечают одним «мозгом»-справочником:
+Личное портфолио: статический MPA на **Vite** + **одна** Vercel Function, которая
+обслуживает и вебчат на сайте, и Telegram-бота. Оба канала отвечают одним
+«мозгом»-справочником:
 
 - если доступен хотя бы один OpenAI-совместимый провайдер из цепочки
   `LLM_1_*`…`LLM_9_*` (прод — **Cloudflare Workers AI**, запасной — любой
@@ -15,60 +16,56 @@
 История диалогов (вебчат и Telegram) живёт на сервере — **Upstash Redis**,
 TTL 24 часа; без Redis бот отвечает в stateless-режиме (fail-open).
 
+## Сайт
+
+Сайт — Vite 8 + TypeScript, без CMS и фреймворка. Восемь исходных страниц
+дают **7 входов сборки**: `index`, `about`, `works` и четыре кейса в `works/`.
+`dev/*.html` — служебные страницы, в сборку не идут (исключены сканером входов).
+
+- `src/pages/styles.ts` — точка подключения стилей и шрифтов; `common.ts` —
+  общий boot (в том числе монтирование чата по `onPageReady()`);
+  `src/pages/<page>.ts` — логика страницы.
+- `src/css/` — нативные каскадные слои `reset, constants, tokens, base,
+  components, pages`. Порядок объявлен в `layers.css`; классы — только для
+  стилей, `data-*` — хуки для JS. Стили чата обёрнуты в `@layer components`.
+- `src/anim/` — анимационные модули; `src/anim/splash/` — заставка главной
+  с фиксированными данными сцены (редактировать данные и геометрию нельзя).
+- `scripts/gen-works.mjs` + `scripts/works-data.json` — генератор страниц
+  кейсов (`npm run gen:works`); сгенерированные `works/*.html` коммитятся.
+- `docs/SPLASH.md`, `BOOT-ORDER.md`, `ASSETS.md`, `TESTING.md`,
+  `CA-TRIGGER-JUMP.md` — спецификации сайта.
+- `openpencil/` — исходники `.fig` и ТЗ на иллюстрации.
+
+Зависимости ставятся отдельно в каждой среде: `node_modules` привязан к
+платформе (нативные биндинги Vite/oxc). Подробности — `AGENTS.md`.
+
 ## Дерево проекта
 
 ```
 covskiy-folio/
-├─ index.html / about.html / contacts.html  # страницы MPA (входные точки Vite)
-├─ public/
-│  └─ favicon.svg                           # статика, копируется в dist как есть
-├─ src/                                     # ФРОНТ (собирается Vite)
-│  ├─ main.ts                               # вход: стили, год в футере, монтирование чата
-│  ├─ style.css                             # стили страниц
-│  ├─ vite-env.d.ts                         # типы Vite (импорт css и т.п.)
-│  └─ chat/
-│     ├─ chat-widget.ts                     # UI виджета (кнопка → панель, «печатает…», помощь «?», подсказки)
-│     ├─ chat-api.ts                        # клиент /api/chat: sessionId в localStorage, бутстрап (чипсы + помощь)
-│     └─ chat.css                           # стили виджета
-├─ bot/                                     # СЕРВЕРНАЯ ЛОГИКА (вне api/ — см. docs/architecture.md)
-│  ├─ http/                                 # обработчики маршрутов
-│  │  ├─ webchat.ts                         # /api/chat (валидация → brain → история)
-│  │  ├─ telegram-webhook.ts                # /api/telegram (secret, команды, кнопки)
-│  │  └─ telegram-admin.ts                  # /api/telegram-setup (health, промт, вебхук)
-│  ├─ telegram-api.ts                       # обёртка Bot API (sendMessage и др.) на fetch
-│  ├─ brain/                                # «мозг» + контент
-│  │  ├─ brain.ts                           # answer(): LLM (цепочка LLM_n_*, бюджет LLM_TOTAL_TIMEOUT_MS, дефолт 20 c) → dumb (порог env DUMB_SCORE_THRESHOLD, дефолт 0.3; подсказки fallback)
-│  │  ├─ search.ts                          # dumb-поиск: rankKnowledge() — нормализация, стемминг, IDF, keywords
-│  │  ├─ knowledge.ts                       # хранилище справки: безопасное чтение, uiTopics()
-│  │  ├─ help.ts                            # тексты помощи: вебчат (?/help), Telegram /help, запасной
-│  │  ├─ prompt.ts                          # сборщик system prompt (md-разделы + справка)
-│  │  ├─ knowledge.json                     # ★ СПРАВКА «мозга» — редактируй здесь
-│  │  └─ prompts/                           # разделы system prompt (persona, rules, knowledge)
-│  ├─ store.ts                              # история диалогов: Upstash Redis REST, fail-open
-│  ├─ tests/                                # unit-тесты (Vitest): brain, поиск, помощь, знания, промт, store, webchat, webhook, admin, роутер
-│  └─ dev/
-│     └─ dev-function.mjs                   # dev-адаптер (замена vercel dev) + заглушка Upstash, не деплоится
-├─ api/
-│  └─ bot.ts                                # ЕДИНСТВЕННАЯ Vercel Function — роутер по pathname
-├─ docs/
-│  ├─ architecture.md                       # как всё устроено и почему именно так
-│  ├─ manual.md                             # мануал владельца: контент, дебаг, llama.cpp
-│  ├─ deploy.md                             # пошаговый деплой: GitHub → Vercel → webhook
-│  ├─ local-dev.md                          # локальная разработка, llama.cpp, тесты
-│  ├─ telegram.md                           # создание бота и настройка webhook
-│  └─ telegram-webhook-runbook.md           # регистрация вебхука (runbook)
-├─ tasks/                                   # план рефакторинга (история решений)
-├─ .agents/skills/ + skills-lock.json       # официальные агент-скилы Vercel (skills.sh)
-├─ AGENTS.md                                # правила для агентов: команды, коммиты, цепочка git
-├─ .husky/                                  # pre-commit (format→lint→types→test) + commit-msg (commitlint)
-├─ .commitlintrc.json                       # правила сообщений коммитов (Conventional Commits)
-├─ .editorconfig                            # единые настройки редакторов (LF, отступы)
-├─ .gitattributes                           # LF в репо и при checkout — без LF/CRLF-морганий
-├─ .oxlintrc.json / .oxfmtrc.json           # конфиги линтера и форматтера
-├─ vercel.json                              # rewrites: /api/chat, /api/telegram, /api/telegram-setup → /api/bot
-├─ vite.config.ts                           # MPA-входы + proxy /api для локалки
-├─ tsconfig.json                            # строгий TS (фронт + функции + тесты)
-├─ .env.example                             # слоты LLM_1_*…LLM_9_* (Cloudflare + запасной / llama.cpp) + плейсхолдеры Upstash
+├─ index.html / about.html / works.html / works/*.html  # страницы MPA
+├─ public/                              # favicon и ассеты, копируются в dist
+├─ src/
+│  ├─ pages/, anim/, css/, assets/, test/             # сайт
+│  ├─ chat/                              # виджет вебчата (интегрирован в общий boot)
+│  └─ vite-env.d.ts                      # типы Vite
+├─ api/bot.ts                            # ЕДИНСТВЕННАЯ Vercel Function — роутер
+├─ bot/                                  # серверная логика (вне api/)
+│  ├─ http/                              # webchat, telegram-webhook, telegram-admin
+│  ├─ brain/                             # brain.ts, search.ts, knowledge.json, prompts/
+│  ├─ store.ts                           # Upstash Redis, fail-open
+│  ├─ tests/                             # unit-тесты (Vitest)
+│  └─ dev/dev-function.mjs               # локальный адаптер вместо vercel dev
+├─ e2e/ + playwright.config.ts           # E2E сайта против preview-сборки
+├─ docs/                                 # документация сайта и бота
+├─ tasks/                                # план рефакторинга (история решений)
+├─ .agents/skills/ + skills-lock.json    # скилы Vercel + gsap/open-pencil
+├─ AGENTS.md                             # правила работы в репозитории
+├─ .husky/                               # pre-commit + commit-msg (commitlint)
+├─ .oxlintrc.json / .oxfmtrc.jsonc       # конфиги oxlint/oxfmt
+├─ vercel.json                           # rewrites /api/* → /api/bot
+├─ vite.config.ts / vitest.config.ts / tsconfig.json
+├─ .env.example
 └─ package.json
 ```
 
@@ -77,19 +74,22 @@ covskiy-folio/
 | Команда                | Что делает                                                                                            |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
 | `npm run dev`          | vite dev-сервер (5173). Для `/api` параллельно нужен `npm run dev:function` — см. `docs/local-dev.md` |
-| `npm run dev:function` | локальная функция на node:http (3000): замена сломанного `vercel dev` — см. `docs/local-dev.md`       |
-| `npm run build`        | прод-сборка MPA в `dist/`                                                                             |
-| `npm run test`         | unit-тесты (Vitest, без сети — fetch подменяется)                                                     |
+| `npm run dev:function` | локальная функция на node:http (3000): замена сломанного `vercel dev`                                 |
+| `npm run build`        | проверка типов + прод-сборка MPA в `dist/`                                                            |
+| `npm run preview`      | раздача `dist/` (статику; `/api` там нет)                                                             |
+| `npm run test`         | unit-тесты сайта и бота (Vitest, без сети)                                                            |
+| `npm run test:e2e`     | сборка + Playwright против preview                                                                    |
 | `npm run typecheck`    | строгая проверка типов (`tsc --noEmit`)                                                               |
-| `npm run lint`         | oxlint (Rust-линтер из oxc) по коду проекта                                                           |
-| `npm run format`       | oxfmt — форматирование всех файлов                                                                    |
+| `npm run lint`         | oxlint                                                                                                |
+| `npm run format`       | oxfmt — форматирование файлов                                                                         |
 | `npm run format:check` | проверка форматирования (часть pre-commit хука husky)                                                 |
+| `npm run gen:works`    | пересоздать страницы кейсов из `scripts/works-data.json`                                              |
 
 ## Коммиты
 
 Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, …) — проверяет commitlint
-в хуке `commit-msg`. Pre-commit husky перед каждым коммитом сам гоняет
-`format:check → lint → typecheck → test`. Пуш — только по согласованию.
+в хуке `commit-msg`. Pre-commit husky гоняет `lint-staged → format:check → lint →
+typecheck → test`. Пуш — только по явному подтверждению пользователя.
 
 ## Переменные окружения
 
@@ -109,23 +109,19 @@ Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, …) — провер�
 | `TELEGRAM_WEBHOOK_SECRET`  | секрет для проверки запросов webhook                                                       | длинная случайная строка |
 
 Без слотов `LLM_1_*`…`LLM_9_*` проект полностью работоспособен — просто всегда
-отвечает dumb-режимом.
-Без `UPSTASH_*` — тоже, но без памяти диалога (stateless, fail-open). База Upstash,
-созданная через Vercel Marketplace, приезжает парой `KV_REST_API_URL`/`KV_REST_API_TOKEN`
-— store.ts понимает оба семейства имён (см. `.env.example`).
+отвечает dumb-режимом. Без `UPSTASH_*` — тоже, но без памяти диалога. База Upstash
+через Vercel Marketplace приезжает парой `KV_REST_API_URL`/`KV_REST_API_TOKEN` —
+`store.ts` понимает оба семейства имён (см. `.env.example`).
 
 ## Обновление справки
 
 Справка — [`bot/brain/knowledge.json`](bot/brain/knowledge.json) (массив
 `{id, title, text, keywords?, contact?, chip?, about?}` — контракт полей в
-[docs/manual.md](docs/manual.md),
-раздел «Правки контента»),
-system prompt — [`bot/brain/prompts/`](bot/brain/prompts). Поменял текст → `git push` →
-автодеплой → и сайт, и бот отвечают по-новому. Синонимы для dumb-поиска —
+[docs/manual.md](docs/manual.md), раздел «Правки контента»),
+system prompt — [`bot/brain/prompts/`](bot/brain/prompts). Поменял текст → `git push`
+→ автодеплой → и сайт, и бот отвечают по-новому. Синонимы для dumb-поиска —
 `keywords`: вопрос стабильно не находится — сначала добавь синоним, а не правь
-алгоритм (`bot/brain/search.ts`). История диалогов живёт в
-Upstash Redis и на контент не влияет: она истечёт по TTL сама (24 часа) или
-очистится командой `/reset`.
+алгоритм (`bot/brain/search.ts`).
 
 ## Дальше
 

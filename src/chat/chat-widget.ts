@@ -32,7 +32,7 @@ interface BubbleMessage {
  * страницы; помощь «?» и локальные команды /help, /start обходятся без POST.
  * Ошибка сети показывается системным сообщением в чате, виджет не падает.
  */
-export function mountChatWidget(): void {
+export function mountChatWidget(): () => void {
   const root = document.createElement("div");
   root.className = "chat";
   root.innerHTML = `
@@ -46,7 +46,7 @@ export function mountChatWidget(): void {
           <button class="chat__close" type="button" aria-label="Закрыть чат">✕</button>
         </span>
       </header>
-      <div class="chat__messages" role="log" aria-live="polite"></div>
+      <div class="chat__messages" role="log" aria-live="polite" data-lenis-prevent></div>
       <form class="chat__form">
         <input class="chat__input" type="text" placeholder="Спросите что-нибудь…"
                autocomplete="off" maxlength="2000" />
@@ -107,9 +107,11 @@ export function mountChatWidget(): void {
 
   toggleEl.addEventListener("click", () => setOpened(!opened));
   root.querySelector(".chat__close")!.addEventListener("click", () => setOpened(false));
-  document.addEventListener("keydown", (event) => {
+  // Общий teardown страницы (pagehide) снимает document-level слушатели.
+  const onKeydown = (event: KeyboardEvent): void => {
     if (event.key === "Escape") setOpened(false);
-  });
+  };
+  document.addEventListener("keydown", onKeydown);
 
   function addMessage(message: BubbleMessage): void {
     const bubble = document.createElement("div");
@@ -277,4 +279,9 @@ export function mountChatWidget(): void {
   });
 
   showGreeting();
+
+  return () => {
+    document.removeEventListener("keydown", onKeydown);
+    root.remove();
+  };
 }
