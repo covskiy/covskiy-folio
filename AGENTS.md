@@ -12,7 +12,7 @@
 |                 | opencode                   | zcode                       |
 | --------------- | -------------------------- | --------------------------- |
 | ОС              | WSL2, Ubuntu 24.04         | Windows, нативно            |
-| Репозиторий     | `/mnt/t/constant-clean`    | `T:\constant-clean`         |
+| Репозиторий     | `/mnt/t/covskiy-folio`     | `T:\covskiy-folio`          |
 | Шелл            | bash                       | PowerShell                  |
 | Вотчер файлов   | мёртв (9p) — нужен поллинг | работает, HMR живой         |
 | `node_modules`  | linux-бинари               | win32-бинари                |
@@ -44,8 +44,8 @@ CSS: слои `reset, constants, tokens, base, components, pages` (порядо�
 Сервер: `api/bot.ts` — единственная Vercel Function (роутер по pathname);
 обработчики и «мозг» — в `bot/`. Вебчат монтируется из `src/pages/common.ts`
 по `onPageReady()` из `src/anim/gate.ts` (гейт заставки); стили чата обёрнуты в
-`@layer components` и используют токены сайта. `src/main.ts` и `src/style.css`
-старых заглушек удалены — год в футере выставляет `common.ts`.
+`@layer components` и используют токены сайта. Старые заглушки `src/main.ts` /
+`src/style.css` не используются — год в футере выставляет `common.ts`.
 
 ### Вход страницы: два шага
 
@@ -134,19 +134,19 @@ Debug-подсветка границ компонентов (свойства, 
 
 Эквиваленты для Windows (zcode; в WSL — левая колонка):
 
-| WSL / bash              | Windows / PowerShell                     |
-| ----------------------- | ---------------------------------------- |
-| `grep -rn <шаблон>`     | `Select-String -Path <файлы> -Pattern`   |
-| `cat`                   | `Get-Content`                            |
-| `sed -i`                | нет; правится файл, а не поток           |
-| `rm -rf <dir>`          | `Remove-Item -Recurse -Force <dir>`      |
-| `ln -s`                 | `New-Item -ItemType SymbolicLink`        |
-| `chmod`                 | нет (права — ACL)                        |
-| `ps` / `kill <pid>`     | `Get-Process` / `Stop-Process -Id <pid>` |
-| —                       | `taskkill /F /PID <pid>`                 |
-| `ss -ltnp`              | `Get-NetTCPConnection -LocalPort <port>` |
-| `cmd1 && cmd2`          | `cmd1; cmd2` (5.1) или `&&` (pwsh 7+)    |
-| `/mnt/t/constant-clean` | `T:\constant-clean`                      |
+| WSL / bash             | Windows / PowerShell                     |
+| ---------------------- | ---------------------------------------- |
+| `grep -rn <шаблон>`    | `Select-String -Path <файлы> -Pattern`   |
+| `cat`                  | `Get-Content`                            |
+| `sed -i`               | нет; правится файл, а не поток           |
+| `rm -rf <dir>`         | `Remove-Item -Recurse -Force <dir>`      |
+| `ln -s`                | `New-Item -ItemType SymbolicLink`        |
+| `chmod`                | нет (права — ACL)                        |
+| `ps` / `kill <pid>`    | `Get-Process` / `Stop-Process -Id <pid>` |
+| —                      | `taskkill /F /PID <pid>`                 |
+| `ss -ltnp`             | `Get-NetTCPConnection -LocalPort <port>` |
+| `cmd1 && cmd2`         | `cmd1; cmd2` (5.1) или `&&` (pwsh 7+)    |
+| `/mnt/t/covskiy-folio` | `T:\covskiy-folio`                       |
 
 pre-commit (husky + lint-staged): по стейджу oxfmt + `oxlint --fix`, затем
 `format:check → lint → typecheck → test` по всему дереву. commit-msg — commitlint.
@@ -234,7 +234,7 @@ pre-commit (husky + lint-staged): по стейджу oxfmt + `oxlint --fix`, з
 
 ### Windows (zcode): вотчер живой
 
-Репозиторий — обычный каталог на NTFS (`T:\constant-clean`): inotify не нужен,
+Репозиторий — обычный каталог на NTFS (`T:\covskiy-folio`): inotify не нужен,
 Vite видит правки сам.
 
 - **HMR работает без поллинга.** `CHOKIDAR_USEPOLLING` не ставить: на NTFS
