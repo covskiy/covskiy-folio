@@ -1,0 +1,525 @@
+@layer pages {
+  /* about: вертикальный документ «полной версии» — ритм поверхностей
+     paper → forge. */
+
+  /* ── Обо мне: единый первый кадр (имя + био + слот портрета) ──
+     Десктоп: копия растянута на высоту кадра (имя сверху, био снизу),
+     портрет — правая колонка своей природы 636/900, по центру и с
+     очисткой от правого края (--space-l поверх паддинга панели):
+     вплотную к краю он читался «прилипшим». */
+  .about-hero-grid {
+    display: grid;
+    flex: 1;
+    gap: var(--space-l);
+    align-content: start;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr var(--portrait-w);
+      grid-template-rows: minmax(0, 1fr);
+      padding-right: var(--space-l);
+    }
+  }
+
+  .about-hero-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .about-hero-copy {
+      justify-content: space-between;
+    }
+  }
+
+  .about-name {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--about-name-fs);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    /* Капс — общий визуальный формат заголовков слайдов. */
+    text-transform: uppercase;
+
+    /* Мобайл: «КОНСТАНТИН» в капсе (6.6em) шире вьюпорта — горизонтальный
+       скролл (замер на 360px). Имя опускается в нижний регистр
+       (5.8em влезает при 5.6u), капс слайдов держит фамилия
+       (.about-name-sur). Отступ от топ-бара: панельный паддинг = высоте
+       шапки, имя начиналось вплотную. */
+    @media (max-width: 767px) {
+      margin-top: var(--space-m);
+      text-transform: none;
+    }
+  }
+
+  /* Фамилия в имени: на мобиле сохраняет капс заголовков, пока имя
+     уходит в нижний регистр — «Константин / КОВСКИЙ». */
+  .about-name-sur {
+    @media (max-width: 767px) {
+      text-transform: uppercase;
+    }
+  }
+
+  .about-hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    margin-top: var(--space-l);
+  }
+
+  @media (min-width: 768px) {
+    .about-hero-meta {
+      margin-top: 0;
+    }
+  }
+
+  .about-intro {
+    /* Мерка строки ~70 знаков: полная колонка копии (93.8u) при 18px
+       читается длинно. Пропорциональна --scale, на мобиле за вьюпортом —
+       не работает. */
+    max-width: calc(63.6 * var(--scale));
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.3;
+
+    /* Мобайл: интро и колонки идут одним столбиком — единый кегль тела;
+       акцент (18px + medium) остаётся десктопной иерархией. */
+    @media (max-width: 767px) {
+      font-size: var(--text-base);
+      font-weight: var(--font-weight-normal);
+      line-height: 1.4;
+    }
+  }
+
+  /* Колонки био: заполнитель под факты/достижения */
+  .about-cols {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+
+    /* На мобиле колонки — тот же столбик текста, что и интро */
+    @media (max-width: 767px) {
+      font-size: var(--text-base);
+    }
+
+    @media (min-width: 768px) {
+      margin-top: var(--space-s);
+      flex-direction: row;
+      gap: var(--space-m);
+
+      p {
+        flex: 1;
+      }
+    }
+  }
+
+  /* Слот портрета: WebP-тиры 530/1060/1600, минимальный PNG — фоллбэк */
+  .about-portrait {
+    width: 100%;
+    aspect-ratio: 636 / 900;
+  }
+
+  @media (min-width: 768px) {
+    .about-portrait {
+      align-self: center;
+    }
+  }
+
+  .about-portrait-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .about-portrait-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ── Опыт: строки-крошки, описания — аккордеоном ──
+     Свёрнутая строка — превью «период · компания | позиция · стек»;
+     состояние ведёт anim/career-accordion.ts (data-career-open на строке),
+     анимацию — CSS: описание разворачивается сеткой minmax(0,0fr) →
+     minmax(0,1fr), на десктопе активная строка растёт flex-grow'ом,
+     забирая высоту кадра. Свёрнутость и переходы — под scripting: без
+     JS таблица обычная, всё видно (правило Фазы 3). */
+  .career-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(7 * var(--scale));
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .career-table {
+    width: 100%;
+    margin-top: var(--space-l);
+    border-top: 1px solid var(--color-line-dark);
+    border-collapse: collapse;
+  }
+
+  /* Кнопка-крошки (у всех строк теперь есть описание — все кнопки).
+     Двухэтажная на всех платформах: период над компанией — иначе на
+     мобиле короткие пары («Июнь 2026 — сейчас» + «Фриланс») влезали в
+     ряд, а длинные переносились, и строки выглядели по-разному.
+     Стилевой сброс кнопки: растёт на всю ячейку th. */
+  .career-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(0.4 * var(--scale));
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: inherit;
+  }
+
+  .career-year {
+    padding: var(--space-m) var(--space-m) var(--space-m) 0;
+    border-bottom: 1px solid var(--color-line-dark);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--text-xl);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .career-role {
+    padding: var(--space-m) 0;
+    border-bottom: 1px solid var(--color-line-dark);
+    vertical-align: top;
+  }
+
+  .career-position {
+    display: inline-block;
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+  }
+
+  .career-company {
+    font-size: var(--text-sm);
+    line-height: 1.2;
+    color: var(--color-line);
+  }
+
+  .career-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(0.4 * var(--scale)) var(--space-s);
+    margin-top: var(--space-s);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    color: var(--color-line);
+
+    @media (min-width: 768px) {
+      font-size: var(--text-xs);
+      gap: var(--space-m);
+    }
+  }
+
+  /* Длинный текст описания — текстовая гарнитура, mono остаётся стеку */
+  .career-description {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    line-height: 1.4;
+    max-width: calc(62 * var(--scale));
+  }
+
+  /* Обёртка раскрытия: свёрнутость — только при JS (no-JS — всё видно).
+     Scroll-контейнер в клипе даёт нулевой min-content — 0fr схлопывает
+     трек честно. */
+  @media (scripting: enabled) {
+    .career-details {
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      transition: grid-template-rows 0.5s var(--ease-out);
+    }
+
+    .career-details-clip {
+      min-height: 0;
+      overflow: auto;
+      /* зазор от стека до описания: внутри клипа — свёрнутый трек 0fr
+         прячет его вместе с текстом */
+      padding-top: var(--space-s);
+    }
+
+    .career-row[data-career-open] .career-details {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* Тоггл — вся строка (кроме открытого описания: там текст) */
+    .career-row:has([data-career-toggle]) {
+      cursor: pointer;
+    }
+
+    .career-details {
+      cursor: auto;
+    }
+
+    .career-row {
+      transition:
+        flex-grow 0.6s var(--ease-out),
+        opacity 0.3s var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .career-details,
+      .career-row {
+        transition: none;
+      }
+    }
+  }
+
+  /* ── Стрелка-приглашение аккордеона ──
+     Три вертикальных шеврона: покой — волна opacity по очереди,
+     hover/focus/open — волна гаснет, последний вытягивается вниз.
+     Состояние читаем из data-career-open и :hover/:focus-visible,
+     JS не нужен. Без JS стрелки нет: аккордеон не работает. */
+  .career-arrow {
+    display: none;
+  }
+
+  @media (scripting: enabled) {
+    .career-row {
+      position: relative;
+    }
+
+    .career-arrow {
+      --career-chev-w: calc(1.6 * var(--scale));
+      --career-chev-h: calc(var(--career-chev-w) * 0.78);
+      --career-chev-gap: calc(0.2 * var(--scale));
+
+      position: absolute;
+      z-index: 1;
+      top: var(--space-s);
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--career-chev-gap);
+      transform-origin: center;
+      transition: transform 0.4s var(--ease-in-out);
+    }
+
+    .career-arrow-chev {
+      display: block;
+      width: var(--career-chev-w);
+      height: var(--career-chev-h);
+      background: var(--color-muted);
+      opacity: 0.45;
+      /* Вертикальный шеврон: выемка сверху по центру, остриё снизу */
+      clip-path: polygon(0% 0%, 50% 50%, 100% 0%, 100% 50%, 50% 100%, 0% 50%);
+      transition:
+        background-color 0.3s var(--ease-in-out),
+        opacity 0.3s var(--ease-in-out),
+        clip-path 0.45s var(--ease-in-out);
+    }
+
+    /* Последний шеврон: слот в 1.5 раза длиннее, в покое занят на 2/3
+       (тело совпадает с первыми двумя), на hover вытягивается на весь
+       слот. Отрицательный margin убирает пустой запас из высоты обёртки,
+       чтобы при повороте на 180° стрелка не «съезжала». */
+    .career-arrow-chev:last-child {
+      height: calc(var(--career-chev-h) * 1.5);
+      margin-bottom: calc(var(--career-chev-h) * -0.5);
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 33.3%, 50% 66.7%, 0% 33.3%);
+    }
+
+    .career-row:hover .career-arrow-chev,
+    .career-row:has([data-career-toggle]:focus-visible) .career-arrow-chev,
+    .career-row[data-career-open] .career-arrow-chev {
+      background: var(--color-milk);
+      opacity: 0.9;
+    }
+
+    .career-row:hover .career-arrow-chev:last-child,
+    .career-row:has([data-career-toggle]:focus-visible) .career-arrow-chev:last-child,
+    .career-row[data-career-open] .career-arrow-chev:last-child {
+      background: var(--color-accent);
+      opacity: 1;
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 66.7%, 50% 100%, 0% 66.7%);
+    }
+
+    /* Раскрыто — стрелка смотрит вверх (свернуть) */
+    .career-row[data-career-open] .career-arrow {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .career-arrow-chev {
+        animation: career-chevron-march 3.6s ease-in-out infinite;
+      }
+
+      .career-arrow-chev:nth-child(2) {
+        animation-delay: 1.2s;
+      }
+
+      .career-arrow-chev:nth-child(3) {
+        animation-delay: 2.4s;
+      }
+
+      .career-row:hover .career-arrow-chev,
+      .career-row:has([data-career-toggle]:focus-visible) .career-arrow-chev,
+      .career-row[data-career-open] .career-arrow-chev {
+        animation: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .career-arrow,
+      .career-arrow-chev {
+        transition: none;
+      }
+
+      .career-arrow-chev {
+        opacity: 0.65;
+      }
+    }
+
+    /* Мобайл: правый верхний угол строки, текст не заезжает под стрелку */
+    @media (max-width: 767px) {
+      .career-summary {
+        padding-right: calc(2.8 * var(--scale));
+      }
+    }
+
+    /* Десктоп: по центру высоты строки у правого края */
+    @media (min-width: 768px) {
+      .career-arrow {
+        top: 50%;
+        right: var(--space-m);
+        transform: translateY(-50%);
+      }
+
+      .career-row[data-career-open] .career-arrow {
+        transform: translateY(-50%) rotate(180deg);
+      }
+
+      /* запас под стрелку и скроллбар раскрытого описания */
+      .career-role {
+        padding-right: var(--space-m);
+      }
+    }
+  }
+
+  @keyframes career-chevron-march {
+    0%,
+    45%,
+    100% {
+      opacity: 0.45;
+    }
+
+    15% {
+      opacity: 1;
+    }
+  }
+
+  /* На мобиле строка складывается в столбик: th-кнопка — заголовок
+       аккордеона, описание раскрывается вниз. Табличная семантика
+       остаётся в DOM. */
+  @media (max-width: 767px) {
+    .career-table,
+    .career-table tbody,
+    .career-table tr,
+    .career-year,
+    .career-role {
+      display: block;
+    }
+
+    .career-year {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .career-role {
+      padding-top: var(--space-s);
+    }
+  }
+
+  /* Десктоп: таблица — колонка на высоту кадра. Превью-строки по
+       контенту, активная забирает остаток (переход по flex-grow);
+       клик — только по кнопке-крошкам, чтобы не мешать выделению
+       текста описания. Ховер: период строки — акцент, соседние
+       строки гаснут. */
+  @media (scripting: enabled) and (min-width: 768px) {
+    .career-table {
+      display: block;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .career-table tbody {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .career-row {
+      display: flex;
+      align-items: stretch;
+      flex: 0 0 auto;
+    }
+
+    .career-row[data-career-open] {
+      flex-grow: 1;
+      min-height: 0;
+    }
+
+    /* Колонка крошек: самая длинная шапка периода на text-base — 234px
+       (замер Russo One на 1440), 27u минус паддинг — 246px. Во flex нет
+       табличного авто-распределения ширины — фиксируем, иначе строки
+       поедут друг под друга. Период в крошках мельче парадного xl. */
+    .career-year {
+      flex: 0 0 calc(27 * var(--scale));
+      font-size: var(--text-base);
+    }
+
+    /* Период — одной строкой: колонка посчитана под него; длинная
+       компания остаётся вторым этажом и переносится */
+
+    .career-period {
+      white-space: nowrap;
+    }
+
+    .career-role {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .career-details {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .career-table:hover .career-row:not(:hover) {
+      opacity: 0.5;
+    }
+
+    .career-row:hover .career-period {
+      color: var(--color-accent);
+    }
+  }
+
+  .career-note {
+    margin-top: var(--space-l);
+    font-size: calc(1.1 * var(--scale));
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--color-line);
+  }
+}

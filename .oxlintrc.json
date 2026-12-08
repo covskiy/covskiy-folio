@@ -1,5 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "error"
+  },
   "ignorePatterns": [
     ".agents/**",
     "agent/**",
@@ -8,6 +11,9 @@
     "dist/**",
     "node_modules/**",
     ".tmp/**",
-    ".vercel/**"
+    ".vercel/**",
+    "package-lock.json",
+    "test-results/**",
+    "playwright-report/**"
   ]
 }

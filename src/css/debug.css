@@ -1,0 +1,43 @@
+/* Debug-обвязка: подсветка границ компонентов свойствами, не влияющими
+   на layout (outline/background). Подключается только в dev — см.
+   условный импорт в common.ts. Подписка в компонентах:
+   animation: var(--debug-animation); */
+/* Цикл задан в процентах: ~0.3с вход → ~2.4с удержание → ~0.8с затухание
+   → ~3.5с пауза. Общая длительность — в --debug-animation. */
+@layer tokens {
+  :root {
+    --debug-animation: pulse-debug 7s infinite ease-in-out;
+  }
+
+  @keyframes pulse-debug {
+    0% {
+      outline: 2px solid rgba(0, 150, 255, 0);
+      outline-offset: -2px;
+      background-color: rgba(0, 150, 255, 0);
+    }
+
+    4% {
+      outline: 2px solid rgba(0, 150, 255, 0.7);
+      outline-offset: -2px;
+      background-color: rgba(0, 150, 255, 0.2);
+    }
+
+    38% {
+      outline: 2px solid rgba(0, 150, 255, 0.7);
+      outline-offset: -2px;
+      background-color: rgba(0, 150, 255, 0.2);
+    }
+
+    50% {
+      outline: 2px solid rgba(0, 150, 255, 0);
+      outline-offset: -2px;
+      background-color: rgba(0, 150, 255, 0);
+    }
+
+    100% {
+      outline: 2px solid rgba(0, 150, 255, 0);
+      outline-offset: -2px;
+      background-color: rgba(0, 150, 255, 0);
+    }
+  }
+}

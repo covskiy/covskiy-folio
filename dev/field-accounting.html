@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Полевой учёт — макеты слайдов</title>
+  </head>
+  <body data-page="field-slides">
+    <main class="field-slides">
+      <div class="field-slides-intro">
+        <a class="field-slides-link" href="/works/meter-reading.html">Открыть кейс</a>
+        <h1>Полевой учёт</h1>
+        <p>
+          Макеты слайдов без генерации. Интерфейсы восстановлены по описанию; все названия, адреса и
+          значения демонстрационные.
+        </p>
+      </div>
+
+      <div class="field-slides-grid">
+        <figure class="field-slide">
+          <img
+            src="/images/works/field-accounting/assignments.svg"
+            width="1200"
+            height="1500"
+            alt="Реконструкция заданий и карты объектов"
+          />
+          <figcaption>
+            <h2>Задания и карта</h2>
+            <div class="field-slide-downloads">
+              <a
+                class="field-slides-link"
+                href="/images/works/field-accounting/assignments.svg"
+                download
+                >Скачать SVG</a
+              >
+              <a
+                class="field-slides-link"
+                href="/images/works/field-accounting/assignments.png"
+                download
+                >Скачать PNG</a
+              >
+            </div>
+          </figcaption>
+        </figure>
+        <figure class="field-slide">
+          <img
+            src="/images/works/field-accounting/inspection.svg"
+            width="1200"
+            height="1500"
+            alt="Реконструкция формы проверки на объекте"
+          />
+          <figcaption>
+            <h2>Проверка на месте</h2>
+            <div class="field-slide-downloads">
+              <a
+                class="field-slides-link"
+                href="/images/works/field-accounting/inspection.svg"
+                download
+                >Скачать SVG</a
+              >
+              <a
+                class="field-slides-link"
+                href="/images/works/field-accounting/inspection.png"
+                download
+                >Скачать PNG</a
+              >
+            </div>
+          </figcaption>
+        </figure>
+        <figure class="field-slide">
+          <img
+            src="/images/works/field-accounting/sync.svg"
+            width="1200"
+            height="1500"
+            alt="Схема локальной очереди и передачи заявки на сервер"
+          />
+          <figcaption>
+            <h2>Очередь и синхронизация</h2>
+            <div class="field-slide-downloads">
+              <a class="field-slides-link" href="/images/works/field-accounting/sync.svg" download
+                >Скачать SVG</a
+              >
+              <a class="field-slides-link" href="/images/works/field-accounting/sync.png" download
+                >Скачать PNG</a
+              >
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <section class="field-cover-brief" aria-labelledby="cover-brief-title">
+        <h2 id="cover-brief-title">Обложка — отдельно в ComfyUI</h2>
+        <p>
+          Один кадр 4:3: контролёр у промышленного электрощита вводит данные стилусом на планшете.
+          Для высокой галереи сохраняем возможность вертикального кадрирования. Готовый кадр будет
+          иллюстрацией, не фотографией исходного проекта.
+        </p>
+        <label for="cover-prompt">English prompt для обложки</label>
+        <textarea
+          id="cover-prompt"
+          data-cover-prompt
+          readonly
+          spellcheck="false"
+          aria-describedby="cover-prompt-hint"
+        ></textarea>
+        <p id="cover-prompt-hint">
+          Промт берётся из данных кейса. Для reference-workflow используйте промышленную фотографию
+          только как референс среды и одежды, без копирования человека и бренда. Генерировать
+          интерфейсы и схему не нужно.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/src/pages/field-slides.ts"></script>
+  </body>
+</html>
