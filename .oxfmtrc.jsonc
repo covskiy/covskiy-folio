@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  // .agents/** — не форматировать: skills ставит skills CLI, их содержимое
+  // фиксируется hash-ом в skills-lock.json; переформатирование ломает хеш и
+  // обновление скилла.
+  "ignorePatterns": [
+    "dist/**",
+    "package-lock.json",
+    ".agents/**",
+    "agent/**",
+    ".zcode/**",
+    ".claude/**",
+    ".tmp/**",
+    ".vercel/**",
+    "node_modules/**",
+    "test-results/**",
+    "playwright-report/**",
+  ],
+}

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Covskiy™ — Полевой учёт</title>
+    <meta
+      name="description"
+      content="Кейс Covskiy™: «Полевой учёт» — задания, офлайн-карта и результаты проверок в Android-приложении, связанном с системой абонентского отдела."
+    />
+  </head>
+
+  <body data-page="works-case">
+    <!-- data-intro-header: шапка доезжает fade'ом 0.8s (common.ts) -->
+    <header data-intro-header>
+      <a class="header-logo" href="/" aria-label="Covskiy — home">
+        <!-- Контурная наковальня (контур favicon.svg): currentColor,
+             чтобы перекрашиваться красками шапки по секциям. -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+          />
+        </svg>
+      </a>
+
+      <button
+        class="menu-toggle"
+        data-menu-toggle
+        type="button"
+        disabled
+        aria-expanded="false"
+        aria-label="Открыть меню"
+      >
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect y="15" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="lower" y="22" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="upper" y="8" width="32" height="2" fill="currentColor"></rect>
+        </svg>
+      </button>
+
+      <span class="rail-text">Folio — Edition</span>
+      <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
+      <a class="rail-name" href="/">Covskiy<span class="rail-name-tm"> TM</span></a>
+      <span class="rail-year">© 2026</span>
+      <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
+    </header>
+
+    <!-- Полноэкранное меню: <dialog> без JS просто не открывается.
+         Владелец — anim/menu.ts, стили — components/menu.css; тоггл
+         выше disabled до page-ready. -->
+    <dialog class="menu" data-menu aria-label="Навигация по сайту">
+      <div class="menu-reveal" data-menu-panel>
+        <button
+          class="menu-close"
+          type="button"
+          data-menu-close
+          data-from-link-underline
+          aria-label="Закрыть меню"
+        >
+          <span data-line>Закрыть</span>
+        </button>
+        <div class="menu-band">
+          <div class="menu-band-inner">
+            <nav class="menu-nav" aria-label="Разделы">
+              <a data-nav-item href="/">
+                <span class="menu-num" data-menu-num><span data-line>01.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Главная</span></span>
+              </a>
+              <a data-nav-item href="/about.html">
+                <span class="menu-num" data-menu-num><span data-line>02.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Обо мне</span></span>
+              </a>
+              <a data-nav-item href="/works.html">
+                <span class="menu-num" data-menu-num><span data-line>03.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
+              </a>
+              <a data-nav-item href="/works.html#contact">
+                <span class="menu-num" data-menu-num><span data-line>04.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
+              </a>
+            </nav>
+            <nav class="menu-social" aria-label="Контакты">
+              <a
+                data-social-link
+                data-to-link-underline
+                href="https://t.me/devCovskiy"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span data-line>Telegram — @devCovskiy</span>
+              </a>
+              <a data-social-link data-to-link-underline href="mailto:covskiy@yandex.ru">
+                <span data-line>covskiy@yandex.ru</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Планшетный notice «поверните экран»: показывает CSS по media-query
+         (768–1024px, portrait); замок скролла держит
+         anim/tablet-orientation-notice.ts. -->
+    <div class="tablet-orientation-notice" role="status" aria-live="polite">
+      <div class="tablet-orientation-notice-inner">
+        <div class="tablet-orientation-notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path
+              d="M13 12H35C36.6569 12 38 13.3431 38 15V33C38 34.6569 36.6569 36 35 36H13C11.3431 36 10 34.6569 10 33V15C10 13.3431 11.3431 12 13 12Z"
+              stroke="currentColor"
+              stroke-width="2"
+            ></path>
+            <path
+              d="M17 8L13 12L17 16"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M31 40L35 36L31 32"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+        <p class="tablet-orientation-notice-title">Поверните экран</p>
+        <p class="tablet-orientation-notice-text">
+          Для лучшего просмотра поверните планшет горизонтально.
+        </p>
+      </div>
+    </div>
+
+    <div class="story">
+      <main>
+        <!-- Кейс (variant="page"): секция со ВНУТРЕННИМ
+             скроллом (data-lenis-prevent гасит перехват Lenis), reveal-
+             таймлайн ведёт anim/works-detail.ts, стили —
+             pages/works-case.css. Заголовок/обзор/next-link — без ручных
+             масок: строки режет SplitType (переносы длинных названий). -->
+        <section
+          class="case-page"
+          data-section="work-detail"
+          data-work-detail-panel
+          data-work-detail-variant="page"
+          data-work-detail-id="meter-reading"
+          data-header-bg="var(--color-paper)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
+          data-lenis-prevent
+          aria-label="Полевой учёт — кейс"
+        >
+          <div class="case-copy">
+            <div class="case-head">
+              <!-- Back ведёт на список работ: карточки живут там, а не на home -->
+              <a
+                class="case-back"
+                href="/works.html"
+                data-work-detail-back
+                data-transition-color="#edeae6"
+              >
+                <span class="line-mask"
+                  ><span data-line
+                    ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10.5 3 5.5 8l5 5" stroke="currentColor" stroke-width="1.2" />
+                    </svg>
+                    Назад</span
+                  ></span
+                >
+              </a>
+              <h1 class="case-title" data-work-detail-reveal>Полевой учёт</h1>
+              <p class="case-subtitle" data-work-detail-reveal>
+                Android-приложение для проверок промышленных объектов
+              </p>
+            </div>
+
+            <div class="case-info">
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Обзор</span></span>
+                </p>
+                <p class="case-text" data-work-detail-reveal>
+                  Задания, карта объектов и результаты проверок — на устройстве контролёра.
+                  Приложение заменило бумажный обмен с абонентским отделом и позволило работать на
+                  промышленных объектах без интернета.
+                </p>
+              </div>
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Детали</span></span>
+                </p>
+                <div class="case-table">
+                  <div class="case-tr">
+                    <span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Клиент</span></span>
+                    </p>
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"
+                        ><span data-line>Ресурсоснабжающая компания</span></span
+                      >
+                    </p>
+                    <span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                  </div>
+                  <div class="case-tr">
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Роль</span></span>
+                    </p>
+                    <ul class="case-scope">
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"
+                          ><span data-line>Экраны Android-приложения</span></span
+                        >
+                      </li>
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"><span data-line>API</span></span>
+                      </li>
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"
+                          ><span data-line>Офлайн-очередь и синхронизация</span></span
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Задача</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Контролёры приезжали в абонентский отдел за адресами и контактами, выезжали на
+                    объекты, а затем возвращались с бумажными записями. Фотографии узлов передавали
+                    отдельно. Даже когда специалист работал в другом районе города, обмен
+                    информацией требовал личного присутствия.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Нужно было перенести задания и результаты проверок в мобильное приложение,
+                    встроенное в существующий процесс. Отсутствие связи на объекте не должно было
+                    останавливать работу.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Решение</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    В приложении контролёр видел предприятия, адреса, контакты и точки объектов на
+                    карте. На месте фиксировал показания, состояние узла, неисправности и признаки
+                    возможных нарушений подключения. Кеширование тайлов сохраняло доступ к ранее
+                    загруженным участкам карты без сети.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    После закрытия заявка попадала в локальную очередь. При появлении интернета
+                    приложение передавало её на сервер абонентского отдела. Сотрудники видели
+                    статусы и прикреплённые материалы в существующем дашборде. Закрытие на
+                    устройстве и получение сервером были отдельными этапами.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Мой вклад</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Работал в команде с аналитиком, тестировщиком и вторым разработчиком. Отвечал за
+                    отдельные экраны Android-приложения, API и механизм офлайн-работы с последующей
+                    синхронизацией. Серверный дашборд был частью существующей системы компании.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Результат</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Приложение внедрили в работу примерно десяти контролёров, обслуживавших город и
+                    его промышленные районы. Они получали задания на устройства и выходили на
+                    объекты из своих мест работы — без необходимости каждый раз приезжать в
+                    абонентский отдел за адресами и возвращаться с записями.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Основным рабочим устройством стал выданный планшет. Приложение также можно было
+                    установить на телефон.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
+            <!-- Лента галереи: фигуры-плейсхолдеры по тонам figures из
+                 works-data.json (components/work-cover.css), hero — первой.
+                 Обёртку ведёт reveal-таймлайн (fade 0.72 @0.04), ленту —
+                 case-gallery.ts (scrub по внутреннему скроллу секции);
+                 WebGL-волна — опционально в самом конце. -->
+            <div class="case-gallery-content" data-lenis-gallery-content>
+              <figure class="case-fig case-fig--cover" data-case-figure="image">
+                <!-- Use case: a photorealistic editorial cover for an anonymized Android field-inspection software case, not documentary evidence of the original project. Primary request: an unposed photograph of one field inspector recording an inspection result on a tablet beside an electrical metering and control cabinet at an operating industrial facility. Scene: outdoors under an overcast sky; an open gray painted-steel cabinet with realistically mounted metering instruments, enclosed modules, terminal rows, cable ducts and neatly routed wiring. Internal protective covers remain in place. Nearby utility pipes and structural steel establish a maintained industrial setting, with fine dust and small paint scratches rather than abandonment or heavy corrosion. Subject: an adult inspector in practical dark navy workwear with muted red shoulder and upper-chest panels, restrained reflective trim, a red safety helmet and close-fitting work gloves, all unbranded. Action: the inspector stands beside the cabinet, outside its interior working area, looks down at a tablet held at lower-chest height and records information using a slim stylus. One hand securely supports the device; the other holds the stylus with its tip touching the screen. The inspector does not touch conductors or operate electrical components. Device: an unbranded 8-to-10-inch tablet in a dark protective case, in landscape orientation, with believable size, thickness and weight. Its obliquely viewed screen suggests a simple light inspection form through rectangular fields, without requiring readable text. Moderate screen brightness and subtle daylight reflections. Composition: medium environmental photograph from approximately waist level upward, viewed from a natural standing camera position in three-quarter angle. Place the cabinet slightly left of center and inspector slightly right of center; keep the helmet, both hands, complete tablet and recognizable cabinet interior within the central 60 percent of the 4:3 frame width to allow a later portrait crop around 4:5. No excessive empty sky or ground. Camera: natural full-frame photographic perspective comparable to a 40 mm lens, moderate depth of field similar to f/5.6; hands, tablet, fabric and nearby cabinet readable, distant structures gently softer. Straight structural lines, plausible connections and proportions, no extreme bokeh or wide-angle stretching. Light: soft overcast daylight, broad restrained shadows, slightly darker cabinet interior with retained detail, natural white balance and realistic dynamic range. Preserve neutral gray steel, navy fabric and muted red accents without theatrical rim light, sunset or heavy cinematic grading. Texture: woven fabric, seams and natural folds; fine scuffs on the helmet and painted steel; distinct rubber, plastic and glass with physically consistent highlights. Constraints: one inspector, two anatomically correct hands, one tablet and one stylus; no extra fingers, fused gloves, duplicated tools, floating objects, impossible grips, sparks, smoke, company logos, readable signage, dates, watermarks, document folders, sci-fi equipment or added typography. The result should resemble ordinary fieldwork rather than stock advertising or a 3D render. For a reference-image workflow: borrow only the supplied reference's industrial environment, workwear palette, painted metal surfaces and soft daylight; create a different person and a new composition, without copying identity, company lettering, exact pose or red folder. -->
+                <div class="case-fig-media">
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      srcset="
+                        /images/works/field-accounting/meter-reading-cover-800.webp   800w,
+                        /images/works/field-accounting/meter-reading-cover-1229.webp 1229w
+                      "
+                      sizes="100vw" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/meter-reading-card-2048.webp"
+                      srcset="
+                        /images/works/field-accounting/meter-reading-card-800.webp   800w,
+                        /images/works/field-accounting/meter-reading-card-1440.webp 1440w,
+                        /images/works/field-accounting/meter-reading-card-2048.webp 2048w
+                      "
+                      sizes="40vw"
+                      alt="Контролёр фиксирует результат проверки на планшете у шкафа узла учёта"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
+                </div>
+                <figcaption class="case-caption">
+                  Контролёр на объекте: планшет и стилус вместо бумажных записей.
+                  Концепт-иллюстрация, демонстрационные данные.
+                </figcaption>
+              </figure>
+              <figure class="case-fig" data-case-figure="image">
+                <!-- Hand-built vector reconstruction, not AI-generated UI and not an original screenshot. Format 4:5. Plain rectangular Android work interface with legible Cyrillic, no glossy dashboard treatment. Show assignments and an illustrative industrial map with points A, B and V, no route lines or employee tracking. Selected request 024: Site A, Industrial Street 12, metering-node inspection, contact hidden in demonstration. All names, addresses and values are synthetic. Explain outside the screen that previously loaded map tiles remain available offline; do not imply the whole city was downloaded. Label as reconstruction and demonstration data. -->
+                <div class="case-fig-media">
+                  <picture
+                    ><img
+                      class="case-image"
+                      src="/images/works/field-accounting/assignments.svg"
+                      alt="Экран Android-планшета: список заданий и карта с точками промышленных объектов"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
+                </div>
+                <figcaption class="case-caption">
+                  Задания и точки объектов на устройстве. Реконструкция интерфейса, демонстрационные
+                  данные.
+                </figcaption>
+              </figure>
+              <figure class="case-fig" data-case-figure="image">
+                <!-- Hand-built vector reconstruction of request 024 at Site A, not AI-generated text and not an original screenshot. Format 4:5. Large plain fields: reading 18 452 kWh; node condition requires inspection; fault not recorded; signs of a possible violation: atypical wire connections; note: connection diagram requires inspection. These are synthetic demonstration values, not a real inspection record. Use Close request rather than Send. Explain outside the screen that the closed request is stored on the device and waits for transmission. Do not invent a camera, OCR, electronic signature or successful delivery while offline. Label as reconstruction and demonstration data. -->
+                <div class="case-fig-media">
+                  <picture
+                    ><img
+                      class="case-image"
+                      src="/images/works/field-accounting/inspection.svg"
+                      alt="Экран Android-планшета: форма проверки с показаниями, состоянием узла и замечаниями"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
+                </div>
+                <figcaption class="case-caption">
+                  Результат проверки фиксируется на месте. Реконструкция интерфейса,
+                  демонстрационные данные.
+                </figcaption>
+              </figure>
+              <figure class="case-fig" data-case-figure="image">
+                <!-- Hand-built vector process diagram, not a generated infographic. Format 4:5. Preserve the actual sequence: request 024 is closed on the device, enters the local queue, then is sent when internet becomes available to the subscriber department server and existing dashboard containing statuses and attached materials if any. Clearly separate device and company system. Closing a request is not the same as server receipt. Do not claim exactly-once delivery, deduplication, acknowledgments, local deletion or authorship of the existing dashboard. Labels are explanatory, not original UI strings. -->
+                <div class="case-fig-media">
+                  <picture
+                    ><img
+                      class="case-image"
+                      src="/images/works/field-accounting/sync.svg"
+                      alt="Схема передачи закрытой заявки из локальной очереди на сервер абонентского отдела при появлении интернета"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
+                </div>
+                <figcaption class="case-caption">
+                  Закрытие на устройстве и получение сервером — разные этапы. Схема интеграции с
+                  существующей системой.
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- «Следующий проект» — после ленты, в хвосте галереи:
+                 не мелькает в копи-колонке во время просмотра слайдов,
+                 переход — по желанию после полного просмотра. Именно
+                 sibling галереи-ленты (не внутри неё): sticky-фигуры
+                 ограничены content-box gallery-content и на максимальном
+                 скролле освободят место этому блоку. -->
+            <div class="case-next">
+              <p class="case-label" data-work-detail-reveal>
+                <span class="line-mask"><span data-line>Следующий проект</span></span>
+              </p>
+              <a
+                class="case-next-link"
+                href="/works/print-pipeline.html"
+                data-work-detail-reveal
+                data-transition-color="#faf9f6"
+                >Печатный конвейер</a
+              >
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Шторка перехода между страницами: цвет пишет transition.ts -->
+    <div class="page-transition" data-page-transition></div>
+
+    <script type="module" src="/src/pages/works-case.ts"></script>
+  </body>
+</html>

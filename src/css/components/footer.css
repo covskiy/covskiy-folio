@@ -1,0 +1,336 @@
+@layer components {
+  /* Футер-контакт: тёмная сцена «подвал кузни» (панель forge-deep даёт
+     фон и молочный текст), завершает каждую страницу. Композиция:
+     слоган прижат к правому низу, заголовок —
+     к левому верху, контакты — к левому низу, навигация — к правому
+     верху; нижняя строка живёт в потоке и прибивается margin-top: auto. */
+  .footer-title {
+    font: var(--type-mega);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+  }
+
+  /* Точка после «Связаться» — постоянный тёплый акцент панели; в reveal
+     уезжает последним «словом» (за счёт data-name-line-text её ведёт
+     footer-reveal наравне со словами заголовка). */
+  .footer-title-accent {
+    color: var(--color-accent-hot);
+  }
+
+  .footer-where {
+    margin-top: var(--space-m);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    line-height: 1.4;
+    color: var(--color-line); /* приглушённый «дым» на тёмном, как hero-meta */
+  }
+
+  .footer-contact {
+    display: grid;
+    /* три колонки: метка / иконка-копия / значение */
+    grid-template-columns: auto var(--space-m) minmax(0, max-content);
+    column-gap: calc(1.2 * var(--scale));
+    row-gap: calc(0.8 * var(--scale));
+    margin-top: var(--space-xxl);
+    /* Метка/иконка/значение — тройки в двух рядах; первая часть подсказки —
+       полный ряд, вторая встаёт в ряд с бот-иконкой и ботом. */
+    grid-template-areas:
+      "heading      heading      heading"
+      "mail-label   mail-icon    mail-value"
+      "tg-label     tg-icon      tg-value"
+      "hint-beg     hint-beg     hint-beg"
+      "hint-end     bot-icon     bot";
+  }
+
+  .footer-contact-heading {
+    font: var(--type-heading-s);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+    font-size: var(--text-2xl);
+    grid-area: heading;
+  }
+
+  /* Метки строк и подсказка — без uppercase, крупнее mini-label */
+  .footer-contact-label,
+  .footer-bot-hint {
+    text-transform: none;
+    font-size: var(--text-lg);
+  }
+
+  /* Подсказка приглушена до «дыма» (--color-line, как footer-where):
+     значения и бот-ряд выходят на первый план иерархии. */
+  .footer-bot-hint {
+    color: var(--color-line);
+  }
+
+  .footer-contact-label--mail {
+    grid-area: mail-label;
+  }
+
+  .footer-email {
+    grid-area: mail-value;
+  }
+
+  .footer-contact-label--tg {
+    grid-area: tg-label;
+  }
+
+  .footer-link {
+    grid-area: tg-value;
+  }
+
+  .footer-bot-hint--beg {
+    grid-area: hint-beg;
+    /* воздух перед бот-блоком: рядовой зазор 0.8 + --space-s */
+    margin-top: var(--space-s);
+  }
+
+  .footer-bot-hint--end {
+    grid-area: hint-end;
+  }
+
+  /* Первая часть подсказки живёт в области на всю ширину грида.
+     width: 0 снимает её вклад в max-content-размеры треков — иначе
+     spanning-элемент раздувает колонку auto (замер: +188px в колонку
+     меток); min-width: 100% заполняет область, а white-space: normal
+     переносит текст, если он не влез (специфичность 0,4,0 — перекрывает
+     nowrap из anim.css независимо от порядка импортов). Вторая часть
+     (--end) — обычная строка-метка в первой колонке, рядом с бот-иконкой
+     и ботом; reveal (yPercent у [data-line]) работает как у остальных
+     строк. */
+  .footer-bot-hint--beg .line-mask {
+    width: 0;
+    min-width: 100%;
+  }
+
+  .footer-bot-hint--beg .line-mask > [data-line] {
+    white-space: normal;
+  }
+
+  .footer-bot-link {
+    grid-area: bot;
+  }
+
+  /* Кнопки копирования: иконка в средней колонке, всегда видима. */
+  .footer-copy {
+    position: relative; /* плашка «Скопировано» позиционируется от кнопки */
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-m);
+    height: var(--space-m);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-line);
+    cursor: pointer;
+    transition: color 0.2s var(--ease-out);
+  }
+
+  .footer-copy:hover {
+    color: var(--color-accent-hot);
+  }
+
+  .footer-copy svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Transform-отклик иконки: hover приподнимает, нажатие вдавливает
+     (короткий переход, на отпускании — обычный 0.3s, пружинит обратно).
+     Включается атрибутом data-icons-ready, который ставит footer-reveal.ts
+     в onComplete входного таймлайна: пока GSAP ведёт transform иконки
+     (вход в каскаде + clearProps в конце твина), CSS-переход не должен
+     конкурировать с покадровыми апдейтами — иначе выдаёт «резину».
+     Веток prefers-reduced-motion здесь не нужно: атрибут ставится только
+     анимационной веткой модуля (reduce и no-JS его не получат), движение
+     не включается. Ховер — только для указателей: на таче :active
+     остаётся тактильным откликом тапа, hover-скачок бесполезен. */
+  [data-icons-ready] .footer-copy svg {
+    transition: transform 0.3s var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    [data-icons-ready] .footer-copy:hover svg {
+      transform: scale(1.12);
+    }
+  }
+
+  [data-icons-ready] .footer-copy:active svg {
+    transform: scale(0.92);
+    transition-duration: 0.1s;
+  }
+
+  .footer-copy--mail {
+    grid-area: mail-icon;
+  }
+
+  .footer-copy--tg {
+    grid-area: tg-icon;
+  }
+
+  .footer-copy--bot {
+    grid-area: bot-icon;
+  }
+
+  /* Плашка «Скопировано»: тултип над кнопкой, выезжает по .is-copied */
+  .footer-copy::after {
+    content: "Скопировано";
+    position: absolute;
+    bottom: calc(100% + calc(0.8 * var(--scale)));
+    left: 50%;
+    transform: translateX(-50%);
+    padding: calc(0.4 * var(--scale)) calc(0.8 * var(--scale));
+    background: var(--color-forge);
+    color: var(--color-milk);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s var(--ease-out);
+  }
+
+  .footer-copy.is-copied::after {
+    opacity: 1;
+  }
+
+  /* Пульс иконки при копировании: класс .is-copied (copy.ts снимает его
+     через 1.5с) перезапускает keyframes — прожим и отскок синхронно
+     с плашкой. Тоже под data-icons-ready: пока иконку ведёт вход в
+     footer-reveal, GSAP-фреймы пульса не должны смешиваться. */
+  @keyframes copy-icon-pulse {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(0.85);
+    }
+    70% {
+      transform: scale(1.12);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  [data-icons-ready] .footer-copy.is-copied svg {
+    animation: copy-icon-pulse 0.45s var(--ease-out);
+  }
+
+  .footer-email,
+  .footer-link,
+  .footer-bot-link {
+    display: inline-flex;
+    align-items: baseline;
+    /* единое оформление трёх значений: кегль и цвет — один на все строки */
+    font-size: var(--text-xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    color: var(--color-milk);
+  }
+
+  .footer-email:hover,
+  .footer-link:hover,
+  .footer-bot-link:hover {
+    color: var(--color-accent-hot);
+  }
+
+  /* Бот-ряд — постоянный CTA-акцент панели (телефон запрашивают у бота):
+     иконка и ник всегда hot; hover цвет не меняет — сигнал
+     интерактивности несёт подчёркивание. Правило стоит после общего
+     блока значений: при равной специфичности каскад решает порядок. */
+  .footer-copy--bot,
+  .footer-bot-link {
+    color: var(--color-accent-hot);
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(0.5 * var(--scale));
+    margin-top: var(--space-xxl);
+    font-size: var(--text-2xl);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+  }
+
+  .footer-bottom {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-m);
+    margin-top: auto; /* единственный ребёнок в потоке — прибит к низу сцены */
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--color-line-dark);
+    font-size: calc(1.1 * var(--scale));
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* Симметрия нижней строки футера: паддинг панели снизу — тот же
+     --space-m, что и между бордером и текстом строки. Иначе от текста
+     до низа панели вдвое больше, чем от бордера до текста (общий для
+     панелей padding-bottom: var(--space-l)), и строка висит не по центру. */
+  .contact-footer {
+    padding-bottom: var(--space-m);
+  }
+
+  /* Нижняя строка футера: мобильный и десктоп-контент. Десктоп дублирует
+     записи вертикального рельса шапки (имя/год/девиз) — вместо них
+     локация и CTA; мобильные спаны при этом скрыты (рельс-тексты там
+     спрятаны, дубля нет). */
+  .footer-bottom-desktop {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .footer-bottom-mobile {
+      display: none;
+    }
+
+    .footer-bottom-desktop {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 768px) {
+    /* Нижние абсолюты сидят выше нижней строки (та живёт в потоке и
+       занимает ~90px от низа сцены вместе с паддингом панели) */
+    .footer-where {
+      position: absolute;
+      right: calc(6.4 * var(--scale));
+      bottom: calc(var(--space-l) + 8 * var(--scale));
+      font-size: var(--text-xl);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .footer-heading {
+      position: absolute;
+      top: var(--space-l);
+      left: calc(12.8 * var(--scale));
+      max-width: calc(80.2 * var(--scale));
+    }
+
+    .footer-contact {
+      position: absolute;
+      left: calc(12.8 * var(--scale));
+      bottom: calc(var(--space-l) + 8 * var(--scale));
+      margin-top: 0;
+    }
+
+    .footer-nav {
+      position: absolute;
+      top: var(--space-l);
+      right: calc(6.4 * var(--scale));
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--space-m);
+      margin-top: 0;
+    }
+  }
+}

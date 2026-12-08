@@ -1,0 +1,461 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1154" height="1149" viewBox="0 0 1154 1149">
+  <defs>
+    <clipPath id="clip0">
+      <rect width="1154" height="1149"/>
+    </clipPath>
+    <clipPath id="clip1">
+      <path d="M0 0L521.81 0L521.81 303.42L0 303.42L0 0Z"/>
+    </clipPath>
+    <clipPath id="clip2">
+      <path d="M8.85 0L262.38 0A8.85 8.85 0 0 1 271.22 8.85L271.22 91.4A8.85 8.85 0 0 1 262.38 100.25L8.85 100.25A8.85 8.85 0 0 1 0 91.4L0 8.85A8.85 8.85 0 0 1 8.85 0Z"/>
+    </clipPath>
+    <clipPath id="clip3">
+      <path d="M5.9 0L259.43 0A5.9 5.9 0 0 1 265.32 5.9L265.32 88.45A5.9 5.9 0 0 1 259.43 94.35L5.9 94.35A5.9 5.9 0 0 1 0 88.45L0 5.9A5.9 5.9 0 0 1 5.9 0Z"/>
+    </clipPath>
+    <clipPath id="clip4">
+      <path d="M0 4.5A4.5 4.5 0 1 1 9 4.5A4.5 4.5 0 1 1 0 4.5Z"/>
+    </clipPath>
+    <clipPath id="clip5">
+      <path d="M10 0L465 0A10 10 0 0 1 475 10L475 376A10 10 0 0 1 465 386L10 386A10 10 0 0 1 0 376L0 10A10 10 0 0 1 10 0Z"/>
+    </clipPath>
+  </defs>
+  <g>
+    <rect width="1154" height="1149" fill="#000000" fill-opacity="0"/>
+    <g clip-path="url(#clip0)">
+      <g transform="translate(0, 136.53)">
+        <rect width="619.32" height="875.94" fill="#FFFFFF"/>
+        <g transform="translate(53.06, 44.22)">
+          <g transform="translate(0, 2.95)">
+            <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="0" y="8.59">АО «СвердловЭнергия»</tspan></text>
+          </g>
+          <g transform="translate(0, 14.15)">
+            <text font-family="PT Sans" font-size="8.322600364685059" fill="#4B5563" xml:space="preserve"><tspan x="0" y="8.59">Приложение к Счёту-извещению № 1126/40918 от 30.11.2026</tspan></text>
+          </g>
+          <g transform="translate(0, 25.36)">
+            <text font-family="PT Sans" font-size="8.322600364685059" fill="#4B5563" xml:space="preserve"><tspan x="0" y="8.5">Абонент: ООО «ПромТехКомплект» (ИНН </tspan><tspan x="151.28" y="8.5" font-family="JetBrains Mono" font-weight="400">6625078415</tspan><tspan x="201.16" y="8.5">, Л/С </tspan><tspan x="219.28" y="8.5" font-family="JetBrains Mono" font-weight="400">409180024</tspan><tspan x="264.17" y="8.5">) | Лист 2 из 2</tspan></text>
+          </g>
+          <g transform="translate(344.92, 29.48)">
+            <text font-family="JetBrains Mono" font-size="7.277400016784668" fill="#111827" xml:space="preserve"><tspan x="0" y="7.62">0202</tspan></text>
+          </g>
+          <g transform="translate(344.92, 0)">
+            <rect width="176.88" height="29.48" fill="#FFFFFF"/>
+            <g transform="translate(0, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(2.83, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(4.6, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(7.43, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(10.26, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(12.03, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(13.8, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(16.63, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(19.46, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(22.29, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(24.06, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(25.83, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(29.72, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(31.48, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(33.25, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(36.08, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(37.85, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(40.68, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(43.51, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(46.34, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(48.11, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(49.88, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(53.77, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(55.54, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(57.31, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(60.14, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(62.97, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(64.74, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(67.57, 2.95)">
+              <rect width="1.95" height="23.58" fill="#000000"/>
+            </g>
+            <g transform="translate(70.4, 2.95)">
+              <rect width="0.88" height="23.58" fill="#000000"/>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(53.06, 100.23)">
+          <path d="M0 0L521.78 0" fill="none" stroke="#D1D5DB" stroke-width="1.18"/>
+        </g>
+        <g transform="translate(53.06, 126.77)">
+          <text font-family="PT Sans" font-size="10.920000076293945" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="0" y="11.05">Расшифровка объёмов потребления по точкам поставки (приборам учёта) за Ноябрь 2026 г.</tspan></text>
+        </g>
+        <g transform="translate(53.06, 153.29)">
+          <g>
+            <g>
+              <g>
+                <rect width="23.59" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 17.9)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="5.19" y="8.59">№</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(23.59, 0)">
+                <rect width="156.24" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 17.9)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="0" y="8.59">Наименование объекта и точка учёта</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(179.83, 0)">
+                <rect width="94.36" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 17.9)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="0" y="8.59">№ ПУ (тип)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(274.19, 0)">
+                <rect width="32.42" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 17.9)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="10.87" y="8.59">К.тр.</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(306.61, 0)">
+                <rect width="64.86" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 12.4)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="15.81" y="8.59">Пред. показ. </tspan><tspan x="22.37" y="19.59">(01.11.26)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(371.47, 0)">
+                <rect width="64.86" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 12.4)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="22.52" y="8.59">Тек. показ. </tspan><tspan x="22.37" y="19.59">(30.11.26)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(436.32, 0)">
+                <rect width="47.17" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 17.9)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="12.45" y="8.59">Разница</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(483.49, 0)">
+                <rect width="38.32" height="46.8" fill="#F3F4F6"/>
+                <g transform="translate(2.34, 12.4)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="7.97" y="8.59">Расход </tspan><tspan x="9.45" y="19.59">(кВт·ч)</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(0, 46.8)">
+              <g>
+                <rect width="23.59" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="7.19" y="8.59">1</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(23.59, 0)">
+                <rect width="156.24" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 21.76)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="0" y="8.59">Производственный цех № 1 (Ввод-1, </tspan><tspan x="0" y="19.59">ТП-412, РУ-0,4 кВ)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(179.83, 0)">
+                <rect width="94.36" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 21.76)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="0" y="8.5" font-family="JetBrains Mono" font-weight="400">0119482041</tspan><tspan> </tspan><tspan x="0" y="19.5">(Меркурий 234 ART)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(274.19, 0)">
+                <rect width="32.42" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="17.77" y="8.5">40</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(306.61, 0)">
+                <rect width="64.86" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="15.29" y="8.5">14 210,50</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(371.47, 0)">
+                <rect width="64.86" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="15.29" y="8.5">14 548,00</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(436.32, 0)">
+                <rect width="47.17" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="12.56" y="8.5">337,50</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(483.49, 0)">
+                <rect width="38.32" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="3.72" y="8.5">13 500</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(0, 112.32)">
+              <g>
+                <rect width="23.59" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="7.19" y="8.59">2</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(23.59, 0)">
+                <rect width="156.24" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 21.76)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="0" y="8.59">Административно-бытовой корпус </tspan><tspan x="0" y="19.59">(Ввод-2, ЩР-1)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(179.83, 0)">
+                <rect width="94.36" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 21.76)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="0" y="8.5" font-family="JetBrains Mono" font-weight="400">0084921509</tspan><tspan> </tspan><tspan x="0" y="19.5">(Энергомера CE308)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(274.19, 0)">
+                <rect width="32.42" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="22.76" y="8.5">1</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(306.61, 0)">
+                <rect width="64.86" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="15.29" y="8.5">48 920,00</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(371.47, 0)">
+                <rect width="64.86" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="15.29" y="8.5">52 170,00</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(436.32, 0)">
+                <rect width="47.17" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="2.59" y="8.5">3 250,00</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(483.49, 0)">
+                <rect width="38.32" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="8.7" y="8.5">3 250</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(0, 177.84)">
+              <g>
+                <rect width="23.59" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="7.19" y="8.59">3</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(23.59, 0)">
+                <rect width="156.24" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 21.76)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="0" y="8.59">Складской комплекс и КПП (ВРУ-3, </tspan><tspan x="0" y="19.59">освещение)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(179.83, 0)">
+                <rect width="94.36" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 21.76)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="0" y="8.5" font-family="JetBrains Mono" font-weight="400">0120495811</tspan><tspan> </tspan><tspan x="0" y="19.5">(Меркурий 230 AM)</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(274.19, 0)">
+                <rect width="32.42" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="22.76" y="8.5">1</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(306.61, 0)">
+                <rect width="64.86" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="15.29" y="8.5">19 405,00</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(371.47, 0)">
+                <rect width="64.86" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="15.29" y="8.5">21 105,00</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(436.32, 0)">
+                <rect width="47.17" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="2.59" y="8.5">1 700,00</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(483.49, 0)">
+                <rect width="38.32" height="65.52" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 27.26)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="8.7" y="8.5">1 700</tspan></text>
+                </g>
+              </g>
+            </g>
+            <g transform="translate(0, 243.36)">
+              <g>
+                <rect width="483.49" height="60.06" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 24.53)">
+                  <text font-family="PT Sans" font-size="8.322600364685059" fill="#111827" xml:space="preserve"><tspan x="342.84" y="8.5" font-family="PT Sans" font-weight="700">ИТОГО по договору № </tspan><tspan x="426.7" y="8.5" font-family="JetBrains Mono" font-weight="700">66-40918/Э</tspan><tspan x="476.57" y="8.5" font-family="PT Sans" font-weight="700">:</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(483.49, 0)">
+                <rect width="38.32" height="60.06" fill="#FFFFFF"/>
+                <g transform="translate(2.34, 24.53)">
+                  <text font-family="JetBrains Mono" font-size="8.322600364685059" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="3.72" y="8.5">18 450</tspan></text>
+                </g>
+              </g>
+            </g>
+          </g>
+          <g>
+            <path d="M0 0L521.81 0L521.81 303.42L0 303.42L0 0Z" fill="none" stroke="#9CA3AF" stroke-width="1.76" clip-path="url(#clip1)"/>
+            <g transform="translate(0, 46.8)">
+              <path d="M0 0L521.81 0" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(0, 112.32)">
+              <path d="M0 0L521.81 0" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(0, 177.84)">
+              <path d="M0 0L521.81 0" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(0, 243.36)">
+              <path d="M0 0L521.81 0" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(23.59, 0)">
+              <path d="M0 0L0 243.36" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(182.78, 0)">
+              <path d="M0 0L0 243.36" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(277.13, 0)">
+              <path d="M0 0L0 243.36" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(309.56, 0)">
+              <path d="M0 0L0 243.36" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(374.42, 0)">
+              <path d="M0 0L0 243.36" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(439.27, 0)">
+              <path d="M0 0L0 243.36" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(483.49, 0)">
+              <path d="M0 0L0 243.36" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+            <g transform="translate(483.49, 243.36)">
+              <path d="M0 0L0 60.06" fill="none" stroke="#9CA3AF" stroke-width="0.88"/>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(53.06, 507.06)">
+          <g>
+            <text font-family="PT Sans" font-size="8.322600364685059" fill="#4B5563" xml:space="preserve"><tspan x="0" y="8.59">Настоящий документ сформирован в автоматизированной биллинговой системе АО «СвердловЭнергия» на основании переданных показаний </tspan><tspan x="0" y="19.59">приборов учёта. При наличии разногласий по объёмам потребления просим направить акт сверки расчётов в течение 5 (пяти) рабочих дней с </tspan><tspan x="0" y="30.59">даты получения настоящего счёта-извещения.</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(303.65, 619.09)">
+          <rect width="271.22" height="100.25" rx="8.85" ry="8.85" fill="#F8FAFC"/>
+          <path d="M8.85 0L262.38 0A8.85 8.85 0 0 1 271.22 8.85L271.22 91.4A8.85 8.85 0 0 1 262.38 100.25L8.85 100.25A8.85 8.85 0 0 1 0 91.4L0 8.85A8.85 8.85 0 0 1 8.85 0Z" fill="none" stroke="#0055A6" stroke-width="3.54" clip-path="url(#clip2)"/>
+          <g transform="translate(2.95, 2.95)">
+            <path d="M5.9 0L259.43 0A5.9 5.9 0 0 1 265.32 5.9L265.32 88.45A5.9 5.9 0 0 1 259.43 94.35L5.9 94.35A5.9 5.9 0 0 1 0 88.45L0 5.9A5.9 5.9 0 0 1 5.9 0Z" fill="none" stroke="#0055A6" stroke-width="1.47" clip-path="url(#clip3)"/>
+          </g>
+          <g transform="translate(11.79, 17.69)">
+            <path d="M7.8 0.78L15.6 4.29L15.6 9.75C15.6 14.04 12.48 17.32 7.8 18.33C3.12 17.32 0 14.04 0 9.75L0 4.29L7.8 0.78ZM7.8 6.4C6.63 6.4 5.69 7.33 5.69 8.5C5.69 9.36 6.16 10.06 6.86 10.45L6.4 13.26L9.2 13.26L8.74 10.45C9.44 10.06 9.91 9.36 9.91 8.5C9.91 7.33 8.97 6.4 7.8 6.4Z" fill="#0055A6"/>
+          </g>
+          <g transform="translate(50.12, 17.69)">
+            <text font-family="PT Sans" font-size="7.277400016784668" font-weight="700" fill="#0055A6" xml:space="preserve"><tspan x="0" y="7.2">ДОКУМЕНТ ПОДПИСАН ЭЛЕКТРОННОЙ ПОДПИСЬЮ</tspan></text>
+          </g>
+          <g transform="translate(50.12, 32.42)">
+            <text font-family="JetBrains Mono" font-size="6.239999771118164" fill="#0055A6" xml:space="preserve"><tspan x="0" y="6.25">Сертификат: 01D9 84F2 00B1 AF40 9E4B 8120 55C1 90A2</tspan></text>
+          </g>
+          <g transform="translate(50.12, 44.22)">
+            <text font-family="JetBrains Mono" font-size="6.239999771118164" fill="#0055A6" xml:space="preserve"><tspan x="0" y="6.25">Владелец: Ковалёв Алексей Сергеевич</tspan></text>
+          </g>
+          <g transform="translate(50.12, 56.01)">
+            <text font-family="JetBrains Mono" font-size="6.239999771118164" fill="#0055A6" xml:space="preserve"><tspan x="0" y="6.25">Должность: Начальник отдела расчётов АО «СвердловЭнергия»</tspan></text>
+          </g>
+          <g transform="translate(50.12, 67.81)">
+            <text font-family="JetBrains Mono" font-size="6.239999771118164" fill="#0055A6" xml:space="preserve"><tspan x="0" y="6.25">Действителен: с 15.04.2026 по 15.07.2027</tspan></text>
+          </g>
+        </g>
+        <g>
+          <g transform="translate(0, 291.85)">
+            <path d="M0 0L619.32 0" fill="none" stroke="#E5E7EB" stroke-width="0.59" stroke-dasharray="3.12 2.34"/>
+          </g>
+          <g transform="translate(0, 583.7)">
+            <path d="M0 0L619.32 0" fill="none" stroke="#E5E7EB" stroke-width="0.59" stroke-dasharray="3.12 2.34"/>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0, 0)">
+        <g transform="translate(479.54, 195.22)">
+          <path d="M0 0L189.46 0" fill="none" stroke="#0055A6" stroke-width="1.5"/>
+        </g>
+        <g transform="translate(475.04, 190.72)">
+          <ellipse cx="4.5" cy="4.5" rx="4.5" ry="4.5" fill="#FFFFFF"/>
+          <path d="M0 4.5A4.5 4.5 0 1 1 9 4.5A4.5 4.5 0 1 1 0 4.5Z" fill="none" stroke="#0055A6" stroke-width="4" clip-path="url(#clip4)"/>
+        </g>
+        <g transform="translate(669, 140)">
+          <rect width="475" height="386" rx="10" ry="10" fill="#FFFFFF"/>
+          <path d="M10 0L465 0A10 10 0 0 1 475 10L475 376A10 10 0 0 1 465 386L10 386A10 10 0 0 1 0 376L0 10A10 10 0 0 1 10 0Z" fill="none" stroke="#E5E7EB" stroke-width="2" clip-path="url(#clip5)"/>
+          <g transform="translate(20, 20)">
+            <text font-family="JetBrains Mono" font-size="21" font-weight="700" fill="#0055A6" letter-spacing="1.2" xml:space="preserve"><tspan x="0" y="21.56">· УПРАВЛЯЮЩИЙ ЭЛЕМЕНТ</tspan></text>
+          </g>
+          <g transform="translate(20, 56)">
+            <text font-family="Inter" font-size="26" font-weight="700" fill="#111827" xml:space="preserve"><tspan x="0" y="24.96">Штрихкод Code 39 — BCR 1D </tspan><tspan x="0" y="55.96">«Page N of M»</tspan></text>
+          </g>
+          <g transform="translate(20, 126)">
+            <text font-family="Inter" font-size="26" fill="#4B5563" xml:space="preserve"><tspan x="0" y="24.46">Служебный элемент второго </tspan><tspan x="0" y="54.46">листа. Машина, как и на первом </tspan><tspan x="0" y="84.46">листе, считывает штрихкод и по </tspan><tspan x="0" y="114.46">нему определяет страницу и их </tspan><tspan x="0" y="144.46">общее число — «02 из 02». Лист </tspan><tspan x="0" y="174.46">идёт следом за предыдущим, </tspan><tspan x="0" y="204.46">поэтому оба листа вкладываются в </tspan><tspan x="0" y="234.46">один конверт.</tspan></text>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

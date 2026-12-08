@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Covskiy™ — Боты с LLM вместо FAQ</title>
+    <meta
+      name="description"
+      content="Кейс Covskiy™: справочные боты с нейросетью — Telegram и веб-чат отвечают по справочнику в промпте, телефон и спорные сценарии уходят в фоллбек на команды."
+    />
+  </head>
+
+  <body data-page="works-case">
+    <!-- data-intro-header: шапка доезжает fade'ом 0.8s (common.ts) -->
+    <header data-intro-header>
+      <a class="header-logo" href="/" aria-label="Covskiy — home">
+        <!-- Контурная наковальня (контур favicon.svg): currentColor,
+             чтобы перекрашиваться красками шапки по секциям. -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+          />
+        </svg>
+      </a>
+
+      <button
+        class="menu-toggle"
+        data-menu-toggle
+        type="button"
+        disabled
+        aria-expanded="false"
+        aria-label="Открыть меню"
+      >
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect y="15" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="lower" y="22" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="upper" y="8" width="32" height="2" fill="currentColor"></rect>
+        </svg>
+      </button>
+
+      <span class="rail-text">Folio — Edition</span>
+      <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
+      <a class="rail-name" href="/">Covskiy<span class="rail-name-tm"> TM</span></a>
+      <span class="rail-year">© 2026</span>
+      <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
+    </header>
+
+    <!-- Полноэкранное меню: <dialog> без JS просто не открывается.
+         Владелец — anim/menu.ts, стили — components/menu.css; тоггл
+         выше disabled до page-ready. -->
+    <dialog class="menu" data-menu aria-label="Навигация по сайту">
+      <div class="menu-reveal" data-menu-panel>
+        <button
+          class="menu-close"
+          type="button"
+          data-menu-close
+          data-from-link-underline
+          aria-label="Закрыть меню"
+        >
+          <span data-line>Закрыть</span>
+        </button>
+        <div class="menu-band">
+          <div class="menu-band-inner">
+            <nav class="menu-nav" aria-label="Разделы">
+              <a data-nav-item href="/">
+                <span class="menu-num" data-menu-num><span data-line>01.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Главная</span></span>
+              </a>
+              <a data-nav-item href="/about.html">
+                <span class="menu-num" data-menu-num><span data-line>02.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Обо мне</span></span>
+              </a>
+              <a data-nav-item href="/works.html">
+                <span class="menu-num" data-menu-num><span data-line>03.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
+              </a>
+              <a data-nav-item href="/works.html#contact">
+                <span class="menu-num" data-menu-num><span data-line>04.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
+              </a>
+            </nav>
+            <nav class="menu-social" aria-label="Контакты">
+              <a
+                data-social-link
+                data-to-link-underline
+                href="https://t.me/devCovskiy"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span data-line>Telegram — @devCovskiy</span>
+              </a>
+              <a data-social-link data-to-link-underline href="mailto:covskiy@yandex.ru">
+                <span data-line>covskiy@yandex.ru</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Планшетный notice «поверните экран»: показывает CSS по media-query
+         (768–1024px, portrait); замок скролла держит
+         anim/tablet-orientation-notice.ts. -->
+    <div class="tablet-orientation-notice" role="status" aria-live="polite">
+      <div class="tablet-orientation-notice-inner">
+        <div class="tablet-orientation-notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path
+              d="M13 12H35C36.6569 12 38 13.3431 38 15V33C38 34.6569 36.6569 36 35 36H13C11.3431 36 10 34.6569 10 33V15C10 13.3431 11.3431 12 13 12Z"
+              stroke="currentColor"
+              stroke-width="2"
+            ></path>
+            <path
+              d="M17 8L13 12L17 16"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M31 40L35 36L31 32"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+        <p class="tablet-orientation-notice-title">Поверните экран</p>
+        <p class="tablet-orientation-notice-text">
+          Для лучшего просмотра поверните планшет горизонтально.
+        </p>
+      </div>
+    </div>
+
+    <div class="story">
+      <main>
+        <!-- Кейс (variant="page"): секция со ВНУТРЕННИМ
+             скроллом (data-lenis-prevent гасит перехват Lenis), reveal-
+             таймлайн ведёт anim/works-detail.ts, стили —
+             pages/works-case.css. Заголовок/обзор/next-link — без ручных
+             масок: строки режет SplitType (переносы длинных названий). -->
+        <section
+          class="case-page"
+          data-section="work-detail"
+          data-work-detail-panel
+          data-work-detail-variant="page"
+          data-work-detail-id="telegram-bot"
+          data-header-bg="var(--color-paper)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
+          data-lenis-prevent
+          aria-label="Боты с LLM вместо FAQ — кейс"
+        >
+          <div class="case-copy">
+            <div class="case-head">
+              <!-- Back ведёт на список работ: карточки живут там, а не на home -->
+              <a
+                class="case-back"
+                href="/works.html"
+                data-work-detail-back
+                data-transition-color="#edeae6"
+              >
+                <span class="line-mask"
+                  ><span data-line
+                    ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10.5 3 5.5 8l5 5" stroke="currentColor" stroke-width="1.2" />
+                    </svg>
+                    Назад</span
+                  ></span
+                >
+              </a>
+              <h1 class="case-title" data-work-detail-reveal>Боты с LLM вместо FAQ</h1>
+              <p class="case-subtitle" data-work-detail-reveal>
+                Справочные боты: Telegram и веб-чат, ответ по справочнику и фоллбек на команды
+              </p>
+            </div>
+
+            <div class="case-info">
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Обзор</span></span>
+                </p>
+                <p class="case-text" data-work-detail-reveal>
+                  Бот закрывает первичные вопросы клиента — о проектах, стеке и условиях — без
+                  участия человека. Язык ответа живой, факты только из справочника: он целиком лежит
+                  в промпте вместе с последними десятью сообщениями диалога. Чего в справочнике нет,
+                  модель не додумывает: телефон и спорные сценарии уходят в фоллбек на /команды.
+                  Живой пример — бот из контактов этого сайта: @botCovskiy.
+                </p>
+              </div>
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Детали</span></span>
+                </p>
+                <div class="case-table">
+                  <div class="case-tr">
+                    <span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Клиент</span></span>
+                    </p>
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Личный проект</span></span>
+                    </p>
+                    <span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                  </div>
+                  <div class="case-tr">
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Год</span></span>
+                    </p>
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>2026</span></span>
+                    </p>
+                    <span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                  </div>
+                  <div class="case-tr">
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Превью</span></span>
+                    </p>
+                    <a
+                      class="case-live"
+                      href="https://t.me/botCovskiy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-work-detail-reveal
+                      ><span class="line-mask"
+                        ><span data-line
+                          >Открыть
+                          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path
+                              d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"
+                              stroke="currentColor"
+                              stroke-width="1.2"
+                            /></svg></span></span></a
+                    ><span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                  </div>
+                  <div class="case-tr">
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Роль</span></span>
+                    </p>
+                    <ul class="case-scope">
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"
+                          ><span data-line>Проектирование диалогов</span></span
+                        >
+                      </li>
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"><span data-line>Разработка</span></span>
+                      </li>
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"><span data-line>LLM-интеграция</span></span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Задача</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Первичные вопросы клиентов повторяются: чем занимаетесь, на чём пишете, как
+                    строятся условия, как связаться. Отвечать вручную — рутина, а форма «оставьте
+                    заявку» не отвечает ни на один вопрос. Кнопочный бот решает это жёстко: клиент
+                    угадывает формулировку меню или не находит нужного пункта.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Нужен был ответ живым языком на произвольный вопрос — но без риска, что модель
+                    придумает услугу, цену или условие. И без инфраструктуры, которую нечем
+                    оправдать: справочник небольшой, поиск по нему не нужен.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Решение</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Справочник — около трёх тысяч токенов — целиком кладётся в системный промпт, к
+                    нему добавляются последние десять сообщений диалога. Этого хватает, чтобы
+                    держать контекст переписки: без векторной базы, эмбеддингов и поиска. Дёшево,
+                    предсказуемо, и нечему ломаться.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Модель отвечает только по справочнику и не додумывает то, чего в нём нет.
+                    Телефон и спорные сценарии уходят в фоллбек — набор /команд с детерминированными
+                    ответами: там, где ошибка недопустима, импровизация выключена.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Telegram и веб-чат на сайте шлют сообщения в один обработчик —
+                    serverless-функцию. Каналы разные, логика одна: справочник, история диалога и
+                    фоллбек общие, меняется только транспорт.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Мой вклад</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Диалог спроектирован от обратного: что клиент спросит сам и получит из
+                    справочника, что бот выдаёт только по команде, где модель не должна
+                    импровизировать. Разработка — обработчик, интеграция LLM, фоллбек-команды и
+                    подключение обоих каналов.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Живой пример</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Работающий пример — @botCovskiy из контактов этого сайта. Спросите его о
+                    проектах, стеке и условиях: ответы придут из того самого справочника. Веб-чат на
+                    сайте подключён к тому же обработчику.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Справочник — обычный текст: новые кейсы и условия дописываются в него, и бот
+                    отвечает по ним сразу. Переобучение и переразметка не нужны.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
+            <!-- Лента галереи: фигуры-плейсхолдеры по тонам figures из
+                 works-data.json (components/work-cover.css), hero — первой.
+                 Обёртку ведёт reveal-таймлайн (fade 0.72 @0.04), ленту —
+                 case-gallery.ts (scrub по внутреннему скроллу секции);
+                 WebGL-волна — опционально в самом конце. -->
+            <div class="case-gallery-content" data-lenis-gallery-content>
+              <figure class="case-fig" data-case-figure="pending">
+                <!-- Реальный скриншот (не генерация): веб-чат на сайте — вопрос о стеке или условиях и ответ по справочнику. Снять с работающего чата; личные данные в кадре не показывать. -->
+                <div class="case-fig-media">
+                  <svg
+                    class="work-cover work-cover--linen"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                  <div class="case-cover-pending">
+                    <span class="case-label">Иллюстрация готовится</span>
+                    <p>Веб-чат на сайте</p>
+                  </div>
+                </div>
+                <figcaption class="case-caption">
+                  Веб-чат: вопрос о стеке и ответ по справочнику. Реальный скриншот будет добавлен.
+                </figcaption>
+              </figure>
+              <figure class="case-fig" data-case-figure="pending">
+                <!-- Реальный скриншот (не генерация): Telegram-диалог с @botCovskiy — свободный вопрос с ответом по справочнику и запрос телефона по команде. Номер в кадре скрыть или заменить демонстрационным. -->
+                <div class="case-fig-media">
+                  <svg
+                    class="work-cover work-cover--bronze"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                  <div class="case-cover-pending">
+                    <span class="case-label">Иллюстрация готовится</span>
+                    <p>Telegram: справочник и фоллбек</p>
+                  </div>
+                </div>
+                <figcaption class="case-caption">
+                  Telegram: свободный вопрос — ответ по справочнику, телефон — по команде. Реальный
+                  скриншот будет добавлен.
+                </figcaption>
+              </figure>
+              <figure class="case-fig" data-case-figure="pending">
+                <!-- Use case: an explanatory editorial architecture illustration for a software portfolio case about reference chatbots answered by an LLM. This is a deliberately composed explanatory visual, not a screenshot and not a photograph of an installation. Primary request: a portrait 4:5 composition on a flat warm off-white background, organized vertically from top to bottom. Use restrained photorealistic object illustrations with clean graphic organization, matching a calm practical editorial style. Layout: three spacious horizontal bands connected by simple downward arrows, plus one clearly marked branch at the bottom band. Stage one, two channels: show a smartphone with a generic messaging app and a small browser window with a chat widget, side by side. Both are unbranded, with soft abstract message bubbles and no readable text. Two thin arrows converge from these objects into a single point below, visually stating that both channels feed one destination. Place the temporary English label TWO CHANNELS in its own uncluttered caption area. Stage two, one handler: show a single restrained serverless function symbol, for example a modest cloud outline containing a simple lightning mark, drawn as an explanatory symbol rather than literal hardware. Beside it place two compact objects: a small document representing the reference handbook and a short stack of message cards representing the last ten messages of the dialogue. The handbook and the message stack are shown as inputs attached to the handler, not as separate stages. Temporary English label ONE HANDLER. Stage three, two answer paths: from the handler, exactly two branches lead to two small groups. The first branch shows a compact neural network symbol beside a speech bubble, meaning an answer composed from the handbook; temporary English label LLM ANSWER. The second branch shows a plain command card with a slash symbol and a short deterministic reply bubble; temporary English label COMMAND FALLBACK. Mark the branch point clearly so the reader understands the handler chooses one path per message. Style: precise, calm and practical; realistic paper and matte equipment materials, modest shadows, flat quiet background. Dark sans-serif temporary labels, each in its own empty rectangular area, no text crossing objects or arrows. These labels will be replaced with Cyrillic after generation. Constraints: exactly three bands, exactly two channels, exactly one handler, exactly two answer paths; no QR codes, no company logos, no readable personal data, no dates, no watermarks, no glowing sci-fi connections, no gradients, no glassmorphism, no cartoon styling, no vector database imagery, no search index imagery. Do not depict the model inventing facts outside the handbook. The result should read as a sober engineering diagram, not a marketing infographic. -->
+                <div class="case-fig-media">
+                  <svg
+                    class="work-cover work-cover--ink"
+                    viewBox="0 0 401 300"
+                    preserveAspectRatio="none"
+                    focusable="false"
+                  >
+                    <rect width="401" height="300"></rect>
+                    <path d="M0 0L401 300"></path>
+                  </svg>
+                  <div class="case-cover-pending">
+                    <span class="case-label">Иллюстрация готовится</span>
+                    <p>Один обработчик на два канала</p>
+                  </div>
+                </div>
+                <figcaption class="case-caption">
+                  Telegram и веб-чат → один обработчик → ответ по справочнику или фоллбек на
+                  команды. Схема будет добавлена после генерации.
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- «Следующий проект» — после ленты, в хвосте галереи:
+                 не мелькает в копи-колонке во время просмотра слайдов,
+                 переход — по желанию после полного просмотра. Именно
+                 sibling галереи-ленты (не внутри неё): sticky-фигуры
+                 ограничены content-box gallery-content и на максимальном
+                 скролле освободят место этому блоку. -->
+            <div class="case-next">
+              <p class="case-label" data-work-detail-reveal>
+                <span class="line-mask"><span data-line>Следующий проект</span></span>
+              </p>
+              <a
+                class="case-next-link"
+                href="/works/meter-reading.html"
+                data-work-detail-reveal
+                data-transition-color="#faf9f6"
+                >Полевой учёт</a
+              >
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Шторка перехода между страницами: цвет пишет transition.ts -->
+    <div class="page-transition" data-page-transition></div>
+
+    <script type="module" src="/src/pages/works-case.ts"></script>
+  </body>
+</html>

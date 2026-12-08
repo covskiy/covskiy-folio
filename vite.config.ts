@@ -1,20 +1,64 @@
-import { defineConfig } from "vite";
+import { readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import process from "node:process";
+import { defineConfig } from "vite";
 
-// MPA: каждая страница — отдельный вход сборки (рекомендованный режим для продакшена)
-const page = (name: string) => fileURLToPath(new URL(`./${name}.html`, import.meta.url));
+const root = dirname(fileURLToPath(import.meta.url));
+
+// MPA: корень = URL-структура, каждый *.html — отдельный вход сборки.
+// Входы собираем из файловой системы рекурсивно: dev-сервер отдаёт любой
+// .html, а без входа в rollupOptions vite молча не кладёт страницу в dist
+// (только корня мало — страницы кейсов лежат в works/). Каталоги без
+// сборочных страниц и служебные — мимо.
+const SKIP_DIRS = new Set([
+  ".git",
+  ".github",
+  ".husky",
+  ".tmp",
+  ".vercel",
+  ".vscode",
+  ".zcode",
+  ".agents",
+  "dist",
+  "dev",
+  "public",
+  "scripts",
+  "src",
+  "api",
+  "bot",
+  "docs",
+  "e2e",
+  "openpencil",
+  "tasks",
+  "test-results",
+  "playwright-report",
+]);
+
+const pages: Record<string, string> = {};
+const collect = (dir: string, base: string): void => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) {
+      // Построенные зависимости (node_modules) сканировать нельзя: в
+      // выкачанных пакетах есть свои html-страницы (например, dashboard
+      // playwright-core) без наших ассетов — rollup не разрулит вход.
+      // Префикс, а не точное имя: платформенные копии каталога хранятся
+      // рядом (node_modules_win, паттерн .gitignore node_modules_*).
+      if (entry.name.startsWith("node_modules") || SKIP_DIRS.has(entry.name)) continue;
+      collect(join(dir, entry.name), `${base}${entry.name}/`);
+    } else if (entry.name.endsWith(".html")) {
+      pages[`${base}${entry.name.replace(/\.html$/, "")}`] = resolve(dir, entry.name);
+    }
+  }
+};
+collect(root, "");
 
 export default defineConfig({
   build: {
-    rollupOptions: {
-      input: {
-        main: page("index"),
-        about: page("about"),
-        contacts: page("contacts"),
-      },
-    },
+    rollupOptions: { input: pages },
   },
   server: {
+    host: "0.0.0.0",
     // vercel dev спавнит vite на случайном внутреннем порту и передаёт его через PORT;
     // vite сам её не читает — без этого vercel dev падает с "Failed to detect a server"
     port: Number(process.env.PORT) || 5173,

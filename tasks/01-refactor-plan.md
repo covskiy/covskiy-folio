@@ -192,11 +192,11 @@ export function systemPrompt(): string {
   билдеров (`builders-vlt`) — Windows Developer Mode выключен, неэлевированный
   процесс не создаёт symlinks. Лечение: включить Developer Mode (Параметры →
   Для разработчиков) или элевировать терминал. Это отдельный грабль, не тот,
-  что описан в [architecture.md](../docs/architecture.md) (`EISDIR` на
+  что описан в [architecture.md](../docs/bot/architecture.md) (`EISDIR` на
   виртуальных дисках ImDisk).
 - Замена `vercel dev` — dev-адаптер функции (шаг 3 плана работ): небольшой
   node-скрипт, оборачивающий `default.fetch` в node:http.
-- Симуляция из [local-dev.md](../docs/local-dev.md) компилирует только `.js` —
+- Симуляция из [local-dev.md](../docs/shared/local-dev.md) компилирует только `.js` —
   md/json за ней не идут; перед запуском вручную копировать контент в `.tmp/sim`
   (см. «Проверки до пуша»).
 
@@ -220,7 +220,7 @@ export function systemPrompt(): string {
    промта. Только GET.
 8. **Тесты и статика кода**: обновить `bot/tests/` (моки fetch покрывают store,
    сценарии кнопок, fail-open); lint/typecheck/format.
-9. **Документация и деплой**: обновить `docs/architecture.md` под новую
+9. **Документация и деплой**: обновить `docs/bot/architecture.md` под новую
    схему; локальная проверка владельцем; деплой preview на этой ветке;
    проверка бота на preview; merge в `main`.
 
@@ -265,7 +265,7 @@ Upstash обычно не нужна, всё провижинится через
 ## Проверки до пуша (обязательны, всё локально)
 
 - `npm run lint` / `typecheck` / `format:check` / `test`.
-- Симуляция функции из [local-dev.md](../docs/local-dev.md): перед запуском
+- Симуляция функции из [local-dev.md](../docs/shared/local-dev.md): перед запуском
   скопировать контент — `cp -r bot/brain/prompts .tmp/sim/bot/` и
   `cp bot/brain/knowledge.json .tmp/sim/bot/`.
 - Сквозняк вебчата локально: dev-адаптер (шаг 3) + `npm run dev` (vite proxy).

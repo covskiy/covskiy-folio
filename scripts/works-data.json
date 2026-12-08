@@ -1,0 +1,236 @@
+{
+  "meter-reading": {
+    "title": "Полевой учёт",
+    "shortTitle": "Полевой учёт",
+    "subtitle": "Android-приложение для проверок промышленных объектов",
+    "category": "Мобильные решения",
+    "client": "Ресурсоснабжающая компания",
+    "scope": ["Экраны Android-приложения", "API", "Офлайн-очередь и синхронизация"],
+    "preview": null,
+    "description": "Кейс Covskiy™: «Полевой учёт» — задания, офлайн-карта и результаты проверок в Android-приложении, связанном с системой абонентского отдела.",
+    "overview": "Задания, карта объектов и результаты проверок — на устройстве контролёра. Приложение заменило бумажный обмен с абонентским отделом и позволило работать на промышленных объектах без интернета.",
+    "sections": [
+      {
+        "label": "Задача",
+        "paragraphs": [
+          "Контролёры приезжали в абонентский отдел за адресами и контактами, выезжали на объекты, а затем возвращались с бумажными записями. Фотографии узлов передавали отдельно. Даже когда специалист работал в другом районе города, обмен информацией требовал личного присутствия.",
+          "Нужно было перенести задания и результаты проверок в мобильное приложение, встроенное в существующий процесс. Отсутствие связи на объекте не должно было останавливать работу."
+        ]
+      },
+      {
+        "label": "Решение",
+        "paragraphs": [
+          "В приложении контролёр видел предприятия, адреса, контакты и точки объектов на карте. На месте фиксировал показания, состояние узла, неисправности и признаки возможных нарушений подключения. Кеширование тайлов сохраняло доступ к ранее загруженным участкам карты без сети.",
+          "После закрытия заявка попадала в локальную очередь. При появлении интернета приложение передавало её на сервер абонентского отдела. Сотрудники видели статусы и прикреплённые материалы в существующем дашборде. Закрытие на устройстве и получение сервером были отдельными этапами."
+        ]
+      },
+      {
+        "label": "Мой вклад",
+        "paragraphs": [
+          "Работал в команде с аналитиком, тестировщиком и вторым разработчиком. Отвечал за отдельные экраны Android-приложения, API и механизм офлайн-работы с последующей синхронизацией. Серверный дашборд был частью существующей системы компании."
+        ]
+      },
+      {
+        "label": "Результат",
+        "paragraphs": [
+          "Приложение внедрили в работу примерно десяти контролёров, обслуживавших город и его промышленные районы. Они получали задания на устройства и выходили на объекты из своих мест работы — без необходимости каждый раз приезжать в абонентский отдел за адресами и возвращаться с записями.",
+          "Основным рабочим устройством стал выданный планшет. Приложение также можно было установить на телефон."
+        ]
+      }
+    ],
+    "next": "print-pipeline",
+    "tone": "linen",
+    "figures": ["linen", "linen", "linen", "linen"],
+    "figureMedia": [
+      {
+        "src": "/images/works/field-accounting/meter-reading-card-2048.webp",
+        "srcset": "/images/works/field-accounting/meter-reading-card-800.webp 800w, /images/works/field-accounting/meter-reading-card-1440.webp 1440w, /images/works/field-accounting/meter-reading-card-2048.webp 2048w",
+        "sizes": "40vw",
+        "mobileSrcset": "/images/works/field-accounting/meter-reading-cover-800.webp 800w, /images/works/field-accounting/meter-reading-cover-1229.webp 1229w",
+        "mobileSizes": "100vw",
+        "fit": "cover",
+        "alt": "Контролёр фиксирует результат проверки на планшете у шкафа узла учёта",
+        "caption": "Контролёр на объекте: планшет и стилус вместо бумажных записей. Концепт-иллюстрация, демонстрационные данные."
+      },
+      {
+        "src": "/images/works/field-accounting/assignments.svg",
+        "alt": "Экран Android-планшета: список заданий и карта с точками промышленных объектов",
+        "caption": "Задания и точки объектов на устройстве. Реконструкция интерфейса, демонстрационные данные."
+      },
+      {
+        "src": "/images/works/field-accounting/inspection.svg",
+        "alt": "Экран Android-планшета: форма проверки с показаниями, состоянием узла и замечаниями",
+        "caption": "Результат проверки фиксируется на месте. Реконструкция интерфейса, демонстрационные данные."
+      },
+      {
+        "src": "/images/works/field-accounting/sync.svg",
+        "alt": "Схема передачи закрытой заявки из локальной очереди на сервер абонентского отдела при появлении интернета",
+        "caption": "Закрытие на устройстве и получение сервером — разные этапы. Схема интеграции с существующей системой."
+      }
+    ],
+    "figureNotes": [
+      "Use case: a photorealistic editorial cover for an anonymized Android field-inspection software case, not documentary evidence of the original project. Primary request: an unposed photograph of one field inspector recording an inspection result on a tablet beside an electrical metering and control cabinet at an operating industrial facility. Scene: outdoors under an overcast sky; an open gray painted-steel cabinet with realistically mounted metering instruments, enclosed modules, terminal rows, cable ducts and neatly routed wiring. Internal protective covers remain in place. Nearby utility pipes and structural steel establish a maintained industrial setting, with fine dust and small paint scratches rather than abandonment or heavy corrosion. Subject: an adult inspector in practical dark navy workwear with muted red shoulder and upper-chest panels, restrained reflective trim, a red safety helmet and close-fitting work gloves, all unbranded. Action: the inspector stands beside the cabinet, outside its interior working area, looks down at a tablet held at lower-chest height and records information using a slim stylus. One hand securely supports the device; the other holds the stylus with its tip touching the screen. The inspector does not touch conductors or operate electrical components. Device: an unbranded 8-to-10-inch tablet in a dark protective case, in landscape orientation, with believable size, thickness and weight. Its obliquely viewed screen suggests a simple light inspection form through rectangular fields, without requiring readable text. Moderate screen brightness and subtle daylight reflections. Composition: medium environmental photograph from approximately waist level upward, viewed from a natural standing camera position in three-quarter angle. Place the cabinet slightly left of center and inspector slightly right of center; keep the helmet, both hands, complete tablet and recognizable cabinet interior within the central 60 percent of the 4:3 frame width to allow a later portrait crop around 4:5. No excessive empty sky or ground. Camera: natural full-frame photographic perspective comparable to a 40 mm lens, moderate depth of field similar to f/5.6; hands, tablet, fabric and nearby cabinet readable, distant structures gently softer. Straight structural lines, plausible connections and proportions, no extreme bokeh or wide-angle stretching. Light: soft overcast daylight, broad restrained shadows, slightly darker cabinet interior with retained detail, natural white balance and realistic dynamic range. Preserve neutral gray steel, navy fabric and muted red accents without theatrical rim light, sunset or heavy cinematic grading. Texture: woven fabric, seams and natural folds; fine scuffs on the helmet and painted steel; distinct rubber, plastic and glass with physically consistent highlights. Constraints: one inspector, two anatomically correct hands, one tablet and one stylus; no extra fingers, fused gloves, duplicated tools, floating objects, impossible grips, sparks, smoke, company logos, readable signage, dates, watermarks, document folders, sci-fi equipment or added typography. The result should resemble ordinary fieldwork rather than stock advertising or a 3D render. For a reference-image workflow: borrow only the supplied reference's industrial environment, workwear palette, painted metal surfaces and soft daylight; create a different person and a new composition, without copying identity, company lettering, exact pose or red folder.",
+      "Hand-built vector reconstruction, not AI-generated UI and not an original screenshot. Format 4:5. Plain rectangular Android work interface with legible Cyrillic, no glossy dashboard treatment. Show assignments and an illustrative industrial map with points A, B and V, no route lines or employee tracking. Selected request 024: Site A, Industrial Street 12, metering-node inspection, contact hidden in demonstration. All names, addresses and values are synthetic. Explain outside the screen that previously loaded map tiles remain available offline; do not imply the whole city was downloaded. Label as reconstruction and demonstration data.",
+      "Hand-built vector reconstruction of request 024 at Site A, not AI-generated text and not an original screenshot. Format 4:5. Large plain fields: reading 18 452 kWh; node condition requires inspection; fault not recorded; signs of a possible violation: atypical wire connections; note: connection diagram requires inspection. These are synthetic demonstration values, not a real inspection record. Use Close request rather than Send. Explain outside the screen that the closed request is stored on the device and waits for transmission. Do not invent a camera, OCR, electronic signature or successful delivery while offline. Label as reconstruction and demonstration data.",
+      "Hand-built vector process diagram, not a generated infographic. Format 4:5. Preserve the actual sequence: request 024 is closed on the device, enters the local queue, then is sent when internet becomes available to the subscriber department server and existing dashboard containing statuses and attached materials if any. Clearly separate device and company system. Closing a request is not the same as server receipt. Do not claim exactly-once delivery, deduplication, acknowledgments, local deletion or authorship of the existing dashboard. Labels are explanatory, not original UI strings."
+    ]
+  },
+  "print-pipeline": {
+    "title": "Печатный конвейер: от квитанции до конверта",
+    "shortTitle": "Печатный конвейер",
+    "subtitle": "Система пакетной печати и подготовки абонентской рассылки",
+    "category": "Автоматизация",
+    "client": "Ресурсоснабжающая компания",
+    "scope": ["SQL-запросы", "Отчёты и шаблоны SSRS", "Маркировка комплектов штрихкодами"],
+    "preview": null,
+    "description": "Кейс Covskiy™: очередь заявок, данные биллинга, шаблоны SSRS и маркировка листов для конвертовальной машины. Подготовка рассылки — около двух дней вместо полутора недель.",
+    "overview": "От заявки отдела до готового конверта: система собирала данные из биллинга, формировала документы по шаблонам SSRS и маркировала комплекты для конвертовальной машины. Ручное наполнение конвертов заменили пакетной печатью и машинным комплектованием.",
+    "sections": [
+      {
+        "label": "Задача",
+        "paragraphs": [
+          "Абонентам отправляли квитанции, уведомления и приложения к ним. Документы печатали на принтере, вручную собирали по адресатам, вкладывали в конверты и подписывали. Раз в неделю готовые пачки относили на почту; подготовка большой рассылки занимала около полутора недель.",
+          "После закупки напольной конвертовальной машины требовалось организовать программную часть рассылки: собрать заявки разных отделов в очередь и подготовить общий поток листов, который машина могла разделить на комплекты для конкретных адресатов."
+        ]
+      },
+      {
+        "label": "Решение",
+        "paragraphs": [
+          "Отделы ставили заявки на печать в очередь. К назначенной дате система подбирала данные из единой базы биллинга абонентского отдела и формировала документы по соответствующему шаблону SSRS.",
+          "При формировании учитывали пагинацию и требования конвертовальной машины. Линейные штрихкоды обозначали начало комплекта и количество листов, связывая последовательность страниц с одним адресатом. Пакеты выходили в общем упорядоченном потоке печати — примерно по 500–1000 листов. Оператор загружал стопку в лоток машины и получал готовые конверты.",
+          "Замятия оставались ручной операцией. Повреждённый комплект отделяли от стопки, а затем штатно перевыпускали документы. Система не восстанавливала испорченные листы автоматически."
+        ]
+      },
+      {
+        "label": "Мой вклад",
+        "paragraphs": [
+          "Работал вместе с аналитиком. Разрабатывал SQL-запросы, отчёты SSRS и генерацию меток для страниц пакета с учётом пагинации. Мой вклад — подготовка данных и печатных форм для машинного комплектования, а не разработка или управление самой конвертовальной машиной."
+        ]
+      },
+      {
+        "label": "Результат",
+        "paragraphs": [
+          "Подготовка рассылки сократилась примерно до двух дней вместо полутора недель. В первый день печатали и конвертовали основной объём — несколько пачек бумаги А4. Во второй допечатывали поздние заявки, повторно выпускали замятые комплекты и проверяли рассылку.",
+          "Сотрудников освободили от массового ручного наполнения конвертов. При этом загрузка машины, разбор замятий и проверка оставались частью работы оператора."
+        ]
+      }
+    ],
+    "next": "this-site",
+    "tone": "bronze",
+    "figures": ["bronze", "linen", "linen"],
+    "figureMedia": [
+      {
+        "src": "/images/works/field-accounting/envelop-card-2048.webp",
+        "srcset": "/images/works/field-accounting/envelop-card-800.webp 800w, /images/works/field-accounting/envelop-card-1440.webp 1440w, /images/works/field-accounting/envelop-card-2048.webp 2048w",
+        "sizes": "40vw",
+        "pngSrc": "/images/works/field-accounting/envelop-card-800.png",
+        "mobileSrcset": "/images/works/field-accounting/envelop-cover-800.webp 800w, /images/works/field-accounting/envelop-cover-1229.webp 1229w",
+        "mobileSizes": "100vw",
+        "mobilePngSrc": "/images/works/field-accounting/envelop-cover-800.png",
+        "fit": "cover",
+        "alt": "Конвертовальная машина: готовые письма на выходе и стопка запечатанных конвертов",
+        "caption": "Готовые письма на выходе конвертовальной машины. Концепт-иллюстрация, демонстрационные данные."
+      },
+      {
+        "src": "/images/works/field-accounting/Envelop-page-1-desktop.svg",
+        "mobileSrcset": "/images/works/field-accounting/Envelop-page-1-mobile.svg",
+        "alt": "Разметка печатаемого листа: служебный штрихкод «Page N of M» и зона окна конверта DL со сносками",
+        "caption": "Разметка листа: штрихкод комплекта и зона прозрачного окна конверта. Сноски поясняют, как машина читает страницы."
+      },
+      {
+        "src": "/images/works/field-accounting/Envelop-page-2-desktop.svg",
+        "mobileSrcset": "/images/works/field-accounting/Envelop-page-2-mobile.svg",
+        "alt": "Второй лист комплекта: приложение к счёту-извещению с расшифровкой показаний приборов учёта",
+        "caption": "Второй лист комплекта — приложение с расшифровкой показаний. Демонстрационные данные."
+      }
+    ],
+    "figureNotes": [
+      "Use case: a photorealistic editorial cover for a software portfolio case about scheduled document printing and automated envelope preparation. This is an illustrative scene, not documentary evidence of a specific historical installation. Scene: a practical office mailroom inside a utility company's administrative building. Clean but ordinary working surroundings, a neutral painted wall, a durable gray floor and restrained office lighting. The environment is maintained and functional rather than luxurious, abandoned or theatrically industrial. Primary subject: one generic floor-standing commercial folder-inserter machine. It is a substantial waist-height unit on an integrated cabinet base, approximately the overall bulk of a compact office cabinet, not a small desktop gadget and not a huge factory production line. The machine has light gray painted metal housings, modest dark blue panels, believable seams, fasteners and guarded paper-handling mechanisms. It must not resemble a printing press, a photocopier, a packaging robot or a parcel conveyor. Paper handling: show a clearly identifiable document input tray holding a squared stack of several hundred white A4 sheets. The individual paper edges form fine parallel lines; the stack has believable thickness and weight. Show a separate envelope supply and a compact output area containing a neat accumulation of finished white window envelopes. The input sheets and output envelopes should be visually distinguishable and logically connected by the machine's enclosed processing body. Documents: small black administrative print and a narrow linear barcode are faintly visible on the uppermost input sheet. Use ordinary monochrome document printing, not colorful brochures. The finished envelopes have a modest transparent address window with a white document visible behind it. All text is synthetic and secondary; do not attempt readable personal information. Composition: natural three-quarter view from approximately a standing person's lower-chest camera height. Keep the machine's main body, document input and envelope output inside the central 60 percent of the landscape frame width, allowing a later portrait crop. Show enough floor to establish that the machine is floor-standing. Avoid oversized empty walls and excessive negative space. Format: landscape 4:3 with a safe central crop around 4:5. Photography: realistic perspective comparable to a 40 mm full-frame lens, moderate depth of field comparable to f/5.6. Keep the machine, input stack and output envelopes in clear focus. Distant room details may be gently softer. No wide-angle stretching or extreme miniature-effect blur. Lighting and materials: soft side daylight mixed with restrained neutral overhead light. Preserve detail in white paper without clipping. Show subtle paint wear, fine dust in seams, lightly scuffed plastic and physically plausible highlights on transparent guards. Neutral white paper, cool gray equipment and a slightly warm room; no heavy bronze color cast. Constraints: no people, company logos, readable branding, QR codes, dates, watermarks, sparks, smoke, exposed dangerous mechanisms, floating sheets or impossible paper paths. No giant display screens or futuristic interfaces. The result should look like an ordinary commercial mailroom photograph rather than glossy stock advertising or a 3D product render.",
+      "Hand-built vector slide, not an AI-generated image and not an original project document. Format 4:3. Layout of a printed sheet from the mailing packet with callouts explaining how the folder-inserter reads the packet: a service linear barcode «Page N of M» and the transparent window zone of a DL envelope (90×45 mm) that keeps the recipient address visible. All names, addresses and account numbers are synthetic demonstration data.",
+      "Hand-built vector slide, not an original project document. Format 4:3. Second sheet of the same demonstration packet: an attachment to the payment notice with a table of meter readings. The service barcode and the «Лист 2 из 2» marking tie the sheet to the same recipient as the first sheet. All names, addresses and values are synthetic demonstration data."
+    ]
+  },
+  "this-site": {
+    "title": "Этот сайт",
+    "shortTitle": "Этот сайт",
+    "category": "Веб",
+    "year": "2026",
+    "client": "Личный проект",
+    "scope": ["Дизайн", "Разработка"],
+    "preview": null,
+    "description": "Кейс Covskiy™: этот сайт — портфолио на Vite + TypeScript + GSAP.",
+    "overview": "Портфолио, собранное как витрина подхода: MPA на Vite и TypeScript, каскадные слои CSS, анимации на GSAP и Lenis, кейс-страницы генерируются из JSON-данных. Всё, что сайт демонстрирует, на нём же и работает — от вступительной заставки на чистом rAF до горизонтальной истории опыта.",
+    "next": "telegram-bot",
+    "tone": "ink",
+    "figures": ["ink", "linen", "bronze"],
+    "figureNotes": [
+      "Реальный скриншот (не генерация): hero home — имя после вступительной заставки.",
+      "Реальный скриншот: works — горизонтальный трек карточек в драйве.",
+      "Реальный скриншот: about — кадр «Опыт» с раскрытой записью аккордеона."
+    ]
+  },
+  "telegram-bot": {
+    "title": "Боты с LLM вместо FAQ",
+    "shortTitle": "Боты с LLM",
+    "subtitle": "Справочные боты: Telegram и веб-чат, ответ по справочнику и фоллбек на команды",
+    "category": "Чат-боты",
+    "year": "2026",
+    "client": "Личный проект",
+    "scope": ["Проектирование диалогов", "Разработка", "LLM-интеграция"],
+    "preview": "https://t.me/botCovskiy",
+    "description": "Кейс Covskiy™: справочные боты с нейросетью — Telegram и веб-чат отвечают по справочнику в промпте, телефон и спорные сценарии уходят в фоллбек на команды.",
+    "overview": "Бот закрывает первичные вопросы клиента — о проектах, стеке и условиях — без участия человека. Язык ответа живой, факты только из справочника: он целиком лежит в промпте вместе с последними десятью сообщениями диалога. Чего в справочнике нет, модель не додумывает: телефон и спорные сценарии уходят в фоллбек на /команды. Живой пример — бот из контактов этого сайта: @botCovskiy.",
+    "sections": [
+      {
+        "label": "Задача",
+        "paragraphs": [
+          "Первичные вопросы клиентов повторяются: чем занимаетесь, на чём пишете, как строятся условия, как связаться. Отвечать вручную — рутина, а форма «оставьте заявку» не отвечает ни на один вопрос. Кнопочный бот решает это жёстко: клиент угадывает формулировку меню или не находит нужного пункта.",
+          "Нужен был ответ живым языком на произвольный вопрос — но без риска, что модель придумает услугу, цену или условие. И без инфраструктуры, которую нечем оправдать: справочник небольшой, поиск по нему не нужен."
+        ]
+      },
+      {
+        "label": "Решение",
+        "paragraphs": [
+          "Справочник — около трёх тысяч токенов — целиком кладётся в системный промпт, к нему добавляются последние десять сообщений диалога. Этого хватает, чтобы держать контекст переписки: без векторной базы, эмбеддингов и поиска. Дёшево, предсказуемо, и нечему ломаться.",
+          "Модель отвечает только по справочнику и не додумывает то, чего в нём нет. Телефон и спорные сценарии уходят в фоллбек — набор /команд с детерминированными ответами: там, где ошибка недопустима, импровизация выключена.",
+          "Telegram и веб-чат на сайте шлют сообщения в один обработчик — serverless-функцию. Каналы разные, логика одна: справочник, история диалога и фоллбек общие, меняется только транспорт."
+        ]
+      },
+      {
+        "label": "Мой вклад",
+        "paragraphs": [
+          "Диалог спроектирован от обратного: что клиент спросит сам и получит из справочника, что бот выдаёт только по команде, где модель не должна импровизировать. Разработка — обработчик, интеграция LLM, фоллбек-команды и подключение обоих каналов."
+        ]
+      },
+      {
+        "label": "Живой пример",
+        "paragraphs": [
+          "Работающий пример — @botCovskiy из контактов этого сайта. Спросите его о проектах, стеке и условиях: ответы придут из того самого справочника. Веб-чат на сайте подключён к тому же обработчику.",
+          "Справочник — обычный текст: новые кейсы и условия дописываются в него, и бот отвечает по ним сразу. Переобучение и переразметка не нужны."
+        ]
+      }
+    ],
+    "next": "meter-reading",
+    "tone": "linen",
+    "figures": ["linen", "bronze", "ink"],
+    "figureMedia": [
+      {
+        "title": "Веб-чат на сайте",
+        "caption": "Веб-чат: вопрос о стеке и ответ по справочнику. Реальный скриншот будет добавлен."
+      },
+      {
+        "title": "Telegram: справочник и фоллбек",
+        "caption": "Telegram: свободный вопрос — ответ по справочнику, телефон — по команде. Реальный скриншот будет добавлен."
+      },
+      {
+        "title": "Один обработчик на два канала",
+        "caption": "Telegram и веб-чат → один обработчик → ответ по справочнику или фоллбек на команды. Схема будет добавлена после генерации."
+      }
+    ],
+    "figureNotes": [
+      "Реальный скриншот (не генерация): веб-чат на сайте — вопрос о стеке или условиях и ответ по справочнику. Снять с работающего чата; личные данные в кадре не показывать.",
+      "Реальный скриншот (не генерация): Telegram-диалог с @botCovskiy — свободный вопрос с ответом по справочнику и запрос телефона по команде. Номер в кадре скрыть или заменить демонстрационным.",
+      "Use case: an explanatory editorial architecture illustration for a software portfolio case about reference chatbots answered by an LLM. This is a deliberately composed explanatory visual, not a screenshot and not a photograph of an installation. Primary request: a portrait 4:5 composition on a flat warm off-white background, organized vertically from top to bottom. Use restrained photorealistic object illustrations with clean graphic organization, matching a calm practical editorial style. Layout: three spacious horizontal bands connected by simple downward arrows, plus one clearly marked branch at the bottom band. Stage one, two channels: show a smartphone with a generic messaging app and a small browser window with a chat widget, side by side. Both are unbranded, with soft abstract message bubbles and no readable text. Two thin arrows converge from these objects into a single point below, visually stating that both channels feed one destination. Place the temporary English label TWO CHANNELS in its own uncluttered caption area. Stage two, one handler: show a single restrained serverless function symbol, for example a modest cloud outline containing a simple lightning mark, drawn as an explanatory symbol rather than literal hardware. Beside it place two compact objects: a small document representing the reference handbook and a short stack of message cards representing the last ten messages of the dialogue. The handbook and the message stack are shown as inputs attached to the handler, not as separate stages. Temporary English label ONE HANDLER. Stage three, two answer paths: from the handler, exactly two branches lead to two small groups. The first branch shows a compact neural network symbol beside a speech bubble, meaning an answer composed from the handbook; temporary English label LLM ANSWER. The second branch shows a plain command card with a slash symbol and a short deterministic reply bubble; temporary English label COMMAND FALLBACK. Mark the branch point clearly so the reader understands the handler chooses one path per message. Style: precise, calm and practical; realistic paper and matte equipment materials, modest shadows, flat quiet background. Dark sans-serif temporary labels, each in its own empty rectangular area, no text crossing objects or arrows. These labels will be replaced with Cyrillic after generation. Constraints: exactly three bands, exactly two channels, exactly one handler, exactly two answer paths; no QR codes, no company logos, no readable personal data, no dates, no watermarks, no glowing sci-fi connections, no gradients, no glassmorphism, no cartoon styling, no vector database imagery, no search index imagery. Do not depict the model inventing facts outside the handbook. The result should read as a sober engineering diagram, not a marketing infographic."
+    ]
+  }
+}

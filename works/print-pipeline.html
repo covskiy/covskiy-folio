@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Covskiy™ — Печатный конвейер: от квитанции до конверта</title>
+    <meta
+      name="description"
+      content="Кейс Covskiy™: очередь заявок, данные биллинга, шаблоны SSRS и маркировка листов для конвертовальной машины. Подготовка рассылки — около двух дней вместо полутора недель."
+    />
+  </head>
+
+  <body data-page="works-case">
+    <!-- data-intro-header: шапка доезжает fade'ом 0.8s (common.ts) -->
+    <header data-intro-header>
+      <a class="header-logo" href="/" aria-label="Covskiy — home">
+        <!-- Контурная наковальня (контур favicon.svg): currentColor,
+             чтобы перекрашиваться красками шапки по секциям. -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+          />
+        </svg>
+      </a>
+
+      <button
+        class="menu-toggle"
+        data-menu-toggle
+        type="button"
+        disabled
+        aria-expanded="false"
+        aria-label="Открыть меню"
+      >
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect y="15" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="lower" y="22" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="upper" y="8" width="32" height="2" fill="currentColor"></rect>
+        </svg>
+      </button>
+
+      <span class="rail-text">Folio — Edition</span>
+      <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
+      <a class="rail-name" href="/">Covskiy<span class="rail-name-tm"> TM</span></a>
+      <span class="rail-year">© 2026</span>
+      <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
+    </header>
+
+    <!-- Полноэкранное меню: <dialog> без JS просто не открывается.
+         Владелец — anim/menu.ts, стили — components/menu.css; тоггл
+         выше disabled до page-ready. -->
+    <dialog class="menu" data-menu aria-label="Навигация по сайту">
+      <div class="menu-reveal" data-menu-panel>
+        <button
+          class="menu-close"
+          type="button"
+          data-menu-close
+          data-from-link-underline
+          aria-label="Закрыть меню"
+        >
+          <span data-line>Закрыть</span>
+        </button>
+        <div class="menu-band">
+          <div class="menu-band-inner">
+            <nav class="menu-nav" aria-label="Разделы">
+              <a data-nav-item href="/">
+                <span class="menu-num" data-menu-num><span data-line>01.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Главная</span></span>
+              </a>
+              <a data-nav-item href="/about.html">
+                <span class="menu-num" data-menu-num><span data-line>02.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Обо мне</span></span>
+              </a>
+              <a data-nav-item href="/works.html">
+                <span class="menu-num" data-menu-num><span data-line>03.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
+              </a>
+              <a data-nav-item href="/works.html#contact">
+                <span class="menu-num" data-menu-num><span data-line>04.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
+              </a>
+            </nav>
+            <nav class="menu-social" aria-label="Контакты">
+              <a
+                data-social-link
+                data-to-link-underline
+                href="https://t.me/devCovskiy"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span data-line>Telegram — @devCovskiy</span>
+              </a>
+              <a data-social-link data-to-link-underline href="mailto:covskiy@yandex.ru">
+                <span data-line>covskiy@yandex.ru</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Планшетный notice «поверните экран»: показывает CSS по media-query
+         (768–1024px, portrait); замок скролла держит
+         anim/tablet-orientation-notice.ts. -->
+    <div class="tablet-orientation-notice" role="status" aria-live="polite">
+      <div class="tablet-orientation-notice-inner">
+        <div class="tablet-orientation-notice-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path
+              d="M13 12H35C36.6569 12 38 13.3431 38 15V33C38 34.6569 36.6569 36 35 36H13C11.3431 36 10 34.6569 10 33V15C10 13.3431 11.3431 12 13 12Z"
+              stroke="currentColor"
+              stroke-width="2"
+            ></path>
+            <path
+              d="M17 8L13 12L17 16"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M31 40L35 36L31 32"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
+        <p class="tablet-orientation-notice-title">Поверните экран</p>
+        <p class="tablet-orientation-notice-text">
+          Для лучшего просмотра поверните планшет горизонтально.
+        </p>
+      </div>
+    </div>
+
+    <div class="story">
+      <main>
+        <!-- Кейс (variant="page"): секция со ВНУТРЕННИМ
+             скроллом (data-lenis-prevent гасит перехват Lenis), reveal-
+             таймлайн ведёт anim/works-detail.ts, стили —
+             pages/works-case.css. Заголовок/обзор/next-link — без ручных
+             масок: строки режет SplitType (переносы длинных названий). -->
+        <section
+          class="case-page"
+          data-section="work-detail"
+          data-work-detail-panel
+          data-work-detail-variant="page"
+          data-work-detail-id="print-pipeline"
+          data-header-bg="var(--color-paper)"
+          data-header-text="var(--color-ink)"
+          data-header-border="var(--color-line-light)"
+          data-lenis-prevent
+          aria-label="Печатный конвейер: от квитанции до конверта — кейс"
+        >
+          <div class="case-copy">
+            <div class="case-head">
+              <!-- Back ведёт на список работ: карточки живут там, а не на home -->
+              <a
+                class="case-back"
+                href="/works.html"
+                data-work-detail-back
+                data-transition-color="#edeae6"
+              >
+                <span class="line-mask"
+                  ><span data-line
+                    ><svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10.5 3 5.5 8l5 5" stroke="currentColor" stroke-width="1.2" />
+                    </svg>
+                    Назад</span
+                  ></span
+                >
+              </a>
+              <h1 class="case-title" data-work-detail-reveal>
+                Печатный конвейер: от квитанции до конверта
+              </h1>
+              <p class="case-subtitle" data-work-detail-reveal>
+                Система пакетной печати и подготовки абонентской рассылки
+              </p>
+            </div>
+
+            <div class="case-info">
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Обзор</span></span>
+                </p>
+                <p class="case-text" data-work-detail-reveal>
+                  От заявки отдела до готового конверта: система собирала данные из биллинга,
+                  формировала документы по шаблонам SSRS и маркировала комплекты для конвертовальной
+                  машины. Ручное наполнение конвертов заменили пакетной печатью и машинным
+                  комплектованием.
+                </p>
+              </div>
+              <div class="case-row">
+                <p class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Детали</span></span>
+                </p>
+                <div class="case-table">
+                  <div class="case-tr">
+                    <span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Клиент</span></span>
+                    </p>
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"
+                        ><span data-line>Ресурсоснабжающая компания</span></span
+                      >
+                    </p>
+                    <span class="case-line" data-work-detail-line aria-hidden="true"></span>
+                  </div>
+                  <div class="case-tr">
+                    <p class="case-td" data-work-detail-reveal>
+                      <span class="line-mask"><span data-line>Роль</span></span>
+                    </p>
+                    <ul class="case-scope">
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"><span data-line>SQL-запросы</span></span>
+                      </li>
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"><span data-line>Отчёты и шаблоны SSRS</span></span>
+                      </li>
+                      <li data-work-detail-reveal>
+                        <span class="line-mask"
+                          ><span data-line>Маркировка комплектов штрихкодами</span></span
+                        >
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Задача</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Абонентам отправляли квитанции, уведомления и приложения к ним. Документы
+                    печатали на принтере, вручную собирали по адресатам, вкладывали в конверты и
+                    подписывали. Раз в неделю готовые пачки относили на почту; подготовка большой
+                    рассылки занимала около полутора недель.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    После закупки напольной конвертовальной машины требовалось организовать
+                    программную часть рассылки: собрать заявки разных отделов в очередь и
+                    подготовить общий поток листов, который машина могла разделить на комплекты для
+                    конкретных адресатов.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Решение</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Отделы ставили заявки на печать в очередь. К назначенной дате система подбирала
+                    данные из единой базы биллинга абонентского отдела и формировала документы по
+                    соответствующему шаблону SSRS.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    При формировании учитывали пагинацию и требования конвертовальной машины.
+                    Линейные штрихкоды обозначали начало комплекта и количество листов, связывая
+                    последовательность страниц с одним адресатом. Пакеты выходили в общем
+                    упорядоченном потоке печати — примерно по 500–1000 листов. Оператор загружал
+                    стопку в лоток машины и получал готовые конверты.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Замятия оставались ручной операцией. Повреждённый комплект отделяли от стопки, а
+                    затем штатно перевыпускали документы. Система не восстанавливала испорченные
+                    листы автоматически.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Мой вклад</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Работал вместе с аналитиком. Разрабатывал SQL-запросы, отчёты SSRS и генерацию
+                    меток для страниц пакета с учётом пагинации. Мой вклад — подготовка данных и
+                    печатных форм для машинного комплектования, а не разработка или управление самой
+                    конвертовальной машиной.
+                  </p>
+                </div>
+              </div>
+              <div class="case-row">
+                <h2 class="case-label" data-work-detail-reveal>
+                  <span class="line-mask"><span data-line>Результат</span></span>
+                </h2>
+                <div class="case-body">
+                  <p class="case-text" data-work-detail-reveal>
+                    Подготовка рассылки сократилась примерно до двух дней вместо полутора недель. В
+                    первый день печатали и конвертовали основной объём — несколько пачек бумаги А4.
+                    Во второй допечатывали поздние заявки, повторно выпускали замятые комплекты и
+                    проверяли рассылку.
+                  </p>
+                  <p class="case-text" data-work-detail-reveal>
+                    Сотрудников освободили от массового ручного наполнения конвертов. При этом
+                    загрузка машины, разбор замятий и проверка оставались частью работы оператора.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="case-gallery" data-work-detail-gallery aria-label="Галерея кейса">
+            <!-- Лента галереи: фигуры-плейсхолдеры по тонам figures из
+                 works-data.json (components/work-cover.css), hero — первой.
+                 Обёртку ведёт reveal-таймлайн (fade 0.72 @0.04), ленту —
+                 case-gallery.ts (scrub по внутреннему скроллу секции);
+                 WebGL-волна — опционально в самом конце. -->
+            <div class="case-gallery-content" data-lenis-gallery-content>
+              <figure class="case-fig case-fig--cover" data-case-figure="image">
+                <!-- Use case: a photorealistic editorial cover for a software portfolio case about scheduled document printing and automated envelope preparation. This is an illustrative scene, not documentary evidence of a specific historical installation. Scene: a practical office mailroom inside a utility company's administrative building. Clean but ordinary working surroundings, a neutral painted wall, a durable gray floor and restrained office lighting. The environment is maintained and functional rather than luxurious, abandoned or theatrically industrial. Primary subject: one generic floor-standing commercial folder-inserter machine. It is a substantial waist-height unit on an integrated cabinet base, approximately the overall bulk of a compact office cabinet, not a small desktop gadget and not a huge factory production line. The machine has light gray painted metal housings, modest dark blue panels, believable seams, fasteners and guarded paper-handling mechanisms. It must not resemble a printing press, a photocopier, a packaging robot or a parcel conveyor. Paper handling: show a clearly identifiable document input tray holding a squared stack of several hundred white A4 sheets. The individual paper edges form fine parallel lines; the stack has believable thickness and weight. Show a separate envelope supply and a compact output area containing a neat accumulation of finished white window envelopes. The input sheets and output envelopes should be visually distinguishable and logically connected by the machine's enclosed processing body. Documents: small black administrative print and a narrow linear barcode are faintly visible on the uppermost input sheet. Use ordinary monochrome document printing, not colorful brochures. The finished envelopes have a modest transparent address window with a white document visible behind it. All text is synthetic and secondary; do not attempt readable personal information. Composition: natural three-quarter view from approximately a standing person's lower-chest camera height. Keep the machine's main body, document input and envelope output inside the central 60 percent of the landscape frame width, allowing a later portrait crop. Show enough floor to establish that the machine is floor-standing. Avoid oversized empty walls and excessive negative space. Format: landscape 4:3 with a safe central crop around 4:5. Photography: realistic perspective comparable to a 40 mm full-frame lens, moderate depth of field comparable to f/5.6. Keep the machine, input stack and output envelopes in clear focus. Distant room details may be gently softer. No wide-angle stretching or extreme miniature-effect blur. Lighting and materials: soft side daylight mixed with restrained neutral overhead light. Preserve detail in white paper without clipping. Show subtle paint wear, fine dust in seams, lightly scuffed plastic and physically plausible highlights on transparent guards. Neutral white paper, cool gray equipment and a slightly warm room; no heavy bronze color cast. Constraints: no people, company logos, readable branding, QR codes, dates, watermarks, sparks, smoke, exposed dangerous mechanisms, floating sheets or impossible paper paths. No giant display screens or futuristic interfaces. The result should look like an ordinary commercial mailroom photograph rather than glossy stock advertising or a 3D product render. -->
+                <div class="case-fig-media">
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      type="image/webp"
+                      srcset="
+                        /images/works/field-accounting/envelop-cover-800.webp   800w,
+                        /images/works/field-accounting/envelop-cover-1229.webp 1229w
+                      "
+                      sizes="100vw" />
+                    <source
+                      media="(max-width: 767px)"
+                      type="image/png"
+                      srcset="/images/works/field-accounting/envelop-cover-800.png" />
+                    <source
+                      type="image/webp"
+                      srcset="
+                        /images/works/field-accounting/envelop-card-800.webp   800w,
+                        /images/works/field-accounting/envelop-card-1440.webp 1440w,
+                        /images/works/field-accounting/envelop-card-2048.webp 2048w
+                      "
+                      sizes="40vw" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/envelop-card-800.png"
+                      alt="Конвертовальная машина: готовые письма на выходе и стопка запечатанных конвертов"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
+                </div>
+                <figcaption class="case-caption">
+                  Готовые письма на выходе конвертовальной машины. Концепт-иллюстрация,
+                  демонстрационные данные.
+                </figcaption>
+              </figure>
+              <figure class="case-fig" data-case-figure="image">
+                <!-- Hand-built vector slide, not an AI-generated image and not an original project document. Format 4:3. Layout of a printed sheet from the mailing packet with callouts explaining how the folder-inserter reads the packet: a service linear barcode «Page N of M» and the transparent window zone of a DL envelope (90×45 mm) that keeps the recipient address visible. All names, addresses and account numbers are synthetic demonstration data. -->
+                <div class="case-fig-media">
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      srcset="/images/works/field-accounting/Envelop-page-1-mobile.svg" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/Envelop-page-1-desktop.svg"
+                      alt="Разметка печатаемого листа: служебный штрихкод «Page N of M» и зона окна конверта DL со сносками"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
+                </div>
+                <figcaption class="case-caption">
+                  Разметка листа: штрихкод комплекта и зона прозрачного окна конверта. Сноски
+                  поясняют, как машина читает страницы.
+                </figcaption>
+              </figure>
+              <figure class="case-fig" data-case-figure="image">
+                <!-- Hand-built vector slide, not an original project document. Format 4:3. Second sheet of the same demonstration packet: an attachment to the payment notice with a table of meter readings. The service barcode and the «Лист 2 из 2» marking tie the sheet to the same recipient as the first sheet. All names, addresses and values are synthetic demonstration data. -->
+                <div class="case-fig-media">
+                  <picture
+                    ><source
+                      media="(max-width: 767px)"
+                      srcset="/images/works/field-accounting/Envelop-page-2-mobile.svg" />
+                    <img
+                      class="case-image"
+                      src="/images/works/field-accounting/Envelop-page-2-desktop.svg"
+                      alt="Второй лист комплекта: приложение к счёту-извещению с расшифровкой показаний приборов учёта"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
+                </div>
+                <figcaption class="case-caption">
+                  Второй лист комплекта — приложение с расшифровкой показаний. Демонстрационные
+                  данные.
+                </figcaption>
+              </figure>
+            </div>
+
+            <!-- «Следующий проект» — после ленты, в хвосте галереи:
+                 не мелькает в копи-колонке во время просмотра слайдов,
+                 переход — по желанию после полного просмотра. Именно
+                 sibling галереи-ленты (не внутри неё): sticky-фигуры
+                 ограничены content-box gallery-content и на максимальном
+                 скролле освободят место этому блоку. -->
+            <div class="case-next">
+              <p class="case-label" data-work-detail-reveal>
+                <span class="line-mask"><span data-line>Следующий проект</span></span>
+              </p>
+              <a
+                class="case-next-link"
+                href="/works/this-site.html"
+                data-work-detail-reveal
+                data-transition-color="#faf9f6"
+                >Этот сайт</a
+              >
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Шторка перехода между страницами: цвет пишет transition.ts -->
+    <div class="page-transition" data-page-transition></div>
+
+    <script type="module" src="/src/pages/works-case.ts"></script>
+  </body>
+</html>

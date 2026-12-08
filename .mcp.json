@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "open-pencil": {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:7600/mcp",
+      "enabled": true,
+      "description": "OpenPencil desktop editor MCP (running app)"
+    }
+  }
+}
