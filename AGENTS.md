@@ -6,8 +6,7 @@
 
 ## Среда: две машины, один репозиторий
 
-Один и тот же код лежит на диске `T:\`, в WSL он же `/mnt/t`. В нём могут
-работать два агента, и живут они в разных ОС:
+Один и тот же код может запускаться как в host системе windows 10, так и в guest системе через WSL.
 
 |                 | opencode                   | zcode                       |
 | --------------- | -------------------------- | --------------------------- |
@@ -69,7 +68,7 @@ CSS: слои `reset, constants, tokens, base, components, pages` (порядо�
 `src/anim/splash/` — вступительная заставка home: сцена на rAF без GSAP,
 данные — фиксированные, генератора в репозитории нет. **Данные и геометрию
 руками не править**: они не восстанавливаются из проекта. Архитектура,
-контракт фаз, метрика, инварианты и рецепты проверок — `docs/SPLASH.md`.
+контракт фаз, метрика, инварианты и рецепты проверок — `docs/site/specs/splash.md`.
 
 ## Стили (CSS)
 
@@ -126,6 +125,7 @@ Debug-подсветка границ компонентов (свойства, 
 - `npm run lint` — oxlint (категория correctness, конфиг `.oxlintrc.json`).
 - `npm run format` / `npm run format:check` — oxfmt (Prettier-совместимые
   дефолты: 80 символов, двойные кавычки, 2 пробела; конфиг `.oxfmtrc.jsonc`).
+- `npm run docs:check` — ссылки, якоря, front matter, устаревшие пути.
 - `npm run typecheck` — `tsc --noEmit`.
 - `npm run test:e2e` — build + preview + Playwright (e2e; системный Chrome).
 - `npm run test` — vitest: тесты анимаций сайта и тесты бота из `bot/tests/`
@@ -149,7 +149,7 @@ Debug-подсветка границ компонентов (свойства, 
 | `/mnt/t/covskiy-folio` | `T:\covskiy-folio`                       |
 
 pre-commit (husky + lint-staged): по стейджу oxfmt + `oxlint --fix`, затем
-`format:check → lint → typecheck → test` по всему дереву. commit-msg — commitlint.
+`format:check → docs:check → lint → typecheck → test` по всему дереву. commit-msg — commitlint.
 Хук реально блокирует коммит — чинить ошибки, а не обходить (`--no-verify` только
 по явной просьбе пользователя). Пушить только после явного подтверждения;
 цепочка: рабочая копия → `origin` (локальный bare) → GitHub.
@@ -307,8 +307,7 @@ connection refused.
 
 - Hobby-план, Fluid compute; functions в корневом `api/`, `vercel.json` — только
   rewrites (`/api/chat`, `/api/telegram`, `/api/telegram-setup` → `/api/bot`).
-- Env: слоты `LLM_1_*`…`LLM_9_*`, Redis — `UPSTASH_REDIS_REST_*` или
-  `KV_REST_API_URL/TOKEN`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`.
+- Env: полный reference — `docs/shared/env.md`; шаблон — `.env.example`.
   Значения — только в Vercel и локальном `.env.local`, в git и чат не попадают.
 - Env запекается в деплой: после правки переменных — Redeploy. `.env.local`
   наверх не синхронизируется.
@@ -364,6 +363,6 @@ feat: preloader с прогрессом загрузки медиа
   миграции искать в их терминах.
 - Анимации: gsap (+ ScrollTrigger, Observer, SplitText — разбиение строк/слов)
   и Lenis (плавный скролл).
-- Стратегия тестирования — `docs/TESTING.md` (граница unit/E2E, AAA в unit /
+- Стратегия тестирования — `docs/shared/testing.md` (граница unit/E2E, AAA в unit /
   Given-When-Then в E2E).
 - Документация и комментарии в проекте — на русском.

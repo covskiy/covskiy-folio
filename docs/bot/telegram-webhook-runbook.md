@@ -1,3 +1,11 @@
+---
+title: Регистрация Telegram-вебхука
+kind: runbook
+status: actual
+audience: operator
+last-reviewed: 2026-12-08
+---
+
 # Регистрация Telegram-вебхука (runbook)
 
 api.telegram.org у провайдера заблокирован (РКН), поэтому вебхук ставится через
@@ -17,7 +25,7 @@ TLS у большинства соединений, иногда прорыва�
 ## 1. Регистрация (POST setWebhook)
 
 ```bash
-cd /c/IT/covskiy-folio
+# из корня репозитория
 SECRET=$(sed -n 's/^TELEGRAM_WEBHOOK_SECRET=//p' .env.local | head -n1 | sed -e 's/\r$//' -e 's/^"//' -e 's/"$//')
 
 curl -sS -X POST https://covskiy-folio.vercel.app/api/telegram-setup \

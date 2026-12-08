@@ -1,3 +1,11 @@
+---
+title: Архитектура
+kind: explanation
+status: actual
+audience: maintainer
+last-reviewed: 2026-12-08
+---
+
 # Архитектура
 
 > Как всем этим пользоваться и чинить — мануал владельца в [manual.md](manual.md).
@@ -296,7 +304,7 @@ api.telegram.org (у части провайдеров заблокирован)
 | GET `?section=health` | `{llm, redis, telegram}` — `llm.ping()` (цепочка `bot/llm/index.ts`, `providers` + `issues`) + `ping()` (из `bot/store.ts`) + `getWebhookInfo()`, параллельно; ошибка одного пункта не влияет на остальные |
 | GET `?section=prompt` | собранный промт целиком (`systemPrompt(entries)`; секрет есть — справка не отдельная сущность); справка недоступна — 502 с причиной в теле                                                                 |
 | GET без section       | `getWebhookInfo` — историческое поведение                                                                                                                                                                  |
-| POST                  | `setWebhook`: `url` из origin запроса, `secret_token` из env, `allowed_updates: ["message", "callback_query"]`                                                                                             |
+| POST                  | `setWebhook`: `url` из origin запроса, `secret_token` из env, `allowed_updates: ["message", "callback_query", "my_chat_member"]`                                                                           |
 | прочие методы         | 405                                                                                                                                                                                                        |
 
 ## Безопасность
@@ -337,7 +345,7 @@ npm run dev:function   # node:http на 3000: tsc api/bot.ts + bot/ + конте
 npm run dev            # vite (5173), /api проксируется на 3000
 ```
 
-Подробности и одноразовая симуляция рантайма — [local-dev.md](local-dev.md).
+Подробности и одноразовая симуляция рантайма — [local-dev.md](../shared/local-dev.md).
 
 ## Грабли платформы (проверено на практике)
 

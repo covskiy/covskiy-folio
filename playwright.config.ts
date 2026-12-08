@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-// E2E-конвенции — docs/TESTING.md §4. Прогон против прод-сборки:
+// E2E-конвенции — docs/shared/testing.md §4. Прогон против прод-сборки:
 // `npm run test:e2e` собирает dist и поднимает preview (webServer ниже);
 // браузер — системный Chrome (channel), каталог playwright-браузеров
 // не скачивается (`npx playwright install` не запускать).

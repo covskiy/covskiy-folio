@@ -32,8 +32,9 @@ TTL 24 часа; без Redis бот отвечает в stateless-режиме 
   с фиксированными данными сцены (редактировать данные и геометрию нельзя).
 - `scripts/gen-works.mjs` + `scripts/works-data.json` — генератор страниц
   кейсов (`npm run gen:works`); сгенерированные `works/*.html` коммитятся.
-- `docs/SPLASH.md`, `BOOT-ORDER.md`, `ASSETS.md`, `TESTING.md`,
-  `CA-TRIGGER-JUMP.md` — спецификации сайта.
+- `docs/site/specs/splash.md`, `docs/site/specs/boot-order.md`,
+  `docs/site/assets.md`, `docs/shared/testing.md`,
+  `docs/site/known-issues/ca-trigger-jump.md` — спецификации сайта.
 - `openpencil/` — исходники `.fig` и ТЗ на иллюстрации.
 
 Зависимости ставятся отдельно в каждой среде: `node_modules` привязан к
@@ -71,53 +72,43 @@ covskiy-folio/
 
 ## Команды
 
-| Команда                | Что делает                                                                                            |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | vite dev-сервер (5173). Для `/api` параллельно нужен `npm run dev:function` — см. `docs/local-dev.md` |
-| `npm run dev:function` | локальная функция на node:http (3000): замена сломанного `vercel dev`                                 |
-| `npm run build`        | проверка типов + прод-сборка MPA в `dist/`                                                            |
-| `npm run preview`      | раздача `dist/` (статику; `/api` там нет)                                                             |
-| `npm run test`         | unit-тесты сайта и бота (Vitest, без сети)                                                            |
-| `npm run test:e2e`     | сборка + Playwright против preview                                                                    |
-| `npm run typecheck`    | строгая проверка типов (`tsc --noEmit`)                                                               |
-| `npm run lint`         | oxlint                                                                                                |
-| `npm run format`       | oxfmt — форматирование файлов                                                                         |
-| `npm run format:check` | проверка форматирования (часть pre-commit хука husky)                                                 |
-| `npm run gen:works`    | пересоздать страницы кейсов из `scripts/works-data.json`                                              |
+| Команда                | Что делает                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`          | vite dev-сервер (5173). Для `/api` параллельно нужен `npm run dev:function` — см. `docs/shared/local-dev.md` |
+| `npm run dev:function` | локальная функция на node:http (3000): замена сломанного `vercel dev`                                        |
+| `npm run build`        | проверка типов + прод-сборка MPA в `dist/`                                                                   |
+| `npm run preview`      | раздача `dist/` (статику; `/api` там нет)                                                                    |
+| `npm run test`         | unit-тесты сайта и бота (Vitest, без сети)                                                                   |
+| `npm run test:e2e`     | сборка + Playwright против preview                                                                           |
+| `npm run typecheck`    | строгая проверка типов (`tsc --noEmit`)                                                                      |
+| `npm run lint`         | oxlint                                                                                                       |
+| `npm run format`       | oxfmt — форматирование файлов                                                                                |
+| `npm run format:check` | проверка форматирования (часть pre-commit хука husky)                                                        |
+| `npm run docs:check`   | проверка markdown-ссылок, якорей, front matter, устаревших путей                                             |
+| `npm run gen:works`    | пересоздать страницы кейсов из `scripts/works-data.json`                                                     |
 
 ## Коммиты
 
 Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, …) — проверяет commitlint
-в хуке `commit-msg`. Pre-commit husky гоняет `lint-staged → format:check → lint →
+в хуке `commit-msg`. Pre-commit husky гоняет `lint-staged → format:check → docs:check → lint →
 typecheck → test`. Пуш — только по явному подтверждению пользователя.
 
 ## Переменные окружения
 
-Задаются на Vercel (Settings → Environment Variables / `vercel env add`) и опционально
-в `.env.local` для локалки. Шаблон — в `.env.example`.
+Полный reference — [docs/shared/env.md](docs/shared/env.md); шаблон —
+`.env.example`. Значения задаются на Vercel и опционально в `.env.local`
+локально; секреты не коммитятся. После правки переменных на Vercel — Redeploy.
 
-| Переменная                 | Зачем                                                                                      | Пример (прод)            |
-| -------------------------- | ------------------------------------------------------------------------------------------ | ------------------------ |
-| `LLM_1_*`…`LLM_9_*`        | слоты цепочки: `ID`, `KIND`, `BASE_URL`, `API_KEY`, `MODEL`, `TIMEOUT_MS`; номер = порядок | Cloudflare Workers AI    |
-| `LLM_TIMEOUT_MS`           | таймаут одной попытки по умолчанию                                                         | `15000`                  |
-| `LLM_TOTAL_TIMEOUT_MS`     | общий бюджет ответа на все попытки                                                         | `20000`                  |
-| `LLM_COOLDOWN_MS`          | сколько не трогать упавший слот                                                            | `60000`                  |
-| `LLM_MAX_TOKENS`           | потолок генерации ответа                                                                   | `1024`                   |
-| `UPSTASH_REDIS_REST_URL`   | REST-эндпоинт Upstash Redis (память диалогов)                                              | `https://….upstash.io`   |
-| `UPSTASH_REDIS_REST_TOKEN` | Bearer-токен того же REST API                                                              | длинный токен из Upstash |
-| `TELEGRAM_BOT_TOKEN`       | токен бота от @BotFather                                                                   | `123456:ABC-…`           |
-| `TELEGRAM_WEBHOOK_SECRET`  | секрет для проверки запросов webhook                                                       | длинная случайная строка |
-
-Без слотов `LLM_1_*`…`LLM_9_*` проект полностью работоспособен — просто всегда
-отвечает dumb-режимом. Без `UPSTASH_*` — тоже, но без памяти диалога. База Upstash
-через Vercel Marketplace приезжает парой `KV_REST_API_URL`/`KV_REST_API_TOKEN` —
-`store.ts` понимает оба семейства имён (см. `.env.example`).
+- `LLM_1_*`…`LLM_9_*` — опциональная цепочка LLM; без неё работает dumb-режим.
+- `UPSTASH_REDIS_REST_*` или `KV_REST_API_*` — опциональная память диалога;
+  без Redis работает stateless-режим.
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` — для Telegram-бота.
 
 ## Обновление справки
 
 Справка — [`bot/brain/knowledge.json`](bot/brain/knowledge.json) (массив
 `{id, title, text, keywords?, contact?, chip?, about?}` — контракт полей в
-[docs/manual.md](docs/manual.md), раздел «Правки контента»),
+[docs/bot/manual.md](docs/bot/manual.md), раздел «Правки контента»),
 system prompt — [`bot/brain/prompts/`](bot/brain/prompts). Поменял текст → `git push`
 → автодеплой → и сайт, и бот отвечают по-новому. Синонимы для dumb-поиска —
 `keywords`: вопрос стабильно не находится — сначала добавь синоним, а не правь
@@ -125,8 +116,9 @@ system prompt — [`bot/brain/prompts/`](bot/brain/prompts). Поменял те
 
 ## Дальше
 
-- Мануал владельца (контент, дебаг, llama.cpp) — [docs/manual.md](docs/manual.md)
-- Как это работает внутри — [docs/architecture.md](docs/architecture.md)
-- Первый деплой — [docs/deploy.md](docs/deploy.md)
-- Локалка и llama.cpp — [docs/local-dev.md](docs/local-dev.md)
-- Telegram-бот — [docs/telegram.md](docs/telegram.md)
+- Карта документации — [docs/README.md](docs/README.md)
+- Мануал владельца (контент, дебаг, llama.cpp) — [docs/bot/manual.md](docs/bot/manual.md)
+- Как это работает внутри — [docs/bot/architecture.md](docs/bot/architecture.md)
+- Первый деплой — [docs/shared/deploy.md](docs/shared/deploy.md)
+- Локалка и llama.cpp — [docs/shared/local-dev.md](docs/shared/local-dev.md)
+- Telegram-бот — [docs/bot/telegram.md](docs/bot/telegram.md)

@@ -509,7 +509,7 @@ SVG вручную (data URI), иначе в `<img>` на сайте карта 
 надписи на месте и ничего не съехало.
 
 После экспорта файлы копируются в `public/images/works/field-accounting/` вручную
-(см. `docs/ASSETS.md`), и правится `alt` в `scripts/works-data.json`, после чего
+(см. `docs/site/assets.md`), и правится `alt` в `scripts/works-data.json`, после чего
 `npm run gen:works` + `npx oxfmt works`.
 
 ## 12. Чек-лист приёмки

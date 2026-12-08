@@ -1,4 +1,4 @@
-/** E2E первого видимого кадра шапки (works / about) — docs/TESTING.md §5,
+/** E2E первого видимого кадра шапки (works / about) — docs/shared/testing.md §5,
     таблица «Первый кадр шапки». Таймлайн computed-стилей собирается
     с document_start (page.addInitScript на каждом rAF) — только так
     ловится состояние, живущее один первый кадр. Ожидание: первый кадр,

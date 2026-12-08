@@ -1,3 +1,11 @@
+---
+title: Мануал владельца
+kind: guide
+status: actual
+audience: owner
+last-reviewed: 2026-12-08
+---
+
 # Мануал владельца
 
 Самодостаточная инструкция: как устроен бот сайта, как править контент и поведение,
@@ -36,7 +44,7 @@ llama.cpp. Архитектурные «почему» (зачем одна фу
 | Посмотреть health (LLM/Redis/Telegram)           | `GET /api/telegram-setup?section=health` с секрет-заголовком                                                                                 |
 | Проверить/перерегистрировать вебхук              | `GET` / `POST /api/telegram-setup` с секрет-заголовком — [telegram-webhook-runbook.md](telegram-webhook-runbook.md)                          |
 | Почистить историю чата                           | Telegram: `/reset`; вебчат: кнопка «новый диалог» (⟳) или ключ Redis руками — раздел [6](#6-память-диалога-посмотреть-и-почистить-руками)    |
-| Выкатить                                         | `git push` → Vercel задеплоит сам — раздел [11](#11-деплой-кратко), детали в [deploy.md](deploy.md)                                          |
+| Выкатить                                         | `git push` → Vercel задеплоит сам — раздел [11](#11-деплой-кратко), детали в [deploy.md](../shared/deploy.md)                                |
 | Посмотреть логи функции                          | Дашборд Vercel → Observability → Logs (на Hobby retention 1 час) или `npx vercel logs <deployment-url>`                                      |
 | Экспериментировать с локальной моделью бесплатно | llama.cpp локально — раздел [8](#8-локальный-llamacpp-полная-инструкция)                                                                     |
 
@@ -251,9 +259,9 @@ Vercel Function (`api/bot.ts`, роутер по pathname), которая за 
       (`[telegram-webhook] не смог снять клавиатуру…`).
 7. **Регистрация.** Вебхук ставится POST-ом на админ-маршрут: `setWebhook` с
    `url` = origin запроса + `/api/telegram`, `secret_token` из env и
-   `allowed_updates: ["message", "callback_query"]` — без `callback_query` в этом
-   списке кнопки просто не приходят (частая причина «кнопки не работают» после
-   старой регистрации). Детали — [telegram.md](telegram.md) и
+   `allowed_updates: ["message", "callback_query", "my_chat_member"]` —
+   без `callback_query` в этом списке кнопки просто не приходят (частая причина
+   «кнопки не работают» после старой регистрации). Детали — [telegram.md](telegram.md) и
    [telegram-webhook-runbook.md](telegram-webhook-runbook.md).
 
 ---
@@ -418,7 +426,9 @@ Env-переменные (прод — Vercel → Settings → Environment Varia
    `["message", "callback_query", "my_chat_member"]`) хранится **на стороне
    Telegram** — деплой сам его не меняет. После правки списка перерегистрируй
    вебхук: POST `/api/telegram-setup` или Actions-курьер `telegram-setup`
-   (кнопка `both`). История про кнопку-ловушку — `docs/diagnosis.md`.
+   (кнопка `both`). Диагностика — [telegram-webhook-runbook.md](telegram-webhook-runbook.md);
+   зафиксированная кнопка-ловушка уже учтена в защитном `try/catch`
+   `handleCallbackQuery`, см. `bot/http/telegram-webhook.ts`.
 
 После каждого рецепта: правка = пуш → деплой → оба канала (вебчат и Telegram)
 отвечают по-новому.
@@ -482,7 +492,7 @@ TTL сам). Напрямую руками — `["del", ключ]` из прим
 ## 7. Локальная разработка (базовый вариант)
 
 Два процесса, vite склеивает их прокси (`vite.config.ts`: `/api` → `127.0.0.1:3000`).
-Детали и история «почему не `vercel dev`» — [local-dev.md](local-dev.md).
+Детали и история «почему не `vercel dev`» — [local-dev.md](../shared/local-dev.md).
 
 ```bash
 # терминал 1 — функция
@@ -657,7 +667,7 @@ LLM_1_MODEL=my-model
 
 - `.env.local` влияет **только на локальный запуск** (`npm run dev:function`
   читает его при старте). Прод-значения живут отдельно в env Vercel и не
-  синхронизируются вниз — см. [deploy.md](deploy.md).
+  синхронизируются вниз — см. [deploy.md](../shared/deploy.md).
 - Если раньше делал `npx vercel env pull .env.local` — там лежат прод-секреты
   (ключи Ollama/Upstash/Telegram). На время игр с llama.cpp можешь их закомментировать,
   а после — вернуть. **Не коммить `.env.local` никогда** (он в `.gitignore`, но проверь
@@ -728,7 +738,7 @@ curl -X POST http://127.0.0.1:3000/api/chat \
 руками не надо — читай из файла (как в runbook):
 
 ```bash
-cd /c/IT/covskiy-folio
+# из корня репозитория
 SECRET=$(sed -n 's/^TELEGRAM_WEBHOOK_SECRET=//p' .env.local | head -n1 | sed -e 's/\r$//' -e 's/^"//' -e 's/"$//')
 
 # health: LLM + Redis + Telegram параллельно
@@ -834,15 +844,15 @@ latencyMs, detail}` у ответившего, `{id, ok: false, error}` у уп�
 
 ### 9.4 Типовые поломки таблицей
 
-| Симптом                              | Вероятная причина                                                                                                           | Действие                                                                                                                                                                               |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Бот всегда «офлайн-справка»          | Env `LLM_*` не заданы/не запеклись; endpoint лежит; `/v1` потерялся в URL; md-файл ENOENT                                   | `?section=health` → логи `[brain]` → Redeploy после правки env; llama.cpp — раздел [8](#8-локальный-llamacpp-полная-инструкция)                                                        |
-| Бот не помнит диалог                 | Redis не настроен/недоступен (fail-open, stateless); TTL 24 ч истёк                                                         | `?section=health` → `redis`; warn-логи `[store]`; руками — раздел [6](#6-память-диалога-посмотреть-и-почистить-руками)                                                                 |
-| Telegram молчит                      | Вебхук снят/смотрит не туда; секрет не совпадает (401); функция падает                                                      | `GET /api/telegram-setup` (getWebhookInfo) → [telegram-webhook-runbook.md](telegram-webhook-runbook.md) → перерегистрировать POST-ом; после смены `TELEGRAM_WEBHOOK_SECRET` — Redeploy |
-| Кнопки в Telegram не нажимаются      | Вебхук зарегистрирован без `allowed_updates: ["message","callback_query"]` (старая регистрация) — callback_query не доходит | Перерегистрировать: `POST /api/telegram-setup` — он выставит правильный список; проверить `getWebhookInfo`                                                                             |
-| Чипсы пустые                         | `fetchChatBootstrap()` молча получил не-2xx; справка недоступна или нет пометок `chip`                                      | `curl https://…/api/chat` — есть ли `chips` и `help`; проверить `bot/brain/knowledge.json` (пометки `chip`) и логи `[knowledge]`                                                       |
-| 500 на `/api/*`                      | `ERR_MODULE_NOT_FOUND`: забыли `.js` в относительном импорте `api/`/`bot/`                                                  | См. ниже. Локально ловится только `npm run dev:function` (нативный лоадер) — vite/vitest/tsc расширение прощают                                                                        |
-| «Промт не поменялся» после правки md | Кэш тёплого инстанса; либо файл не уехал в артефакт                                                                         | Проверить `?section=prompt`; если старое — само пройдёт; если ENOENT — [5.3](#53-изменить-структуру-промта--добавить-файл-часть)                                                       |
+| Симптом                              | Вероятная причина                                                                                                                            | Действие                                                                                                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Бот всегда «офлайн-справка»          | Env `LLM_*` не заданы/не запеклись; endpoint лежит; `/v1` потерялся в URL; md-файл ENOENT                                                    | `?section=health` → логи `[brain]` → Redeploy после правки env; llama.cpp — раздел [8](#8-локальный-llamacpp-полная-инструкция)                                                        |
+| Бот не помнит диалог                 | Redis не настроен/недоступен (fail-open, stateless); TTL 24 ч истёк                                                                          | `?section=health` → `redis`; warn-логи `[store]`; руками — раздел [6](#6-память-диалога-посмотреть-и-почистить-руками)                                                                 |
+| Telegram молчит                      | Вебхук снят/смотрит не туда; секрет не совпадает (401); функция падает                                                                       | `GET /api/telegram-setup` (getWebhookInfo) → [telegram-webhook-runbook.md](telegram-webhook-runbook.md) → перерегистрировать POST-ом; после смены `TELEGRAM_WEBHOOK_SECRET` — Redeploy |
+| Кнопки в Telegram не нажимаются      | Вебхук зарегистрирован без `allowed_updates: ["message","callback_query","my_chat_member"]` (старая регистрация) — callback_query не доходит | Перерегистрировать: `POST /api/telegram-setup` — он выставит правильный список; проверить `getWebhookInfo`                                                                             |
+| Чипсы пустые                         | `fetchChatBootstrap()` молча получил не-2xx; справка недоступна или нет пометок `chip`                                                       | `curl https://…/api/chat` — есть ли `chips` и `help`; проверить `bot/brain/knowledge.json` (пометки `chip`) и логи `[knowledge]`                                                       |
+| 500 на `/api/*`                      | `ERR_MODULE_NOT_FOUND`: забыли `.js` в относительном импорте `api/`/`bot/`                                                                   | См. ниже. Локально ловится только `npm run dev:function` (нативный лоадер) — vite/vitest/tsc расширение прощают                                                                        |
+| «Промт не поменялся» после правки md | Кэш тёплого инстанса; либо файл не уехал в артефакт                                                                                          | Проверить `?section=prompt`; если старое — само пройдёт; если ENOENT — [5.3](#53-изменить-структуру-промта--добавить-файл-часть)                                                       |
 
 Про `.js`-расширения подробнее. Проект — нативный ESM (`"type": "module"`):
 Vercel запускает функцию голым Node-лоадером, а тот требует расширения в
@@ -883,25 +893,28 @@ npm run test:watch   # следить за изменениями
 JSON-массив команды из тела POST и возвращает заготовленный Response — именно
 так проверяется REST-протокол store.
 
-Покрытие — 243 теста в 15 файлах (`bot/tests/`):
+Покрытие — `bot/tests/`, 16 файлов. Актуальные числа кейсов печатает
+Vitest; здесь не дублируются, чтобы не устаревать после каждого добавленного
+теста. Отдельно `src` содержит тесты сайта; полный `npm run test` гоняет оба.
 
-| Файл                                 | Сколько | Что покрывает                                                                                                                                                                                                                                                        |
-| ------------------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bot/tests/config.test.ts`           | 21      | Слайсы config: парсинг env (trim, срез слэшей, числа с дефолтом), приоритет UPSTASH-семейства, ленивые геттеры (stubEnv после createConfig остаётся видимым)                                                                                                         |
-| `bot/tests/llm.test.ts`              | 14      | Транспорт LLM: `chat` (payload, Bearer, не-2xx, пустой ответ), `ping` (GET /models → минимальный chat, latency, «не настроен»)                                                                                                                                       |
-| `bot/tests/log.test.ts`              | 8       | Порог из LOG_LEVEL (в т.ч. мусор → warn), warnThrottled (интервал, ключи, независимые инстансы), дефолтный log через vi.stubEnv                                                                                                                                      |
-| `bot/tests/redis-rest.test.ts`       | 19      | Транспорт Upstash REST: command/pipeline, Bearer из токена, fail-open (null + warn), throttle-ключи, резолв deps на вызов                                                                                                                                            |
-| `bot/tests/store.test.ts`            | 28      | Домен истории: ключи `webKey`/`tgKey`, TTL-константа, капы записи, парсинг битой истории, дедупликация, incrCounter, ping, фабрика                                                                                                                                   |
-| `bot/tests/knowledge.test.ts`        | 21      | Безопасное чтение (кэш исхода, null при битом JSON), валидация формы (title/text, slug id, дубликаты, пометки chip/about, keywords, contact), `uiTopics`, смоук реального JSON                                                                                       |
-| `bot/tests/prompt.test.ts`           | 6       | Сборка на фикстурных md, контракт плейсхолдера (ровно один — иначе бросок с причиной), смоук реальных md                                                                                                                                                             |
-| `bot/tests/brain.test.ts`            | 22      | payload в LLM (system+история+вопрос), ошибка транспорта → dumb, оркестрация search (порог 0.3, ответ `title + text`), подсказки fallback (near-miss → contact → uiTopics), честный лог «system-промт не собран», справка недоступна → безопасный ответ (не бросает) |
-| `bot/tests/search.test.ts`           | 27      | Ранжирование `rankKnowledge`: корпус вопросов («Сколько стоит?» → pricing и т.п.), нормализация и стемминг, скоринг и tie-break, детерминированность, смоук реального knowledge.json (каждая запись находится по своему title)                                       |
-| `bot/tests/help.test.ts`             | 5       | Тексты помощи: непустые, без секретов, текст вебчата без Telegram-команд, запасной текст не пуст; импорт модуля не тянет LLM/сеть/env                                                                                                                                |
-| `bot/tests/webchat.test.ts`          | 19      | GET (чипсы + help; недоступная справка → 200, help остаётся), валидация sessionId/text (включая границу 2000), suggestions только у dumb-fallback ({title}, без подсказок поля нет), поток история→LLM→append, Origin/rate-limit, fail-open                          |
-| `bot/tests/telegram-webhook.test.ts` | 31      | секрет-заголовок, команды (/help — текст + кнопки тем; в историю не пишутся), кнопки `ask:{id}` и ветки деградации, подсказки dumb-fallback → inline-клавиатура, свободный текст, 2xx при ошибках                                                                    |
-| `bot/tests/telegram-api.test.ts`     | 4       | Транспорт Bot API: резка длинных сообщений, retry_after в тексте ошибки, разбор ok:false                                                                                                                                                                             |
-| `bot/tests/telegram-admin.test.ts`   | 13      | 404 без секрета, health/prompt/вебхук по `section` (справка недоступна → 502), POST setWebhook, 502 при ошибке Telegram                                                                                                                                              |
-| `bot/tests/api-router.test.ts`       | 5       | роутинг `api/bot.ts` по pathname, 404 на неизвестный путь, бросок обработчика → контрактный 500 с записью в лог                                                                                                                                                      |
+| Файл                                 | Что покрывает                                                                                                                                                                                                                                                        |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bot/tests/config.test.ts`           | Слайсы config: парсинг env (trim, срез слэшей, числа с дефолтом), приоритет UPSTASH-семейства, ленивые геттеры (stubEnv после createConfig остаётся видимым)                                                                                                         |
+| `bot/tests/llm.test.ts`              | Транспорт LLM: `chat` (payload, Bearer, не-2xx, пустой ответ), `ping` (GET /models → минимальный chat, latency, «не настроен»)                                                                                                                                       |
+| `bot/tests/log.test.ts`              | Порог из LOG_LEVEL (в т.ч. мусор → warn), warnThrottled (интервал, ключи, независимые инстансы), дефолтный log через vi.stubEnv                                                                                                                                      |
+| `bot/tests/redis-rest.test.ts`       | Транспорт Upstash REST: command/pipeline, Bearer из токена, fail-open (null + warn), throttle-ключи, резолв deps на вызов                                                                                                                                            |
+| `bot/tests/store.test.ts`            | Домен истории: ключи `webKey`/`tgKey`, TTL-константа, капы записи, парсинг битой истории, дедупликация, incrCounter, ping, фабрика                                                                                                                                   |
+| `bot/tests/knowledge.test.ts`        | Безопасное чтение (кэш исхода, null при битом JSON), валидация формы (title/text, slug id, дубликаты, пометки chip/about, keywords, contact), `uiTopics`, смоук реального JSON                                                                                       |
+| `bot/tests/prompt.test.ts`           | Сборка на фикстурных md, контракт плейсхолдера (ровно один — иначе бросок с причиной), смоук реальных md                                                                                                                                                             |
+| `bot/tests/brain.test.ts`            | payload в LLM (system+история+вопрос), ошибка транспорта → dumb, оркестрация search (порог 0.3, ответ `title + text`), подсказки fallback (near-miss → contact → uiTopics), честный лог «system-промт не собран», справка недоступна → безопасный ответ (не бросает) |
+| `bot/tests/search.test.ts`           | Ранжирование `rankKnowledge`: корпус вопросов («Сколько стоит?» → pricing и т.п.), нормализация и стемминг, скоринг и tie-break, детерминированность, смоук реального knowledge.json (каждая запись находится по своему title)                                       |
+| `bot/tests/help.test.ts`             | Тексты помощи: непустые, без секретов, текст вебчата без Telegram-команд, запасной текст не пуст; импорт модуля не тянет LLM/сеть/env                                                                                                                                |
+| `bot/tests/webchat.test.ts`          | GET (чипсы + help; недоступная справка → 200, help остаётся), валидация sessionId/text (включая границу 2000), suggestions только у dumb-fallback ({title}, без подсказок поля нет), поток история→LLM→append, Origin/rate-limit, fail-open                          |
+| `bot/tests/telegram-webhook.test.ts` | секрет-заголовок, команды (/help — текст + кнопки тем; в историю не пишутся), кнопки `ask:{id}` и ветки деградации, подсказки dumb-fallback → inline-клавиатура, свободный текст, 2xx при ошибках                                                                    |
+| `bot/tests/telegram-api.test.ts`     | Транспорт Bot API: резка длинных сообщений, retry_after в тексте ошибки, разбор ok:false                                                                                                                                                                             |
+| `bot/tests/telegram-admin.test.ts`   | 404 без секрета, health/prompt/вебхук по `section` (справка недоступна → 502), POST setWebhook, 502 при ошибке Telegram                                                                                                                                              |
+| `bot/tests/plain-text.test.ts`       | `toPlainText`: inline `**`, `__`, backticks; `-`/`*` буллеты; ATX-заголовки; безопасное поведение для непарных маркеров; plain text не меняется                                                                                                                      |
+| `bot/tests/api-router.test.ts`       | роутинг `api/bot.ts` по pathname, 404 на неизвестный путь, бросок обработчика → контрактный 500 с записью в лог                                                                                                                                                      |
 
 Добавить тест под свой сценарий: открой ближайший по теме файл, скопируй
 соседний `it(...)` и замени стаб/ассерты. Для store-сценариев бери `stubUpstash`
@@ -925,7 +938,7 @@ npm run test           # vitest
 
 ## 11. Деплой (кратко)
 
-Полный пошаговый сценарий — [deploy.md](deploy.md). Коротко, что помнить каждый день:
+Полный пошаговый сценарий — [deploy.md](../shared/deploy.md). Коротко, что помнить каждый день:
 
 - Цепочка: рабочая копия → `origin` (локальный bare) → GitHub; пуш в `main` = прод.
 - Каждое `git push` в `main` — автодеплой; ветки (не main) получают preview-URL
@@ -945,8 +958,8 @@ npm run test           # vitest
 
 - [architecture.md](architecture.md) — почему так устроено (одна функция, fail-open,
   трейсинг файлов, грабли платформы).
-- [deploy.md](deploy.md) — деплой с нуля.
-- [local-dev.md](local-dev.md) — локальная разработка и ручная симуляция рантайма.
+- [deploy.md](../shared/deploy.md) — деплой с нуля.
+- [local-dev.md](../shared/local-dev.md) — локальная разработка и ручная симуляция рантайма.
 - [telegram.md](telegram.md) — создание бота у BotFather и секрет вебхука.
 - [telegram-webhook-runbook.md](telegram-webhook-runbook.md) — регистрация/диагностика
   вебхука, обход блокировки vercel.app.

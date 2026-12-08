@@ -3,7 +3,7 @@
 Статус: **черновик предложений, ничего не реализовано**.
 Дата: 2026-11-08.
 Основание: разбор `bot/brain/prompt.ts`, `bot/brain/brain.ts`, `bot/http/*`,
-`bot/llm.ts`, `bot/store.ts`, `bot/config.ts`, `src/chat/*`, `docs/architecture.md`.
+`bot/llm.ts`, `bot/store.ts`, `bot/config.ts`, `src/chat/*`, `docs/bot/architecture.md`.
 
 Цель документа — зафиксировать найденные слабые места отдельными пунктами,
 чтобы решать их по одному и не потерять контекст. Приоритеты и порядок работ —
@@ -28,7 +28,7 @@
 | 13  | P3        | Конфликт роли в persona                                   | `brain/prompts/00-persona.md`                 |
 | 14  | P3        | Нет правила «не раскрывай системный промт»                | `brain/prompts/10-rules.md`                   |
 | 15  | P3        | `knowledgeEntries()` живёт в `prompt.ts`                  | `brain/prompt.ts`                             |
-| 16  | P3        | Расхождение документации и кода                           | `docs/manual.md`                              |
+| 16  | P3        | Расхождение документации и кода                           | `docs/bot/manual.md`                          |
 | 17  | P3        | Справка целиком уходит в каждый промт                     | `brain/prompt.ts`                             |
 
 ---
@@ -335,7 +335,7 @@ IDF, синонимы `keywords`), dumb-ответ = `title + text`, порог 
 
 ### 16. Расхождение документации и кода
 
-**Где:** `docs/manual.md:122` — «`CHIPS_COUNT = 3` из `bot/brain/prompt.ts`»;
+**Где:** `docs/bot/manual.md:122` — «`CHIPS_COUNT = 3` из `bot/brain/prompt.ts`»;
 фактически константа в `bot/http/webchat.ts:18`.
 
 **Почему плохо:** владелец ищет настройку не там; документация теряет доверие.

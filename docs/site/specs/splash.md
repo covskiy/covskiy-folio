@@ -1,3 +1,11 @@
+---
+title: Заставка (splash) — архитектура и эксплуатация
+kind: spec
+status: actual
+audience: site-maintainer
+last-reviewed: 2026-12-08
+---
+
 # Заставка (splash) — архитектура и эксплуатация
 
 > Описание вступительной заставки home: из чего собрана, как

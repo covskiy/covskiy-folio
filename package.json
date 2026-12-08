@@ -16,6 +16,7 @@
     "lint": "oxlint .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
+    "docs:check": "node scripts/check-docs-links.mjs",
     "gen:works": "node scripts/gen-works.mjs",
     "prepare": "husky"
   },

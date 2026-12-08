@@ -1,7 +1,15 @@
+---
+title: Локальная разработка
+kind: how-to
+status: actual
+audience: maintainer
+last-reviewed: 2026-12-08
+---
+
 # Локальная разработка
 
 > Полный мануал владельца — включая подробную инструкцию по llama.cpp — в
-> [manual.md](manual.md).
+> [manual.md](../bot/manual.md).
 
 ## Два процесса
 
@@ -108,7 +116,7 @@ node --env-file=.env.local -e "import('./.tmp/sim/api/bot.js').then(h => h.defau
 
 Основной способ поднять функцию локально — адаптер `bot/dev/dev-function.mjs`
 (вне `api/`, не деплоится); `vercel dev` на этой машине не работает — примечание
-в начале файла и [tasks/01-refactor-plan.md](../tasks/01-refactor-plan.md) →
+в начале файла и [tasks/01-refactor-plan.md](../../tasks/01-refactor-plan.md) →
 «Локальные грабли»:
 
 ```bash

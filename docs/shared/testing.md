@@ -1,18 +1,27 @@
-# docs/TESTING.md — стратегия тестирования: unit и E2E
+---
+title: Стратегия тестирования — unit и E2E
+kind: reference
+status: actual
+audience: maintainer
+last-reviewed: 2026-12-08
+---
+
+# Стратегия тестирования: unit и E2E
 
 Документ фиксирует, **что проверяем тестами и как описываем кейсы**:
 граница между unit- и E2E-уровнями, формат описания кейсов на каждом
-уровне (AAA в unit, Given-When-Then в E2E) и каталог E2E-сценариев —
-задел под следующий этап. Компаньоны:
+уровне (AAA в unit, Given-When-Then в E2E) и каталог E2E-сценариев.
+Компаньоны:
 
 - `AGENTS.md` — конвенции проекта, команды (`npm run test` и др.);
-- `src/anim/README.md` — словарь data\*-хуков → модули-владельцы;
-- `docs/BOOT-ORDER.md` — порядок инициализации и фазы гейта.
+- `src/anim/README.md` — словарь `data-*`-хуков → модули-владельцы;
+- `docs/site/specs/boot-order.md` — порядок инициализации и фазы гейта.
 
-> Документ отражает состояние проекта на 2026-10-25. Unit-инфраструктура
-> действует (vitest 5 + jsdom, 53 кейса в `src/anim/*.test.ts`);
-> E2E-инфраструктура действует с 2026-10-25 (`@playwright/test`, системный
-> Chrome, `npm run test:e2e`) — контракт §4, каталог §5 в `e2e/`.
+> Документ синхронизирован с текущим проектом. Unit-инфраструктура
+> действует (vitest 5 + jsdom); E2E-инфраструктура действует
+> (`@playwright/test`, системный Chrome, `npm run test:e2e`) —
+> контракт §4, каталог §5 в `e2e/`. Актуальные числа кейсов печатает
+> test runner; они не дублируются здесь.
 
 ---
 
@@ -88,11 +97,13 @@
 - vitest 5, конфиг — `vitest.config.ts` (автономный; среда по умолчанию
   node, jsdom включается докблоком `// @vitest-environment jsdom` первой
   строкой файла);
-- тесты ко-локально с кодом: `src/**/*.test.ts`, явные импорты из
-  `vitest`;
-- запуск — `npm run test`; unit входят в pre-commit (после lint-staged и
-  typecheck: `npx lint-staged && npm run typecheck && npm test`); E2E в хук
-  не входят (~45 с + браузер) — `npm run test:e2e` руками перед сдачей;
+- тесты располагаются ко-локально в `src/**/*.test.ts` и
+  `bot/tests/**/*.test.ts` (источник истины — `vitest.config.ts`); явные
+  импорты из `vitest`;
+- запуск — `npm run test`; pre-commit husky гоняет после lint-staged:
+  `npx lint-staged → npm run format:check → npm run docs:check
+  → npm run lint → npm run typecheck → npm run test`; E2E в хук не входят
+  (медленнее unit + браузер) — `npm run test:e2e` руками перед сдачей;
 - язык кейсов — русский.
 
 Тело кейса — **Arrange-Act-Assert**: собрать вход → выполнить одно
@@ -174,16 +185,20 @@ computed-стилей с document_start — только так ловится �
 
 ---
 
-## 5. Каталог E2E-сценариев (приложение, задел этапа 2)
+## 5. Каталог E2E-сценариев (приложение)
 
-Каталог реализован: сценарии «Меню» — `e2e/menu.spec.ts`; сверх каталога —
-`e2e/splash.spec.ts` (фича `?splash=0`/`?splash=1` и повторный визит) и
-`e2e/header-frame.spec.ts` (первый кадр шапки, зелёный с этапа 3).
+Каталог реализован в `e2e/`:
 
-Матрица проверена вручную headless Chrome по CDP против `vite preview`;
-при подключении Playwright переносится один в один. Селекторы —
-`data-*`-хуки (`src/anim/README.md`); тайминги — `src/anim/transition.ts`
-(шторка 0.85 s) и `src/anim/menu.ts`.
+- `e2e/menu.spec.ts` — полноэкранное меню, переходы, guards, focus/aria;
+- `e2e/splash.spec.ts` — `?splash=0` / `?splash=1`, повторный визит;
+- `e2e/header-frame.spec.ts` — первый кадр шапки, тема без мигания;
+- `e2e/contact-anchor.spec.ts` — якорь «Контакты», home + кейсы + прямой заход;
+- `e2e/field-accounting.spec.ts` — кейс «Полевой учёт», конвейер, галереи,
+  карточки и regressions соседних разделов; viewport matrix;
+- `e2e/helpers.ts` — общие arrival/console/navigation helpers.
+
+Селекторы — `data-*`-хуки (`src/anim/README.md`); тайминги —
+`src/anim/transition.ts` (шторка 0.85 s) и `src/anim/menu.ts`.
 
 ### Меню (полноэкранное)
 

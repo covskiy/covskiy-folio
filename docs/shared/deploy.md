@@ -1,3 +1,11 @@
+---
+title: Деплой — GitHub → Vercel → Telegram webhook
+kind: how-to
+status: actual
+audience: owner
+last-reviewed: 2026-12-08
+---
+
 # Деплой: GitHub → Vercel → Telegram webhook
 
 Пошагово от нуля до работающего продакшена. Команды — из корня проекта.
@@ -31,7 +39,8 @@ npx vercel login                # авторизация через браузе
 Дальше — рекомендуемый путь (автодеплой на каждый push):
 
 1. [vercel.com/new](https://vercel.com/new) → Import Git Repository → выбрать `covskiy-folio`.
-2. Framework Preset определится сам (**Vite**), Build Command `vite build`, Output `dist` — не трогать.
+2. Framework Preset определится сам (**Vite**), Build Command `npm run build`
+   (`tsc --noEmit && vite build`), Output `dist`.
 3. **Deploy** — первый деплой можно сделать сразу, переменные добавим следом.
 
 Альтернатива без дашборда: `npx vercel link` → `npx vercel --prod`.
@@ -90,9 +99,9 @@ curl -X POST https://covskiy-folio.vercel.app/api/telegram-setup \
 `url` задан, `last_error_message` отсутствует.
 
 Альтернатива — прямые вызовы Bot API (нужен VPN/DPI до Telegram):
-см. [telegram.md](telegram.md).
+см. [telegram.md](../bot/telegram.md).
 
-Подробности про бота — [telegram.md](telegram.md).
+Подробности про бота — [telegram.md](../bot/telegram.md).
 
 ## 5. Проверка продакшена
 
@@ -116,11 +125,11 @@ git add . && git commit -m "…" && git push
 
 ## Если что-то не так
 
-| Симптом                                        | Где смотреть                                                                                                     |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 401 на webhook                                 | совпадает ли `TELEGRAM_WEBHOOK_SECRET` с secret_token в setWebhook                                               |
-| 500 на /api/* (`ERR_MODULE_NOT_FOUND` в логах) | забыли `.js` в относительном импорте `api/`/`bot/` (см. «Грабли платформы» в [architecture.md](architecture.md)) |
-| TS2688 в логах сборки                          | шум транслятора Vercel (transpile-only) — на работу не влияет                                                    |
-| Бот молчит                                     | `GET /api/telegram-setup` → `last_error_message`; логи функции в дашборде                                        |
-| Чат отвечает «офлайн-справка»                  | env `LLM_*` заданы? redeploy после добавления? endpoint доступен?                                                |
-| Сборка упала                                   | вкладка Build в Vercel: локально повторяется `npm run build && npm run typecheck`                                |
+| Симптом                                        | Где смотреть                                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 401 на webhook                                 | совпадает ли `TELEGRAM_WEBHOOK_SECRET` с secret_token в setWebhook                                                      |
+| 500 на /api/* (`ERR_MODULE_NOT_FOUND` в логах) | забыли `.js` в относительном импорте `api/`/`bot/` (см. «Грабли платформы» в [architecture.md](../bot/architecture.md)) |
+| TS2688 в логах сборки                          | шум транслятора Vercel (transpile-only) — на работу не влияет                                                           |
+| Бот молчит                                     | `GET /api/telegram-setup` → `last_error_message`; логи функции в дашборде                                               |
+| Чат отвечает «офлайн-справка»                  | env `LLM_*` заданы? redeploy после добавления? endpoint доступен?                                                       |
+| Сборка упала                                   | вкладка Build в Vercel: локально повторяется `npm run build && npm run typecheck`                                       |
