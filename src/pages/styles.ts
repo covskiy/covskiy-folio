@@ -32,3 +32,5 @@ import "../css/components/tablet-orientation-notice.css";
 
 // Виджет вебчата (слой components; свои токены маппированы на токены сайта).
 import "../chat/chat.css";
+// Триггер-приглашение чата home (только триггер и слои темы).
+import "../chat/chat-home.css";

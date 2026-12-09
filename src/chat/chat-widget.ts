@@ -36,8 +36,14 @@ export function mountChatWidget(): () => void {
   const root = document.createElement("div");
   root.className = "chat";
   root.innerHTML = `
-    <button class="chat__toggle" type="button" aria-label="Открыть чат">💬</button>
-    <section class="chat__panel" hidden aria-label="Чат-справка">
+    <button
+      class="chat__toggle"
+      type="button"
+      aria-label="Открыть чат"
+      aria-expanded="false"
+      aria-controls="chat-panel"
+    >💬</button>
+    <section class="chat__panel" id="chat-panel" hidden aria-label="Чат-справка">
       <header class="chat__header">
         <span class="chat__title">Справка</span>
         <span class="chat__header-actions">
@@ -54,19 +60,54 @@ export function mountChatWidget(): () => void {
       </form>
     </section>
   `;
+
+  // Триггер-приглашение: отдельный узел соседом .chat; анимация входа и
+  // тема — chat-invite.ts (home, десктоп); здесь только DOM и клик.
+  // Надпись «Нейросправка» + глиф-искра: 5 слоёв темы, копия подписи
+  // в каждом — только краска; доступное имя кнопки задаёт aria-label.
+  const inviteRoot = document.createElement("div");
+  inviteRoot.className = "chat-invite";
+  inviteRoot.setAttribute("data-chat-invite", "");
+  const inviteLayer = (ariaHidden: boolean): string => `
+      <span class="chat-invite-layer"${ariaHidden ? ' aria-hidden="true"' : ""}>
+        <span class="chat-invite-label">
+          <svg class="chat-invite-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path
+              d="M12 1Q13.2 8.8 23 12Q13.2 15.2 12 23Q10.8 15.2 1 12Q10.8 8.8 12 1Z"
+              fill="currentColor"
+            />
+          </svg>
+          Нейросправка
+        </span>
+      </span>`;
+  inviteRoot.innerHTML = `
+    <button
+      class="chat-invite-button"
+      type="button"
+      aria-label="Нейросправка"
+      aria-expanded="false"
+      aria-controls="chat-panel"
+    >${inviteLayer(false)}${inviteLayer(true).repeat(4)}</button>
+  `;
+
   document.body.append(root);
+  root.after(inviteRoot); // вставлено соседом .chat
 
   const toggleEl = root.querySelector<HTMLButtonElement>(".chat__toggle")!;
   const panelEl = root.querySelector<HTMLElement>(".chat__panel")!;
   const messagesEl = root.querySelector<HTMLDivElement>(".chat__messages")!;
   const formEl = root.querySelector<HTMLFormElement>(".chat__form")!;
   const inputEl = root.querySelector<HTMLInputElement>(".chat__input")!;
+  const inviteButtonEl = inviteRoot.querySelector<HTMLButtonElement>(".chat-invite-button")!;
 
   // sessionId переживает перезагрузку (localStorage), сам транскрипт — нет:
   // контекст диалога держит сервер в Redis (TTL 24ч), перезагрузка → пустой виджет.
   let sessionId = getSessionId();
   let busy = false;
   let opened = false;
+  // Какой opener открыл панель (круглая кнопка / триггер-приглашение);
+  // закрытие (Escape, ✕, круглая кнопка) возвращает фокус ему.
+  let lastOpener: HTMLButtonElement | null = null;
   // Текущий ряд чипов (стартовые чипсы или подсказки dumb-fallback — один
   // элемент .chat__chips над формой); null — на экране его нет.
   let chipsEl: HTMLElement | null = null;
@@ -87,11 +128,16 @@ export function mountChatWidget(): () => void {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  function setOpened(open: boolean): void {
+  function setOpened(open: boolean, opener?: HTMLButtonElement): void {
+    const wasOpened = opened;
     opened = open;
     panelEl.hidden = !open;
     toggleEl.classList.toggle("is-open", open);
+    // Обе кнопки получают aria-expanded синхронно; aria-controls → chat-panel
+    toggleEl.setAttribute("aria-expanded", String(open));
+    inviteButtonEl.setAttribute("aria-expanded", String(open));
     if (open) {
+      lastOpener = opener ?? lastOpener ?? toggleEl;
       if (!chipsShown) {
         chipsShown = true;
         void ensureBootstrap().then((data) => {
@@ -100,12 +146,20 @@ export function mountChatWidget(): () => void {
           if (opened && !busy && !chipsEl) renderChips(data.chips);
         });
       }
-      inputEl.focus();
+      // preventScroll: браузер не подскроллит страницу к окну и не дёрнет пин
+      inputEl.focus({ preventScroll: true });
       scrollToEnd();
+    } else {
+      // Закрытие (Escape, ✕, круглая кнопка): фокус возвращается opener'у
+      const restoreFocus = lastOpener;
+      lastOpener = null;
+      if (wasOpened) restoreFocus?.focus({ preventScroll: true });
     }
   }
 
-  toggleEl.addEventListener("click", () => setOpened(!opened));
+  // Круглая кнопка — переключатель; триггер-приглашение только открывает.
+  toggleEl.addEventListener("click", () => setOpened(!opened, toggleEl));
+  inviteButtonEl.addEventListener("click", () => setOpened(true, inviteButtonEl));
   root.querySelector(".chat__close")!.addEventListener("click", () => setOpened(false));
   // Общий teardown страницы (pagehide) снимает document-level слушатели.
   const onKeydown = (event: KeyboardEvent): void => {
@@ -283,5 +337,6 @@ export function mountChatWidget(): () => void {
   return () => {
     document.removeEventListener("keydown", onKeydown);
     root.remove();
+    inviteRoot.remove();
   };
 }

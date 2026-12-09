@@ -21,6 +21,7 @@ import { safeRefresh } from "../anim/lenis";
 import { tabletNoticeMq } from "../anim/tablet-orientation-notice";
 import { markSiteReady } from "../anim/gate";
 import { startSplash } from "../anim/splash";
+import { initChatInvite } from "../chat/chat-invite";
 
 const cleanups: Array<() => void> = [];
 
@@ -34,6 +35,26 @@ const bootStory = () => {
   if (!story) return;
   const storyApi = initHorizontalStory(story);
   cleanups.push(() => storyApi.destroy());
+
+  // Триггер-приглашение чата (home, десктоп): вход с Главой II,
+  // слои темы; containerAnimation — от того же пина; пин не пересоздаётся.
+  // Чат монтируется common.ts по page-ready, который прелоадер открывает
+  // после onScrollUnlock — цепляем после текущего синхронного шага; teardown
+  // снимает и отложенный вызов, и созданные твины.
+  let chatInviteDisposed = false;
+  let chatInviteTeardown: (() => void) | null = null;
+  const attachChatInvite = () => {
+    if (chatInviteDisposed) return;
+    chatInviteTeardown = initChatInvite(story, {
+      containerAnimation: () => storyApi.containerAnimation,
+    });
+  };
+  if (document.querySelector("[data-chat-invite]")) attachChatInvite();
+  else queueMicrotask(attachChatInvite);
+  cleanups.push(() => {
+    chatInviteDisposed = true;
+    chatInviteTeardown?.();
+  });
 
   // Reveal'ы панелей: в пине — на containerAnimation («left 80%»), на
   // мобайле — вертикальные триггеры. Hero ведёт прелоадер; футер идёт
