@@ -48,7 +48,7 @@ covskiy-folio/
 ├─ public/                              # favicon и ассеты, копируются в dist
 ├─ src/
 │  ├─ pages/, anim/, css/, assets/, test/             # сайт
-│  ├─ chat/                              # виджет вебчата (интегрирован в общий boot)
+│  ├─ chat/                              # окно чата (плашка-приглашение и диалог; пока home, десктоп)
 │  └─ vite-env.d.ts                      # типы Vite
 ├─ api/bot.ts                            # ЕДИНСТВЕННАЯ Vercel Function — роутер
 ├─ bot/                                  # серверная логика (вне api/)

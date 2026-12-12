@@ -121,7 +121,8 @@ Debug-подсветка границ компонентов (свойства, 
 - `npm run dev:function` — функция локально на 3000 (`bot/dev/`, env из
   `.env.local`); замена сломанного `vercel dev`. Запускать вместе с `dev`.
 - `npm run build` — `tsc --noEmit && vite build`; `npm run preview` — раздача
-  `dist/` (только статика, `/api` там нет).
+  `dist/`. `/api` preview проксирует на 3000, как dev-сервер (наследует
+  `server.proxy`): отвечает, только когда запущена `dev:function`.
 - `npm run lint` — oxlint (категория correctness, конфиг `.oxlintrc.json`).
 - `npm run format` / `npm run format:check` — oxfmt (Prettier-совместимые
   дефолты: 80 символов, двойные кавычки, 2 пробела; конфиг `.oxfmtrc.jsonc`).
