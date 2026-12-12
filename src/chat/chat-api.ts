@@ -3,7 +3,7 @@
 // контекст переживал перезагрузку страницы (серверный TTL — 24 часа).
 
 /**
- * Чип-подсказка виджета — тема из справки сайта.
+ * Чип-подсказка окна чата — тема из справки сайта.
  */
 export interface ChatChip {
   /** Текст чипа; при клике отправляется как готовый вопрос. */
@@ -11,7 +11,7 @@ export interface ChatChip {
 }
 
 /**
- * Бутстрап виджета из GET /api/chat: чипсы-темы и текст помощи (кнопка «?»).
+ * Бутстрап окна чата из GET /api/chat: чипсы-темы и текст помощи (кнопка «?»).
  */
 export interface ChatBootstrap {
   chips: ChatChip[];
@@ -76,11 +76,11 @@ function isChatChip(chip: unknown): chip is ChatChip {
 // зеркалит DUMB_SUGGESTIONS_LIMIT на сервере (bot/brain/brain.ts).
 const MAX_SUGGESTIONS = 3;
 
-// Бутстрап (чипсы + help) грузится один раз за жизнь страницы — виджет
+// Бутстрап (чипсы + help) грузится один раз за жизнь страницы — окно чата
 // переиспользует его для первого разворачивания, «нового диалога», кнопки «?»
 // и локальных команд.
 /**
- * Загрузить бутстрап виджета с GET /api/chat: чипсы-подсказки и текст помощи.
+ * Загрузить бутстрап окна чата с GET /api/chat: чипсы-подсказки и текст помощи.
  * @returns {Promise<ChatBootstrap>} Валидированные чипы и строка help; ошибка
  *   сети, не-2xx или битый ответ → { chips: [], help: "" } — не бросает.
  */
@@ -91,7 +91,7 @@ export async function fetchChatBootstrap(): Promise<ChatBootstrap> {
     const data = (await response.json()) as { chips?: unknown; help?: unknown };
     return {
       chips: Array.isArray(data.chips) ? data.chips.filter(isChatChip) : [],
-      // help — статический текст сервера; пустой/нестроковый → "" : виджет
+      // help — статический текст сервера; пустой/нестроковый → "" : окно чата
       // подставит свой запасной текст (HELP_TEXT_WEBCHAT_FALLBACK).
       help: typeof data.help === "string" ? data.help : "",
     };
@@ -104,7 +104,7 @@ export async function fetchChatBootstrap(): Promise<ChatBootstrap> {
  * Отправить вопрос в чат: POST /api/chat {sessionId, text}.
  * @param {string} sessionId - Идентификатор сессии (см. getSessionId/renewSessionId).
  * @param {string} text - Текст вопроса (клиент ограничен 2000 символами —
- *   maxlength инпута виджета).
+ *   maxlength инпута окна чата).
  * @returns {Promise<AskChatResult>} Текст ответа, режим ('dumb' — офлайн-справка
  *   без нейросети) и suggestions для dumb-fallback: валидированные чипы, максимум
  *   3; поля нет, если сервер подсказок не вернул.
@@ -125,7 +125,7 @@ export async function askChat(sessionId: string, text: string): Promise<AskChatR
   };
   if (typeof data.text !== "string" || !data.text) throw new Error("Пустой ответ API");
   // Поле отсутствует / не массив → подсказок нет: пустой массив из сервера
-  // тоже не рисуем, чтобы виджет не показывал пустой ряд.
+  // тоже не рисуем, чтобы окно чата не показывало пустой ряд.
   const suggestions = Array.isArray(data.suggestions)
     ? data.suggestions.filter(isChatChip).slice(0, MAX_SUGGESTIONS)
     : undefined;
