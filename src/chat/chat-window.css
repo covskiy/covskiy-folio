@@ -1,0 +1,307 @@
+/* Окно чата: открытое состояние причала плашки-приглашения (плашка —
+   chat-home.css; home, десктоп ≥768px).
+
+   Два fixed-узла с общим правым краем: токен --chat-dock-right объявлен в
+   chat-home.css списком селекторов. Окно 38u × 52u (380×520 на 1440×900)
+   стоит на нижней кромке, как плашка; скруглены только верхние углы.
+
+   Всё — в юнитах --scale и токенах, без px. Сетка — кратные шага --spacing
+   (0.4u): шапка 3.6u, ячейки кнопок 3.6u, форма 6u, отступы 2.4u, зазоры
+   1.2u. px остался только у волосяных линий — исключение из правила
+   масштаба, как у рельса шапки.
+
+   Шапка высотой с плашку, с теми же левым полем, глифом, зазором и кеглем
+   подписи: на первом кадре разворачивания глиф и подпись совпадают с
+   плашечными (chat-window-motion.ts).
+
+   Движение (развернуться, свернуться, перекраска) ведёт GSAP: у x/y, width,
+   height, background-color, color и box-shadow здесь нет transition — иначе
+   CSS догонял бы твин. Transition — только у hover-красок.
+
+   z-index 80: выше контента (≤10), ниже меню (90), splash (100/101), шапки
+   (110), notice/переходов (120). */
+
+@layer components {
+  .chat-window {
+    position: fixed;
+    right: var(--chat-dock-right);
+    bottom: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    width: calc(38 * var(--scale));
+    height: calc(52 * var(--scale));
+    /* внешняя рамка — волосяное кольцо наружу: у плашки рамки нет, и кольцо
+       цветом фона делает первый кадр разворачивания неотличимым от плашки */
+    box-shadow: 0 0 0 1px var(--color-ash);
+    border-radius: calc(0.6 * var(--scale)) calc(0.6 * var(--scale)) 0 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow: hidden;
+  }
+
+  /* hidden-атрибут обязан побеждать display: flex из этого слоя */
+  .chat-window[hidden] {
+    display: none;
+  }
+
+  /* фокус — рамка акцентом, как у ссылок кейсов (field-slides.css) */
+  .chat-window :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: calc(0.3 * var(--scale));
+  }
+
+  /* ячейки шапки и кнопка отправки прижаты к кромкам — рамка уходит внутрь,
+     снаружи её срезал бы overflow */
+  .chat-window-action:focus-visible,
+  .chat-window-send:focus-visible {
+    outline-offset: calc(-0.3 * var(--scale));
+  }
+
+  /* ── Шапка: глиф, подпись, три ячейки действий ─────────────────────── */
+
+  .chat-window-head {
+    flex: none;
+    display: flex;
+    gap: calc(0.8 * var(--scale));
+    align-items: center;
+    height: calc(3.6 * var(--scale));
+    padding-left: var(--space-m);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  /* глиф ассистента: в открытом окне — «окно чата» и акцент, то есть
+     hover-состояние плашки. Размер — как у плашки, 2.6u */
+  .chat-window-glyph {
+    flex: none;
+    width: calc(2.6 * var(--scale));
+    height: calc(2.6 * var(--scale));
+    color: var(--color-accent);
+  }
+
+  .chat-window-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* ширину растит chat-window-motion.ts (от нуля): пока ячейки закрыты,
+     подпись шапки получает всю ширину коробки — как на плашке */
+  .chat-window-actions {
+    display: flex;
+    flex: none;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* квадратные ячейки 3.6u с волосяными разделителями */
+  .chat-window-action {
+    display: grid;
+    place-items: center;
+    width: calc(3.6 * var(--scale));
+    height: 100%;
+    color: var(--color-muted);
+    border-left: 1px solid var(--color-line);
+    transition:
+      color 0.15s var(--ease-out),
+      background-color 0.15s var(--ease-out);
+  }
+
+  .chat-window-action:hover,
+  .chat-window-action:focus-visible {
+    color: var(--color-accent);
+    background: var(--color-cream);
+  }
+
+  .chat-window-icon {
+    width: calc(1.8 * var(--scale));
+    height: calc(1.8 * var(--scale));
+  }
+
+  /* ── Лента сообщений ───────────────────────────────────────────────── */
+
+  .chat-window-log {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    overflow-y: auto;
+    /* колесо над лентой не уводит страницу: без Lenis (reduced-motion) */
+    overscroll-behavior: contain;
+    /* Firefox не наследует scrollbar-width — правило base.css накрывает
+       только корень и data-lenis-prevent, а атрибут на корне окна */
+    scrollbar-width: none;
+    background: var(--color-cream);
+  }
+
+  .chat-window-msg {
+    max-width: 80%;
+    padding: calc(1.2 * var(--scale)) calc(1.6 * var(--scale));
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .chat-window-msg--user {
+    align-self: flex-end;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* блок ассистента и индикатор «печатает» — одна поверхность */
+  .chat-window-msg--assistant {
+    align-self: flex-start;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+  }
+
+  .chat-window-text {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  /* «офлайн-справка»: ответ без нейросети (mode=dumb) */
+  .chat-window-badge {
+    display: inline-block;
+    margin-top: var(--space-s);
+    padding: 0 calc(0.8 * var(--scale));
+    border: 1px solid var(--color-line);
+    font-size: var(--text-xs);
+    line-height: calc(1.6 * var(--scale));
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .chat-window-msg--typing {
+    display: flex;
+    gap: calc(0.4 * var(--scale));
+  }
+
+  .chat-window-msg--typing span {
+    width: calc(0.6 * var(--scale));
+    height: calc(0.6 * var(--scale));
+    background: var(--color-muted);
+    animation: chat-window-blink 1.2s infinite ease-in-out;
+  }
+
+  .chat-window-msg--typing span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .chat-window-msg--typing span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes chat-window-blink {
+    0%,
+    80%,
+    100% {
+      opacity: 0.25;
+    }
+
+    40% {
+      opacity: 1;
+    }
+  }
+
+  /* ── Чипсы-подсказки: ряд в ленте ──────────────────────────────────── */
+
+  .chat-window-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .chat-window-chip {
+    padding: calc(0.8 * var(--scale)) calc(1.2 * var(--scale));
+    border: 1px solid var(--color-ash);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    text-align: left;
+    transition:
+      border-color 0.15s var(--ease-out),
+      color 0.15s var(--ease-out);
+  }
+
+  .chat-window-chip:hover,
+  .chat-window-chip:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* ── Форма ввода ───────────────────────────────────────────────────── */
+
+  .chat-window-form {
+    flex: none;
+    display: flex;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .chat-window-input {
+    flex: 1;
+    min-width: 0;
+    height: calc(3.6 * var(--scale));
+    padding: 0 calc(1.2 * var(--scale));
+    border: 1px solid var(--color-line);
+    background: var(--color-paper);
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-sm);
+  }
+
+  .chat-window-input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .chat-window-input:focus-visible {
+    border-color: var(--color-accent);
+  }
+
+  .chat-window-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(3.6 * var(--scale));
+    height: calc(3.6 * var(--scale));
+    background: var(--color-ink);
+    color: var(--color-paper);
+    transition: background-color 0.15s var(--ease-out);
+  }
+
+  .chat-window-send:hover,
+  .chat-window-send:focus-visible {
+    background: var(--color-accent);
+  }
+
+  /* reduce — окно показывается и прячется мгновенно (chat-window-motion.ts);
+     здесь гасятся остаточные переходы и мигание индикатора */
+  @media (prefers-reduced-motion: reduce) {
+    .chat-window-action,
+    .chat-window-chip,
+    .chat-window-send {
+      transition: none;
+    }
+
+    .chat-window-msg--typing span {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+
+  /* мобильной ветки чата пока нет — как у плашки */
+  @media (max-width: 767px) {
+    .chat-window {
+      display: none;
+    }
+  }
+}

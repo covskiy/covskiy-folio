@@ -1,0 +1,613 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ChatAnchor } from "./chat-window-motion";
+import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
+import { isInFrame, layerReveal, mountChatWindow, topLayerIndex } from "./chat-window";
+import {
+  CHAT_INVITE_ICON_CHAT,
+  CHAT_INVITE_ICON_HEAD,
+  CHAT_INVITE_ICON_VIEWBOX,
+} from "./chat-invite-icon";
+
+/** Окно чата — причал плашки. Движение подменяется: GSAP в jsdom не гоняем
+    (docs/shared/testing.md §1), фейк сворачивания вызывает onComplete
+    синхронно. Сеть — заглушка fetch. */
+
+const motion = vi.hoisted(() => ({
+  unfold: vi.fn<(windowEl: HTMLElement, anchor: ChatAnchor) => void>(),
+  fold: vi.fn<(windowEl: HTMLElement, anchor: ChatAnchor, onComplete: () => void) => void>(),
+  kill: vi.fn(),
+}));
+
+vi.mock("./chat-window-motion", () => ({
+  unfoldChatWindow: motion.unfold,
+  foldChatWindow: motion.fold,
+  killChatWindowMotion: motion.kill,
+}));
+
+const BOOTSTRAP = {
+  chips: [{ title: "Стоимость" }, { title: "Сроки" }],
+  help: "Текст помощи",
+};
+
+const json = (body: unknown, ok = true): Response => ({ ok, json: async () => body }) as Response;
+
+const fetchMock = vi.fn<typeof fetch>();
+
+let teardown: (() => void) | null = null;
+
+// jsdom не считает стили: тон слоёв плашки подменяется целиком
+const computed = (clipPath: string, background: string): CSSStyleDeclaration =>
+  ({ clipPath, backgroundColor: background, color: "rgb(250, 249, 246)" }) as CSSStyleDeclaration;
+
+const rectOf = (left: number): DOMRect =>
+  ({ left, right: left + 180, top: 864, bottom: 900, width: 180, height: 36 }) as DOMRect;
+
+beforeEach(() => {
+  document.body.innerHTML = "";
+  vi.spyOn(window, "getComputedStyle").mockImplementation(() =>
+    computed("inset(0px 0px 0px 100%)", "rgb(28, 26, 24)"),
+  );
+  Object.defineProperty(document.documentElement, "clientWidth", {
+    value: 1440,
+    configurable: true,
+  });
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue(json(BOOTSTRAP));
+  vi.stubGlobal("fetch", fetchMock);
+  motion.unfold.mockReset();
+  motion.fold.mockReset();
+  motion.kill.mockReset();
+  motion.fold.mockImplementation((_windowEl, _anchor, onComplete) => onComplete());
+  teardown = mountChatWindow();
+});
+
+afterEach(() => {
+  teardown?.();
+  teardown = null;
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const inviteEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-chat-invite]")!;
+const inviteButton = (): HTMLButtonElement =>
+  document.querySelector<HTMLButtonElement>(".chat-invite-button")!;
+const windowEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-chat-window]")!;
+const inputEl = (): HTMLInputElement =>
+  document.querySelector<HTMLInputElement>("[data-chat-window-input]")!;
+const closeEl = (): HTMLButtonElement =>
+  document.querySelector<HTMLButtonElement>("[data-chat-window-close]")!;
+const newEl = (): HTMLButtonElement =>
+  document.querySelector<HTMLButtonElement>("[data-chat-window-new]")!;
+const helpEl = (): HTMLButtonElement =>
+  document.querySelector<HTMLButtonElement>("[data-chat-window-help]")!;
+
+// индикатор «печатает» носит класс assistant — ответы без него
+const messages = (role: "user" | "assistant"): NodeListOf<Element> =>
+  document.querySelectorAll(`.chat-window-msg--${role}:not(.chat-window-msg--typing)`);
+
+const submit = (text: string): void => {
+  inputEl().value = text;
+  windowEl()
+    .querySelector("form")!
+    .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+};
+
+const pressEscape = (): void => {
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+};
+
+const posts = (): Array<{ sessionId: string; text: string }> =>
+  fetchMock.mock.calls
+    .filter(([, init]) => init?.method === "POST")
+    .map(([, init]) => JSON.parse(String(init?.body)) as { sessionId: string; text: string });
+
+const openChat = async (): Promise<void> => {
+  inviteButton().click();
+  // бутстрап долетел — чипсы первого открытия нарисованы
+  await vi.waitFor(() => expect(document.querySelectorAll(".chat-window-chip")).toHaveLength(2));
+};
+
+describe("монтаж — плашка и окно", () => {
+  it("плашка и окно — последние дети body, окно после плашки", () => {
+    const children = [...document.body.children];
+
+    expect(children.at(-2)).toBe(inviteEl());
+    expect(children.at(-1)).toBe(windowEl());
+  });
+
+  it("окно скрыто, id единственный, aria-controls плашки ведёт на него", () => {
+    expect(windowEl().hidden).toBe(true);
+    expect(windowEl().id).toBe("chat-window");
+    expect(document.querySelectorAll("#chat-window")).toHaveLength(1);
+    expect(inviteButton().getAttribute("aria-controls")).toBe("chat-window");
+  });
+
+  it("кнопка плашки: имя, тип и aria-expanded=false", () => {
+    const button = inviteButton();
+
+    expect(button.type).toBe("button");
+    expect(button.getAttribute("aria-label")).toBe("Нейросправка");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("пять слоёв темы: подпись и глиф в каждом; кроме базы aria-hidden", () => {
+    const layers = [...document.querySelectorAll<HTMLElement>(".chat-invite-layer")];
+    expect(layers).toHaveLength(5);
+    for (const layer of layers) {
+      expect(layer.querySelector(".chat-invite-label")?.textContent?.trim()).toBe("Нейросправка");
+      const icon = layer.querySelector(".chat-invite-icon");
+      expect(icon?.getAttribute("viewBox")).toBe(CHAT_INVITE_ICON_VIEWBOX);
+      // data-хук для hover-морфа (chat-invite.ts), класс — только стили
+      expect(icon?.getAttribute("data-chat-invite-icon")).not.toBeNull();
+      expect(icon?.querySelector("path")?.getAttribute("d")).toBe(CHAT_INVITE_ICON_HEAD);
+    }
+    expect(layers[0]?.getAttribute("aria-hidden")).not.toBe("true");
+    for (const layer of layers.slice(1)) {
+      expect(layer.getAttribute("aria-hidden")).toBe("true");
+    }
+  });
+
+  it("окно: глиф «окно чата» в шапке, у поля есть имя, лента — role=log", () => {
+    expect(windowEl().querySelector("[data-chat-window-glyph] path")?.getAttribute("d")).toBe(
+      CHAT_INVITE_ICON_CHAT,
+    );
+    expect(windowEl().getAttribute("aria-label")).toBe("Чат-справка");
+    expect(inputEl().getAttribute("aria-label")).toBe("Сообщение");
+    expect(inputEl().getAttribute("maxlength")).toBe("2000");
+
+    const log = windowEl().querySelector("[data-chat-window-log]");
+    expect(log?.getAttribute("role")).toBe("log");
+    expect(log?.getAttribute("aria-live")).toBe("polite");
+  });
+
+  it("кнопки окна названы через aria-label, иконки — aria-hidden", () => {
+    expect(helpEl().getAttribute("aria-label")).toBe("Помощь");
+    expect(newEl().getAttribute("aria-label")).toBe("Новый диалог");
+    expect(closeEl().getAttribute("aria-label")).toBe("Закрыть чат");
+    expect(windowEl().querySelector("[data-chat-window-send]")?.getAttribute("aria-label")).toBe(
+      "Отправить",
+    );
+    for (const icon of windowEl().querySelectorAll(".chat-window-icon")) {
+      expect(icon.getAttribute("aria-hidden")).toBe("true");
+    }
+  });
+
+  it("приветствие ассистента — в ленте с монтажа", () => {
+    expect(messages("assistant")).toHaveLength(1);
+    expect(messages("user")).toHaveLength(0);
+  });
+
+  it("teardown снимает слушатель Escape и оба узла", () => {
+    teardown!();
+    teardown = null;
+
+    expect(document.querySelector("[data-chat-invite]")).toBeNull();
+    expect(document.querySelector("[data-chat-window]")).toBeNull();
+    expect(motion.kill).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("isInFrame — плашка целиком в кадре", () => {
+  it("в кадре — истинен", () => {
+    expect(isInFrame(rectOf(1070), 1440)).toBe(true);
+  });
+
+  it("правый край на кромке — ещё в кадре", () => {
+    expect(isInFrame(rectOf(1260), 1440)).toBe(true);
+  });
+
+  it("за кромкой — ложен (Hero)", () => {
+    expect(isInFrame(rectOf(1440), 1440)).toBe(false);
+  });
+
+  it("наполовину за кромкой — ложен (середина въезда)", () => {
+    expect(isInFrame(rectOf(1300), 1440)).toBe(false);
+  });
+
+  it("нулевая ширина — ложен", () => {
+    expect(isInFrame({ left: 0, right: 0, width: 0 }, 1440)).toBe(false);
+  });
+});
+
+describe("layerReveal — доля раскрытия слоя темы", () => {
+  it("проценты (Chrome): раскрытие — единица минус левое поле", () => {
+    expect(layerReveal("inset(0% 0% 0% 40%)", 180)).toBeCloseTo(0.6);
+  });
+
+  it("пиксели (Firefox): поле делится на ширину слоя", () => {
+    expect(layerReveal("inset(0px 0px 0px 90px)", 180)).toBeCloseTo(0.5);
+  });
+
+  it("закрытый слой, не-inset и нулевая ширина — 0", () => {
+    expect(layerReveal("inset(0 0 0 100%)", 180)).toBe(0);
+    expect(layerReveal("", 180)).toBe(0);
+    expect(layerReveal("circle(50%)", 180)).toBe(0);
+    expect(layerReveal("inset(0px)", 180)).toBe(0);
+    expect(layerReveal("inset(0px 0px 0px 90px)", 0)).toBe(0);
+  });
+
+  it("поле больше ширины — не уходит в минус", () => {
+    expect(layerReveal("inset(0% 0% 0% 140%)", 180)).toBe(0);
+  });
+});
+
+describe("topLayerIndex — слой накрывающий центр плашки", () => {
+  it("все закрыты — база", () => {
+    expect(topLayerIndex([1, 0, 0, 0, 0])).toBe(0);
+  });
+
+  it("раскрыт больше половины — верхний раскрытый", () => {
+    expect(topLayerIndex([1, 0.3, 0.7, 0, 0])).toBe(2);
+  });
+
+  it("ровно половина считается раскрытой", () => {
+    expect(topLayerIndex([1, 0.5, 0, 0, 0])).toBe(1);
+  });
+});
+
+describe("открытие — окно разворачивается из плашки", () => {
+  it("клик по плашке: окно открыто, плашка скрыта", () => {
+    inviteButton().click();
+
+    expect(windowEl().hidden).toBe(false);
+    expect(windowEl().hasAttribute("inert")).toBe(false);
+    expect(inviteEl().hasAttribute("data-chat-open")).toBe(true);
+    expect(inviteButton().getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("фокус уходит в поле с preventScroll", () => {
+    const focus = vi.spyOn(inputEl(), "focus");
+
+    inviteButton().click();
+
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it("разворачивание получает окно и снимок плашки: прямоугольник и тон верхнего слоя", () => {
+    vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(1070));
+    // слой 2 (milk) раскрыт на 70% — тон берётся у него, не у базы
+    vi.spyOn(window, "getComputedStyle").mockImplementation((el) => {
+      if (!(el instanceof Element)) return computed("", "rgb(0, 0, 0)");
+      if (el.matches(".chat-invite-layer:nth-child(3)")) {
+        return computed("inset(0% 0% 0% 30%)", "rgb(243, 238, 232)");
+      }
+      return computed("inset(0px 0px 0px 100%)", "rgb(28, 26, 24)");
+    });
+
+    inviteButton().click();
+
+    expect(motion.unfold).toHaveBeenCalledTimes(1);
+    expect(motion.unfold).toHaveBeenCalledWith(
+      windowEl(),
+      expect.objectContaining({
+        rect: expect.objectContaining({ left: 1070, top: 864, width: 180, height: 36 }),
+        background: "rgb(243, 238, 232)",
+      }),
+    );
+  });
+
+  it("повторный клик по плашке открытое окно не трогает", () => {
+    inviteButton().click();
+    inviteButton().click();
+
+    expect(motion.unfold).toHaveBeenCalledTimes(1);
+    expect(windowEl().hidden).toBe(false);
+  });
+
+  it("первое открытие грузит бутстрап и рисует чипсы", async () => {
+    await openChat();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/chat");
+    expect(document.querySelectorAll(".chat-window-chip")).toHaveLength(2);
+  });
+
+  it("бутстрап грузится один раз: повторное открытие не ходит в сеть", async () => {
+    await openChat();
+    pressEscape();
+    await openChat();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("закрытие — окно сворачивается к плашке", () => {
+  it("✕: сворачивание к снимку плашки, затем окно скрыто и плашка возвращена", async () => {
+    await openChat();
+    vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(1070));
+
+    closeEl().click();
+
+    expect(motion.fold).toHaveBeenCalledTimes(1);
+    expect(motion.fold.mock.calls[0]?.[0]).toBe(windowEl());
+    expect(motion.fold.mock.calls[0]?.[1].rect.left).toBe(1070);
+    expect(windowEl().hidden).toBe(true);
+    expect(windowEl().hasAttribute("inert")).toBe(false);
+    expect(inviteEl().hasAttribute("data-chat-open")).toBe(false);
+    expect(inviteButton().getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("Escape закрывает; Escape при закрытом окне ничего не делает", async () => {
+    await openChat();
+    pressEscape();
+    expect(windowEl().hidden).toBe(true);
+
+    pressEscape();
+
+    expect(motion.fold).toHaveBeenCalledTimes(1);
+  });
+
+  it("Escape при открытом меню игнорируется: одно нажатие не закрывает оба", async () => {
+    await openChat();
+    const menu = document.createElement("dialog");
+    menu.setAttribute("data-menu", "");
+    menu.setAttribute("open", "");
+    document.body.append(menu);
+
+    pressEscape();
+
+    expect(windowEl().hidden).toBe(false);
+    expect(motion.fold).not.toHaveBeenCalled();
+  });
+
+  it("на время сворачивания окно inert; повторное закрытие не запускает второй твин", async () => {
+    let finish: (() => void) | null = null;
+    motion.fold.mockImplementation((_windowEl, _anchor, onComplete) => {
+      finish = onComplete;
+    });
+    await openChat();
+
+    pressEscape();
+    pressEscape();
+
+    expect(motion.fold).toHaveBeenCalledTimes(1);
+    expect(windowEl().hidden).toBe(false);
+    expect(windowEl().hasAttribute("inert")).toBe(true);
+    expect(inviteButton().getAttribute("aria-expanded")).toBe("false");
+
+    finish!();
+
+    expect(windowEl().hidden).toBe(true);
+    expect(windowEl().hasAttribute("inert")).toBe(false);
+  });
+
+  it("плашка в кадре — фокус возвращается на неё с preventScroll", async () => {
+    await openChat();
+    vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(1070));
+    const focus = vi.spyOn(inviteButton(), "focus");
+
+    pressEscape();
+
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(document.activeElement).toBe(inviteButton());
+  });
+
+  it("плашка за кромкой (Hero) — фокус не переносится", async () => {
+    await openChat();
+    vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(1440));
+    const focus = vi.spyOn(inviteButton(), "focus");
+
+    pressEscape();
+
+    expect(windowEl().hidden).toBe(true);
+    expect(focus).not.toHaveBeenCalled();
+  });
+
+  it("плашка на середине въезда — сворачивание идёт в сдвинутый прямоугольник", async () => {
+    await openChat();
+    vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(1400));
+
+    pressEscape();
+
+    expect(motion.fold.mock.calls[0]?.[1].rect.left).toBe(1400);
+  });
+});
+
+describe("логика диалога", () => {
+  beforeEach(() => {
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === "POST" ? json({ text: "Ответ", mode: "llm" }) : json(BOOTSTRAP),
+    );
+  });
+
+  it("пустой и пробельный ввод не отправляется", async () => {
+    await openChat();
+
+    submit("   ");
+    await Promise.resolve();
+
+    expect(posts()).toHaveLength(0);
+    expect(messages("user")).toHaveLength(0);
+  });
+
+  it("вопрос уходит POST-ом с sessionId и текстом; ответ появляется в ленте", async () => {
+    await openChat();
+
+    submit("  Как связаться?  ");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(posts()).toHaveLength(1);
+    expect(posts()[0]?.text).toBe("Как связаться?");
+    expect(posts()[0]?.sessionId).toMatch(/[A-Za-z0-9_-]{8,64}/);
+    expect(messages("assistant")[1]?.textContent).toBe("Ответ");
+    expect(document.querySelector(".chat-window-msg--typing")).toBeNull();
+  });
+
+  it("busy не пускает повторную отправку, пока ответ в полёте", async () => {
+    let resolvePost: (response: Response) => void = () => {};
+    fetchMock.mockImplementation((_url, init) =>
+      init?.method === "POST"
+        ? new Promise<Response>((resolve) => {
+            resolvePost = resolve;
+          })
+        : Promise.resolve(json(BOOTSTRAP)),
+    );
+    await openChat();
+
+    submit("Первый");
+    submit("Второй");
+    await Promise.resolve();
+
+    expect(posts()).toHaveLength(1);
+
+    resolvePost(json({ text: "Ответ", mode: "llm" }));
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+  });
+
+  it("/help и /start — локально: реплики в ленте, без POST", async () => {
+    await openChat();
+
+    submit("/help");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    submit("/START");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+
+    expect(posts()).toHaveLength(0);
+    expect(messages("assistant")[1]?.textContent).toBe("Текст помощи");
+  });
+
+  it("/help с текстом уходит обычным вопросом", async () => {
+    await openChat();
+
+    submit("/help сколько стоит");
+    await vi.waitFor(() => expect(posts()).toHaveLength(1));
+
+    expect(posts()[0]?.text).toBe("/help сколько стоит");
+  });
+
+  it("клик по чипсу отправляет его title как вопрос", async () => {
+    await openChat();
+
+    document.querySelector<HTMLButtonElement>(".chat-window-chip")!.click();
+    await vi.waitFor(() => expect(posts()).toHaveLength(1));
+
+    expect(posts()[0]?.text).toBe("Стоимость");
+  });
+
+  it("начатый диалог убирает чипсы, повторное открытие их не возвращает", async () => {
+    await openChat();
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(document.querySelector(".chat-window-chips")).toBeNull();
+    pressEscape();
+    // повторное открытие: чипсы уже не должны приехать — ждём только факт
+    inviteButton().click();
+    await vi.waitFor(() => expect(motion.unfold).toHaveBeenCalledTimes(2));
+
+    expect(document.querySelector(".chat-window-chips")).toBeNull();
+  });
+
+  it("«Новый диалог»: новая сессия и чистая лента", async () => {
+    await openChat();
+    submit("Первый");
+    // ждём ответ: до него кнопка заблокирована (busy)
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    const first = posts()[0]?.sessionId;
+
+    newEl().click();
+
+    expect(messages("assistant")).toHaveLength(1);
+    expect(messages("user")).toHaveLength(0);
+
+    submit("Второй");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    expect(posts()[1]?.sessionId).not.toBe(first);
+  });
+
+  it("«?» — помощь из бутстрапа и чипсы, без POST", async () => {
+    await openChat();
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    helpEl().click();
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+
+    expect(posts()).toHaveLength(1);
+    expect(messages("assistant")[2]?.textContent).toBe("Текст помощи");
+    expect(document.querySelectorAll(".chat-window-chip")).toHaveLength(2);
+  });
+
+  it("пустая помощь сервера подменяется запасным текстом", async () => {
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === "POST" ? json({ text: "Ответ" }) : json({ chips: [], help: "" }),
+    );
+    inviteButton().click();
+
+    helpEl().click();
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(messages("assistant")[1]?.textContent).toBe(HELP_TEXT_WEBCHAT_FALLBACK);
+  });
+
+  it("ошибка сети — системное сообщение, индикатор снят, отправка снова доступна", async () => {
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method === "POST") {
+        if (posts().length === 1) throw new Error("network");
+        return json({ text: "Ответ", mode: "llm" });
+      }
+      return json(BOOTSTRAP);
+    });
+    await openChat();
+
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(document.querySelector(".chat-window-msg--typing")).toBeNull();
+    expect(messages("assistant")[1]?.textContent).toContain("Не получилось связаться");
+
+    submit("Ещё раз");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+    expect(messages("assistant")[2]?.textContent).toBe("Ответ");
+  });
+
+  it("HTML в ответе не интерпретируется — только текст", async () => {
+    const html = '<img src=x onerror="alert(1)"><b>жирный</b>';
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === "POST" ? json({ text: html, mode: "llm" }) : json(BOOTSTRAP),
+    );
+    await openChat();
+
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    const answer = messages("assistant")[1]!;
+    expect(answer.querySelector("img, b")).toBeNull();
+    expect(answer.textContent).toBe(html);
+  });
+
+  it("mode=dumb — бейдж «офлайн-справка»; mode=llm — без бейджа", async () => {
+    let ask = 0;
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === "POST"
+        ? json({ text: "Ответ", mode: ++ask === 1 ? "dumb" : "llm" })
+        : json(BOOTSTRAP),
+    );
+    await openChat();
+
+    submit("Первый");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    submit("Второй");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+
+    expect(messages("assistant")[1]?.querySelector(".chat-window-badge")?.textContent).toBe(
+      "офлайн-справка",
+    );
+    expect(messages("assistant")[2]?.querySelector(".chat-window-badge")).toBeNull();
+  });
+
+  it("подсказки dumb-fallback рисуются рядом чипсов", async () => {
+    fetchMock.mockImplementation(async (_url, init) =>
+      init?.method === "POST"
+        ? json({ text: "Ответ", mode: "dumb", suggestions: [{ title: "Подсказка" }] })
+        : json(BOOTSTRAP),
+    );
+    await openChat();
+    submit("Вопрос");
+
+    await vi.waitFor(() =>
+      expect(document.querySelector(".chat-window-chip")?.textContent).toBe("Подсказка"),
+    );
+  });
+});

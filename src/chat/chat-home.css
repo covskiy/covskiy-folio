@@ -7,16 +7,22 @@
    поэтому рамка не нужна. Исключение — Глава V: пепельный `--color-ash`,
    чтобы стык IV→V (ink → ink) не был пустым. Transition здесь только у
    цвета глифа на hover; clip-path и x ведёт scrub в GSAP. До создания
-   твина и в no-JS триггер скрыт. Окно чата — отдельный узел. */
+   твина и в no-JS триггер скрыт. Открытое состояние того же причала —
+   окно чата, отдельный узел (chat-window.css). */
 
 @layer components {
+  /* Токен причала: общий отступ от правой кромки у плашки и окна чата
+     (chat-window.css) — сдвиг причала одна правка.
+     19u — правый край с небольшим зазором (≈2u) до «Доступен для
+     проектов» на последнем слайде: ближе к кромке, но не под текстом. */
+  .chat-invite,
+  .chat-window {
+    --chat-dock-right: calc(19 * var(--scale));
+  }
+
   .chat-invite {
-    /* Один токен для сдвига триггера без правок остального.
-       19u — правый край с небольшим зазором (≈2u) до «Доступен для
-       проектов» на последнем слайде: ближе к кромке, но не под текстом. */
-    --chat-invite-right: calc(19 * var(--scale));
     position: fixed;
-    right: var(--chat-invite-right);
+    right: var(--chat-dock-right);
     bottom: 0;
     /* Ширина по контенту: у fixed-элемента только right/ширина auto —
        shrink-to-fit от содержимого (базовый слой в потоке). */
@@ -31,6 +37,12 @@
 
   .chat-invite[data-ready] {
     visibility: visible;
+  }
+
+  /* Окно чата открыто (chat-window.ts): плашка скрыта, её место заняло окно.
+     Specificity та же, что у [data-ready], поэтому правило идёт после. */
+  .chat-invite[data-chat-open] {
+    visibility: hidden;
   }
 
   .chat-invite-button {

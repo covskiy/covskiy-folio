@@ -1,6 +1,6 @@
 // Триггер-приглашение чата home (только десктоп, min-width: 768px).
 //
-// Триггер `.chat-invite` создаётся chat-widget.ts соседом `.chat`, но не
+// Триггер `.chat-invite` создаётся chat-window.ts соседом окна чата, но не
 // участвует в раскладке: position: fixed в <body>, вход — единый GSAP-твин x
 // по containerAnimation горизонтальной истории, привязанный к панели
 // [data-section="home-works"]. После въезда триггер стоит на месте.
@@ -9,7 +9,7 @@
 // каждого свой фон/цвет и копия подписи с глифом; база (слой 0, home-works)
 // видна, остальные обрезаны clip-path inset(0 0 0 100%) и раскрываются
 // справа налево на границах входящих панелей. Слои не создаются здесь —
-// только анимируются; DOM приходит из chat-widget.
+// только анимируются; DOM приходит из chat-window.
 //
 // Глиф: hover/focus на кнопке морфит голову ассистента в окно чата
 // (MorphSVG, один paused-таймлайн на все пять копий).
@@ -149,6 +149,18 @@ const resolveContainerAnimation = (
 ): gsap.core.Animation | null =>
   typeof containerAnimation === "function" ? containerAnimation() : (containerAnimation ?? null);
 
+/** Сброс hover-морфа активной плашки; null, когда морф не инициализирован
+    (не home-десктоп или после teardown). */
+let collapseGlyph: (() => void) | null = null;
+
+/** Вернуть глиф плашки в «голову», даже если курсор ещё на ней. Окно чата
+    скрывает плашку на всё открытое состояние (data-chat-open), а морф
+    слушает только pointer/focus-события: скрытому элементу браузер может
+    не прислать pointerleave — тогда плашка вернулась бы с глифом «окно». */
+export function collapseChatInviteGlyph(): void {
+  collapseGlyph?.();
+}
+
 /** Hover-морф глифа: голова ассистента (покой) → окно чата (hover/focus).
     Один paused-таймлайн на все копии глифа — по копии в каждом слое темы,
     поэтому смена слоя на скролле не оставляет несморофленную иконку.
@@ -181,6 +193,7 @@ function initIconMorph(inviteEl: HTMLElement): () => void {
     if (morph) morph.reverse();
     else setShape(CHAT_INVITE_ICON_HEAD);
   };
+  collapseGlyph = collapse;
   // Форма следует тому же условию, что и цвет в CSS (:hover/:focus-visible):
   // клик переводит фокус в поле ввода и даёт blur, но курсор ещё на кнопке —
   // состояние не должно схлопываться раньше ухода курсора. Клик мышью при
@@ -202,6 +215,7 @@ function initIconMorph(inviteEl: HTMLElement): () => void {
     button.removeEventListener("blur", sync);
     morph?.kill();
     setShape(CHAT_INVITE_ICON_HEAD);
+    if (collapseGlyph === collapse) collapseGlyph = null;
   };
 }
 
