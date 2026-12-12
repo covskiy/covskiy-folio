@@ -5,9 +5,9 @@
    справа налево на границах секций. Фон и текст слоя — инверсия пары
    «подложка/текст» секции: тёмный элемент на светлом и светлый на тёмном,
    поэтому рамка не нужна. Исключение — Глава V: пепельный `--color-ash`,
-   чтобы стык IV→V (ink → ink) не был пустым. Никаких transition: scrub
-   живёт в GSAP. До создания твина и в no-JS триггер скрыт. Окно чата —
-   отдельный узел. */
+   чтобы стык IV→V (ink → ink) не был пустым. Transition здесь только у
+   цвета глифа на hover; clip-path и x ведёт scrub в GSAP. До создания
+   твина и в no-JS триггер скрыт. Окно чата — отдельный узел. */
 
 @layer components {
   .chat-invite {
@@ -58,6 +58,9 @@
     border-radius: calc(0.6 * var(--scale)) calc(0.6 * var(--scale)) 0 0;
     background: var(--color-ink);
     color: var(--color-paper);
+    /* Акцент глифа на hover: на тёмных и пепельном слоях — hot; светлые
+       слои переопределяют на deep ниже. */
+    --chat-invite-glyph: var(--color-accent-hot);
     clip-path: inset(0 0 0 100%);
   }
 
@@ -79,6 +82,7 @@
   .chat-invite-layer:nth-child(2) {
     background: var(--color-milk);
     color: var(--color-forge);
+    --chat-invite-glyph: var(--color-accent);
   }
 
   /* Слой 2 — home-formats (cream): тёмный на светлом */
@@ -97,6 +101,7 @@
   .chat-invite-layer:nth-child(5) {
     background: var(--color-milk);
     color: var(--color-forge-deep);
+    --chat-invite-glyph: var(--color-accent);
   }
 
   .chat-invite-label {
@@ -108,11 +113,26 @@
     white-space: nowrap;
   }
 
-  /* Глиф-искра: 4 луча с вогнутыми сторонами, краска — currentColor слоя */
+  /* Глиф ассистента: голова в покое, окно чата на hover/focus (форму
+     меняет MorphSVG в chat-invite.ts); здесь — размер и краска. 2.6u при
+     плашке 3.6u: 26px в 36px на 1440 и ~5px воздуха сверху/снизу. */
   .chat-invite-icon {
     flex: none;
-    width: calc(1.6 * var(--scale));
-    height: calc(1.6 * var(--scale));
+    width: calc(2.6 * var(--scale));
+    height: calc(2.6 * var(--scale));
+    transition: color 0.25s ease;
+  }
+
+  .chat-invite-button:hover .chat-invite-icon,
+  .chat-invite-button:focus-visible .chat-invite-icon {
+    color: var(--chat-invite-glyph);
+  }
+
+  /* reduce — мгновенная смена формы и цвета, ноль твинов */
+  @media (prefers-reduced-motion: reduce) {
+    .chat-invite-icon {
+      transition: none;
+    }
   }
 
   /* Страховка поверх JS-гейта */

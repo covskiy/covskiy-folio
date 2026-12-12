@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountChatWidget } from "./chat-widget";
+import { CHAT_INVITE_ICON_HEAD, CHAT_INVITE_ICON_VIEWBOX } from "./chat-invite-icon";
 
 /** Чат-виджет: два opener'а одного окна, общий setOpened/lastOpener,
     aria-expanded, возврат фокуса, preventScroll. Без сети: бутстрап
@@ -50,7 +51,11 @@ describe("триггер-приглашение (.chat-invite)", () => {
     expect(layers).toHaveLength(5);
     for (const layer of layers) {
       expect(layer.querySelector(".chat-invite-label")?.textContent?.trim()).toBe("Нейросправка");
-      expect(layer.querySelector(".chat-invite-icon")?.getAttribute("viewBox")).toBe("0 0 24 24");
+      const icon = layer.querySelector(".chat-invite-icon");
+      expect(icon?.getAttribute("viewBox")).toBe(CHAT_INVITE_ICON_VIEWBOX);
+      // data-хук для hover-морфа (chat-invite.ts), класс — только стили
+      expect(icon?.getAttribute("data-chat-invite-icon")).not.toBeNull();
+      expect(icon?.querySelector("path")?.getAttribute("d")).toBe(CHAT_INVITE_ICON_HEAD);
     }
     // база видна; все слои, кроме базы, — только краска под aria-hidden
     expect(layers[0]?.getAttribute("aria-hidden")).not.toBe("true");

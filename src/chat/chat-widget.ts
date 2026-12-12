@@ -11,6 +11,7 @@ import {
 // импортов и node-зависимостей, поэтому в бандл клиента уходит только строковая
 // константа, а не серверный код (дублировать текст помощи в src/ не нужно).
 import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
+import { CHAT_INVITE_ICON_HEAD, CHAT_INVITE_ICON_VIEWBOX } from "./chat-invite-icon";
 
 const GREETING =
   "Привет! Я справка этого сайта — отвечу на вопросы о владельце. Спроси что-нибудь 🙂";
@@ -63,19 +64,23 @@ export function mountChatWidget(): () => void {
 
   // Триггер-приглашение: отдельный узел соседом .chat; анимация входа и
   // тема — chat-invite.ts (home, десктоп); здесь только DOM и клик.
-  // Надпись «Нейросправка» + глиф-искра: 5 слоёв темы, копия подписи
-  // в каждом — только краска; доступное имя кнопки задаёт aria-label.
+  // Надпись «Нейросправка» + глиф ассистента (голова → окно чата на hover,
+  // морф — chat-invite.ts): 5 слоёв темы, копия подписи в каждом — только
+  // краска; доступное имя кнопки задаёт aria-label.
   const inviteRoot = document.createElement("div");
   inviteRoot.className = "chat-invite";
   inviteRoot.setAttribute("data-chat-invite", "");
   const inviteLayer = (ariaHidden: boolean): string => `
       <span class="chat-invite-layer"${ariaHidden ? ' aria-hidden="true"' : ""}>
         <span class="chat-invite-label">
-          <svg class="chat-invite-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path
-              d="M12 1Q13.2 8.8 23 12Q13.2 15.2 12 23Q10.8 15.2 1 12Q10.8 8.8 12 1Z"
-              fill="currentColor"
-            />
+          <svg
+            class="chat-invite-icon"
+            data-chat-invite-icon
+            viewBox="${CHAT_INVITE_ICON_VIEWBOX}"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="${CHAT_INVITE_ICON_HEAD}" fill="currentColor" />
           </svg>
           Нейросправка
         </span>

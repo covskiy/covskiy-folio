@@ -6,18 +6,25 @@
 // [data-section="home-works"]. После въезда триггер стоит на месте.
 //
 // Тема: пять слоёв `.chat-invite-layer` (position: absolute; inset: 0), у
-// каждого свой фон/цвет и копия подписи; база (слой 0, home-works) видна,
-// остальные обрезаны clip-path inset(0 0 0 100%) и раскрываются справа
-// налево на границах входящих панелей. Слои не создаются здесь — только
-// анимируются; DOM приходит из chat-widget.
+// каждого свой фон/цвет и копия подписи с глифом; база (слой 0, home-works)
+// видна, остальные обрезаны clip-path inset(0 0 0 100%) и раскрываются
+// справа налево на границах входящих панелей. Слои не создаются здесь —
+// только анимируются; DOM приходит из chat-widget.
 //
-// reduced-motion не выключает: scroll-driven, не временная анимация.
+// Глиф: hover/focus на кнопке морфит голову ассистента в окно чата
+// (MorphSVG, один paused-таймлайн на все пять копий).
+//
+// reduced-motion не выключает scroll-driven часть: это не временная
+// анимация. Hover-морф глифа (ниже) в reduce — мгновенная смена формы.
 // Teardown возвращается функцией; matchMedia revert снимает твины,
 // inline-стили и data-ready; если триггера нет — молча выходим.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
+import { prefersReducedMotion } from "../anim/motion";
+import { CHAT_INVITE_ICON_CHAT, CHAT_INVITE_ICON_HEAD } from "./chat-invite-icon";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, MorphSVGPlugin);
 
 /** Таймлайн горизонтальной истории; геттер разрешает его лениво. */
 export type ChatInviteContainerAnimation =
@@ -142,6 +149,62 @@ const resolveContainerAnimation = (
 ): gsap.core.Animation | null =>
   typeof containerAnimation === "function" ? containerAnimation() : (containerAnimation ?? null);
 
+/** Hover-морф глифа: голова ассистента (покой) → окно чата (hover/focus).
+    Один paused-таймлайн на все копии глифа — по копии в каждом слое темы,
+    поэтому смена слоя на скролле не оставляет несморофленную иконку.
+    play()/reverse() прерываемы: быстрый вход/выход курсора не дёргает форму
+    и не плодит твины. reduced-motion — мгновенная смена d, ноль твинов
+    (правило проекта). Возвращает teardown: снять слушатели, убить твин,
+    вернуть исходный d. */
+function initIconMorph(inviteEl: HTMLElement): () => void {
+  const button = inviteEl.querySelector<HTMLButtonElement>(".chat-invite-button");
+  const paths = [...inviteEl.querySelectorAll<SVGPathElement>("[data-chat-invite-icon] path")];
+  if (!button || paths.length === 0) return () => {};
+
+  const setShape = (d: string): void => {
+    for (const path of paths) path.setAttribute("d", d);
+  };
+
+  const morph = prefersReducedMotion()
+    ? null
+    : gsap.timeline({ paused: true }).to(paths, {
+        morphSVG: { shape: CHAT_INVITE_ICON_CHAT },
+        duration: 0.3,
+        ease: "power2.inOut",
+      });
+
+  const expand = (): void => {
+    if (morph) morph.play();
+    else setShape(CHAT_INVITE_ICON_CHAT);
+  };
+  const collapse = (): void => {
+    if (morph) morph.reverse();
+    else setShape(CHAT_INVITE_ICON_HEAD);
+  };
+  // Форма следует тому же условию, что и цвет в CSS (:hover/:focus-visible):
+  // клик переводит фокус в поле ввода и даёт blur, но курсор ещё на кнопке —
+  // состояние не должно схлопываться раньше ухода курсора. Клик мышью при
+  // этом не морфит: :focus-visible у него не срабатывает.
+  const sync = (): void => {
+    if (button.matches(":hover") || button.matches(":focus-visible")) expand();
+    else collapse();
+  };
+
+  button.addEventListener("pointerenter", sync);
+  button.addEventListener("pointerleave", sync);
+  button.addEventListener("focus", sync);
+  button.addEventListener("blur", sync);
+
+  return () => {
+    button.removeEventListener("pointerenter", sync);
+    button.removeEventListener("pointerleave", sync);
+    button.removeEventListener("focus", sync);
+    button.removeEventListener("blur", sync);
+    morph?.kill();
+    setShape(CHAT_INVITE_ICON_HEAD);
+  };
+}
+
 export function initChatInvite(
   story: HTMLElement,
   { containerAnimation }: ChatInviteOptions = {},
@@ -155,6 +218,9 @@ export function initChatInvite(
   mm.add("(min-width: 768px)", () => {
     const works = story.querySelector<HTMLElement>("[data-section='home-works']");
     const ca = () => resolveContainerAnimation(containerAnimation);
+    // Глиф живёт независимо от entrance: до data-ready триггер невидим,
+    // слушатели просто ждут первого hover/focus.
+    const iconTeardown = initIconMorph(inviteEl);
 
     if (works) {
       // Вход вместе с Главой II. Стартовое смещение — ширина панели
@@ -205,6 +271,7 @@ export function initChatInvite(
     }
 
     return () => {
+      iconTeardown();
       inviteEl.removeAttribute("data-ready");
     };
   });
