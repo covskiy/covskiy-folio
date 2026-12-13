@@ -40,7 +40,7 @@ const CHIPS_EACH = 0.05;
 /** Догон конца ленты. */
 const SCROLL = 0.4;
 /** Линия ожидания: бюджет ответа — общий бюджет LLM по умолчанию
-    (LLM_TOTAL_TIMEOUT_MS, bot/llm.ts); добегает, когда ответ пришёл. */
+    (LLM_TOTAL_TIMEOUT_MS, bot/config.ts); добегает, когда ответ пришёл. */
 const PROGRESS = 20;
 const PROGRESS_END = 0.15;
 /** Кнопка отправки: стрелка уходит за кромку и возвращается слева. */

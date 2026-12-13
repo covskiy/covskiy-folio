@@ -3,7 +3,7 @@ title: Документация проекта
 kind: index
 status: actual
 audience: owner
-last-reviewed: 2026-12-08
+last-reviewed: 2026-12-13
 ---
 
 # Документация
@@ -141,6 +141,8 @@ format:check → docs:check → lint → typecheck → test
   инварианты, проверки.
 - [docs/site/specs/boot-order.md](site/specs/boot-order.md) — порядок инициализации, фазы,
   секции, teardown.
+- [docs/site/specs/chat-motion.md](site/specs/chat-motion.md) — движение окна
+  чата: причал плашки, диалог, инварианты, проверки.
 - [docs/site/known-issues/ca-trigger-jump.md](site/known-issues/ca-trigger-jump.md) — открытая проблема
   CA-триггера и варианты решения.
 - [docs/site/assets.md](site/assets.md) — ассеты, изображения, экспорт, размерная
@@ -169,6 +171,7 @@ format:check → docs:check → lint → typecheck → test
 | `allowed_updates`, `setWebhook` | `bot/http/telegram-admin.ts`; runbook + telegram + architecture описывают, не расходятся              |
 | `data-*`-хуки                   | `src/anim/README.md`; порядок инициализации — `docs/site/specs/boot-order.md`                         |
 | Заставка                        | `docs/site/specs/splash.md` + `src/anim/splash/`                                                      |
+| Движение окна чата              | `docs/site/specs/chat-motion.md` + `src/chat/`                                                        |
 | Ассеты                          | `docs/site/assets.md`; исходники `openpencil/`, экспорт `public/`, `src/assets/`                      |
 | Тесты                           | `vitest.config.ts`, `playwright.config.ts`, `e2e/`, `bot/tests/`, `src/**/*.test.ts`                  |
 

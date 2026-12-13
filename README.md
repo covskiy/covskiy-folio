@@ -33,8 +33,9 @@ TTL 24 часа; без Redis бот отвечает в stateless-режиме 
 - `scripts/gen-works.mjs` + `scripts/works-data.json` — генератор страниц
   кейсов (`npm run gen:works`); сгенерированные `works/*.html` коммитятся.
 - `docs/site/specs/splash.md`, `docs/site/specs/boot-order.md`,
-  `docs/site/assets.md`, `docs/shared/testing.md`,
-  `docs/site/known-issues/ca-trigger-jump.md` — спецификации сайта.
+  `docs/site/specs/chat-motion.md`, `docs/site/assets.md`,
+  `docs/shared/testing.md`, `docs/site/known-issues/ca-trigger-jump.md` —
+  спецификации сайта.
 - `openpencil/` — исходники `.fig` и ТЗ на иллюстрации.
 
 Зависимости ставятся отдельно в каждой среде: `node_modules` привязан к
