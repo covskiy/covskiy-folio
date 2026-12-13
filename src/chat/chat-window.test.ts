@@ -497,6 +497,15 @@ describe("логика диалога", () => {
     );
   });
 
+  /** Диалог дошёл до count реплик ассистента. Ответ ждёт минимум показа
+      индикатора — таймер; часы переводятся явно. vi.waitFor для этого не
+      годится: он ждёт по реальным интервалам и на каждый опрос подвигает
+      fake-время лишь на интервал — ответ ехал бы настоящие 350 мс. */
+  const settled = async (count: number): Promise<void> => {
+    await vi.advanceTimersByTimeAsync(MIN_TYPING_MS);
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(count));
+  };
+
   it("пустой и пробельный ввод не отправляется", async () => {
     await openChat();
 
@@ -511,7 +520,7 @@ describe("логика диалога", () => {
     await openChat();
 
     submit("  Как связаться?  ");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(posts()).toHaveLength(1);
     expect(posts()[0]?.text).toBe("Как связаться?");
@@ -538,7 +547,7 @@ describe("логика диалога", () => {
     expect(posts()).toHaveLength(1);
 
     resolvePost(json({ text: "Ответ", mode: "llm" }));
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
   });
 
   it("индикатор «печатает» показывается не меньше минимума: ответ приходит в его блок", async () => {
@@ -584,7 +593,7 @@ describe("логика диалога", () => {
     expect(logMotion.finish).not.toHaveBeenCalled();
 
     resolvePost(json({ text: "Ответ", mode: "llm" }));
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(windowEl().hasAttribute("data-chat-busy")).toBe(false);
     expect(logMotion.finish).toHaveBeenCalledTimes(1);
@@ -598,7 +607,7 @@ describe("логика диалога", () => {
     await openChat();
 
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(windowEl().hasAttribute("data-chat-busy")).toBe(false);
     expect(logMotion.finish).toHaveBeenCalledTimes(1);
@@ -609,7 +618,7 @@ describe("логика диалога", () => {
     const scrollsBefore = logMotion.scroll.mock.calls.length;
 
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(logMotion.enterUser).toHaveBeenCalledWith(messages("user")[0]);
     // ленту ведут вопрос, индикатор и ответ
@@ -628,7 +637,7 @@ describe("логика диалога", () => {
     });
 
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(logMotion.scroll).toHaveBeenCalledTimes(scrollsBefore + 2);
   });
@@ -636,7 +645,7 @@ describe("логика диалога", () => {
   it("«Новый диалог» — шторка: лента чистится по её концу, всё это время окно занято", async () => {
     await openChat();
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
     let finish: (() => void) | null = null;
     logMotion.clear.mockImplementation((_log, onCleared) => {
       finish = onCleared;
@@ -663,9 +672,9 @@ describe("логика диалога", () => {
     await openChat();
 
     submit("/help");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
     submit("/START");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+    await settled(3);
 
     expect(posts()).toHaveLength(0);
     expect(messages("assistant")[1]?.textContent).toBe("Текст помощи");
@@ -692,7 +701,7 @@ describe("логика диалога", () => {
   it("начатый диалог убирает чипсы, повторное открытие их не возвращает", async () => {
     await openChat();
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(document.querySelector(".chat-window-chips")).toBeNull();
     pressEscape();
@@ -707,7 +716,7 @@ describe("логика диалога", () => {
     await openChat();
     submit("Первый");
     // ждём ответ: до него кнопка заблокирована (busy)
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
     const first = posts()[0]?.sessionId;
 
     newEl().click();
@@ -716,17 +725,17 @@ describe("логика диалога", () => {
     expect(messages("user")).toHaveLength(0);
 
     submit("Второй");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
     expect(posts()[1]?.sessionId).not.toBe(first);
   });
 
   it("«?» — помощь из бутстрапа и чипсы, без POST", async () => {
     await openChat();
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     helpEl().click();
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+    await settled(3);
 
     expect(posts()).toHaveLength(1);
     expect(messages("assistant")[2]?.textContent).toBe("Текст помощи");
@@ -740,7 +749,7 @@ describe("логика диалога", () => {
     inviteButton().click();
 
     helpEl().click();
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(messages("assistant")[1]?.textContent).toBe(HELP_TEXT_WEBCHAT_FALLBACK);
   });
@@ -756,13 +765,13 @@ describe("логика диалога", () => {
     await openChat();
 
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     expect(document.querySelector(".chat-window-msg--typing")).toBeNull();
     expect(messages("assistant")[1]?.textContent).toContain("Не получилось связаться");
 
     submit("Ещё раз");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+    await settled(3);
     expect(messages("assistant")[2]?.textContent).toBe("Ответ");
   });
 
@@ -774,7 +783,7 @@ describe("логика диалога", () => {
     await openChat();
 
     submit("Вопрос");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
 
     const answer = messages("assistant")[1]!;
     expect(answer.querySelector("img, b")).toBeNull();
@@ -791,9 +800,9 @@ describe("логика диалога", () => {
     await openChat();
 
     submit("Первый");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    await settled(2);
     submit("Второй");
-    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(3));
+    await settled(3);
 
     expect(messages("assistant")[1]?.querySelector(".chat-window-badge")?.textContent).toBe(
       "офлайн-справка",
@@ -810,8 +819,7 @@ describe("логика диалога", () => {
     await openChat();
     submit("Вопрос");
 
-    await vi.waitFor(() =>
-      expect(document.querySelector(".chat-window-chip")?.textContent).toBe("Подсказка"),
-    );
+    await settled(2);
+    expect(document.querySelector(".chat-window-chip")?.textContent).toBe("Подсказка");
   });
 });
