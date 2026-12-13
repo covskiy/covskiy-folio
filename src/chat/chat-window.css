@@ -16,7 +16,9 @@
 
    Движение (развернуться, свернуться, перекраска) ведёт GSAP: у x/y, width,
    height, background-color, color и box-shadow здесь нет transition — иначе
-   CSS догонял бы твин. Transition — только у hover-красок.
+   CSS догонял бы твин. Движение диалога — реплики, строки ответа, лента,
+   линия ожидания, рельс позиции — chat-log-motion.ts, той же краской.
+   Transition — только у hover-красок.
 
    z-index 80: выше контента (≤10), ниже меню (90), splash (100/101), шапки
    (110), notice/переходов (120). */
@@ -67,7 +69,9 @@
 
   /* ── Шапка: глиф, подпись, три ячейки действий ─────────────────────── */
 
+  /* relative — позиционирует линию ожидания (ниже) */
   .chat-window-head {
+    position: relative;
     flex: none;
     display: flex;
     gap: calc(0.8 * var(--scale));
@@ -75,6 +79,21 @@
     height: var(--chat-window-head-h);
     padding-left: var(--space-m);
     border-bottom: 1px solid var(--color-line);
+  }
+
+  /* ожидание ответа: волосная линия идёт по нижней кромке шапки от правого
+     края — общего края причала; ведёт chat-log-motion.ts, старт — здесь */
+  .chat-window-progress {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    opacity: 0;
+    pointer-events: none;
   }
 
   /* глиф ассистента: в открытом окне — «окно чата» и акцент, то есть
@@ -141,7 +160,8 @@
 
   /* Тело — лента и форма — всегда полного размера, прижато к правому нижнему
      углу поля. Разворачивание растит коробку окна и открывает тело с угла,
-     его раскладку твин не трогает. Иначе твин каждый кадр перекладывает ленту,
+     его раскладку твин не трогает; само тело подъезжает снизу и уходит вниз
+     (chat-window-motion.ts). Иначе твин каждый кадр перекладывает ленту,
      начиная с нулевой высоты: браузер подгоняет её скролл по ходу роста и в
      последнем кадре сбрасывает — лента прыгает к началу диалога (найдено в
      браузере; держит E2E-кейс «Повторное открытие»). */
@@ -157,9 +177,18 @@
 
   /* ── Лента сообщений ───────────────────────────────────────────────── */
 
-  .chat-window-log {
+  /* рамка ленты: сама лента скроллится, рельс позиции лежит поверх её
+     правого поля (ниже) */
+  .chat-window-log-frame {
+    position: relative;
     flex: 1;
     min-height: 0;
+    display: flex;
+  }
+
+  .chat-window-log {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-s);
@@ -167,17 +196,44 @@
     overflow-y: auto;
     /* колесо над лентой не уводит страницу: без Lenis (reduced-motion) */
     overscroll-behavior: contain;
-    /* Firefox не наследует scrollbar-width — правило base.css накрывает
-       только корень и data-lenis-prevent, а атрибут на корне окна */
+    /* нативный скроллбар скрыт: webkit-правило — base.css, а Firefox не
+       наследует scrollbar-width, и правило там накрывает только корень и
+       data-lenis-prevent (атрибут на корне окна). Позицию показывает рельс */
     scrollbar-width: none;
     background: var(--color-cream);
   }
 
+  /* Рельс позиции: волосный трек и бегунок на правом поле ленты — как полоса
+     прогресса шапки (header.css, .rail-progress). Бегунок — полнорельсовый
+     элемент: chat-log-motion.ts рисует его scaleY и сдвигом, старт нулевой.
+     Отступ от рамки окна и от реплик — не читается утолщением рамки. */
+  .chat-window-rail {
+    position: absolute;
+    top: 0;
+    right: calc(1.2 * var(--scale));
+    bottom: 0;
+    width: 1px;
+    background: var(--color-line);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* на волосок шире трека, внутрь от него */
+  .chat-window-rail-thumb {
+    position: absolute;
+    inset: 0 0 0 calc(-0.1 * var(--scale));
+    background: var(--color-ash);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  /* интерлиньяж — переменной: его же держит пустая строка сплита (ниже) */
   .chat-window-msg {
+    --chat-window-leading: 1.5;
     max-width: 80%;
     padding: calc(1.2 * var(--scale)) calc(1.6 * var(--scale));
     font-size: var(--text-sm);
-    line-height: 1.5;
+    line-height: var(--chat-window-leading);
   }
 
   .chat-window-msg--user {
@@ -196,6 +252,20 @@
   .chat-window-text {
     white-space: pre-wrap;
     overflow-wrap: break-word;
+  }
+
+  /* Сплит строк ответа (SplitText, chat-log-motion.ts): строка — блок в
+     маске (anim.css, .split-line-mask). Текст реплик — pre-wrap, и пустая
+     строка между абзацами попадает в сплит пустым блоком нулевой высоты:
+     без правила просвет схлопывался бы на время показа и блок прыгал.
+     Пустая строка хранит высоту строки; последняя — нет: висячий перенос в
+     конце текста естественная вёрстка не отрисовывает. */
+  .chat-window-text .split-line:empty {
+    height: calc(var(--chat-window-leading) * 1em);
+  }
+
+  .chat-window-text .split-line-mask:last-child .split-line:empty {
+    height: auto;
   }
 
   /* «офлайн-справка»: ответ без нейросети (mode=dumb) */
@@ -300,12 +370,14 @@
     border-color: var(--color-accent);
   }
 
+  /* overflow — маска петли стрелки (chat-log-motion.ts, pulseSendIcon) */
   .chat-window-send {
     display: grid;
     place-items: center;
     flex: none;
     width: calc(3.6 * var(--scale));
     height: calc(3.6 * var(--scale));
+    overflow: hidden;
     background: var(--color-ink);
     color: var(--color-paper);
     transition: background-color 0.15s var(--ease-out);
@@ -314,6 +386,13 @@
   .chat-window-send:hover,
   .chat-window-send:focus-visible {
     background: var(--color-accent);
+  }
+
+  /* запрос в полёте (data-chat-busy, chat-window.ts): отправка и ячейки
+     шапки приглушены — клики по ним уже ничего не делают */
+  .chat-window[data-chat-busy] .chat-window-send,
+  .chat-window[data-chat-busy] .chat-window-action {
+    opacity: 0.45;
   }
 
   /* reduce — окно показывается и прячется мгновенно (chat-window-motion.ts);

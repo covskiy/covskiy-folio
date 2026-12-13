@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatAnchor } from "./chat-window-motion";
 import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
-import { isInFrame, layerReveal, mountChatWindow, topLayerIndex } from "./chat-window";
+import { isInFrame, isLogAtEnd, layerReveal, mountChatWindow, topLayerIndex } from "./chat-window";
 import {
   CHAT_INVITE_ICON_CHAT,
   CHAT_INVITE_ICON_HEAD,
@@ -24,6 +24,41 @@ vi.mock("./chat-window-motion", () => ({
   foldChatWindow: motion.fold,
   killChatWindowMotion: motion.kill,
 }));
+
+/** Движение диалога — та же подмена: фейк сброса ленты вызывает его колбэк
+    синхронно, завершение линии ожидания — шпион. */
+const logMotion = vi.hoisted(() => ({
+  clear: vi.fn<(log: HTMLElement, onCleared: () => void) => void>(),
+  enterChips: vi.fn(),
+  enterUser: vi.fn(),
+  initRail: vi.fn<(log: HTMLElement) => () => void>(),
+  teardownRail: vi.fn(),
+  kill: vi.fn(),
+  pulseSend: vi.fn(),
+  reveal: vi.fn(),
+  scroll: vi.fn<(log: HTMLElement) => void>(),
+  spin: vi.fn(),
+  progress: vi.fn<(line: HTMLElement) => () => void>(),
+  finish: vi.fn(),
+  sync: vi.fn(),
+}));
+
+vi.mock("./chat-log-motion", () => ({
+  clearChatLog: logMotion.clear,
+  enterChips: logMotion.enterChips,
+  enterUserMessage: logMotion.enterUser,
+  initChatRail: logMotion.initRail,
+  killChatLogMotion: logMotion.kill,
+  pulseSendIcon: logMotion.pulseSend,
+  revealAnswer: logMotion.reveal,
+  scrollToLogEnd: logMotion.scroll,
+  spinActionIcon: logMotion.spin,
+  startChatProgress: logMotion.progress,
+  syncChatRail: logMotion.sync,
+}));
+
+/** Индикатор «печатает» показывается не меньше — зеркалит chat-window.ts. */
+const MIN_TYPING_MS = 350;
 
 const BOOTSTRAP = {
   chips: [{ title: "Стоимость" }, { title: "Сроки" }],
@@ -59,6 +94,10 @@ beforeEach(() => {
   motion.fold.mockReset();
   motion.kill.mockReset();
   motion.fold.mockImplementation((_windowEl, _anchor, onComplete) => onComplete());
+  for (const fn of Object.values(logMotion)) fn.mockReset();
+  logMotion.clear.mockImplementation((_log, onCleared) => onCleared());
+  logMotion.initRail.mockReturnValue(logMotion.teardownRail);
+  logMotion.progress.mockImplementation(() => logMotion.finish);
   teardown = mountChatWindow();
 });
 
@@ -67,6 +106,7 @@ afterEach(() => {
   teardown = null;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 const inviteEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-chat-invite]")!;
@@ -75,6 +115,7 @@ const inviteButton = (): HTMLButtonElement =>
 const windowEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-chat-window]")!;
 const inputEl = (): HTMLInputElement =>
   document.querySelector<HTMLInputElement>("[data-chat-window-input]")!;
+const logEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-chat-window-log]")!;
 const closeEl = (): HTMLButtonElement =>
   document.querySelector<HTMLButtonElement>("[data-chat-window-close]")!;
 const newEl = (): HTMLButtonElement =>
@@ -161,6 +202,25 @@ describe("монтаж — плашка и окно", () => {
     expect(log?.getAttribute("aria-live")).toBe("polite");
   });
 
+  it("линия ожидания и рельс позиции — декор: aria-hidden, JS найдёт их по data-*", () => {
+    for (const hook of ["progress", "rail"]) {
+      const el = windowEl().querySelector(`[data-chat-window-${hook}]`);
+      expect(el, hook).not.toBeNull();
+      expect(el?.getAttribute("aria-hidden"), hook).toBe("true");
+    }
+    // бегунок — внутри рельса, наследует его aria-hidden
+    expect(
+      windowEl().querySelector("[data-chat-window-rail] [data-chat-window-rail-thumb]"),
+    ).not.toBeNull();
+    // тело окна — содержимое, не декор; его двигает chat-window-motion.ts
+    expect(windowEl().querySelector("[data-chat-window-body]")).not.toBeNull();
+    // рельс лежит в рамке ленты, рядом с самой лентой — не внутри неё:
+    // иначе он уезжал бы вместе с прокруткой
+    expect(logEl().contains(windowEl().querySelector("[data-chat-window-rail]"))).toBe(false);
+    expect(logEl().parentElement?.querySelector("[data-chat-window-rail]")).not.toBeNull();
+    expect(logMotion.initRail).toHaveBeenCalledWith(logEl());
+  });
+
   it("кнопки окна названы через aria-label, иконки — aria-hidden", () => {
     expect(helpEl().getAttribute("aria-label")).toBe("Помощь");
     expect(newEl().getAttribute("aria-label")).toBe("Новый диалог");
@@ -178,13 +238,16 @@ describe("монтаж — плашка и окно", () => {
     expect(messages("user")).toHaveLength(0);
   });
 
-  it("teardown снимает слушатель Escape и оба узла", () => {
+  it("teardown снимает слушатель Escape, рельс и оба узла", () => {
+    const win = windowEl();
     teardown!();
     teardown = null;
 
     expect(document.querySelector("[data-chat-invite]")).toBeNull();
     expect(document.querySelector("[data-chat-window]")).toBeNull();
     expect(motion.kill).toHaveBeenCalledTimes(1);
+    expect(logMotion.kill).toHaveBeenCalledWith(win);
+    expect(logMotion.teardownRail).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -243,6 +306,27 @@ describe("topLayerIndex — слой накрывающий центр плаш�
 
   it("ровно половина считается раскрытой", () => {
     expect(topLayerIndex([1, 0.5, 0, 0, 0])).toBe(1);
+  });
+});
+
+describe("isLogAtEnd — лента у конца диалога", () => {
+  // окно 400, диалог 1000
+  const log = (scrollTop: number) => ({ scrollTop, clientHeight: 400, scrollHeight: 1000 });
+
+  it("на конце — у конца", () => {
+    expect(isLogAtEnd(log(600), 48)).toBe(true);
+  });
+
+  it("в пределах допуска — ещё у конца: твин догона мог не доехать", () => {
+    expect(isLogAtEnd(log(560), 48)).toBe(true);
+  });
+
+  it("за допуском — читают историю, ленту не трогать", () => {
+    expect(isLogAtEnd(log(500), 48)).toBe(false);
+  });
+
+  it("закрытое окно и пустая лента (нули) — у конца", () => {
+    expect(isLogAtEnd({ scrollTop: 0, clientHeight: 0, scrollHeight: 0 }, 0)).toBe(true);
   });
 });
 
@@ -406,6 +490,8 @@ describe("закрытие — окно сворачивается к плашк
 
 describe("логика диалога", () => {
   beforeEach(() => {
+    // минимум показа индикатора «печатает» — на таймере; время ведёт тест
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     fetchMock.mockImplementation(async (_url, init) =>
       init?.method === "POST" ? json({ text: "Ответ", mode: "llm" }) : json(BOOTSTRAP),
     );
@@ -453,6 +539,124 @@ describe("логика диалога", () => {
 
     resolvePost(json({ text: "Ответ", mode: "llm" }));
     await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+  });
+
+  it("индикатор «печатает» показывается не меньше минимума: ответ приходит в его блок", async () => {
+    await openChat();
+
+    submit("Вопрос");
+    // индикатор встаёт в ленту синхронно с отправкой
+    const typing = document.querySelector(".chat-window-msg--typing");
+    expect(typing).not.toBeNull();
+
+    // сеть ответила сразу — до минимума индикатор на месте, ответа нет
+    await vi.advanceTimersByTimeAsync(MIN_TYPING_MS - 50);
+    expect(document.querySelector(".chat-window-msg--typing")).toBe(typing);
+    expect(messages("assistant")).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(100);
+
+    // блок тот же: точки сменяются строками на той же поверхности
+    expect(document.querySelector(".chat-window-msg--typing")).toBeNull();
+    expect(messages("assistant")[1]).toBe(typing);
+    expect(typing?.textContent).toBe("Ответ");
+    expect(logMotion.reveal).toHaveBeenCalledWith(typing?.querySelector(".chat-window-text"));
+  });
+
+  it("пока ответ в полёте окно занято: data-chat-busy и линия ожидания; ответ пришёл — сняты", async () => {
+    let resolvePost: (response: Response) => void = () => {};
+    fetchMock.mockImplementation((_url, init) =>
+      init?.method === "POST"
+        ? new Promise<Response>((resolve) => {
+            resolvePost = resolve;
+          })
+        : Promise.resolve(json(BOOTSTRAP)),
+    );
+    await openChat();
+
+    submit("Вопрос");
+
+    expect(windowEl().hasAttribute("data-chat-busy")).toBe(true);
+    expect(logMotion.progress).toHaveBeenCalledTimes(1);
+    expect(logMotion.progress.mock.calls[0]?.[0]).toBe(
+      windowEl().querySelector("[data-chat-window-progress]"),
+    );
+    expect(logMotion.finish).not.toHaveBeenCalled();
+
+    resolvePost(json({ text: "Ответ", mode: "llm" }));
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(windowEl().hasAttribute("data-chat-busy")).toBe(false);
+    expect(logMotion.finish).toHaveBeenCalledTimes(1);
+  });
+
+  it("ошибка сети тоже снимает занятость и гасит линию ожидания", async () => {
+    fetchMock.mockImplementation(async (_url, init) => {
+      if (init?.method === "POST") throw new Error("network");
+      return json(BOOTSTRAP);
+    });
+    await openChat();
+
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(windowEl().hasAttribute("data-chat-busy")).toBe(false);
+    expect(logMotion.finish).toHaveBeenCalledTimes(1);
+  });
+
+  it("реплика и лента — движение: вопрос справа, ответ строками, лента догоняет конец", async () => {
+    await openChat();
+    const scrollsBefore = logMotion.scroll.mock.calls.length;
+
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(logMotion.enterUser).toHaveBeenCalledWith(messages("user")[0]);
+    // ленту ведут вопрос, индикатор и ответ
+    expect(logMotion.scroll).toHaveBeenCalledTimes(scrollsBefore + 3);
+    expect(logMotion.scroll).toHaveBeenLastCalledWith(logEl());
+  });
+
+  it("лента прокручена вверх — ответ её не ведёт, вопрос и индикатор ведут", async () => {
+    await openChat();
+    const scrollsBefore = logMotion.scroll.mock.calls.length;
+    // jsdom не раскладывает: метрики ленты — свойствами элемента
+    Object.defineProperties(logEl(), {
+      scrollHeight: { value: 1000, configurable: true },
+      clientHeight: { value: 400, configurable: true },
+      scrollTop: { value: 0, configurable: true, writable: true },
+    });
+
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(logMotion.scroll).toHaveBeenCalledTimes(scrollsBefore + 2);
+  });
+
+  it("«Новый диалог» — шторка: лента чистится по её концу, всё это время окно занято", async () => {
+    await openChat();
+    submit("Вопрос");
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+    let finish: (() => void) | null = null;
+    logMotion.clear.mockImplementation((_log, onCleared) => {
+      finish = onCleared;
+    });
+
+    newEl().click();
+
+    // шторка идёт: прежний диалог на месте, отправка заблокирована
+    expect(messages("user")).toHaveLength(1);
+    expect(windowEl().hasAttribute("data-chat-busy")).toBe(true);
+    expect(logMotion.spin).toHaveBeenCalledTimes(1);
+    submit("Ещё");
+    await Promise.resolve();
+    expect(posts()).toHaveLength(1);
+
+    finish!();
+
+    expect(messages("assistant")).toHaveLength(1);
+    expect(messages("user")).toHaveLength(0);
+    expect(windowEl().hasAttribute("data-chat-busy")).toBe(false);
   });
 
   it("/help и /start — локально: реплики в ленте, без POST", async () => {

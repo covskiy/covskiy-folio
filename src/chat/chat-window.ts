@@ -15,6 +15,12 @@
 // Пока окно открыто, плашка скрыта (data-chat-open): тон плашки
 // инвертируется по секциям, и стык двух узлов пришлось бы рисовать.
 //
+// Диалог живёт движением — chat-log-motion.ts: реплика и чипсы въезжают
+// из-под кромки, строки ответа поднимаются из-под масок, лента плавно
+// догоняет конец, ожидание ответа отмечено линией под шапкой, у ленты есть
+// рельс позиции. Здесь логика без GSAP: движение — вызовы функций того
+// модуля (unit-тесты его подменяют).
+//
 // Логика диалога: транскрипт на странице — только до перезагрузки (история
 // держит сервер в Redis по sessionId из localStorage, TTL 24 ч); бутстрап
 // (чипсы + текст помощи) грузится GET /api/chat один раз за жизнь страницы;
@@ -31,12 +37,27 @@ import {
 // импортов и node-зависимостей, поэтому в бандл клиента уходит только строковая
 // константа, а не серверный код (дублировать текст помощи в src/ не нужно).
 import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
+import { scaleUnit } from "../anim/motion";
 import { collapseChatInviteGlyph } from "./chat-invite";
 import {
   CHAT_INVITE_ICON_CHAT,
   CHAT_INVITE_ICON_HEAD,
   CHAT_INVITE_ICON_VIEWBOX,
 } from "./chat-invite-icon";
+import {
+  clearChatLog,
+  enterChips,
+  enterUserMessage,
+  initChatRail,
+  killChatLogMotion,
+  pulseSendIcon,
+  revealAnswer,
+  scrollToLogEnd,
+  spinActionIcon,
+  startChatProgress,
+  syncChatRail,
+} from "./chat-log-motion";
+import type { LogMetrics } from "./chat-log-motion";
 import { chatWindowIcon } from "./chat-window-icons";
 import {
   foldChatWindow,
@@ -51,6 +72,14 @@ const ERROR_TEXT = "Не получилось связаться с сервер
 
 /** id окна: на него смотрит aria-controls кнопки плашки. */
 const WINDOW_ID = "chat-window";
+
+/** Индикатор «печатает» показывается не меньше этого: на мгновенном ответе
+    офлайн-справки он иначе мелькал бы на кадр. */
+const MIN_TYPING_MS = 350;
+
+/** До конца диалога не дальше этого (юниты макета) — лента считается у конца,
+    и пришедший ответ ведёт её за собой. Дальше читают историю — не трогаем. */
+const FOLLOW_SLACK_UNITS = 4.8;
 
 interface BubbleMessage {
   role: "user" | "assistant";
@@ -92,6 +121,17 @@ export function topLayerIndex(reveals: readonly number[]): number {
   }
   return 0;
 }
+
+/** Лента у конца диалога: до конца не больше slack. Пришедший ответ ведёт
+    ленту за собой, только пока она там. */
+export function isLogAtEnd(metrics: LogMetrics, slack: number): boolean {
+  return metrics.scrollHeight - metrics.scrollTop - metrics.clientHeight <= slack;
+}
+
+const delay = (ms: number): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
 
 /**
  * Монтирует чат в <body>: плашку-приглашение и окно диалога с чипсами и
@@ -155,25 +195,32 @@ export function mountChatWindow(): () => void {
         <path d="${CHAT_INVITE_ICON_CHAT}" fill="currentColor" />
       </svg>
       <span class="chat-window-title">Нейросправка</span>
-      <!-- ячейки действий: chat-window-motion.ts растит их ширину от нуля во
-           второй половине разворачивания — на первом кадре подпись шапки
-           получает всю ширину плашки -->
+      <!-- ячейки действий: chat-window-motion.ts растит их ширину от нуля
+           с четверти разворачивания — на первом кадре подпись шапки получает
+           всю ширину плашки -->
       <span class="chat-window-actions">
         <button class="chat-window-action" type="button" data-chat-window-help aria-label="Помощь" title="Помощь">${chatWindowIcon("help")}</button>
         <button class="chat-window-action" type="button" data-chat-window-new aria-label="Новый диалог" title="Новый диалог">${chatWindowIcon("new")}</button>
         <button class="chat-window-action" type="button" data-chat-window-close aria-label="Закрыть чат">${chatWindowIcon("close")}</button>
       </span>
+      <!-- ожидание ответа: волосная линия растёт по нижней кромке шапки
+           (chat-log-motion.ts) -->
+      <span class="chat-window-progress" data-chat-window-progress aria-hidden="true"></span>
     </div>
     <!-- поле под шапкой — видимая часть тела: растёт вместе с окном и обрезает
          тело, чтобы оно не заходило под шапку -->
     <div class="chat-window-main">
       <!-- тело — лента и форма — всегда полного размера, прижато к правому
            нижнему углу поля (chat-window.css): разворачивание меняет только
-           коробку окна, раскладку ленты твин не пересчитывает -->
-      <div class="chat-window-body">
-        <div class="chat-window-log" data-chat-window-log data-chat-window-reveal role="log" aria-live="polite"></div>
-        <!-- форма — без data-chat-window-reveal: ей гасится только opacity, чтобы
-             поле приняло фокус на первом кадре (chat-window-motion.ts) -->
+           коробку окна, раскладку ленты твин не пересчитывает. Само тело
+           подъезжает снизу и уходит вниз (chat-window-motion.ts) -->
+      <div class="chat-window-body" data-chat-window-body>
+        <div class="chat-window-log-frame">
+          <div class="chat-window-log" data-chat-window-log role="log" aria-live="polite"></div>
+          <!-- рельс позиции: бегунок скролла ленты поверх её правой кромки
+               (chat-log-motion.ts) -->
+          <span class="chat-window-rail" data-chat-window-rail aria-hidden="true"><span class="chat-window-rail-thumb" data-chat-window-rail-thumb></span></span>
+        </div>
         <form class="chat-window-form" data-chat-window-form>
           <input
             class="chat-window-input"
@@ -185,7 +232,7 @@ export function mountChatWindow(): () => void {
             maxlength="2000"
           />
           <button class="chat-window-send" type="submit" data-chat-window-send aria-label="Отправить">${chatWindowIcon("send")}</button>
-      </form>
+        </form>
       </div>
     </div>
   `;
@@ -199,9 +246,16 @@ export function mountChatWindow(): () => void {
   const logEl = windowEl.querySelector<HTMLElement>("[data-chat-window-log]")!;
   const formEl = windowEl.querySelector<HTMLFormElement>("[data-chat-window-form]")!;
   const inputEl = windowEl.querySelector<HTMLInputElement>("[data-chat-window-input]")!;
+  const sendEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-send]")!;
   const helpEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-help]")!;
   const newEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-new]")!;
   const closeEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-close]")!;
+  const progressEl = windowEl.querySelector<HTMLElement>("[data-chat-window-progress]")!;
+  const sendIcon = sendEl.querySelector("svg")!;
+  const newIcon = newEl.querySelector("svg")!;
+
+  // Рельс позиции живёт, пока жива лента: слушает её скролл и resize
+  const teardownRail = initChatRail(logEl);
 
   // sessionId переживает перезагрузку (localStorage), сам транскрипт — нет:
   // контекст диалога держит сервер в Redis (TTL 24ч), перезагрузка → пустый чат.
@@ -224,13 +278,31 @@ export function mountChatWindow(): () => void {
     return bootstrapPromise;
   }
 
-  function scrollToEnd(): void {
-    logEl.scrollTop = logEl.scrollHeight;
+  /** Запрос в полёте. Кроме логики — состояние окна data-chat-busy: отправка
+      и ячейки шапки приглушены (chat-window.css), клики по ним уже молчат. */
+  function setBusy(value: boolean): void {
+    busy = value;
+    windowEl.toggleAttribute("data-chat-busy", value);
   }
 
-  function focusInput(): void {
-    // preventScroll: браузер не подскроллит страницу к окну и не дёрнет пин
-    if (opened) inputEl.focus({ preventScroll: true });
+  const metricsOf = (): LogMetrics => ({
+    scrollTop: logEl.scrollTop,
+    clientHeight: logEl.clientHeight,
+    scrollHeight: logEl.scrollHeight,
+  });
+
+  /** Лента к концу диалога мгновенно — первый кадр открытия и монтаж:
+      движения здесь не нужно (и его не должно быть, см. open). */
+  function snapLogToEnd(): void {
+    logEl.scrollTop = logEl.scrollHeight;
+    syncChatRail(logEl);
+  }
+
+  /** Лента следует за диалогом: рельс перерисовывается, конец догоняется
+      плавно. follow=false — ленту прокрутили вверх, её не трогаем. */
+  function followLog(follow = true): void {
+    syncChatRail(logEl);
+    if (follow) scrollToLogEnd(logEl);
   }
 
   /** Снимок плашки для движения: прямоугольник и тон верхнего слоя. Берётся
@@ -248,6 +320,11 @@ export function mountChatWindow(): () => void {
       color: style.color,
       glyph: icon ? getComputedStyle(icon).color : style.color,
     };
+  }
+
+  function focusInput(): void {
+    // preventScroll: браузер не подскроллит страницу к окну и не дёрнет пин
+    if (opened) inputEl.focus({ preventScroll: true });
   }
 
   function open(): void {
@@ -275,7 +352,7 @@ export function mountChatWindow(): () => void {
     // Ставится на первом кадре, когда окно ещё размером с плашку: лента уже
     // в полной геометрии (тело постоянного размера, chat-window.css), поэтому
     // позиция валидна весь твин — браузеру нечего подгонять по ходу роста.
-    scrollToEnd();
+    snapLogToEnd();
   }
 
   function close(): void {
@@ -305,14 +382,18 @@ export function mountChatWindow(): () => void {
   };
   document.addEventListener("keydown", onKeydown);
 
-  function addMessage(message: BubbleMessage): void {
-    const bubble = document.createElement("div");
+  /** Реплика в ленту. into — блок индикатора «печатает»: ответ занимает его
+      место, точки сменяются строками на той же поверхности. follow — вести ли
+      ленту: isLogAtEnd читается до вставки, после неё до конца уже высота
+      новой реплики. */
+  function addMessage(message: BubbleMessage, into?: HTMLElement, follow = true): void {
+    const bubble = into ?? document.createElement("div");
     bubble.className = `chat-window-msg chat-window-msg--${message.role}`;
 
     const text = document.createElement("p");
     text.className = "chat-window-text";
     text.textContent = message.content;
-    bubble.append(text);
+    bubble.replaceChildren(text);
 
     if (message.role === "assistant" && message.mode === "dumb") {
       const badge = document.createElement("span");
@@ -321,8 +402,12 @@ export function mountChatWindow(): () => void {
       bubble.append(badge);
     }
 
-    logEl.append(bubble);
-    scrollToEnd();
+    if (!into) logEl.append(bubble);
+
+    // вопрос приходит справа, ответ — строками слева
+    if (message.role === "user") enterUserMessage(bubble);
+    else revealAnswer(text);
+    followLog(follow);
   }
 
   function showTyping(): HTMLElement {
@@ -330,7 +415,7 @@ export function mountChatWindow(): () => void {
     bubble.className = "chat-window-msg chat-window-msg--assistant chat-window-msg--typing";
     for (let i = 0; i < 3; i++) bubble.append(document.createElement("span"));
     logEl.append(bubble);
-    scrollToEnd();
+    followLog();
     return bubble;
   }
 
@@ -339,11 +424,12 @@ export function mountChatWindow(): () => void {
   function removeChips(): void {
     chipsEl?.remove();
     chipsEl = null;
+    syncChatRail(logEl);
   }
 
   // Ряд чипов из готового списка (бутстрап или подсказки dumb-fallback):
   // синхронный — сетевого запроса внутри нет, данные уже на клиенте.
-  function renderChips(chips: ChatChip[]): void {
+  function renderChips(chips: ChatChip[], follow = true): void {
     removeChips();
     if (chips.length === 0) return;
     chipsEl = document.createElement("div");
@@ -352,7 +438,8 @@ export function mountChatWindow(): () => void {
       chipsEl.append(renderChip(chip));
     }
     logEl.append(chipsEl);
-    scrollToEnd();
+    enterChips(chipsEl);
+    followLog(follow);
   }
 
   // Клик по чипу = отправить его текст как обычный вопрос.
@@ -374,14 +461,14 @@ export function mountChatWindow(): () => void {
   // и гасит двойной клик.
   async function showHelp(): Promise<void> {
     if (busy) return;
-    busy = true;
+    setBusy(true);
     try {
       const data = await ensureBootstrap();
       removeChips();
       addMessage({ role: "assistant", content: data.help || HELP_TEXT_WEBCHAT_FALLBACK });
       renderChips(data.chips);
     } finally {
-      busy = false;
+      setBusy(false);
       focusInput();
     }
   }
@@ -397,17 +484,23 @@ export function mountChatWindow(): () => void {
   // Кнопка «новый диалог»: новый sessionId — старый ключ Redis истечёт по TTL.
   newEl.addEventListener("click", () => {
     if (busy) return;
+    setBusy(true);
+    spinActionIcon(newIcon);
     sessionId = renewSessionId();
-    logEl.replaceChildren();
-    chipsEl = null;
-    // Чипсы нового диалога рисуются ниже; повторному открытию они не нужны.
-    chipsShown = true;
-    showGreeting();
-    // Чипсы — из уже загруженного бутстрапа: новый сетевой запрос не нужен.
-    void ensureBootstrap().then((data) => {
-      if (!busy && !chipsEl) renderChips(data.chips);
-    });
     focusInput();
+    // Шторка: прежний диалог уходит вниз, на его месте — приветствие и чипсы.
+    clearChatLog(logEl, () => {
+      logEl.replaceChildren();
+      chipsEl = null;
+      // Чипсы нового диалога рисуются ниже; повторному открытию они не нужны.
+      chipsShown = true;
+      showGreeting();
+      setBusy(false);
+      // Чипсы — из уже загруженного бутстрапа: новый сетевой запрос не нужен.
+      void ensureBootstrap().then((data) => {
+        if (!busy && !chipsEl) renderChips(data.chips);
+      });
+    });
   });
 
   // Локальные команды вебчата — только точное совпадение после trim() и
@@ -415,7 +508,7 @@ export function mountChatWindow(): () => void {
   // как реплика пользователя, ответ ассистента локальный: в POST и серверную
   // историю она не ходит.
   async function runLocalCommand(content: string, command: "/help" | "/start"): Promise<void> {
-    busy = true;
+    setBusy(true);
     try {
       const data = await ensureBootstrap();
       removeChips();
@@ -427,31 +520,41 @@ export function mountChatWindow(): () => void {
       }
       renderChips(data.chips);
     } finally {
-      busy = false;
+      setBusy(false);
       focusInput();
     }
   }
 
   async function sendMessage(content: string): Promise<void> {
-    busy = true;
+    setBusy(true);
+    // Ожидание видно: линия под шапкой растёт, пока ответ в полёте.
+    const done = startChatProgress(progressEl);
 
-    addMessage({ role: "user", content });
     // Диалог начался — чипсы и старые подсказки больше не нужны.
     removeChips();
-
+    addMessage({ role: "user", content });
     const typing = showTyping();
+
+    // Индикатор показывается не меньше минимума: ответ ждёт его вместе с
+    // сетью. askChat отклоняется — отклоняется и пара.
+    const reply = Promise.all([askChat(sessionId, content), delay(MIN_TYPING_MS)]);
     try {
-      const { text, mode, suggestions } = await askChat(sessionId, content);
-      typing.remove();
-      addMessage({ role: "assistant", content: text, mode });
+      const [answer] = await reply;
+      // лента у конца? — до подмены: после неё до конца уже высота ответа
+      const follow = isLogAtEnd(metricsOf(), FOLLOW_SLACK_UNITS * scaleUnit());
+      addMessage({ role: "assistant", content: answer.text, mode: answer.mode }, typing, follow);
       // Подсказки dumb-fallback: тот же ряд чипов, клик — обычный вопрос.
       // askChat отдаёт suggestions только непустыми, поэтому проверки длины не нужно.
-      if (suggestions) renderChips(suggestions);
+      if (answer.suggestions) renderChips(answer.suggestions, follow);
     } catch {
-      typing.remove();
-      addMessage({ role: "assistant", content: ERROR_TEXT });
+      addMessage(
+        { role: "assistant", content: ERROR_TEXT },
+        typing,
+        isLogAtEnd(metricsOf(), FOLLOW_SLACK_UNITS * scaleUnit()),
+      );
     } finally {
-      busy = false;
+      done();
+      setBusy(false);
       focusInput();
     }
   }
@@ -461,6 +564,7 @@ export function mountChatWindow(): () => void {
     const content = inputEl.value.trim();
     if (!content || busy) return;
     inputEl.value = "";
+    pulseSendIcon(sendIcon);
     const command = content.toLowerCase();
     if (command === "/help" || command === "/start") {
       void runLocalCommand(content, command);
@@ -474,6 +578,8 @@ export function mountChatWindow(): () => void {
   return () => {
     document.removeEventListener("keydown", onKeydown);
     killChatWindowMotion(windowEl);
+    killChatLogMotion(windowEl);
+    teardownRail();
     inviteEl.remove();
     windowEl.remove();
   };

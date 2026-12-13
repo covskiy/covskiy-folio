@@ -19,12 +19,26 @@
 // целых (autoRound), а ширина плашки контентная (chat-home.css,
 // max-content) — первый кадр может отличаться от неё меньше чем на пиксель.
 //
+// Тело (лента и форма) не растворяется, а подъезжает: на первом кадре
+// разворачивания оно стоит ниже своего места и поднимается вместе с ростом
+// коробки — коробка открывает его снизу, движение читается как подъём из
+// причала; при сворачивании тело тем же ходом уходит вниз. Прозрачность не
+// нужна: тело обрезает поле под шапкой (chat-window.css, .chat-window-main).
+// Поле ввода при этом принимает фокус с первого кадра — transform, в отличие
+// от visibility, фокусу не мешает.
+//
+// Коробка на разворачивании тормозит (power3.out): окно срывается с места
+// сразу и мягко встаёт — на симметричном ease первые ~0.1 с оно почти не
+// двигалось. Поэтому ячейки шапки открываются не «во второй половине», а
+// когда коробка стала шире плашки: при тормозящем ease к половине времени
+// она уже почти встала.
+//
 // reduced-motion — конечное состояние сразу, ноль твинов (правило проекта).
 // Таймлайн один на окно: новое действие убивает предыдущий — прерванное
 // разворачивание сворачивается от текущих значений.
 import gsap from "gsap";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-import { prefersReducedMotion } from "../anim/motion";
+import { prefersReducedMotion, scaleUnit } from "../anim/motion";
 import { CHAT_INVITE_ICON_CHAT, CHAT_INVITE_ICON_HEAD } from "./chat-invite-icon";
 
 gsap.registerPlugin(MorphSVGPlugin);
@@ -43,11 +57,20 @@ export type ChatAnchor = {
 };
 
 /** Длительности, секунды. */
-const UNFOLD = 0.45;
+const UNFOLD = 0.5;
 const FOLD = 0.35;
 const MORPH = 0.3;
-/** ease разворачивания и сворачивания. */
-const DOCK_EASE = "power3.inOut";
+/** ease коробки: разворачивание тормозит, сворачивание симметрично. */
+const UNFOLD_EASE = "power3.out";
+const FOLD_EASE = "power3.inOut";
+/** Доля времени коробки на перекраску (глиф, линия шапки) и ячейки шапки. */
+const TINT = 0.6;
+/** Ячейки шапки открываются шириной, когда коробка стала шире плашки
+    (титул и три ячейки), — на четверти разворачивания. */
+const ACTIONS_AT = 0.25;
+/** Подъём тела: на столько юнитов макета тело стоит ниже своего места на
+    первом кадре разворачивания; на ту же высоту уходит вниз при закрытии. */
+const RISE_UNITS = 10;
 
 /** Один таймлайн на окно (см. шапку). */
 const active = new WeakMap<HTMLElement, gsap.core.Timeline>();
@@ -76,18 +99,17 @@ const glyphOf = (windowEl: HTMLElement): SVGElement =>
   windowEl.querySelector<SVGElement>("[data-chat-window-glyph]")!;
 const headOf = (windowEl: HTMLElement): HTMLElement =>
   windowEl.querySelector<HTMLElement>("[data-chat-window-head]")!;
-const revealOf = (windowEl: HTMLElement): HTMLElement[] => [
-  ...windowEl.querySelectorAll<HTMLElement>("[data-chat-window-reveal]"),
-];
-/** Форма гаснет только прозрачностью, без visibility: поле ввода принимает
-    фокус уже на первом кадре разворачивания, а скрытому полю фокус не отдать. */
-const formOf = (windowEl: HTMLElement): HTMLElement =>
-  windowEl.querySelector<HTMLElement>("[data-chat-window-form]")!;
+/** Тело — лента и форма, всегда полного размера (chat-window.css). */
+const bodyOf = (windowEl: HTMLElement): HTMLElement =>
+  windowEl.querySelector<HTMLElement>("[data-chat-window-body]")!;
 /** Ячейки действий шапки. Невидимые, но занимающие место, они обрезали бы
     подпись на первом кадре (плашка мест под них не оставляет) — поэтому
     растёт ещё и их ширина: от нуля до собственной. */
 const actionsOf = (windowEl: HTMLElement): HTMLElement =>
   windowEl.querySelector<HTMLElement>(".chat-window-actions")!;
+
+/** Сдвиг тела в px: юниты макета, читаются в момент движения. */
+const rise = (): number => RISE_UNITS * scaleUnit();
 
 /** Внешняя рамка окна — волосяное кольцо box-shadow: у плашки рамки нет,
     поэтому первый кадр красит кольцо цветом фона. */
@@ -123,17 +145,16 @@ function naturalBox(windowEl: HTMLElement): Box {
 }
 
 const ROOT_PROPS = "x,y,width,height,backgroundColor,color,boxShadow";
-const CHILD_PROPS = "color,borderBottomColor,opacity,visibility";
+const ACTIONS_PROPS = "width,opacity,visibility";
 
 /** Снять inline-следы твина — дальше окном правит CSS. Глиф возвращается в
     форму «окно»: открытое состояние, с него начнётся следующий запуск. */
 function settle(windowEl: HTMLElement): void {
   gsap.set(windowEl, { clearProps: ROOT_PROPS });
-  gsap.set(headOf(windowEl), { clearProps: CHILD_PROPS });
-  gsap.set(glyphOf(windowEl), { clearProps: CHILD_PROPS });
-  gsap.set(revealOf(windowEl), { clearProps: CHILD_PROPS });
-  gsap.set(formOf(windowEl), { clearProps: "opacity" });
-  gsap.set(actionsOf(windowEl), { clearProps: "width,opacity,visibility" });
+  gsap.set(headOf(windowEl), { clearProps: "borderBottomColor" });
+  gsap.set(glyphOf(windowEl), { clearProps: "color" });
+  gsap.set(bodyOf(windowEl), { clearProps: "y" });
+  gsap.set(actionsOf(windowEl), { clearProps: ACTIONS_PROPS });
   glyphPathOf(windowEl).setAttribute("d", CHAT_INVITE_ICON_CHAT);
   active.delete(windowEl);
 }
@@ -149,9 +170,6 @@ export function unfoldChatWindow(windowEl: HTMLElement, anchor: ChatAnchor): voi
   const base = windowEl.getBoundingClientRect();
   const from = dockOffset(anchor.rect, base);
   const to = palette(windowEl);
-  const head = headOf(windowEl);
-  const glyph = glyphOf(windowEl);
-  const reveal = revealOf(windowEl);
   const actions = actionsOf(windowEl);
   const actionsWidth = actions.offsetWidth;
 
@@ -176,44 +194,37 @@ export function unfoldChatWindow(windowEl: HTMLElement, anchor: ChatAnchor): voi
       color: to.color,
       boxShadow: to.ring,
       duration: UNFOLD,
-      ease: DOCK_EASE,
+      ease: UNFOLD_EASE,
     },
     0,
   )
+    // тело подъезжает снизу вместе с ростом коробки
+    .fromTo(bodyOf(windowEl), { y: rise() }, { y: 0, duration: UNFOLD, ease: UNFOLD_EASE }, 0)
     // глиф в открытом окне — акцент; шапка проводит линию под собой
     .fromTo(
-      glyph,
+      glyphOf(windowEl),
       { color: anchor.glyph },
-      { color: to.glyph, duration: UNFOLD * 0.5, ease: "none" },
+      { color: to.glyph, duration: UNFOLD * TINT, ease: UNFOLD_EASE },
       0,
     )
     .fromTo(
-      head,
+      headOf(windowEl),
       { borderBottomColor: anchor.background },
-      { borderBottomColor: to.line, duration: UNFOLD * 0.6, ease: "none" },
+      { borderBottomColor: to.line, duration: UNFOLD * TINT, ease: UNFOLD_EASE },
       0,
     )
-    // лента не помещается в плашку — проявляется, когда коробка выросла;
-    // форма — той же второй половиной, но только opacity
-    .fromTo(
-      reveal,
-      { autoAlpha: 0 },
-      { autoAlpha: 1, duration: UNFOLD * 0.5, ease: "none" },
-      UNFOLD * 0.5,
-    )
-    .fromTo(
-      formOf(windowEl),
-      { opacity: 0 },
-      { opacity: 1, duration: UNFOLD * 0.5, ease: "none" },
-      UNFOLD * 0.5,
-    )
-    // ячейки шапки открываются шириной: к этому моменту коробка широкая,
-    // и подпись уже не нуждается в их месте
+    // ячейки шапки открываются шириной контейнера — по очереди, слева
+    // направо: их обрезает overflow, и подпись уже не нуждается в их месте
     .fromTo(
       actions,
       { width: 0, autoAlpha: 0 },
-      { width: actionsWidth, autoAlpha: 1, duration: UNFOLD * 0.5, ease: "none" },
-      UNFOLD * 0.5,
+      {
+        width: actionsWidth,
+        autoAlpha: 1,
+        duration: UNFOLD * TINT,
+        ease: UNFOLD_EASE,
+      },
+      UNFOLD * ACTIONS_AT,
     );
   active.set(windowEl, tl);
 }
@@ -233,9 +244,6 @@ export function foldChatWindow(
   }
 
   const to = dockOffset(anchor.rect, naturalBox(windowEl));
-  const head = headOf(windowEl);
-  const glyph = glyphOf(windowEl);
-  const reveal = revealOf(windowEl);
 
   const tl = gsap.timeline({
     onComplete: () => {
@@ -254,16 +262,21 @@ export function foldChatWindow(
       color: anchor.color,
       boxShadow: ring(anchor.background),
       duration: FOLD,
-      ease: DOCK_EASE,
+      ease: FOLD_EASE,
     },
     0,
   )
-    .to(head, { borderBottomColor: anchor.background, duration: FOLD * 0.4, ease: "none" }, 0)
-    .to(reveal, { autoAlpha: 0, duration: FOLD * 0.3, ease: "none" }, 0)
-    .to(formOf(windowEl), { opacity: 0, duration: FOLD * 0.3, ease: "none" }, 0)
-    .to(actionsOf(windowEl), { width: 0, autoAlpha: 0, duration: FOLD * 0.3, ease: "none" }, 0)
+    // тело уходит вниз — в причал, тем же ходом, что подъезжало
+    .to(bodyOf(windowEl), { y: rise(), duration: FOLD, ease: FOLD_EASE }, 0)
+    // ячейки шапки закрываются шириной — титул получает её место обратно
+    .to(actionsOf(windowEl), { width: 0, autoAlpha: 0, duration: FOLD * 0.5, ease: "power2.in" }, 0)
+    .to(
+      headOf(windowEl),
+      { borderBottomColor: anchor.background, duration: FOLD * 0.4, ease: "none" },
+      0,
+    )
     // глиф возвращается в «голову» плашки
-    .to(glyph, { color: anchor.glyph, duration: MORPH, ease: "none" }, 0)
+    .to(glyphOf(windowEl), { color: anchor.glyph, duration: MORPH, ease: "none" }, 0)
     .to(
       glyphPathOf(windowEl),
       { morphSVG: { shape: CHAT_INVITE_ICON_HEAD }, duration: MORPH, ease: "power2.inOut" },
