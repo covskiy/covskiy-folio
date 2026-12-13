@@ -164,21 +164,30 @@ export function mountChatWindow(): () => void {
         <button class="chat-window-action" type="button" data-chat-window-close aria-label="Закрыть чат">${chatWindowIcon("close")}</button>
       </span>
     </div>
-    <div class="chat-window-log" data-chat-window-log data-chat-window-reveal role="log" aria-live="polite"></div>
-    <!-- форма — без data-chat-window-reveal: ей гасится только opacity, чтобы
-         поле приняло фокус на первом кадре (chat-window-motion.ts) -->
-    <form class="chat-window-form" data-chat-window-form>
-      <input
-        class="chat-window-input"
-        data-chat-window-input
-        type="text"
-        aria-label="Сообщение"
-        placeholder="Спросите что-нибудь…"
-        autocomplete="off"
-        maxlength="2000"
-      />
-      <button class="chat-window-send" type="submit" data-chat-window-send aria-label="Отправить">${chatWindowIcon("send")}</button>
-    </form>
+    <!-- поле под шапкой — видимая часть тела: растёт вместе с окном и обрезает
+         тело, чтобы оно не заходило под шапку -->
+    <div class="chat-window-main">
+      <!-- тело — лента и форма — всегда полного размера, прижато к правому
+           нижнему углу поля (chat-window.css): разворачивание меняет только
+           коробку окна, раскладку ленты твин не пересчитывает -->
+      <div class="chat-window-body">
+        <div class="chat-window-log" data-chat-window-log data-chat-window-reveal role="log" aria-live="polite"></div>
+        <!-- форма — без data-chat-window-reveal: ей гасится только opacity, чтобы
+             поле приняло фокус на первом кадре (chat-window-motion.ts) -->
+        <form class="chat-window-form" data-chat-window-form>
+          <input
+            class="chat-window-input"
+            data-chat-window-input
+            type="text"
+            aria-label="Сообщение"
+            placeholder="Спросите что-нибудь…"
+            autocomplete="off"
+            maxlength="2000"
+          />
+          <button class="chat-window-send" type="submit" data-chat-window-send aria-label="Отправить">${chatWindowIcon("send")}</button>
+      </form>
+      </div>
+    </div>
   `;
 
   // окно позже плашки: при равном z-index оно рисуется поверх
@@ -263,6 +272,9 @@ export function mountChatWindow(): () => void {
         if (opened && !busy && !chipsEl) renderChips(data.chips);
       });
     }
+    // Ставится на первом кадре, когда окно ещё размером с плашку: лента уже
+    // в полной геометрии (тело постоянного размера, chat-window.css), поэтому
+    // позиция валидна весь твин — браузеру нечего подгонять по ходу роста.
     scrollToEnd();
   }
 

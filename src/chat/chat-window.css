@@ -23,14 +23,20 @@
 
 @layer components {
   .chat-window {
+    /* Геометрия окна — в одном месте: коробкой пользуется и твин (ставит её
+       inline — chat-window-motion.ts), а шириной и высотой шапки — тело
+       (chat-window-body), которое обязано совпасть с ними. */
+    --chat-window-w: calc(38 * var(--scale));
+    --chat-window-h: calc(52 * var(--scale));
+    --chat-window-head-h: calc(3.6 * var(--scale));
     position: fixed;
     right: var(--chat-dock-right);
     bottom: 0;
     z-index: 80;
     display: flex;
     flex-direction: column;
-    width: calc(38 * var(--scale));
-    height: calc(52 * var(--scale));
+    width: var(--chat-window-w);
+    height: var(--chat-window-h);
     /* внешняя рамка — волосяное кольцо наружу: у плашки рамки нет, и кольцо
        цветом фона делает первый кадр разворачивания неотличимым от плашки */
     box-shadow: 0 0 0 1px var(--color-ash);
@@ -66,7 +72,7 @@
     display: flex;
     gap: calc(0.8 * var(--scale));
     align-items: center;
-    height: calc(3.6 * var(--scale));
+    height: var(--chat-window-head-h);
     padding-left: var(--space-m);
     border-bottom: 1px solid var(--color-line);
   }
@@ -120,6 +126,33 @@
   .chat-window-icon {
     width: calc(1.8 * var(--scale));
     height: calc(1.8 * var(--scale));
+  }
+
+  /* ── Поле и тело: лента и форма вне раскладки твина ─────────────────── */
+
+  /* Поле под шапкой — видимая часть тела: занимает остаток высоты окна и
+     обрезает тело, чтобы оно не заходило под шапку. */
+  .chat-window-main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Тело — лента и форма — всегда полного размера, прижато к правому нижнему
+     углу поля. Разворачивание растит коробку окна и открывает тело с угла,
+     его раскладку твин не трогает. Иначе твин каждый кадр перекладывает ленту,
+     начиная с нулевой высоты: браузер подгоняет её скролл по ходу роста и в
+     последнем кадре сбрасывает — лента прыгает к началу диалога (найдено в
+     браузере; держит E2E-кейс «Повторное открытие»). */
+  .chat-window-body {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--chat-window-w);
+    height: calc(var(--chat-window-h) - var(--chat-window-head-h));
   }
 
   /* ── Лента сообщений ───────────────────────────────────────────────── */

@@ -83,8 +83,10 @@ const dock = (page: Page): Promise<Dock> =>
 const WIN_OPEN: Box = [870, 380, 380, 520];
 
 /** Given: home с пропущенной заставкой, чат смонтирован, `/api/chat` подменён.
+    `reply` — текст ответа сервера: короткий по умолчанию, длинный нужен
+    сценарию повторного открытия (лента должна переполниться).
     Возвращает тела перехваченных POST — их assert'ит сценарий отправки. */
-const givenHome = async (page: Page): Promise<PostBody[]> => {
+const givenHome = async (page: Page, reply = "Ответ сервера"): Promise<PostBody[]> => {
   captureConsole(page);
   const posts: PostBody[] = [];
   await page.route("**/api/chat", (route) => {
@@ -93,7 +95,7 @@ const givenHome = async (page: Page): Promise<PostBody[]> => {
       return;
     }
     posts.push(route.request().postDataJSON() as PostBody);
-    void route.fulfill({ json: { ok: true, text: "Ответ сервера", mode: "llm" } });
+    void route.fulfill({ json: { ok: true, text: reply, mode: "llm" } });
   });
   await gotoHome(page);
   // бургер включается гейтом page-ready (конец интро); чат монтируется там же
@@ -109,6 +111,15 @@ const inviteDock = async (page: Page): Promise<[number, number, number]> => {
   const [left, top, width, height] = (await dock(page)).invite;
   return [Math.round(left + width), Math.round(top), Math.round(height)];
 };
+
+/** Скролл ленты: [scrollTop, clientHeight, scrollHeight]. Лента на конце
+    диалога, когда сумма первых двух равна третьему. */
+type LogScroll = [number, number, number];
+
+const logScroll = (page: Page): Promise<LogScroll> =>
+  page
+    .locator("[data-chat-window-log]")
+    .evaluate((log): LogScroll => [log.scrollTop, log.clientHeight, log.scrollHeight]);
 
 /** История на Главе II: панель избранных работ доехала, плашка въехала и
     стоит на причале (высота 3.6u, правый край в 19u от кромки). */
@@ -348,6 +359,58 @@ test.describe("Окно чата — причал плашки", () => {
 
     await test.step("Then: сервер получил sessionId и текст вопроса", async () => {
       expect(posts).toEqual([{ sessionId: expect.any(String), text: "Как связаться?" }]);
+    });
+
+    await assertConsoleClean(page);
+  });
+
+  test("Когда окно открыто повторно — лента весь твин стоит на конце диалога", async ({ page }) => {
+    await givenHome(page, "Длинный ответ сервера, который не помещается в ленте. ".repeat(8));
+
+    await test.step("Given: диалог длиннее ленты, окно открыто на Главе II", async () => {
+      await givenOpen(page);
+      for (let i = 1; i <= 4; i++) {
+        await page.locator("[data-chat-window-input]").fill(`Вопрос ${i}`);
+        await page.locator("[data-chat-window-input]").press("Enter");
+        await expect(page.locator(".chat-window-msg--assistant")).toHaveCount(i + 1);
+      }
+      const [top, clientHeight, scrollHeight] = await logScroll(page);
+      expect(scrollHeight).toBeGreaterThan(clientHeight);
+      expect(top + clientHeight).toBe(scrollHeight);
+    });
+
+    // Клик и замер — одна задача страницы: твин стартует в обработчике, кадры
+    // снимаются rAF-ом с первого до конца твина и после него.
+    const trace = await test.step("When: Escape, затем клик по кнопке плашки", async () => {
+      await page.keyboard.press("Escape");
+      await expect.poll(async () => (await dock(page)).winHidden).toBe(true);
+      return page.evaluate(async () => {
+        const log = document.querySelector<HTMLElement>("[data-chat-window-log]")!;
+        const frames = { total: 0, offEnd: 0 };
+        document.querySelector<HTMLButtonElement>("[data-chat-invite] button")!.click();
+        await new Promise<void>((resolve) => {
+          const start = performance.now();
+          const tick = (): void => {
+            frames.total += 1;
+            if (Math.abs(log.scrollTop + log.clientHeight - log.scrollHeight) > 1) {
+              frames.offEnd += 1;
+            }
+            if (performance.now() - start < 700) requestAnimationFrame(tick);
+            else resolve();
+          };
+          requestAnimationFrame(tick);
+        });
+        return frames;
+      });
+    });
+
+    await test.step("Then: в каждом кадре — и после твина — лента на конце диалога", async () => {
+      // твин 0.45 s, замер 0.7 s: сняты и кадры роста, и первый кадр после конца
+      expect(trace.total).toBeGreaterThan(10);
+      expect(trace.offEnd).toBe(0);
+      await expect.poll(async () => (await dock(page)).winStyle).toBe("");
+      const [top, clientHeight, scrollHeight] = await logScroll(page);
+      expect(top + clientHeight).toBe(scrollHeight);
     });
 
     await assertConsoleClean(page);
