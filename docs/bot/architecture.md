@@ -217,8 +217,9 @@ Telegram ретраит апдейт, и дедуп спасает от втор
 
 ## Вебчат — bot/http/webchat.ts + src/chat/
 
-- Клиент шлёт только `{sessionId, text}`. sessionId генерирует
-  `crypto.randomUUID()` и хранит в localStorage — контекст переживает
+- Клиент шлёт только `{sessionId, text}`. sessionId генерируется как uuid v4
+  (`crypto.randomUUID()`; на http-страницах, где его нет, — из
+  `crypto.getRandomValues`) и хранится в localStorage — контекст переживает
   перезагрузку страницы; сам транскрипт — в памяти окна чата.
 - Сервер: история из Redis → `answer(question, history)` → пара вопрос/ответ
   обратно в историю → `{ok, text, mode, suggestions?}`: подсказки следующего

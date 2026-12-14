@@ -25,6 +25,11 @@
 // держит сервер в Redis по sessionId из localStorage, TTL 24 ч); бутстрап
 // (чипсы + текст помощи) грузится GET /api/chat один раз за жизнь страницы;
 // /help и /start — локально, без POST; ошибка сети — системным сообщением.
+//
+// Экранная клавиатура (планшет) — chat-keyboard.ts: окно поднято над ней и,
+// если над ней не помещается, урезано по высоте; переменные снимаются по
+// концу сворачивания. На таче поле не фокусируется само: клавиатуру
+// поднимает только тап по полю.
 import {
   askChat,
   fetchChatBootstrap,
@@ -60,6 +65,14 @@ import {
 import type { LogMetrics } from "./chat-log-motion";
 import { chatWindowIcon } from "./chat-window-icons";
 import {
+  clearChatKeyboard,
+  hasFinePointer,
+  initChatKeyboard,
+  setChatKeyboard,
+  type ChatKeyboardState,
+} from "./chat-keyboard";
+import {
+  finishChatWindowMotion,
   foldChatWindow,
   killChatWindowMotion,
   unfoldChatWindow,
@@ -229,6 +242,7 @@ export function mountChatWindow(): () => void {
             aria-label="Сообщение"
             placeholder="Спросите что-нибудь…"
             autocomplete="off"
+            enterkeyhint="send"
             maxlength="2000"
           />
           <button class="chat-window-send" type="submit" data-chat-window-send aria-label="Отправить">${chatWindowIcon("send")}</button>
@@ -322,9 +336,33 @@ export function mountChatWindow(): () => void {
     };
   }
 
+  /** Окно над экранной клавиатурой (chat-keyboard.ts): подъём и, если над
+      ней не помещается, урезанная высота. Лента, стоявшая у конца, остаётся
+      у конца: до смены высоты до конца — одна высота, после неё — другая
+      (тот же порядок, что у ответа, sendMessage). */
+  function applyKeyboard(state: ChatKeyboardState): void {
+    const atEnd = isLogAtEnd(metricsOf(), FOLLOW_SLACK_UNITS * scaleUnit());
+    setChatKeyboard(windowEl, state);
+    // урезанная высота не спорит с разворачиванием: твин, если идёт,
+    // растит коробку до полной высоты — заканчиваем его сразу
+    if (state.height !== null) finishChatWindowMotion(windowEl);
+    if (state.height !== null && atEnd) snapLogToEnd();
+  }
+
+  // События клавиатуры молчат, пока окно закрыто или сворачивается:
+  // сворачивание спускает окно к плашке само (chat-window-motion.ts).
+  const teardownKeyboard = initChatKeyboard(inputEl, {
+    isActive: () => opened,
+    onApply: applyKeyboard,
+  });
+
   function focusInput(): void {
-    // preventScroll: браузер не подскроллит страницу к окну и не дёрнет пин
-    if (opened) inputEl.focus({ preventScroll: true });
+    // preventScroll: браузер не подскроллит страницу к окну и не дёрнет пин.
+    // На таче поле не фокусируется само: фокус поднимает экранную
+    // клавиатуру, а её поднимает только явный тап по полю. Плашка открывает
+    // окно без клавиатуры — приветствие и чипсы читаются, вопрос выбирается
+    // тапом по чипсу.
+    if (opened && hasFinePointer()) inputEl.focus({ preventScroll: true });
   }
 
   function open(): void {
@@ -362,6 +400,10 @@ export function mountChatWindow(): () => void {
     // на время сворачивания окно не получает фокус и клики
     windowEl.setAttribute("inert", "");
     foldChatWindow(windowEl, snapAnchor(), () => {
+      // подъём над клавиатурой и урезанная высота больше не нужны: скрытое
+      // окно обязано лежать на плашке — иначе следующее открытие будет
+      // поднятым и урезанным
+      clearChatKeyboard(windowEl);
       windowEl.hidden = true;
       windowEl.removeAttribute("inert");
       inviteEl.removeAttribute("data-chat-open");
@@ -375,6 +417,18 @@ export function mountChatWindow(): () => void {
 
   inviteButtonEl.addEventListener("click", open);
   closeEl.addEventListener("click", close);
+  // Кнопки окна не уводят фокус из поля: иначе тап по чипсу, «Отправить»
+  // или «?» закрывает клавиатуру (Safari не отдаёт кнопке фокус, но поле
+  // его теряет), и окно падает вниз между двумя сообщениями. preventDefault
+  // на нажатии отменяет перевод фокуса, click остаётся. Поле не трогаем —
+  // его тап и должен фокусировать; ленту тоже: из сообщений выделяют текст.
+  const keepInputFocus = (event: Event): void => {
+    if (event.target instanceof Element && event.target.closest("button")) {
+      event.preventDefault();
+    }
+  };
+  windowEl.addEventListener("pointerdown", keepInputFocus);
+  windowEl.addEventListener("mousedown", keepInputFocus);
   // Общий teardown страницы (pagehide) снимает document-level слушатели.
   const onKeydown = (event: KeyboardEvent): void => {
     // меню закрывается своим Escape — одно нажатие не закрывает оба
@@ -577,6 +631,9 @@ export function mountChatWindow(): () => void {
 
   return () => {
     document.removeEventListener("keydown", onKeydown);
+    windowEl.removeEventListener("pointerdown", keepInputFocus);
+    windowEl.removeEventListener("mousedown", keepInputFocus);
+    teardownKeyboard();
     killChatWindowMotion(windowEl);
     killChatLogMotion(windowEl);
     teardownRail();

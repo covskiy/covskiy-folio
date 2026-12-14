@@ -36,6 +36,12 @@
 // reduced-motion — конечное состояние сразу, ноль твинов (правило проекта).
 // Таймлайн один на окно: новое действие убивает предыдущий — прерванное
 // разворачивание сворачивается от текущих значений.
+//
+// Подъём над экранной клавиатурой — свойством translate из отдельной
+// переменной (chat-keyboard.ts): твин его не ведёт и не снимает.
+// Сворачивание читает фактический прямоугольник окна (naturalBox), поэтому
+// поднятое окно опускается к плашке тем же твином — отдельного кода не нужно;
+// переменные снимает логика по концу сворачивания.
 import gsap from "gsap";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { prefersReducedMotion, scaleUnit } from "../anim/motion";
@@ -283,6 +289,14 @@ export function foldChatWindow(
       0,
     );
   active.set(windowEl, tl);
+}
+
+/** Закончить движение окна сразу, если оно идёт: урезанная клавиатурой
+    высота (chat-keyboard.ts) не должна спорить с разворачиванием — твин
+    растит коробку до полной высоты, записанной до клавиатуры. */
+export function finishChatWindowMotion(windowEl: HTMLElement): void {
+  active.get(windowEl)?.kill();
+  settle(windowEl);
 }
 
 /** Teardown страницы: убить твин окна, если он был. */

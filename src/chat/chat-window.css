@@ -18,7 +18,7 @@
    height, background-color, color и box-shadow здесь нет transition — иначе
    CSS догонял бы твин. Движение диалога — реплики, строки ответа, лента,
    линия ожидания, рельс позиции — chat-log-motion.ts, той же краской.
-   Transition — только у hover-красок.
+   Transition — только у hover-красок и у подъёма над клавиатурой (translate).
 
    z-index 80: выше контента (≤10), ниже меню (90), splash (100/101), шапки
    (110), notice/переходов (120). */
@@ -34,6 +34,17 @@
     position: fixed;
     right: var(--chat-dock-right);
     bottom: 0;
+    /* Экранная клавиатура (chat-keyboard.ts): на сколько окно поднято над
+       нижней кромкой. Свойство translate, не transform: transform (x, y)
+       ведёт твин причала (chat-window-motion.ts), подъём с ним не спорит.
+       Значение — px из измерения вьюпорта, не размер макета. */
+    translate: 0 calc(var(--chat-keyboard-lift, 0px) * -1);
+    /* клавиатура едет доли секунды: окно следует за ней, а не скачет.
+       Единственный transition у геометрии окна — width/height и x/y
+       по-прежнему ведёт GSAP без перехода (шапка файла) */
+    transition: translate 0.12s var(--ease-out);
+    /* тач: двойной тап по кнопке не зумит страницу */
+    touch-action: manipulation;
     z-index: 80;
     display: flex;
     flex-direction: column;
@@ -52,6 +63,13 @@
   /* hidden-атрибут обязан побеждать display: flex из этого слоя */
   .chat-window[hidden] {
     display: none;
+  }
+
+  /* сворачивание (inert ставит close()): подъём заморожен, окно спускается к
+     плашке твином — переход снят, чтобы не спустить его второй раз; бегущий
+     переход подъёма обрывается, окно сразу на значении переменной */
+  .chat-window[inert] {
+    transition: none;
   }
 
   /* фокус — рамка акцентом, как у ссылок кейсов (field-slides.css) */
@@ -398,6 +416,10 @@
   /* reduce — окно показывается и прячется мгновенно (chat-window-motion.ts);
      здесь гасятся остаточные переходы и мигание индикатора */
   @media (prefers-reduced-motion: reduce) {
+    .chat-window {
+      transition: none;
+    }
+
     .chat-window-action,
     .chat-window-chip,
     .chat-window-send {

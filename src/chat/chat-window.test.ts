@@ -14,12 +14,14 @@ import {
     синхронно. Сеть — заглушка fetch. */
 
 const motion = vi.hoisted(() => ({
+  finish: vi.fn(),
   unfold: vi.fn<(windowEl: HTMLElement, anchor: ChatAnchor) => void>(),
   fold: vi.fn<(windowEl: HTMLElement, anchor: ChatAnchor, onComplete: () => void) => void>(),
   kill: vi.fn(),
 }));
 
 vi.mock("./chat-window-motion", () => ({
+  finishChatWindowMotion: motion.finish,
   unfoldChatWindow: motion.unfold,
   foldChatWindow: motion.fold,
   killChatWindowMotion: motion.kill,
@@ -90,9 +92,15 @@ beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockResolvedValue(json(BOOTSTRAP));
   vi.stubGlobal("fetch", fetchMock);
+  motion.finish.mockReset();
   motion.unfold.mockReset();
   motion.fold.mockReset();
   motion.kill.mockReset();
+  finePointer = true;
+  viewport.height = 768;
+  viewport.offsetTop = 0;
+  viewport.scale = 1;
+  vi.stubGlobal("matchMedia", matchMedia);
   motion.fold.mockImplementation((_windowEl, _anchor, onComplete) => onComplete());
   for (const fn of Object.values(logMotion)) fn.mockReset();
   logMotion.clear.mockImplementation((_log, onCleared) => onCleared());
@@ -149,6 +157,32 @@ const openChat = async (): Promise<void> => {
   await vi.waitFor(() => expect(document.querySelectorAll(".chat-window-chip")).toHaveLength(2));
 };
 
+/** Указатель: true — мышь (десктоп), false — тач. jsdom не умеет matchMedia. */
+let finePointer = true;
+const matchMedia = vi.fn((query: string) => ({ matches: finePointer, media: query }));
+
+/** Экранная клавиатура в jsdom — тот же рецепт, что chat-keyboard.test.ts. */
+const viewport = Object.assign(new EventTarget(), { height: 768, offsetTop: 0, scale: 1 });
+Object.defineProperty(window, "visualViewport", { value: viewport, configurable: true });
+Object.defineProperty(window, "innerHeight", { value: 768, configurable: true });
+
+const keyboard = (height: number, offsetTop = 0): void => {
+  viewport.height = height;
+  viewport.offsetTop = offsetTop;
+  viewport.dispatchEvent(new Event("resize"));
+};
+
+/** Метрики ленты задаёт кейс: jsdom не раскладывает. */
+const logMetrics = (metrics: {
+  scrollTop: number;
+  clientHeight: number;
+  scrollHeight: number;
+}): void => {
+  for (const [key, value] of Object.entries(metrics)) {
+    Object.defineProperty(logEl(), key, { value, configurable: true, writable: true });
+  }
+};
+
 describe("монтаж — плашка и окно", () => {
   it("плашка и окно — последние дети body, окно после плашки", () => {
     const children = [...document.body.children];
@@ -196,6 +230,7 @@ describe("монтаж — плашка и окно", () => {
     expect(windowEl().getAttribute("aria-label")).toBe("Чат-справка");
     expect(inputEl().getAttribute("aria-label")).toBe("Сообщение");
     expect(inputEl().getAttribute("maxlength")).toBe("2000");
+    expect(inputEl().getAttribute("enterkeyhint")).toBe("send");
 
     const log = windowEl().querySelector("[data-chat-window-log]");
     expect(log?.getAttribute("role")).toBe("log");
@@ -821,5 +856,121 @@ describe("логика диалога", () => {
 
     await settled(2);
     expect(document.querySelector(".chat-window-chip")?.textContent).toBe("Подсказка");
+  });
+});
+
+describe("экранная клавиатура", () => {
+  const lift = (): string => windowEl().style.getPropertyValue("--chat-keyboard-lift");
+  const height = (): number => parseFloat(windowEl().style.getPropertyValue("--chat-window-h"));
+
+  it("клавиатура поднялась — окно поднято на её высоту, своя высота сохранена", async () => {
+    await openChat();
+    keyboard(468); // 768 − 300: поле уже в фокусе после открытия
+
+    expect(lift()).toBe("300px");
+    expect(height()).toBeNaN();
+    expect(motion.finish).not.toHaveBeenCalled();
+  });
+
+  it("Safari сдвинул видимую область — подъём тот же", async () => {
+    await openChat();
+    keyboard(428, 40);
+
+    expect(lift()).toBe("300px");
+  });
+
+  it("фокус ушёл с поля — подъём снят", async () => {
+    await openChat();
+    keyboard(468);
+    inputEl().blur();
+
+    expect(lift()).toBe("");
+  });
+
+  it("над клавиатурой не помещается — окно урезано, твин причала окончен", async () => {
+    await openChat();
+    keyboard(350); // 350 − 2.4u ≈ 332.93 < 52u ≈ 369.78
+
+    expect(height()).toBeCloseTo(332.93, 2);
+    expect(motion.finish).toHaveBeenCalledTimes(1);
+  });
+
+  it("урезанная высота: лента у конца остаётся у конца", async () => {
+    await openChat();
+    logMetrics({ scrollTop: 44, clientHeight: 301, scrollHeight: 345 });
+    keyboard(350);
+
+    expect(logEl().scrollTop).toBe(345);
+  });
+
+  it("урезанная высота: ленту читают выше конца — её не трогают", async () => {
+    await openChat();
+    logMetrics({ scrollTop: 0, clientHeight: 301, scrollHeight: 345 });
+    keyboard(350);
+
+    expect(logEl().scrollTop).toBe(0);
+  });
+
+  it("закрытие снимает подъём и высоту: следующее открытие — на месте", async () => {
+    await openChat();
+    keyboard(350);
+    pressEscape();
+
+    expect(lift()).toBe("");
+    expect(height()).toBeNaN();
+  });
+
+  it("окно закрыто — события клавиатуры молчат", async () => {
+    await openChat();
+    pressEscape();
+    keyboard(468);
+
+    expect(lift()).toBe("");
+  });
+});
+
+describe("тач", () => {
+  beforeEach(() => {
+    finePointer = false;
+  });
+
+  it("открытие не фокусирует поле: клавиатуру поднимает только тап по полю", async () => {
+    await openChat();
+
+    expect(document.activeElement).not.toBe(inputEl());
+  });
+
+  it("после действия поле не захватывает фокус само", async () => {
+    await openChat();
+    helpEl().click();
+    await vi.waitFor(() => expect(messages("assistant")).toHaveLength(2));
+
+    expect(document.activeElement).not.toBe(inputEl());
+  });
+});
+
+describe("кнопки окна и фокус", () => {
+  const press = (target: Element, type: "pointerdown" | "mousedown"): Event => {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  it("нажатие на кнопке окна не уводит фокус", async () => {
+    await openChat();
+
+    for (const button of windowEl().querySelectorAll("button")) {
+      expect(press(button, "pointerdown").defaultPrevented).toBe(true);
+      expect(press(button, "mousedown").defaultPrevented).toBe(true);
+    }
+  });
+
+  it("нажатие на иконке внутри кнопки — тоже", () => {
+    expect(press(newEl().querySelector("svg")!, "pointerdown").defaultPrevented).toBe(true);
+  });
+
+  it("поле и лента фокус не удерживают: тап по полю фокусирует, из сообщений выделяют", () => {
+    expect(press(inputEl(), "pointerdown").defaultPrevented).toBe(false);
+    expect(press(logEl(), "mousedown").defaultPrevented).toBe(false);
   });
 });

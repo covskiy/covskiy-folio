@@ -31,6 +31,29 @@ export interface AskChatResult {
 const SESSION_KEY = "covskiy-folio:chat-session-id";
 
 /**
+ * Свежий uuid v4. `crypto.randomUUID` есть только в защищённом контексте
+ * (HTTPS, localhost): открытый по `http://<ip>` сайт с телефона его не имеет,
+ * и монтирование чата падало бы до подвески обработчика плашки. Запасной путь
+ * собирает тот же формат из `crypto.getRandomValues` — он доступен и по http.
+ */
+function newSessionId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  // version 4 и variant RFC 4122 — тот же формат, что у randomUUID
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+}
+
+/**
  * Идентификатор сессии чата: берётся из localStorage, при отсутствии —
  * создаётся uuid и сохраняется туда. Ключ истории диалога живёт на сервере,
  * клиент шлёт только sessionId.
@@ -44,7 +67,7 @@ export function getSessionId(): string {
   } catch {
     // приватный режим браузера — id просто проживёт до перезагрузки страницы
   }
-  return storeSessionId(crypto.randomUUID());
+  return storeSessionId(newSessionId());
 }
 
 // «Новый диалог»: новый sessionId — старый ключ Redis истечёт по TTL сам.
@@ -54,7 +77,7 @@ export function getSessionId(): string {
  * @returns {string} Новый sessionId.
  */
 export function renewSessionId(): string {
-  return storeSessionId(crypto.randomUUID());
+  return storeSessionId(newSessionId());
 }
 
 function storeSessionId(id: string): string {
