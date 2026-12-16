@@ -679,6 +679,9 @@ test.describe("Окно чата — диалог", () => {
       await expect(page.locator(".chat-window-msg--typing")).toHaveCount(1);
       // индикатор доехал с лентой до конца — только тогда уходим вверх
       await expect.poll(() => logAtEnd(page)).toBe(true);
+      // реальный scrolling начинается с ввода: он снимает догон, иначе его
+      // незавершённый твин дёрнет ленту обратно (logAtEnd — с допуском)
+      await page.locator("[data-chat-window-log]").dispatchEvent("pointerdown");
       await page.locator("[data-chat-window-log]").evaluate((log) => {
         (log as HTMLElement).scrollTop = 0;
       });

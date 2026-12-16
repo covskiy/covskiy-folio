@@ -37,11 +37,14 @@
 // Таймлайн один на окно: новое действие убивает предыдущий — прерванное
 // разворачивание сворачивается от текущих значений.
 //
-// Подъём над экранной клавиатурой — свойством translate из отдельной
-// переменной (chat-keyboard.ts): твин его не ведёт и не снимает.
-// Сворачивание читает фактический прямоугольник окна (naturalBox), поэтому
-// поднятое окно опускается к плашке тем же твином — отдельного кода не нужно;
-// переменные снимает логика по концу сворачивания.
+// На mobile окно — шторка на весь экран: причал от плашки не используется,
+// подъём и опускание идут отдельными твинами (raise/lower). Там же — лёгкий
+// стаггер ячеек шапки и помощь свайпу (drag/restore): все они работают с y,
+// который входит в ROOT_PROPS и снимается settle(). Подъём над экранной
+// клавиатурой — свойством translate из отдельной переменной (chat-keyboard.ts):
+// твин его не ведёт и не снимает. Сворачивание читает фактический прямоугольник
+// окна (naturalBox), поэтому поднятое окно опускается к плашке тем же твином —
+// отдельного кода не нужно; переменные снимает логика по концу сворачивания.
 import gsap from "gsap";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { prefersReducedMotion, scaleUnit } from "../anim/motion";
@@ -78,6 +81,17 @@ const ACTIONS_AT = 0.25;
     первом кадре разворачивания; на ту же высоту уходит вниз при закрытии. */
 const RISE_UNITS = 10;
 
+/** Шторка (mobile): длительности и ease подъёма/опускания. */
+const SHEET_UP = 0.45;
+const SHEET_DOWN = 0.35;
+const SHEET_UP_EASE = "power3.out";
+const SHEET_DOWN_EASE = "power3.inOut";
+/** Стаггер шапки при приезде шторки: ячейки подъезжают следом за коробкой. */
+const HEAD_RISE_UNITS = 0.8;
+const HEAD_STAGGER = 0.04;
+const HEAD_DURATION = 0.25;
+const HEAD_AT = SHEET_UP * 0.35;
+
 /** Один таймлайн на окно (см. шапку). */
 const active = new WeakMap<HTMLElement, gsap.core.Timeline>();
 
@@ -113,6 +127,14 @@ const bodyOf = (windowEl: HTMLElement): HTMLElement =>
     растёт ещё и их ширина: от нуля до собственной. */
 const actionsOf = (windowEl: HTMLElement): HTMLElement =>
   windowEl.querySelector<HTMLElement>(".chat-window-actions")!;
+const titleOf = (windowEl: HTMLElement): HTMLElement =>
+  windowEl.querySelector<HTMLElement>(".chat-window-title")!;
+/** Ячейки шапки, которые подъезжают при приезде шторки (мобильная ветка). */
+const headCellsOf = (windowEl: HTMLElement): Array<HTMLElement | SVGElement> => [
+  glyphOf(windowEl),
+  titleOf(windowEl),
+  actionsOf(windowEl),
+];
 
 /** Сдвиг тела в px: юниты макета, читаются в момент движения. */
 const rise = (): number => RISE_UNITS * scaleUnit();
@@ -161,6 +183,8 @@ function settle(windowEl: HTMLElement): void {
   gsap.set(glyphOf(windowEl), { clearProps: "color" });
   gsap.set(bodyOf(windowEl), { clearProps: "y" });
   gsap.set(actionsOf(windowEl), { clearProps: ACTIONS_PROPS });
+  // мобильный стаггер шапки: десктоп этим свойствам не пишет, снятие безвредно
+  gsap.set(headCellsOf(windowEl), { clearProps: "y,opacity" });
   glyphPathOf(windowEl).setAttribute("d", CHAT_INVITE_ICON_CHAT);
   active.delete(windowEl);
 }
@@ -291,11 +315,92 @@ export function foldChatWindow(
   active.set(windowEl, tl);
 }
 
+/** Поднять шторку снизу (mobile). Окно уже не hidden: стартовое значение y
+    ставится синхронно в обработчике тапа, иначе оно мигнёт на месте.
+    y, а не yPercent: y входит в ROOT_PROPS и снимается settle(), а translate
+    клавиатуры (chat-keyboard.ts) — отдельное свойство, спора нет. */
+export function raiseChatWindow(windowEl: HTMLElement): void {
+  active.get(windowEl)?.kill();
+  settle(windowEl);
+  if (prefersReducedMotion()) return;
+
+  const height = windowEl.offsetHeight;
+  const tl = gsap.timeline({ onComplete: () => settle(windowEl) });
+  tl.fromTo(windowEl, { y: height }, { y: 0, duration: SHEET_UP, ease: SHEET_UP_EASE });
+  // Шторка едет одним куском; шапка подъезжает следом, без отдельного
+  // движения тела — коробка не отрывается от кромки.
+  // opacity, не autoAlpha: visibility:hidden на ячейках шапки не дал бы
+  // поставить фокус на кнопку «Закрыть» в первом кадре
+  tl.fromTo(
+    headCellsOf(windowEl),
+    { y: HEAD_RISE_UNITS * scaleUnit(), opacity: 0 },
+    { y: 0, opacity: 1, duration: HEAD_DURATION, stagger: HEAD_STAGGER, ease: "power2.out" },
+    HEAD_AT,
+  );
+  active.set(windowEl, tl);
+}
+
+/** Опустить шторку (mobile); по завершении окно hidden (chat-window.ts). */
+export function lowerChatWindow(windowEl: HTMLElement, onComplete: () => void): void {
+  active.get(windowEl)?.kill();
+  if (prefersReducedMotion()) {
+    settle(windowEl);
+    onComplete();
+    return;
+  }
+
+  // Не offsetHeight: при открытой клавиатуре окно урезано, а `inert` в
+  // close() тут же снимает фокус и закрывает её. Дистанция, посчитанная по
+  // урезанной коробке, оставила бы полосу шторки снизу. Верх окна должен
+  // уйти за нижнюю кромку layout-вьюпорта, даже если клавиатура ушла в
+  // первом кадре. Текущий y (после свайпа) — начало пути, не ноль.
+  const height = Math.max(
+    windowEl.offsetHeight,
+    window.innerHeight - windowEl.getBoundingClientRect().top,
+  );
+  const tl = gsap.timeline({
+    onComplete: () => {
+      settle(windowEl);
+      onComplete();
+    },
+  });
+  tl.to(windowEl, { y: height, duration: SHEET_DOWN, ease: SHEET_DOWN_EASE });
+  active.set(windowEl, tl);
+}
+
+/** Свайп шторки: поставить y пальцем. Перед первым вызовом логика зовёт
+    finishChatWindowMotion — иначе поднятый твин спорил бы с пальцем. */
+export function dragChatWindow(windowEl: HTMLElement, y: number): void {
+  gsap.set(windowEl, { y });
+}
+
+/** Свайп отменён: вернуть шторку на место. Один таймлайн на окно, как у
+    остальных движений; по концу inline-следы снимает settle(). */
+export function restoreChatWindow(windowEl: HTMLElement): void {
+  // Пустой свайп (нажали шапку и отпустили, не сдвинув) не должен создавать
+  // твин: settle в его конце сбрасывает CSS translate клавиатуры, и окно
+  // на кадр уезжает, открывая фон за шторкой.
+  if (Number(gsap.getProperty(windowEl, "y")) === 0) return;
+  active.get(windowEl)?.kill();
+  if (prefersReducedMotion()) {
+    settle(windowEl);
+    return;
+  }
+  const tl = gsap.timeline({ onComplete: () => settle(windowEl) });
+  tl.to(windowEl, { y: 0, duration: 0.2, ease: "power2.out" });
+  active.set(windowEl, tl);
+}
+
 /** Закончить движение окна сразу, если оно идёт: урезанная клавиатурой
     высота (chat-keyboard.ts) не должна спорить с разворачиванием — твин
     растит коробку до полной высоты, записанной до клавиатуры. */
 export function finishChatWindowMotion(windowEl: HTMLElement): void {
-  active.get(windowEl)?.kill();
+  const tl = active.get(windowEl);
+  // Твина нет — нечего ни убивать, ни чистить. Лишний settle здесь запекал
+  // в transform текущее значение CSS translate из перехода клавиатуры, и
+  // окно навсегда оставалось сдвинутым (lv: -232px на Android 11).
+  if (!tl) return;
+  tl.kill();
   settle(windowEl);
 }
 

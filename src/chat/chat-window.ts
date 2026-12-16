@@ -42,7 +42,8 @@ import {
 // импортов и node-зависимостей, поэтому в бандл клиента уходит только строковая
 // константа, а не серверный код (дублировать текст помощи в src/ не нужно).
 import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
-import { scaleUnit } from "../anim/motion";
+import { prefersReducedMotion, scaleUnit } from "../anim/motion";
+import { setScrollLocked } from "../anim/scroll-lock";
 import { collapseChatInviteGlyph } from "./chat-invite";
 import {
   CHAT_INVITE_ICON_CHAT,
@@ -65,16 +66,25 @@ import {
 import type { LogMetrics } from "./chat-log-motion";
 import { chatWindowIcon } from "./chat-window-icons";
 import {
+  CHAT_WINDOW_H_UNITS,
+  CHAT_WINDOW_MIN_UNITS,
+  KEYBOARD_TOP_GAP_UNITS,
   clearChatKeyboard,
   hasFinePointer,
   initChatKeyboard,
   setChatKeyboard,
+  type ChatKeyboardGeometry,
   type ChatKeyboardState,
 } from "./chat-keyboard";
+import { Observer } from "gsap/Observer";
 import {
+  dragChatWindow,
   finishChatWindowMotion,
   foldChatWindow,
   killChatWindowMotion,
+  lowerChatWindow,
+  raiseChatWindow,
+  restoreChatWindow,
   unfoldChatWindow,
   type ChatAnchor,
 } from "./chat-window-motion";
@@ -85,6 +95,11 @@ const ERROR_TEXT = "Не получилось связаться с сервер
 
 /** id окна: на него смотрит aria-controls кнопки плашки. */
 const WINDOW_ID = "chat-window";
+
+/** Окно меняет геометрию и движение на границе 767/768. */
+const MOBILE_CHAT_QUERY = "(max-width: 767px)";
+const CHAT_LOCK_OWNER = "chat";
+const isMobileChat = (): boolean => window.matchMedia(MOBILE_CHAT_QUERY).matches;
 
 /** Индикатор «печатает» показывается не меньше этого: на мгновенном ответе
     офлайн-справки он иначе мелькал бы на кадр. */
@@ -146,6 +161,21 @@ const delay = (ms: number): Promise<void> =>
     setTimeout(resolve, ms);
   });
 
+/** CSS custom property не резолвится getComputedStyle (там calc/100dvh
+    строкой), поэтому меряем пробником с height: var(...). Пробник живёт
+    внутри окна: у hidden-окна rect нулевой, поэтому geometry зовут только
+    при открытом окне (isActive). */
+function measureCssPx(host: HTMLElement, property: string): number {
+  const probe = document.createElement("span");
+  probe.style.cssText =
+    `position:absolute;left:0;top:0;width:0;height:var(${property});` +
+    "visibility:hidden;pointer-events:none";
+  host.append(probe);
+  const value = probe.getBoundingClientRect().height;
+  probe.remove();
+  return value;
+}
+
 /**
  * Монтирует чат в <body>: плашку-приглашение и окно диалога с чипсами и
  * формой отправки. Возвращает teardown страницы (pagehide).
@@ -171,7 +201,7 @@ export function mountChatWindow(): () => void {
           >
             <path d="${CHAT_INVITE_ICON_HEAD}" fill="currentColor" />
           </svg>
-          Нейросправка
+          <span class="chat-invite-text">Нейросправка</span>
         </span>
       </span>`;
   inviteEl.innerHTML = `
@@ -349,12 +379,88 @@ export function mountChatWindow(): () => void {
     if (state.height !== null && atEnd) snapLogToEnd();
   }
 
+  /** На mobile естественная высота и зазор приходят из CSS, а не из юнитов
+      десктопа: шторка живёт от 100dvh. Кэш по размеру окна: три пробы на
+      каждое событие visualViewport не нужны. */
+  let cachedKey = "";
+  let cachedGeometry: ChatKeyboardGeometry | null = null;
+  const mobileGeometry = (): ChatKeyboardGeometry => {
+    const key = `${window.innerWidth}x${window.innerHeight}`;
+    if (cachedGeometry && key === cachedKey) return cachedGeometry;
+    cachedKey = key;
+    cachedGeometry = {
+      natural: measureCssPx(windowEl, "--chat-window-h-natural"),
+      gap: measureCssPx(windowEl, "--chat-keyboard-gap"),
+      min: measureCssPx(windowEl, "--chat-window-min-h"),
+    };
+    return cachedGeometry;
+  };
+
+  /** Десктоп — те же константы, что у клавиатурного зеркала; литералы
+      52 / 2.4 / 17.6 здесь разъедутся с chat-keyboard.ts при первой правке. */
+  const desktopGeometry = (): ChatKeyboardGeometry => {
+    const unit = scaleUnit();
+    return {
+      natural: CHAT_WINDOW_H_UNITS * unit,
+      gap: KEYBOARD_TOP_GAP_UNITS * unit,
+      min: CHAT_WINDOW_MIN_UNITS * unit,
+    };
+  };
+
   // События клавиатуры молчат, пока окно закрыто или сворачивается:
   // сворачивание спускает окно к плашке само (chat-window-motion.ts).
+  // Опция не пересоздаётся на смене брейкпоинта — режим читается в вызове.
   const teardownKeyboard = initChatKeyboard(inputEl, {
     isActive: () => opened,
     onApply: applyKeyboard,
+    geometry: () => (isMobileChat() ? mobileGeometry() : desktopGeometry()),
   });
+
+  let inerted: HTMLElement[] = [];
+
+  /** Пока шторка открыта, страница под ней не фокусируется и не скроллится.
+      Список сохраняем: снимаем только то, что поставили сами, — заставка и
+      меню тоже ставят inert, и чужой снять нельзя. */
+  function setModal(active: boolean): void {
+    if (active) {
+      inerted = [...document.body.children].filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement &&
+          el !== inviteEl &&
+          el !== windowEl &&
+          !el.hasAttribute("inert"),
+      );
+      for (const el of inerted) el.setAttribute("inert", "");
+      // модальность для скринридера: фон inert, но сам узел — section
+      windowEl.setAttribute("role", "dialog");
+      windowEl.setAttribute("aria-modal", "true");
+      setScrollLocked(true, CHAT_LOCK_OWNER);
+      return;
+    }
+    for (const el of inerted) el.removeAttribute("inert");
+    inerted = [];
+    windowEl.removeAttribute("role");
+    windowEl.removeAttribute("aria-modal");
+    setScrollLocked(false, CHAT_LOCK_OWNER);
+  }
+
+  /** Android «Назад» закрывает полноэкранную шторку, а не уводит со страницы.
+      Свой popstate гасим флагом: закрытие крестиком само делает back(), и
+      второй раз закрывать окно не нужно. */
+  let suppressPopClose = false;
+  const dropChatHistory = (): void => {
+    if (!history.state?.chatSheet) return;
+    suppressPopClose = true;
+    history.back();
+  };
+  const onPopState = (): void => {
+    if (suppressPopClose) {
+      suppressPopClose = false;
+      return;
+    }
+    if (opened) close();
+  };
+  window.addEventListener("popstate", onPopState);
 
   function focusInput(): void {
     // preventScroll: браузер не подскроллит страницу к окну и не дёрнет пин.
@@ -369,16 +475,29 @@ export function mountChatWindow(): () => void {
     if (opened) return;
     opened = true;
     inviteButtonEl.setAttribute("aria-expanded", "true");
-    const anchor = snapAnchor();
     // hover-морф плашки слушает только pointer/focus: скрытому элементу
     // браузер может не прислать pointerleave — глиф возвращаем в «голову» сами
     collapseChatInviteGlyph();
     inviteEl.setAttribute("data-chat-open", "");
     windowEl.removeAttribute("inert");
     windowEl.hidden = false;
-    // первый кадр ставится синхронно — до первой отрисовки окна
-    unfoldChatWindow(windowEl, anchor);
-    focusInput();
+    if (isMobileChat()) {
+      // модальность — до движения и фокуса: фон не должен получить ни
+      // прокрутку, ни фокус в первом кадре
+      setModal(true);
+      // история для кнопки «Назад»: первая запись — закрытие шторки
+      history.pushState({ chatSheet: true }, "");
+      // первый кадр шторки — за нижней кромкой, синхронно с тапом
+      raiseChatWindow(windowEl);
+      // на таче поле фокусировать нельзя: клавиатуру поднимет только тап.
+      // Фокус внутрь окна — на «Закрыть», чтобы Tab не ушёл в inert-фон.
+      closeEl.focus({ preventScroll: true });
+    } else {
+      // якорь нужен только причалу: на mobile чтение пяти clip-path и
+      // getComputedStyle было бы лишним
+      unfoldChatWindow(windowEl, snapAnchor());
+      focusInput();
+    }
     if (!chipsShown) {
       chipsShown = true;
       void ensureBootstrap().then((data) => {
@@ -393,30 +512,50 @@ export function mountChatWindow(): () => void {
     snapLogToEnd();
   }
 
-  function close(): void {
+  function close(instant = false): void {
     if (!opened) return;
+    // снять запись истории до изменения состояния: popstate от этого back()
+    // гасится, а приход «Назад» от пользователя обработает onPopState
+    dropChatHistory();
     opened = false;
     inviteButtonEl.setAttribute("aria-expanded", "false");
     // на время сворачивания окно не получает фокус и клики
     windowEl.setAttribute("inert", "");
-    foldChatWindow(windowEl, snapAnchor(), () => {
-      // подъём над клавиатурой и урезанная высота больше не нужны: скрытое
-      // окно обязано лежать на плашке — иначе следующее открытие будет
-      // поднятым и урезанным
+
+    const finish = (): void => {
+      // подъём и урезанная высота больше не нужны: скрытое окно обязано
+      // лежать на плашке (десктоп) / в полный рост снизу (mobile)
       clearChatKeyboard(windowEl);
       windowEl.hidden = true;
       windowEl.removeAttribute("inert");
       inviteEl.removeAttribute("data-chat-open");
-      // фокус возвращается плашке, только если она в кадре: на Hero она за
-      // правой кромкой, и фокус ушёл бы в невидимую кнопку
-      if (isInFrame(inviteEl.getBoundingClientRect(), document.documentElement.clientWidth)) {
+      setModal(false);
+      // фокус — на плашку, только если она в кадре и не на Hero
+      if (
+        inviteEl.hasAttribute("data-ready") &&
+        isInFrame(inviteEl.getBoundingClientRect(), document.documentElement.clientWidth)
+      ) {
         inviteButtonEl.focus({ preventScroll: true });
       }
-    });
+    };
+
+    if (instant) {
+      // finish, а не kill: kill оставляет inline x/y/width/height от
+      // недокрученного твина — повторное открытие начнёт с них
+      finishChatWindowMotion(windowEl);
+      finish();
+      return;
+    }
+    if (isMobileChat()) {
+      lowerChatWindow(windowEl, finish);
+      return;
+    }
+    foldChatWindow(windowEl, snapAnchor(), finish);
   }
 
   inviteButtonEl.addEventListener("click", open);
-  closeEl.addEventListener("click", close);
+  // event не должен попасть в close(instant): клик иначе закрыл бы мгновенно
+  closeEl.addEventListener("click", () => close());
   // Кнопки окна не уводят фокус из поля: иначе тап по чипсу, «Отправить»
   // или «?» закрывает клавиатуру (Safari не отдаёт кнопке фокус, но поле
   // его теряет), и окно падает вниз между двумя сообщениями. preventDefault
@@ -435,6 +574,53 @@ export function mountChatWindow(): () => void {
     if (event.key === "Escape" && !document.querySelector("dialog[data-menu][open]")) close();
   };
   document.addEventListener("keydown", onKeydown);
+
+  // Смешивать причал и шторку нельзя: на границе 767/768 закрываем окно,
+  // снимая inline-следы твина и переменные клавиатуры.
+  const mobileMq = window.matchMedia(MOBILE_CHAT_QUERY);
+  const onBreakpoint = (): void => close(true);
+  mobileMq.addEventListener("change", onBreakpoint);
+
+  // Свайп вниз по шапке — жестовое закрытие шторки. Observer уже
+  // зарегистрирован в common.ts; кнопки шапки в жест не попадают, тапы
+  // остаются кликами (allowClicks). Только mobile и не reduced-motion.
+  let swipeOffset = 0;
+  // Observer вешает onDrag/onRelease на document, а не на target: без флага
+  // любой touchend (в том числе скролл ленты) вызывал onRelease и зря звал
+  // restoreChatWindow. При открытой клавиатуре его settle сбивал CSS translate —
+  // окно дёргалось и на мгновение открывало фон (I32).
+  let headPressed = false;
+  const swipeHead = windowEl.querySelector<HTMLElement>("[data-chat-window-head]")!;
+  const sheetSwipe = Observer.create({
+    target: swipeHead,
+    type: "touch",
+    dragMinimum: 8,
+    preventDefault: true,
+    allowClicks: true,
+    ignore: "button",
+    onPress: () => {
+      headPressed = opened && isMobileChat() && !prefersReducedMotion();
+      if (!headPressed) return;
+      swipeOffset = 0;
+      // поднятый твин не должен спорить с пальцем
+      finishChatWindowMotion(windowEl);
+    },
+    onDrag: (self) => {
+      if (!headPressed || !opened || !isMobileChat()) return;
+      swipeOffset = Math.min(Math.max(swipeOffset + self.deltaY, 0), windowEl.offsetHeight);
+      dragChatWindow(windowEl, swipeOffset);
+    },
+    onRelease: (self) => {
+      if (!headPressed) return;
+      headPressed = false;
+      if (!opened || !isMobileChat() || swipeOffset <= 0) return;
+      const far = swipeOffset > windowEl.offsetHeight * 0.3;
+      const fast = self.velocityY > 600; // GSAP отдаёт скорость в px/с
+      if (far || fast) close();
+      else restoreChatWindow(windowEl);
+      swipeOffset = 0;
+    },
+  });
 
   /** Реплика в ленту. into — блок индикатора «печатает»: ответ занимает его
       место, точки сменяются строками на той же поверхности. follow — вести ли
@@ -631,8 +817,14 @@ export function mountChatWindow(): () => void {
 
   return () => {
     document.removeEventListener("keydown", onKeydown);
+    window.removeEventListener("popstate", onPopState);
+    mobileMq.removeEventListener("change", onBreakpoint);
+    sheetSwipe.kill();
     windowEl.removeEventListener("pointerdown", keepInputFocus);
     windowEl.removeEventListener("mousedown", keepInputFocus);
+    // setModal(false) снимает и inert, и role/aria-modal, и замок чата —
+    // отдельный setScrollLocked(false, "chat") не нужен
+    setModal(false);
     teardownKeyboard();
     killChatWindowMotion(windowEl);
     killChatLogMotion(windowEl);

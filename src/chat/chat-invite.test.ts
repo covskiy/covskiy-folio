@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { CHAT_INVITE_BOUNDARIES, CHAT_INVITE_LAYERS, edge } from "./chat-invite";
+import {
+  CHAT_INVITE_BOUNDARIES,
+  CHAT_INVITE_LAYERS,
+  chatInviteMode,
+  edge,
+  themeLayerFor,
+} from "./chat-invite";
 
 describe("карта темы триггера", () => {
   it("слои 0…4; фон — инверсия секций, у Главы V пепел: ink / milk / ink / ash / milk", () => {
@@ -38,6 +44,28 @@ describe("карта темы триггера", () => {
         (boundary) => boundary.from === "services-head" && boundary.to === "services-row",
       ),
     ).toBe(false);
+  });
+});
+
+describe("chatInviteMode — состояния мобильной плашки", () => {
+  it("Глава II — полная подпись, Hero — входа нет, остальные — иконка", () => {
+    expect(chatInviteMode("home-works")).toBe("full");
+    expect(chatInviteMode("loading")).toBe("hidden");
+    expect(chatInviteMode(null)).toBe("hidden");
+    for (const section of ["home-services", "home-formats", "home-faq", "home-footer"]) {
+      expect(chatInviteMode(section)).toBe("compact");
+    }
+  });
+});
+
+describe("themeLayerFor — слой темы по секции", () => {
+  it("все пять секций дают свои индексы, неизвестная — база", () => {
+    for (const layer of CHAT_INVITE_LAYERS) {
+      expect(themeLayerFor(layer.section)).toBe(layer.index);
+    }
+    expect(themeLayerFor(null)).toBe(0);
+    expect(themeLayerFor("loading")).toBe(0);
+    expect(themeLayerFor("home-unknown")).toBe(0);
   });
 });
 

@@ -3,7 +3,7 @@ title: Стратегия тестирования — unit и E2E
 kind: reference
 status: actual
 audience: maintainer
-last-reviewed: 2026-12-13
+last-reviewed: 2026-12-15
 ---
 
 # Стратегия тестирования: unit и E2E
@@ -169,6 +169,27 @@ last-reviewed: 2026-12-13
 - **Фейковые таймеры и `waitFor` не смешивать.** Там, где нужен настоящий
   `vi.waitFor`, не делить тест на `describe` с `vi.useFakeTimers`: ожидание
   по реальным интервалам не двигает fake-часы.
+- **`matchMedia` в jsdom должен различать запросы.** Если стаб возвращает
+  одинаковый `matches` для любого `query`, mobile-ветка (`(max-width: 767px)`)
+  и touch-ветка (`(hover: hover) and (pointer: fine)`) включатся вместе и
+  тесты начнут проверять чужой режим. Стаб хранит флаги отдельно и сбрасывает
+  оба в `beforeEach`:
+
+  ```ts
+  let finePointer = true;
+  let mobileChat = false;
+  const matchMedia = vi.fn((query: string) => ({
+    matches:
+      query === "(hover: hover) and (pointer: fine)"
+        ? finePointer
+        : query === "(max-width: 767px)"
+          ? mobileChat
+          : false,
+    media: query,
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+  }));
+  ```
 
 ---
 
@@ -252,6 +273,9 @@ Scroll-driven состояние догоняет нативный скролл 
 - `e2e/chat-window-tablet.spec.ts` — окно чата на планшете (1024×768, тач):
   клавиатура подменяется числами `visualViewport`; подъём, урезание, лента,
   сворачивание, повторное открытие, кнопки и фокус, reduced-motion;
+- `e2e/chat-window-mobile.spec.ts` — окно чата на mobile (390×844, touch; также
+  360×640 и 767×800): fullscreen-шторка, состояния плашки по секциям, модальность,
+  клавиатура через подмену `visualViewport`, закрытие/брейкпоинт, reduced-motion;
 - `e2e/helpers.ts` — общие arrival/console/navigation helpers.
 
 Селекторы — `data-*`-хуки (`src/anim/README.md`); тайминги —
@@ -327,3 +351,29 @@ Scroll-driven состояние догоняет нативный скролл 
 | Повторное открытие          | окно закрывалось поднятым            | тап по плашке                     | окно на месте, в полный рост                          | I20                 |
 | Кнопки и фокус              | поле в фокусе                        | клик по чипсу                     | фокус в поле, POST ушёл                               | §4.8 chat-motion.md |
 | reduced-motion              | `reducedMotion: "reduce"`            | клавиатура и ✕                    | подъём без перехода, закрытие мгновенное              | §7 chat-motion.md   |
+
+### Окно чата (mobile, 390×844, touch)
+
+`e2e/chat-window-mobile.spec.ts`: fullscreen-шторка на home. `/api/chat`
+подменён (`page.route`), `captureConsole`/`assertConsoleClean`, Given-When-Then
+через `test.step`. Клавиатура эмулируется числами `visualViewport` через
+init-скрипт (как в планшетном спеке); реальное поведение Safari/Android
+проверяется на устройстве (§9 chat-motion.md / §9 ТЗ).
+
+| Кейс                    | Given                                  | When                               | Then                                                                                                                 | Держит            |
+| ----------------------- | -------------------------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| Hero без входа          | заставка пропущена, скролл наверху     | —                                  | `[data-chat-invite]` без `data-ready`, `visibility: hidden`                                                          | I21               |
+| Глава II                | скролл к `[data-section="home-works"]` | плашка появилась                   | `data-chat-mode="full"`, подпись видна, `data-chat-theme="0"`                                                        | I21, I22          |
+| Следующие главы         | скролл к services/formats/faq/footer   | смена секции                       | `data-chat-mode="compact"`, подпись скрыта, **иконка видна** (box 4.4u), тема 1/2/3/4                                | I21, I22          |
+| Уход с Главы II         | плашка на works                        | скролл обратно к Hero              | анимация ухода (~0.22 с), по концу `data-ready` и `data-chat-*` сняты, inline пуст; повторный скролл на works → full | I22               |
+| Первый кадр шторки      | плашка на Главе II                     | тап, замер в одной задаче          | окно у нижней кромки, затем растёт вверх; финальный rect = 390×844                                                   | I24, I23          |
+| Фокус на mobile         | окно открыто                           | —                                  | `activeElement` — `[data-chat-window-close]`, не поле; фон `inert`; `overflow: hidden`                               | I26               |
+| Открытие без клавиатуры | тап по плашке                          | окно открыто                       | поле не в фокусе, inline-переменных клавиатуры нет                                                                   | I26               |
+| Фокус без клавиатуры    | окно открыто, `vv.height === 844`      | тап по полю                        | фокус в поле, `--chat-window-h` не задан, высота окна 844 (не 820)                                                   | I28               |
+| Подъём над клавиатурой  | тап по полю, клавиатура 300px          | `vv.height = 544, offsetTop = 0`   | `translate: 0px -300px`, `--chat-window-h = 544px` (зазор mobile нулевой), верх окна у кромки                        | I28               |
+| Android: сдвиг вьюпорта | тап по полю                            | `vv.height = 478, offsetTop = 302` | клавиатура распознана по высоте: `translate: 0px -64px`, `--chat-window-h = 478px`, окно `[0, 302, 390, 478]`        | I28               |
+| Лента у конца           | диалог длиннее ленты                   | клавиатура 418px                   | урезанная высота, лента по-прежнему на конце                                                                         | I28               |
+| Закрытие при клавиатуре | подъём 300px                           | ✕                                  | первый кадр на месте, последний `hidden`, переменные `["", ""]`, замок снят, фокус на плашке                         | I25, I26          |
+| Повторное открытие      | окно закрывалось поднятым              | тап по плашке                      | окно 390×844, без inline-стилей                                                                                      | I25               |
+| Смена брейкпоинта       | окно открыто на 390                    | `setViewportSize({width:768})`     | окно `hidden`, inline-следы (`style` пуст), `role`/`aria-modal` и замок чата сняты                                   | I27               |
+| Reduced-motion          | `reducedMotion: "reduce"`              | тап по плашке, ✕                   | открытие и закрытие мгновенные, transition нет                                                                       | §5 chat-motion.md |

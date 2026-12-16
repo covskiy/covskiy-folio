@@ -1,9 +1,15 @@
-// Триггер-приглашение чата home (только десктоп, min-width: 768px).
+// Триггер-приглашение чата home (десктоп и mobile; ветки разведены
+// gsap.matchMedia).
 //
-// Триггер `.chat-invite` создаётся chat-window.ts соседом окна чата, но не
-// участвует в раскладке: position: fixed в <body>, вход — единый GSAP-твин x
-// по containerAnimation горизонтальной истории, привязанный к панели
-// [data-section="home-works"]. После въезда триггер стоит на месте.
+// Десктоп: триггер `.chat-invite` создаётся chat-window.ts соседом окна чата,
+// но не участвует в раскладке: position: fixed в <body>, вход — единый
+// GSAP-твин x по containerAnimation горизонтальной истории, привязанный к
+// панели [data-section="home-works"]. После въезда триггер стоит на месте.
+//
+// Mobile: horizontal-story не пинится, containerAnimation нет. Вход — свой:
+// плашка с подписью на Главе II, иконка на следующих главах, уход вместе с
+// Главой II на Hero. Тема по секциям — те же пять слоёв, но clip-path ведёт
+// CSS по data-chat-theme, не scroll-driven GSAP.
 //
 // Тема: пять слоёв `.chat-invite-layer` (position: absolute; inset: 0), у
 // каждого свой фон/цвет и копия подписи с глифом; база (слой 0, home-works)
@@ -21,8 +27,10 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-import { prefersReducedMotion } from "../anim/motion";
+import { sectionUnder } from "../anim/header-theme";
+import { prefersReducedMotion, scaleUnit } from "../anim/motion";
 import { CHAT_INVITE_ICON_CHAT, CHAT_INVITE_ICON_HEAD } from "./chat-invite-icon";
+import { hasFinePointer } from "./chat-keyboard";
 
 gsap.registerPlugin(ScrollTrigger, MorphSVGPlugin);
 
@@ -78,6 +86,22 @@ export const CHAT_INVITE_LAYERS: readonly ChatInviteLayer[] = [
     color: "forge-deep",
   },
 ];
+
+/** Состояние плашки на mobile: Глава II — с подписью, остальные главы —
+    иконка, Hero — входа нет. */
+export type ChatInviteMode = "hidden" | "full" | "compact";
+
+export function chatInviteMode(section: string | null): ChatInviteMode {
+  if (section === "home-works") return "full";
+  if (!section || section === "loading") return "hidden";
+  return "compact";
+}
+
+/** Номер слоя темы по секции; 0 — база (home-works и всё неизвестное). */
+export function themeLayerFor(section: string | null): number {
+  const index = CHAT_INVITE_LAYERS.findIndex((layer) => layer.section === section);
+  return index < 0 ? 0 : index;
+}
 
 /** Анимируемые границы темы: входящая секция + номер раскрываемого слоя.
     Граница services-head → services-row внутри home-services цветов не
@@ -169,6 +193,9 @@ export function collapseChatInviteGlyph(): void {
     (правило проекта). Возвращает teardown: снять слушатели, убить твин,
     вернуть исходный d. */
 function initIconMorph(inviteEl: HTMLElement): () => void {
+  // На таче pointerenter не приходит, а :focus-visible после тапа может
+  // залипнуть — глиф остался бы окном чата. MORPH — только для мыши.
+  if (!hasFinePointer()) return () => {};
   const button = inviteEl.querySelector<HTMLButtonElement>(".chat-invite-button");
   const paths = [...inviteEl.querySelectorAll<SVGPathElement>("[data-chat-invite-icon] path")];
   if (!button || paths.length === 0) return () => {};
@@ -287,6 +314,111 @@ export function initChatInvite(
     return () => {
       iconTeardown();
       inviteEl.removeAttribute("data-ready");
+    };
+  });
+
+  // Mobile: входа нет на Hero, на Главе II плашка с подписью, дальше —
+  // иконка. Хит-тест секции — тот, что у мобильного лейбла шапки
+  // (sectionUnder), но под плашкой у нижней кромки вьюпорта: так compact
+  // включается сразу при уходе вниз, а уход вверх идёт вместе с Главой II.
+  // Тема — тем же индексом CHAT_INVITE_LAYERS, но clip-path ведёт CSS, не
+  // scroll-driven GSAP: containerAnimation на mobile нет.
+  mm.add("(max-width: 767px)", () => {
+    const iconTeardown = initIconMorph(inviteEl);
+    const sections = [...story.querySelectorAll<HTMLElement>("[data-section]")];
+    let frame = 0;
+    // shown — плашка на экране; в отличие от data-ready живёт и на время
+    // ухода, поэтому повторный scroll-кадр не перезапускает анимацию.
+    let shown = false;
+
+    // Атрибуты пишем только при изменении: scroll приходит пачками кадров,
+    // лишние мутации зря пересчитывают стили и могут дёргать transition.
+    const put = (name: string, value: string): void => {
+      if (inviteEl.getAttribute(name) !== value) inviteEl.setAttribute(name, value);
+    };
+
+    const clearInvite = (): void => {
+      // data-ready снимается первым: подпись и тема меняются под скрытым
+      // элементом, кадр с полным лейблом после compact не показывается
+      inviteEl.removeAttribute("data-ready");
+      inviteEl.removeAttribute("data-chat-mode");
+      inviteEl.removeAttribute("data-chat-theme");
+      gsap.set(inviteEl, { clearProps: "y,opacity,visibility" });
+    };
+
+    const hide = (): void => {
+      if (!shown) return;
+      shown = false;
+      gsap.killTweensOf(inviteEl);
+      if (prefersReducedMotion()) {
+        clearInvite();
+        return;
+      }
+      // Уход вместе с Главой II: вниз и в ноль. Атрибуты остаются до конца,
+      // иначе ширина прыгнет в full в первом кадре ухода.
+      gsap.to(inviteEl, {
+        y: 2.4 * scaleUnit(),
+        autoAlpha: 0,
+        duration: 0.22,
+        ease: "power2.in",
+        onComplete: clearInvite,
+      });
+    };
+
+    const update = (): void => {
+      const section = sectionUnder(sections, inviteEl)?.getAttribute("data-section") ?? null;
+      const mode = chatInviteMode(section);
+
+      if (mode === "hidden") {
+        hide();
+        return;
+      }
+
+      put("data-chat-mode", mode);
+      put("data-chat-theme", String(themeLayerFor(section)));
+      put("data-ready", "");
+
+      if (shown) return;
+      shown = true;
+      gsap.killTweensOf(inviteEl);
+      if (prefersReducedMotion()) {
+        gsap.set(inviteEl, { clearProps: "y,opacity,visibility" });
+        return;
+      }
+      // Вход один раз: плашка подъезжает снизу; autoAlpha ставит visibility
+      // inline, поэтому по концу снимаем — дальше visibility ведёт data-ready.
+      gsap.fromTo(
+        inviteEl,
+        { y: 2.4 * scaleUnit(), autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.4,
+          ease: "power3.out",
+          onComplete: () => gsap.set(inviteEl, { clearProps: "y,opacity,visibility" }),
+        },
+      );
+    };
+
+    const schedule = (): void => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    };
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      if (frame) cancelAnimationFrame(frame);
+      gsap.killTweensOf(inviteEl);
+      clearInvite();
+      iconTeardown();
     };
   });
 

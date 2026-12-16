@@ -1,14 +1,15 @@
-/* Триггер-приглашение чата home (только десктоп ≥768px).
-   Прямоугольник fixed внизу, въезжает с панелью Главы II (GSAP x,
-   containerAnimation); слои темы — прямые потомки кнопки, каждый со своим
-   фоном/цветом и копией подписи; слои 1…4 раскрываются clip-path
-   справа налево на границах секций. Фон и текст слоя — инверсия пары
-   «подложка/текст» секции: тёмный элемент на светлом и светлый на тёмном,
-   поэтому рамка не нужна. Исключение — Глава V: пепельный `--color-ash`,
-   чтобы стык IV→V (ink → ink) не был пустым. Transition здесь только у
-   цвета глифа на hover; clip-path и x ведёт scrub в GSAP. До создания
-   твина и в no-JS триггер скрыт. Открытое состояние того же причала —
-   окно чата, отдельный узел (chat-window.css). */
+/* Триггер-приглашение чата home (десктоп ≥768px и mobile <768px).
+   Прямоугольник fixed внизу. Десктоп: въезжает с панелью Главы II
+   (GSAP x, containerAnimation); mobile: вход/уход — свой твин y, секции
+   считаются хит-тестом под плашкой. Слои темы — прямые потомки кнопки,
+   каждый со своим фоном/цветом и копией подписи; десктоп раскрывает
+   слои 1…4 clip-path справа налево на границах секций (scrub GSAP),
+   mobile — по data-chat-theme (transition CSS). Фон и текст слоя —
+   инверсия пары «подложка/текст» секции: тёмный элемент на светлом и
+   светлый на тёмном, поэтому рамка не нужна. Исключение — Глава V:
+   пепельный `--color-ash`, чтобы стык IV→V (ink → ink) не был пустым.
+   До создания твина и в no-JS триггер скрыт. Открытое состояние того же
+   причала — окно чата, отдельный узел (chat-window.css). */
 
 @layer components {
   /* Токен причала: общий отступ от правой кромки у плашки и окна чата
@@ -135,7 +136,14 @@
     transition: color 0.25s ease;
   }
 
-  .chat-invite-button:hover .chat-invite-icon,
+  /* Тач: :focus-visible после тапа может залипнуть — красить глиф должен
+     только клавиатурный фокус, не касание. */
+  @media (hover: hover) and (pointer: fine) {
+    .chat-invite-button:hover .chat-invite-icon {
+      color: var(--chat-invite-glyph);
+    }
+  }
+
   .chat-invite-button:focus-visible .chat-invite-icon {
     color: var(--chat-invite-glyph);
   }
@@ -147,10 +155,71 @@
     }
   }
 
-  /* Страховка поверх JS-гейта */
+  /* Mobile: вход на Главе II (full) и иконка на следующих главах (compact).
+     Hero — без входа: data-ready снимает chat-invite.ts, здесь страховка
+     поверх JS-гейта. Тему ведёт data-chat-theme; clip-path здесь, не GSAP. */
   @media (max-width: 767px) {
     .chat-invite {
-      display: none;
+      --chat-dock-right: var(--space-s);
+      height: calc(4.4 * var(--scale));
+    }
+
+    /* Слои 2…5 мобильной веткой не анимируются GSAP: базовое правило выше
+       держит их закрытыми, правило ниже открывает нужный слой. */
+    .chat-invite-layer {
+      transition: clip-path 0.3s var(--ease-out);
+    }
+
+    .chat-invite-layer:nth-child(1) {
+      clip-path: inset(0 0 0 100%);
+      padding-inline: calc(2.4 * var(--scale));
+      transition:
+        clip-path 0.3s var(--ease-out),
+        padding 0.25s var(--ease-out);
+    }
+
+    .chat-invite[data-chat-theme="0"] .chat-invite-layer:nth-child(1),
+    .chat-invite[data-chat-theme="1"] .chat-invite-layer:nth-child(2),
+    .chat-invite[data-chat-theme="2"] .chat-invite-layer:nth-child(3),
+    .chat-invite[data-chat-theme="3"] .chat-invite-layer:nth-child(4),
+    .chat-invite[data-chat-theme="4"] .chat-invite-layer:nth-child(5) {
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* Полная подпись и широкие поля — только на Главе II. На остальных
+       главах остаётся квадрат 4.4u с иконкой 2.6u: схлопывается только
+       текст (inline-block обязателен — max-width у inline не работает),
+       иконка остаётся в .chat-invite-label. */
+    .chat-invite-text {
+      display: inline-block;
+      overflow: hidden;
+      max-width: calc(13 * var(--scale));
+      transition:
+        max-width 0.25s var(--ease-out),
+        opacity 0.25s var(--ease-out);
+    }
+
+    .chat-invite[data-chat-mode="compact"] .chat-invite-label {
+      /* нулевая ширина текста не должна оставлять зазор 0.8u */
+      gap: 0;
+    }
+
+    .chat-invite[data-chat-mode="compact"] .chat-invite-text {
+      max-width: 0;
+      opacity: 0;
+    }
+
+    .chat-invite[data-chat-mode="compact"] .chat-invite-layer:nth-child(1) {
+      /* 2.6u глиф + 2 × 0.9u поля = 4.4u — квадратная тач-цель */
+      padding-inline: calc(0.9 * var(--scale));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .chat-invite-layer,
+      .chat-invite-layer:nth-child(1),
+      .chat-invite-text {
+        transition: none;
+      }
     }
   }
 

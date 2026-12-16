@@ -11,7 +11,9 @@ import {
   fitWindowHeight,
   initChatKeyboard,
   keyboardLift,
+  keyboardShown,
   setChatKeyboard,
+  type ChatKeyboardGeometry,
   type ChatKeyboardState,
   type ViewportFrame,
 } from "./chat-keyboard";
@@ -43,6 +45,13 @@ describe("keyboardLift — поле в фокусе", () => {
 
   it("перекрытие ниже порога — не клавиатура", () => {
     expect(keyboardLift(frame({ height: 728 }), true)).toBe(0);
+  });
+
+  it("Android прокрутил вьюпорт: высота сжалась, перекрытие мало — клавиатура всё равно есть", () => {
+    const android = frame({ innerHeight: 711, height: 345, offsetTop: 302 });
+    expect(keyboardShown(android, true)).toBe(true);
+    // 711 − 345 − 302 = 64: раньше это было ниже порога 80 и подъём не применялся
+    expect(keyboardLift(android, true)).toBe(64);
   });
 
   it("видимая область выше layout-вьюпорта — ноль, не отрицательное", () => {
@@ -211,5 +220,47 @@ describe("initChatKeyboard — события вьюпорта и фокуса",
 
     expect(() => off()).not.toThrow();
     Object.defineProperty(window, "visualViewport", { value: viewport, configurable: true });
+  });
+});
+
+describe("initChatKeyboard — геометрия из CSS (mobile)", () => {
+  const geometry: ChatKeyboardGeometry = { natural: 844, gap: 24, min: 192 };
+  let input: HTMLInputElement;
+  let onApply: ReturnType<typeof vi.fn<(state: ChatKeyboardState) => void>>;
+  let teardown: () => void;
+
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    input = document.createElement("input");
+    document.body.append(input);
+    viewport.height = 768;
+    viewport.offsetTop = 0;
+    viewport.scale = 1;
+    onApply = vi.fn();
+    teardown = initChatKeyboard(input, {
+      isActive: () => true,
+      onApply,
+      geometry: () => geometry,
+    });
+  });
+
+  afterEach(() => {
+    input.blur();
+    teardown();
+  });
+
+  it("свои natural/gap/min идут в расчёт урезанной высоты", () => {
+    input.focus();
+    viewport.height = 544;
+    viewport.dispatchEvent(new Event("resize"));
+
+    // 768 − 544 = 224 подъём; 544 − 24 = 520 урезанная высота (не 52u)
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({ lift: 224, height: 520 });
+  });
+
+  it("фокус без клавиатуры высоту не режет", () => {
+    input.focus();
+
+    expect(onApply).not.toHaveBeenCalled();
   });
 });

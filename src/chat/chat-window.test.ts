@@ -17,14 +17,22 @@ const motion = vi.hoisted(() => ({
   finish: vi.fn(),
   unfold: vi.fn<(windowEl: HTMLElement, anchor: ChatAnchor) => void>(),
   fold: vi.fn<(windowEl: HTMLElement, anchor: ChatAnchor, onComplete: () => void) => void>(),
+  raise: vi.fn<(windowEl: HTMLElement) => void>(),
+  lower: vi.fn<(windowEl: HTMLElement, onComplete: () => void) => void>(),
+  drag: vi.fn<(windowEl: HTMLElement, y: number) => void>(),
+  restore: vi.fn<(windowEl: HTMLElement) => void>(),
   kill: vi.fn(),
 }));
 
 vi.mock("./chat-window-motion", () => ({
+  dragChatWindow: motion.drag,
   finishChatWindowMotion: motion.finish,
-  unfoldChatWindow: motion.unfold,
   foldChatWindow: motion.fold,
   killChatWindowMotion: motion.kill,
+  lowerChatWindow: motion.lower,
+  raiseChatWindow: motion.raise,
+  restoreChatWindow: motion.restore,
+  unfoldChatWindow: motion.unfold,
 }));
 
 /** Движение диалога — та же подмена: фейк сброса ленты вызывает его колбэк
@@ -75,7 +83,13 @@ let teardown: (() => void) | null = null;
 
 // jsdom не считает стили: тон слоёв плашки подменяется целиком
 const computed = (clipPath: string, background: string): CSSStyleDeclaration =>
-  ({ clipPath, backgroundColor: background, color: "rgb(250, 249, 246)" }) as CSSStyleDeclaration;
+  ({
+    clipPath,
+    backgroundColor: background,
+    color: "rgb(250, 249, 246)",
+    // Observer при инициализации читает computed-свойства через GSAP
+    getPropertyValue: () => "",
+  }) as unknown as CSSStyleDeclaration;
 
 const rectOf = (left: number): DOMRect =>
   ({ left, right: left + 180, top: 864, bottom: 900, width: 180, height: 36 }) as DOMRect;
@@ -95,13 +109,21 @@ beforeEach(() => {
   motion.finish.mockReset();
   motion.unfold.mockReset();
   motion.fold.mockReset();
+  motion.raise.mockReset();
+  motion.lower.mockReset();
+  motion.drag.mockReset();
+  motion.restore.mockReset();
   motion.kill.mockReset();
   finePointer = true;
+  mobileChat = false;
+  vi.spyOn(history, "pushState").mockImplementation(() => {});
+  vi.spyOn(history, "back").mockImplementation(() => {});
   viewport.height = 768;
   viewport.offsetTop = 0;
   viewport.scale = 1;
   vi.stubGlobal("matchMedia", matchMedia);
   motion.fold.mockImplementation((_windowEl, _anchor, onComplete) => onComplete());
+  motion.lower.mockImplementation((_windowEl, onComplete) => onComplete());
   for (const fn of Object.values(logMotion)) fn.mockReset();
   logMotion.clear.mockImplementation((_log, onCleared) => onCleared());
   logMotion.initRail.mockReturnValue(logMotion.teardownRail);
@@ -157,9 +179,21 @@ const openChat = async (): Promise<void> => {
   await vi.waitFor(() => expect(document.querySelectorAll(".chat-window-chip")).toHaveLength(2));
 };
 
-/** Указатель: true — мышь (десктоп), false — тач. jsdom не умеет matchMedia. */
+/** jsdom не умеет matchMedia: запросы надо различать — стаб «всё равно
+    finePointer» нечаянно включал бы мобильную ветку в тач-тестах. */
 let finePointer = true;
-const matchMedia = vi.fn((query: string) => ({ matches: finePointer, media: query }));
+let mobileChat = false;
+const matchMedia = vi.fn((query: string) => ({
+  matches:
+    query === "(hover: hover) and (pointer: fine)"
+      ? finePointer
+      : query === "(max-width: 767px)"
+        ? mobileChat
+        : false,
+  media: query,
+  addEventListener: vi.fn(),
+  removeEventListener: vi.fn(),
+}));
 
 /** Экранная клавиатура в jsdom — тот же рецепт, что chat-keyboard.test.ts. */
 const viewport = Object.assign(new EventTarget(), { height: 768, offsetTop: 0, scale: 1 });
@@ -493,6 +527,8 @@ describe("закрытие — окно сворачивается к плашк
 
   it("плашка в кадре — фокус возвращается на неё с preventScroll", async () => {
     await openChat();
+    // data-ready ставит desktop-ветка chat-invite.ts; без него плашка скрыта
+    inviteEl().setAttribute("data-ready", "");
     vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(1070));
     const focus = vi.spyOn(inviteButton(), "focus");
 
@@ -504,6 +540,7 @@ describe("закрытие — окно сворачивается к плашк
 
   it("плашка за кромкой (Hero) — фокус не переносится", async () => {
     await openChat();
+    inviteEl().setAttribute("data-ready", "");
     vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(1440));
     const focus = vi.spyOn(inviteButton(), "focus");
 
@@ -972,5 +1009,98 @@ describe("кнопки окна и фокус", () => {
   it("поле и лента фокус не удерживают: тап по полю фокусирует, из сообщений выделяют", () => {
     expect(press(inputEl(), "pointerdown").defaultPrevented).toBe(false);
     expect(press(logEl(), "mousedown").defaultPrevented).toBe(false);
+  });
+});
+
+describe("окно чата на mobile", () => {
+  beforeEach(() => {
+    mobileChat = true;
+    finePointer = false;
+  });
+
+  it("тап по плашке поднимает шторку, а не разворачивает причал", async () => {
+    await openChat();
+
+    expect(motion.raise).toHaveBeenCalledExactlyOnceWith(windowEl());
+    expect(motion.unfold).not.toHaveBeenCalled();
+  });
+
+  it("фокус — на «Закрыть», фон inert, окно объявлено диалогом", async () => {
+    await openChat();
+
+    expect(document.activeElement).toBe(closeEl());
+    expect(windowEl().getAttribute("role")).toBe("dialog");
+    expect(windowEl().getAttribute("aria-modal")).toBe("true");
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    const interactive = [...document.body.children].filter(
+      (el) => el instanceof HTMLElement && !el.hasAttribute("inert"),
+    );
+    expect(interactive).toEqual([inviteEl(), windowEl()]);
+  });
+
+  it("снимает только свой inert: чужой остаётся", async () => {
+    const alien = document.createElement("div");
+    alien.setAttribute("inert", "");
+    const page = document.createElement("div");
+    document.body.append(alien, page);
+
+    await openChat();
+    expect(page.hasAttribute("inert")).toBe(true);
+    pressEscape();
+
+    expect(alien.hasAttribute("inert")).toBe(true);
+    expect(page.hasAttribute("inert")).toBe(false);
+    expect(document.documentElement.style.overflow).toBe("");
+  });
+
+  it("клик по «Закрыть» идёт через lower, не мгновенно", async () => {
+    await openChat();
+    let finish: (() => void) | null = null;
+    motion.lower.mockImplementation((_el, onComplete) => {
+      finish = onComplete;
+    });
+
+    closeEl().click();
+
+    expect(motion.lower).toHaveBeenCalledTimes(1);
+    expect(motion.finish).not.toHaveBeenCalled();
+    finish!();
+    expect(windowEl().hidden).toBe(true);
+    expect(windowEl().hasAttribute("role")).toBe(false);
+    expect(windowEl().hasAttribute("aria-modal")).toBe(false);
+  });
+
+  it("смена брейкпоинта закрывает окно мгновенно", async () => {
+    await openChat();
+    const mq = matchMedia.mock.results
+      .map(
+        (result) => result.value as { media?: string; addEventListener?: ReturnType<typeof vi.fn> },
+      )
+      .find((value) => value.media === "(max-width: 767px)")!;
+    const onChange = mq.addEventListener!.mock.calls[0][1] as () => void;
+
+    mobileChat = false;
+    onChange();
+
+    expect(motion.finish).toHaveBeenCalledTimes(1);
+    expect(windowEl().hidden).toBe(true);
+  });
+
+  it("Кнопка «Назад» (popstate) закрывает окно", async () => {
+    await openChat();
+
+    window.dispatchEvent(new PopStateEvent("popstate"));
+
+    expect(motion.lower).toHaveBeenCalledTimes(1);
+  });
+
+  it("без data-ready фокус не возвращается на скрытую плашку", async () => {
+    await openChat();
+    vi.spyOn(inviteEl(), "getBoundingClientRect").mockReturnValue(rectOf(12));
+    const focus = vi.spyOn(inviteButton(), "focus");
+
+    pressEscape();
+
+    expect(focus).not.toHaveBeenCalled();
   });
 });

@@ -39,6 +39,10 @@ const CHIPS = 0.4;
 const CHIPS_EACH = 0.05;
 /** Догон конца ленты. */
 const SCROLL = 0.4;
+/** Один активный твин догона на ленту. Нативный скролл пальцем/колесом его
+    не перезаписывает: пока твин жив, он каждый кадр пишет scrollTop и спорит
+    с инерцией — лента дергается и «отпрыгивает» к своей цели. */
+const scrollTweens = new WeakMap<HTMLElement, gsap.core.Tween>();
 /** Линия ожидания: бюджет ответа — общий бюджет LLM по умолчанию
     (LLM_TOTAL_TIMEOUT_MS, bot/config.ts); добегает, когда ответ пришёл. */
 const PROGRESS = 20;
@@ -145,17 +149,34 @@ export function enterChips(chips: HTMLElement): void {
   );
 }
 
+/** Отменить догон: палец и колесо важнее твина. На scroll слушать нельзя —
+    сам твин его порождает и убил бы себя в первом же кадре. */
+export function stopLogScroll(log: HTMLElement): void {
+  scrollTweens.get(log)?.kill();
+  scrollTweens.delete(log);
+}
+
 /** Догнать конец ленты — плавно, твином scrollTop. Мгновенно — в закрытом
     окне и под reduced-motion. Вести ли ленту, решает chat-window.ts: лента
     должна стоять у конца диалога. */
 export function scrollToLogEnd(log: HTMLElement): void {
   const end = Math.max(0, log.scrollHeight - log.clientHeight);
+  stopLogScroll(log);
   if (prefersReducedMotion() || log.getClientRects().length === 0) {
     log.scrollTop = end;
     return;
   }
   if (Math.abs(log.scrollTop - end) < 1) return;
-  gsap.to(log, { scrollTop: end, duration: SCROLL, ease: "power3.out", overwrite: true });
+  const tween = gsap.to(log, {
+    scrollTop: end,
+    duration: SCROLL,
+    ease: "power3.out",
+    overwrite: "auto",
+    onComplete: () => {
+      if (scrollTweens.get(log) === tween) scrollTweens.delete(log);
+    },
+  });
+  scrollTweens.set(log, tween);
 }
 
 /** Ожидание ответа: волосная линия под шапкой растёт от правого края —
@@ -328,14 +349,25 @@ export function initChatRail(log: HTMLElement): () => void {
     });
   };
   log.addEventListener("scroll", schedule, { passive: true });
+  // Ввод пользователя отменяет догон: иначе инерция пальца спорит с твином
+  // scrollTop, и после отпускания лента «отпрыгивает» обратно к концу.
+  // pointerdown покрывает тач и мышь; touchstart — страховка для старых iOS.
+  const cancelScroll = (): void => stopLogScroll(log);
+  log.addEventListener("pointerdown", cancelScroll, { passive: true });
+  log.addEventListener("touchstart", cancelScroll, { passive: true });
+  log.addEventListener("wheel", cancelScroll, { passive: true });
   // окно меняет ширину — строки переползают, высота диалога меняется
   const observer = new ResizeObserver(schedule);
   observer.observe(log);
   drawRail(log);
   return () => {
     log.removeEventListener("scroll", schedule);
+    log.removeEventListener("pointerdown", cancelScroll);
+    log.removeEventListener("touchstart", cancelScroll);
+    log.removeEventListener("wheel", cancelScroll);
     observer.disconnect();
     if (frame) cancelAnimationFrame(frame);
+    stopLogScroll(log);
     gsap.killTweensOf([rail, thumb]);
   };
 }

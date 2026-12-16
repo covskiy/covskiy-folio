@@ -64,14 +64,31 @@ export type ChatKeyboardState = {
   height: number | null;
 };
 
+/** Естественная геометрия окна, px. Desktop даёт JS-зеркало юнитов, mobile —
+    замер CSS-переменных (100dvh и мобильные коэффициенты). */
+export type ChatKeyboardGeometry = {
+  natural: number;
+  gap: number;
+  min: number;
+};
+
 const NONE: ChatKeyboardState = { lift: 0, height: null };
 
-/** На сколько поднять окно: столько нижней части layout-вьюпорта скрыто за
-    клавиатурой. typing — поле в фокусе. */
+/** Клавиатура поднята: видимая область стала меньше layout-вьюпорта больше
+    чем на порог. На Android 11 (Chrome 158) клавиатура ещё и прокручивает
+    visualViewport вниз: перекрытие `innerHeight − height − offsetTop` там
+    всего 64 px при клавиатуре в 366 px. Порог поэтому относится к уменьшению
+    высоты, а не к перекрытию — иначе реальная клавиатура не распознаётся. */
+export function keyboardShown(frame: ViewportFrame, typing: boolean): boolean {
+  return typing && frame.scale <= ZOOMED && frame.innerHeight - frame.height > KEYBOARD_MIN_PX;
+}
+
+/** На сколько поднять окно: столько видимой области лежит ниже её низа в
+    layout-вьюпорте. typing — поле в фокусе, щипок не пересчитывается. */
 export function keyboardLift(frame: ViewportFrame, typing: boolean): number {
-  if (!typing || frame.scale > ZOOMED) return 0;
+  if (!keyboardShown(frame, typing)) return 0;
   const covered = frame.innerHeight - frame.height - frame.offsetTop;
-  return covered > KEYBOARD_MIN_PX ? Math.round(covered) : 0;
+  return covered > 0 ? Math.round(covered) : 0;
 }
 
 /** Высота окна над клавиатурой: своя, если помещается с воздухом сверху;
@@ -116,13 +133,18 @@ export function hasFinePointer(): boolean {
     Возвращает teardown. */
 export function initChatKeyboard(
   inputEl: HTMLInputElement,
-  options: { isActive: () => boolean; onApply: (state: ChatKeyboardState) => void },
+  options: {
+    isActive: () => boolean;
+    onApply: (state: ChatKeyboardState) => void;
+    /** Отсутствует — старое поведение: 52u / 2.4u / 17.6u. */
+    geometry?: () => ChatKeyboardGeometry;
+  },
 ): () => void {
   const viewport: VisualViewport | null = window.visualViewport;
   // старый движок и jsdom: клавиатуру увидеть нечем, окно остаётся на месте
   if (!viewport) return () => {};
 
-  const { isActive, onApply } = options;
+  const { isActive, onApply, geometry } = options;
   let last: ChatKeyboardState = NONE;
 
   const measure = (): void => {
@@ -136,26 +158,30 @@ export function initChatKeyboard(
     // щипок во время набора: пересчёт прочёл бы зум, а не клавиатуру
     if (typing && viewport.scale > ZOOMED) return;
 
-    const unit = scaleUnit();
-    const natural = CHAT_WINDOW_H_UNITS * unit;
-    const height = fitWindowHeight(
-      natural,
-      viewport.height,
-      KEYBOARD_TOP_GAP_UNITS * unit,
-      CHAT_WINDOW_MIN_UNITS * unit,
-    );
-    const state: ChatKeyboardState = {
-      lift: keyboardLift(
-        {
-          innerHeight: window.innerHeight,
-          height: viewport.height,
-          offsetTop: viewport.offsetTop,
-          scale: viewport.scale,
-        },
-        typing,
-      ),
-      height: typing && height < natural ? height : null,
+    const g = geometry
+      ? geometry()
+      : {
+          natural: CHAT_WINDOW_H_UNITS * scaleUnit(),
+          gap: KEYBOARD_TOP_GAP_UNITS * scaleUnit(),
+          min: CHAT_WINDOW_MIN_UNITS * scaleUnit(),
+        };
+    const frame = {
+      innerHeight: window.innerHeight,
+      height: viewport.height,
+      offsetTop: viewport.offsetTop,
+      scale: viewport.scale,
     };
+    const shown = keyboardShown(frame, typing);
+    const lift = keyboardLift(frame, typing);
+    // natural на mobile = 100dvh. Высота режется только при настоящей
+    // клавиатуре (keyboardShown), иначе один focusin без неё сдвинул бы окно.
+    // Сравнение с natural добавлять нельзя: высокая клавиатура планшета
+    // перекрывает больше natural−80, и окно перестало бы урезаться.
+    const height =
+      shown && viewport.height < g.natural
+        ? fitWindowHeight(g.natural, viewport.height, g.gap, g.min)
+        : null;
+    const state: ChatKeyboardState = { lift, height };
     // события идут пачкой (resize и scroll одним кадром): применяем изменение
     if (state.lift === last.lift && state.height === last.height) return;
     last = state;

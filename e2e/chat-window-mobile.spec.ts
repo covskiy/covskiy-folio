@@ -1,0 +1,360 @@
+/** E2E окна чата на mobile home: плашка по секциям, полноэкранная шторка,
+    модальность, клавиатура, «Назад» и свайп вниз.
+    Клавиатура эмулируется подменой чисел VisualViewport (рецепт
+    chat-window-tablet.spec.ts); поведение браузера проверяется на устройстве.
+    Прогон против build + preview; /api/chat подменён (helpers.ts). */
+import { expect, test, type Page } from "@playwright/test";
+import { assertConsoleClean, captureConsole, gotoHome } from "./helpers";
+
+test.use({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+  deviceScaleFactor: 2,
+});
+
+const BOOTSTRAP = {
+  ok: true,
+  service: "webchat",
+  chips: [{ title: "Услуги" }, { title: "Стоимость" }],
+  help: "Текст помощи",
+};
+const LONG_REPLY = "Длинный ответ сервера, который не помещается в ленте. ".repeat(12);
+
+type KeyboardMock = { show(covered: number, pan?: number): void };
+
+const mockKeyboard = (page: Page) =>
+  page.addInitScript(() => {
+    const vv = window.visualViewport!;
+    const mock = vv as unknown as { height: number; offsetTop: number; scale: number };
+    Object.defineProperties(vv, {
+      height: { value: window.innerHeight, writable: true, configurable: true },
+      offsetTop: { value: 0, writable: true, configurable: true },
+      scale: { value: 1, writable: true, configurable: true },
+    });
+    (window as unknown as { __keyboard: KeyboardMock }).__keyboard = {
+      show(covered, pan = 0): void {
+        mock.height = window.innerHeight - covered - pan;
+        mock.offsetTop = pan;
+        vv.dispatchEvent(new Event("resize"));
+      },
+    };
+  });
+
+const keyboard = (page: Page, covered: number): Promise<void> =>
+  page.evaluate(
+    (covered) => (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(covered),
+    covered,
+  );
+
+/** Первый кадр твина пишет доли пикселя — как и в tablet-спецификации,
+    сравниваем с допуском 1px: ловим настоящий рывок, не шум GSAP. */
+const near = (actual: number, expected: number, tolerance = 1): boolean =>
+  Math.abs(actual - expected) <= tolerance;
+
+type Box4 = [number, number, number, number];
+const winBox = (page: Page): Promise<Box4 | null> =>
+  page.locator("[data-chat-window]").evaluate((win) => {
+    if ((win as HTMLElement).hidden) return null;
+    const r = win.getBoundingClientRect();
+    return [r.left, r.top, r.width, r.height];
+  });
+
+const inviteAttrs = (
+  page: Page,
+): Promise<{ mode: string | null; theme: string | null; ready: boolean }> =>
+  page.locator("[data-chat-invite]").evaluate((el) => ({
+    mode: el.getAttribute("data-chat-mode"),
+    theme: el.getAttribute("data-chat-theme"),
+    ready: el.hasAttribute("data-ready"),
+  }));
+
+const scrollToSection = (page: Page, section: string): Promise<void> =>
+  page.evaluate((name) => {
+    const el = document.querySelector<HTMLElement>(`[data-section="${name}"]`)!;
+    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY);
+  }, section);
+
+const givenHome = async (page: Page): Promise<void> => {
+  captureConsole(page);
+  await mockKeyboard(page);
+  await page.route("**/api/chat", (route) =>
+    route.request().method() !== "POST"
+      ? route.fulfill({ json: BOOTSTRAP })
+      : route.fulfill({ json: { ok: true, text: LONG_REPLY, mode: "llm" } }),
+  );
+  await gotoHome(page);
+  await expect(page.locator("[data-menu-toggle]")).toBeEnabled({ timeout: 5_000 });
+};
+
+const givenWorks = async (page: Page): Promise<void> => {
+  await scrollToSection(page, "home-works");
+  await expect.poll(() => inviteAttrs(page)).toEqual({ mode: "full", theme: "0", ready: true });
+};
+
+const openWindow = async (page: Page): Promise<void> => {
+  const { width, height } = page.viewportSize()!;
+  await page.tap("[data-chat-invite] button");
+  await expect.poll(() => winBox(page)).toEqual([0, 0, width, height]);
+};
+
+const keyboardVars = (page: Page): Promise<[string, string]> =>
+  page.locator("[data-chat-window]").evaluate((win) => {
+    const el = win as HTMLElement;
+    return [
+      el.style.getPropertyValue("--chat-keyboard-lift"),
+      el.style.getPropertyValue("--chat-window-h"),
+    ];
+  });
+
+const logAtEnd = (page: Page): Promise<boolean> =>
+  page
+    .locator("[data-chat-window-log]")
+    .evaluate((log) => log.scrollTop + log.clientHeight === log.scrollHeight);
+
+test.describe("плашка и шторка", () => {
+  test("Hero без входа; Глава II — полная подпись", async ({ page }) => {
+    await givenHome(page);
+    expect(await inviteAttrs(page)).toEqual({ mode: null, theme: null, ready: false });
+
+    await givenWorks(page);
+    await expect(page.locator(".chat-invite-text").first()).toBeVisible();
+    await assertConsoleClean(page);
+  });
+
+  test("ниже Главы II — иконка с темой секции", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+
+    const cases: Array<[string, string]> = [
+      ["home-services", "1"],
+      ["home-formats", "2"],
+      ["home-faq", "3"],
+      ["home-footer", "4"],
+    ];
+    for (const [section, theme] of cases) {
+      await scrollToSection(page, section);
+      await expect.poll(() => inviteAttrs(page)).toEqual({ mode: "compact", theme, ready: true });
+      // подпись схлопывается transition 0.25s: ждём конца, а не первого кадра
+      await expect
+        .poll(async () => (await page.locator("[data-chat-invite] button").boundingBox())?.width)
+        .toBeCloseTo(44, 0);
+      const box = await page.locator("[data-chat-invite] button").boundingBox();
+      expect(box?.height).toBeCloseTo(44, 0);
+      await expect(page.locator(".chat-invite-text").first()).not.toBeVisible();
+    }
+    await assertConsoleClean(page);
+  });
+
+  test("уход выше убирает плашку, возврат показывает её снова", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => (await inviteAttrs(page)).ready).toBe(false);
+    await givenWorks(page);
+    await assertConsoleClean(page);
+  });
+
+  test("первый кадр шторки за кромкой, окно — 390×844", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+
+    const first = await page.evaluate(() => {
+      const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
+      document.querySelector<HTMLElement>("[data-chat-invite] button")!.click();
+      const r = win.getBoundingClientRect();
+      return [r.top, r.height];
+    });
+    expect(first[0]).toBeGreaterThanOrEqual(840);
+    await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 844]);
+    await assertConsoleClean(page);
+  });
+
+  test("модальность: фокус на «Закрыть», фон inert, скролл заблокирован", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+
+    expect(
+      await page.evaluate(() => document.activeElement?.hasAttribute("data-chat-window-close")),
+    ).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
+    expect(
+      await page.evaluate(
+        () =>
+          [...document.body.children].filter(
+            (el) => el instanceof HTMLElement && !el.hasAttribute("inert"),
+          ).length,
+      ),
+    ).toBe(2);
+    await expect(page.locator("[data-chat-window]")).toHaveAttribute("role", "dialog");
+    await expect(page.locator("[data-chat-window]")).toHaveAttribute("aria-modal", "true");
+    await assertConsoleClean(page);
+  });
+
+  test("тап по полю без клавиатуры не режет высоту", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+
+    await page.tap("[data-chat-window-input]");
+    await expect.poll(() => keyboardVars(page)).toEqual(["", ""]);
+    await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 844]);
+    await assertConsoleClean(page);
+  });
+
+  test("клавиатура поднимает окно; лента остаётся у конца", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+    await page.tap("[data-chat-window-input]");
+    await keyboard(page, 300);
+
+    await expect
+      .poll(() =>
+        page.locator("[data-chat-window]").evaluate((el) => getComputedStyle(el).translate),
+      )
+      .toBe("0px -300px");
+    // mobile-зазор нулевой: шторка занимает всю видимую область (544), а не 544−24
+    expect(parseFloat((await keyboardVars(page))[1])).toBeCloseTo(544, 0);
+    await expect.poll(() => logAtEnd(page)).toBe(true);
+    await assertConsoleClean(page);
+  });
+
+  test("Android: вьюпорт сжался и прокрутился — клавиатура распознана, шторка закрывает видимую область", async ({
+    page,
+  }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+    await page.tap("[data-chat-window-input]");
+    // Chrome 158 на Android: высота 478, дельта 64 и прокрутка вьюпорта 302.
+    await page.evaluate(() =>
+      (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(64, 302),
+    );
+
+    await expect.poll(() => keyboardVars(page)).toEqual(["64px", "478px"]);
+    await expect.poll(() => winBox(page)).toEqual([0, 302, 390, 478]);
+    await assertConsoleClean(page);
+  });
+
+  test("закрытие при клавиатуре и повторное открытие чистые", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+    await page.tap("[data-chat-window-input]");
+    await keyboard(page, 300);
+    // translate едет с переходом 0.12s: ждём конца, иначе «первый кадр
+    // закрытия» сравнится с ещё не поднятой коробкой
+    await expect
+      .poll(() =>
+        page.locator("[data-chat-window]").evaluate((el) => getComputedStyle(el).translate),
+      )
+      .toBe("0px -300px");
+    const lifted = (await winBox(page))!;
+
+    await page.tap("[data-chat-window-close]");
+    const first = (await winBox(page))!;
+    for (let i = 0; i < 4; i++) expect(near(first[i]!, lifted[i]!)).toBe(true); // первый кадр не скачет
+    await expect.poll(() => winBox(page)).toBeNull();
+    expect(await keyboardVars(page)).toEqual(["", ""]);
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+    expect(
+      await page.evaluate(() => document.activeElement?.classList.contains("chat-invite-button")),
+    ).toBe(true);
+
+    await openWindow(page);
+    expect(await keyboardVars(page)).toEqual(["", ""]);
+    await assertConsoleClean(page);
+  });
+
+  test("смена брейкпоинта закрывает окно мгновенно", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+
+    // 768×600 — ландшафт: планшетный notice «поверните экран» не держит замок
+    await page.setViewportSize({ width: 768, height: 600 });
+    await expect.poll(() => winBox(page)).toBeNull();
+    await expect(page.locator("[data-chat-window]")).not.toHaveAttribute("role", "dialog");
+    expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+    await assertConsoleClean(page);
+  });
+
+  test("«Назад» закрывает шторку, не уводя со страницы", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+
+    await page.goBack();
+
+    await expect.poll(() => winBox(page)).toBeNull();
+    expect(new URL(page.url()).search).toBe("?splash=0");
+    await assertConsoleClean(page);
+  });
+
+  test("свайп вниз по шапке закрывает шторку", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+
+    await page.evaluate(() => {
+      const head = document.querySelector<HTMLElement>("[data-chat-window-head]")!;
+      const touch = (y: number): Touch =>
+        new Touch({ identifier: 1, target: head, clientX: 195, clientY: y });
+      const fire = (type: string, y: number): void => {
+        const t = touch(y);
+        head.dispatchEvent(
+          new TouchEvent(type, {
+            touches: type === "touchend" ? [] : [t],
+            targetTouches: type === "touchend" ? [] : [t],
+            changedTouches: [t],
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      };
+      fire("touchstart", 40);
+      for (let y = 60; y <= 400; y += 40) fire("touchmove", y);
+      fire("touchend", 400);
+    });
+
+    await expect.poll(() => winBox(page)).toBeNull();
+    await assertConsoleClean(page);
+  });
+});
+
+test.describe("reduced-motion", () => {
+  test.use({ reducedMotion: "reduce" });
+
+  test("шторка открывается и закрывается мгновенно", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+
+    await page.tap("[data-chat-invite] button");
+    await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 844]);
+    await page.tap("[data-chat-window-close]");
+    await expect.poll(() => winBox(page)).toBeNull();
+    await assertConsoleClean(page);
+  });
+});
+
+for (const size of [
+  { width: 360, height: 640 },
+  { width: 767, height: 800 },
+]) {
+  test.describe(`вьюпорт ${size.width}×${size.height}`, () => {
+    test.use({ viewport: size });
+
+    test("плашка и полноэкранная шторка scales", async ({ page }) => {
+      await givenHome(page);
+      await givenWorks(page);
+      await expect.poll(() => inviteAttrs(page)).toEqual({ mode: "full", theme: "0", ready: true });
+
+      await openWindow(page);
+      await expect.poll(() => winBox(page)).toEqual([0, 0, size.width, size.height]);
+      await assertConsoleClean(page);
+    });
+  });
+}

@@ -432,10 +432,52 @@
     }
   }
 
-  /* мобильной ветки чата пока нет — как у плашки */
+  /* Mobile: шторка на весь экран. --chat-window-h-natural — источник для
+     chat-keyboard.ts; --chat-window-h — эффективная высота (её переопределяет
+     клавиатура). Обе читают корень и тело: --chat-window-h не меняет
+     адресацию, поэтому урезание не обрезает поле сверху. */
   @media (max-width: 767px) {
     .chat-window {
-      display: none;
+      --chat-window-w: 100vw;
+      --chat-window-h-natural: 100dvh;
+      --chat-window-h: var(--chat-window-h-natural);
+      --chat-window-min-h: calc(19.2 * var(--scale));
+      /* воздух над окном здесь не нужен: шторка обязана закрыть видимую
+         область без полосы фона сверху, поэтому высота = visualViewport.height */
+      --chat-keyboard-gap: 0px;
+      --chat-window-head-h: calc(4.4 * var(--scale));
+      right: 0;
+      bottom: 0;
+      /* выше шапки (110) и меню (90), ниже переходной шторки (120) */
+      z-index: 115;
+      border-radius: 0;
+      /* шторка во весь экран: волосяное кольцо десктопа по кромкам не нужно */
+      box-shadow: none;
+    }
+
+    /* Точки взаимодействия: 4.4u — квадратная тач-цель на мобильном холсте */
+    .chat-window-action,
+    .chat-window-send {
+      width: calc(4.4 * var(--scale));
+    }
+
+    .chat-window-send,
+    .chat-window-input {
+      height: calc(4.4 * var(--scale));
+    }
+
+    .chat-window-input {
+      /* iOS Safari зумит поле с кеглем < 16px; 16px — порог браузера,
+         не размер макета, поэтому исключение из правила --scale */
+      font-size: max(var(--text-sm), 16px);
+    }
+
+    .chat-window-chip {
+      min-height: calc(4.4 * var(--scale));
+    }
+
+    .chat-window-form {
+      min-height: calc(6.8 * var(--scale));
     }
   }
 }
