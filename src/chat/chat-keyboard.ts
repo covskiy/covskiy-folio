@@ -70,6 +70,11 @@ export type ChatKeyboardGeometry = {
   natural: number;
   gap: number;
   min: number;
+  /** 100svh, снятая до фокуса: высота при показанной панели браузера.
+      Android в resizes-visual держит innerHeight, visualViewport и 100dvh
+      от скрытой строки даже после того, как она вышла вместе с клавиатурой,
+      — только svh даёт опорную высоту. Desktop — нет. */
+  smallHeight?: number;
 };
 
 const NONE: ChatKeyboardState = { lift: 0, height: null };
@@ -89,6 +94,17 @@ export function keyboardLift(frame: ViewportFrame, typing: boolean): number {
   if (!keyboardShown(frame, typing)) return 0;
   const covered = frame.innerHeight - frame.height - frame.offsetTop;
   return covered > 0 ? Math.round(covered) : 0;
+}
+
+/** Видимая высота без полосы браузера, которая появилась уже после фокуса.
+    Android в resizes-visual держит innerHeight, visualViewport.height и
+    100dvh от скрытой строки: если она вышла вместе с клавиатурой, все три
+    числа не видят её 57px, и форма садится под клавиатуру. Опора — svh,
+    снятая до фокуса: разница innerHeight − 100svh и есть высота полосы. */
+export function visibleKeyboardHeight(frame: ViewportFrame, smallHeight?: number): number {
+  if (smallHeight === undefined) return frame.height;
+  const toolbar = Math.max(0, frame.innerHeight - smallHeight);
+  return Math.max(0, frame.height - toolbar);
 }
 
 /** Высота окна над клавиатурой: своя, если помещается с воздухом сверху;
@@ -165,12 +181,13 @@ export function initChatKeyboard(
           gap: KEYBOARD_TOP_GAP_UNITS * scaleUnit(),
           min: CHAT_WINDOW_MIN_UNITS * scaleUnit(),
         };
-    const frame = {
+    const raw = {
       innerHeight: window.innerHeight,
       height: viewport.height,
       offsetTop: viewport.offsetTop,
       scale: viewport.scale,
     };
+    const frame = { ...raw, height: visibleKeyboardHeight(raw, g.smallHeight) };
     const shown = keyboardShown(frame, typing);
     const lift = keyboardLift(frame, typing);
     // natural на mobile = 100dvh. Высота режется только при настоящей
@@ -178,8 +195,8 @@ export function initChatKeyboard(
     // Сравнение с natural добавлять нельзя: высокая клавиатура планшета
     // перекрывает больше natural−80, и окно перестало бы урезаться.
     const height =
-      shown && viewport.height < g.natural
-        ? fitWindowHeight(g.natural, viewport.height, g.gap, g.min)
+      shown && frame.height < g.natural
+        ? fitWindowHeight(g.natural, frame.height, g.gap, g.min)
         : null;
     const state: ChatKeyboardState = { lift, height };
     // события идут пачкой (resize и scroll одним кадром): применяем изменение

@@ -13,6 +13,7 @@ import {
   keyboardLift,
   keyboardShown,
   setChatKeyboard,
+  visibleKeyboardHeight,
   type ChatKeyboardGeometry,
   type ChatKeyboardState,
   type ViewportFrame,
@@ -70,6 +71,24 @@ describe("keyboardLift — поле не в фокусе или страница
 
   it("щипок: маленькая видимая область — не клавиатура", () => {
     expect(keyboardLift(frame({ height: 384, scale: 2 }), true)).toBe(0);
+  });
+});
+
+describe("visibleKeyboardHeight — адресная строка появилась вместе с клавиатурой", () => {
+  it("без smallHeight — десктоп и старый движок: видимая высота не меняется", () => {
+    expect(visibleKeyboardHeight(frame({ height: 402 }))).toBe(402);
+  });
+
+  it("innerHeight 768, 100svh 711 — вычитаем 57px полосы", () => {
+    expect(visibleKeyboardHeight(frame({ innerHeight: 768, height: 402 }), 711)).toBe(345);
+  });
+
+  it("видимая область меньше полосы — ноль, не отрицательное", () => {
+    expect(visibleKeyboardHeight(frame({ innerHeight: 768, height: 30 }), 711)).toBe(0);
+  });
+
+  it("панель скрыта — разницы нет", () => {
+    expect(visibleKeyboardHeight(frame({ innerHeight: 768, height: 402 }), 768)).toBe(402);
   });
 });
 
@@ -224,12 +243,14 @@ describe("initChatKeyboard — события вьюпорта и фокуса",
 });
 
 describe("initChatKeyboard — геометрия из CSS (mobile)", () => {
-  const geometry: ChatKeyboardGeometry = { natural: 844, gap: 24, min: 192 };
+  const baseGeometry: ChatKeyboardGeometry = { natural: 844, gap: 24, min: 192 };
+  let geometry: ChatKeyboardGeometry;
   let input: HTMLInputElement;
   let onApply: ReturnType<typeof vi.fn<(state: ChatKeyboardState) => void>>;
   let teardown: () => void;
 
   beforeEach(() => {
+    geometry = { ...baseGeometry };
     document.body.innerHTML = "";
     input = document.createElement("input");
     document.body.append(input);
@@ -262,5 +283,18 @@ describe("initChatKeyboard — геометрия из CSS (mobile)", () => {
     input.focus();
 
     expect(onApply).not.toHaveBeenCalled();
+  });
+
+  it("адресная строка вышла вместе с клавиатурой — подъём и высота считаются по 100dvh", () => {
+    // Android: innerHeight и vv.height остались от скрытой панели (768/402),
+    // а 100svh до фокуса была 711. Без поправки — { lift: 64, height: 402 } —
+    // форма садилась на 57px ниже, под клавиатуру.
+    geometry = { natural: 711, gap: 0, min: 177, smallHeight: 711 };
+    input.focus();
+    viewport.height = 402;
+    viewport.offsetTop = 302;
+    viewport.dispatchEvent(new Event("resize"));
+
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({ lift: 121, height: 345 });
   });
 });

@@ -384,12 +384,19 @@ export function mountChatWindow(): () => void {
       каждое событие visualViewport не нужны. */
   let cachedKey = "";
   let cachedGeometry: ChatKeyboardGeometry | null = null;
+  /** 100svh до фокуса: опора на показанную панель браузера. После фокуса
+      Chrome может вернуть из svh то же число, что и из dvh, — запоминаем
+      первое значение, пока окно открыто без клавиатуры. */
+  let smallHeight: number | null = null;
   const mobileGeometry = (): ChatKeyboardGeometry => {
-    const key = `${window.innerWidth}x${window.innerHeight}`;
+    const natural = measureCssPx(windowEl, "--chat-window-h-natural");
+    const key = `${window.innerWidth}x${window.innerHeight}x${natural}`;
     if (cachedGeometry && key === cachedKey) return cachedGeometry;
     cachedKey = key;
+    if (smallHeight === null) smallHeight = measureCssPx(windowEl, "--chat-window-h-small");
     cachedGeometry = {
-      natural: measureCssPx(windowEl, "--chat-window-h-natural"),
+      natural,
+      smallHeight,
       gap: measureCssPx(windowEl, "--chat-keyboard-gap"),
       min: measureCssPx(windowEl, "--chat-window-min-h"),
     };

@@ -440,6 +440,11 @@
     .chat-window {
       --chat-window-w: 100vw;
       --chat-window-h-natural: 100dvh;
+      /* Высота при показанной панели браузера: 100svh. Android в
+         resizes-visual не меняет innerHeight/vv/100dvh, когда адресная
+         строка выходит вместе с клавиатурой, — svh, снятая до фокуса,
+         даёт опорную высоту видимой области (I33). */
+      --chat-window-h-small: 100svh;
       --chat-window-h: var(--chat-window-h-natural);
       --chat-window-min-h: calc(19.2 * var(--scale));
       /* воздух над окном здесь не нужен: шторка обязана закрыть видимую

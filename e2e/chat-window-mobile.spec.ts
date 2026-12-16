@@ -239,6 +239,34 @@ test.describe("плашка и шторка", () => {
     await assertConsoleClean(page);
   });
 
+  test("адресная строка вышла вместе с клавиатурой — форма не садится под неё", async ({
+    page,
+  }) => {
+    // Шторка открыта при скрытой панели: 768 и innerHeight, и 100dvh.
+    // svh снимается до первого фокуса — ставим 711 заранее. После фокуса
+    // innerHeight и vv.height остаются от скрытой: 402 = 768 − 64 − 302.
+    await page.setViewportSize({ width: 390, height: 768 });
+    await givenHome(page);
+    await givenWorks(page);
+    await page
+      .locator("[data-chat-window]")
+      .evaluate((el) => (el as HTMLElement).style.setProperty("--chat-window-h-small", "711px"));
+    await openWindow(page);
+    await page.tap("[data-chat-window-input]");
+    await page.evaluate(() =>
+      (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(64, 302),
+    );
+
+    await expect.poll(() => keyboardVars(page)).toEqual(["121px", "345px"]);
+    // низ формы — 647: видимая область без полосы браузера (302 + 345)
+    await expect.poll(() => winBox(page)).toEqual([0, 302, 390, 345]);
+    const formBottom = await page
+      .locator("[data-chat-window-form]")
+      .evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
+    expect(formBottom).toBe(647);
+    await assertConsoleClean(page);
+  });
+
   test("закрытие при клавиатуре и повторное открытие чистые", async ({ page }) => {
     await givenHome(page);
     await givenWorks(page);
