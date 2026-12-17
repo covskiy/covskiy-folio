@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatAnchor } from "./chat-window-motion";
 import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
+import { KEYBOARD_SETTLE_MS } from "./chat-keyboard";
 import { isInFrame, isLogAtEnd, layerReveal, mountChatWindow, topLayerIndex } from "./chat-window";
 import {
   CHAT_INVITE_ICON_CHAT,
@@ -204,6 +205,8 @@ const keyboard = (height: number, offsetTop = 0): void => {
   viewport.height = height;
   viewport.offsetTop = offsetTop;
   viewport.dispatchEvent(new Event("resize"));
+  // vv меняется пачками: модуль применяет состояние после тишины
+  vi.advanceTimersByTime(KEYBOARD_SETTLE_MS + 1);
 };
 
 /** Метрики ленты задаёт кейс: jsdom не раскладывает. */
@@ -897,6 +900,11 @@ describe("логика диалога", () => {
 });
 
 describe("экранная клавиатура", () => {
+  beforeEach(() => {
+    // замер клавиатуры отложен: время ведёт тест
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  });
+
   const lift = (): string => windowEl().style.getPropertyValue("--chat-keyboard-lift");
   const height = (): number => parseFloat(windowEl().style.getPropertyValue("--chat-window-h"));
 

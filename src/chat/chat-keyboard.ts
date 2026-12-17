@@ -38,6 +38,10 @@ export const CHAT_WINDOW_MIN_UNITS = 17.6;
 export const KEYBOARD_MIN_PX = 80;
 /** Масштаб страницы больше — это щипок. */
 const ZOOMED = 1.01;
+/** Клавиатура рисуется несколько кадров: height и offsetTop меняются
+    рывками. Пока поле в фокусе, применяем состояние один раз после тишины —
+    иначе переход translate 0.12s перецеливается и шторка дёргается. */
+export const KEYBOARD_SETTLE_MS = 120;
 
 /** inline-переменные окна: подъём и урезанная высота (chat-window.css). */
 export const CHAT_KEYBOARD_LIFT = "--chat-keyboard-lift";
@@ -205,8 +209,25 @@ export function initChatKeyboard(
     onApply(state);
   };
 
-  viewport.addEventListener("resize", measure);
-  viewport.addEventListener("scroll", measure);
+  /** Пока поле в фокусе, vv меняется пачками по всему времени отрисовки IME.
+      Один отложенный замер по тишине: шапка делает одно движение, а не
+      «вверх — вниз — вверх» на промежуточных кадрах. */
+  let settleTimer = 0;
+  const onViewportChange = (): void => {
+    if (isActive() && document.activeElement === inputEl) {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        settleTimer = 0;
+        measure();
+      }, KEYBOARD_SETTLE_MS);
+      return;
+    }
+    // клавиатура ушла или окно закрылось — снимать подъём надо сразу
+    measure();
+  };
+
+  viewport.addEventListener("resize", onViewportChange);
+  viewport.addEventListener("scroll", onViewportChange);
   // фокус поля пришёл и ушёл: клавиатура поднимается и опускается с ним
   document.addEventListener("focusin", measure);
   document.addEventListener("focusout", measure);
@@ -214,8 +235,9 @@ export function initChatKeyboard(
   window.addEventListener("resize", measure);
 
   return () => {
-    viewport.removeEventListener("resize", measure);
-    viewport.removeEventListener("scroll", measure);
+    window.clearTimeout(settleTimer);
+    viewport.removeEventListener("resize", onViewportChange);
+    viewport.removeEventListener("scroll", onViewportChange);
     document.removeEventListener("focusin", measure);
     document.removeEventListener("focusout", measure);
     window.removeEventListener("resize", measure);

@@ -9,6 +9,7 @@ import {
   CHAT_WINDOW_HEIGHT,
   clearChatKeyboard,
   fitWindowHeight,
+  KEYBOARD_SETTLE_MS,
   initChatKeyboard,
   keyboardLift,
   keyboardShown,
@@ -141,13 +142,15 @@ describe("initChatKeyboard — события вьюпорта и фокуса",
   const onApply = vi.fn<(state: ChatKeyboardState) => void>();
   let teardown: () => void = () => {};
 
-  /** Клавиатура высотой 768 − height. */
+  /** Клавиатура высотой 768 − height; замер отложен до тишины. */
   const keyboard = (height: number): void => {
     viewport.height = height;
     viewport.dispatchEvent(new Event("resize"));
+    vi.advanceTimersByTime(KEYBOARD_SETTLE_MS + 1);
   };
 
   beforeEach(() => {
+    vi.useFakeTimers();
     document.body.innerHTML = "";
     input = document.createElement("input");
     document.body.append(input);
@@ -162,6 +165,7 @@ describe("initChatKeyboard — события вьюпорта и фокуса",
   afterEach(() => {
     input.blur();
     teardown();
+    vi.useRealTimers();
   });
 
   it("поле в фокусе и клавиатура поднялась — окно поднято, высота своя", () => {
@@ -250,6 +254,7 @@ describe("initChatKeyboard — геометрия из CSS (mobile)", () => {
   let teardown: () => void;
 
   beforeEach(() => {
+    vi.useFakeTimers();
     geometry = { ...baseGeometry };
     document.body.innerHTML = "";
     input = document.createElement("input");
@@ -268,12 +273,14 @@ describe("initChatKeyboard — геометрия из CSS (mobile)", () => {
   afterEach(() => {
     input.blur();
     teardown();
+    vi.useRealTimers();
   });
 
   it("свои natural/gap/min идут в расчёт урезанной высоты", () => {
     input.focus();
     viewport.height = 544;
     viewport.dispatchEvent(new Event("resize"));
+    vi.advanceTimersByTime(KEYBOARD_SETTLE_MS + 1);
 
     // 768 − 544 = 224 подъём; 544 − 24 = 520 урезанная высота (не 52u)
     expect(onApply).toHaveBeenCalledExactlyOnceWith({ lift: 224, height: 520 });
@@ -294,6 +301,7 @@ describe("initChatKeyboard — геометрия из CSS (mobile)", () => {
     viewport.height = 402;
     viewport.offsetTop = 302;
     viewport.dispatchEvent(new Event("resize"));
+    vi.advanceTimersByTime(KEYBOARD_SETTLE_MS + 1);
 
     expect(onApply).toHaveBeenCalledExactlyOnceWith({ lift: 121, height: 345 });
   });
