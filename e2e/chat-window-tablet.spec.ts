@@ -154,9 +154,8 @@ const openWindow = async (page: Page): Promise<void> => {
     ]);
 };
 
-/** Given: поле в фокусе, клавиатура перекрывает `covered` px; ждём, пока
-    переход подъёма доедет (computed translate — точное значение, без
-    недоеденных последних 0.5px). */
+/** Given: поле в фокусе, клавиатура перекрывает `covered` px. Подъём
+    применяется в один кадр: ждём точное значение, без перехода. */
 const givenKeyboard = async (page: Page, covered: number): Promise<void> => {
   await page.tap("[data-chat-window-input]");
   await keyboard(page, covered);

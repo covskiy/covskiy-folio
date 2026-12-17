@@ -144,6 +144,8 @@ const inviteEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-c
 const inviteButton = (): HTMLButtonElement =>
   document.querySelector<HTMLButtonElement>(".chat-invite-button")!;
 const windowEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-chat-window]")!;
+const backingEl = (): HTMLElement =>
+  document.querySelector<HTMLElement>("[data-chat-window-backing]")!;
 const inputEl = (): HTMLInputElement =>
   document.querySelector<HTMLInputElement>("[data-chat-window-input]")!;
 const logEl = (): HTMLElement => document.querySelector<HTMLElement>("[data-chat-window-log]")!;
@@ -220,12 +222,16 @@ const logMetrics = (metrics: {
   }
 };
 
-describe("монтаж — плашка и окно", () => {
-  it("плашка и окно — последние дети body, окно после плашки", () => {
+describe("монтаж — плашка, подложка и окно", () => {
+  it("плашка, подложка и окно — последние дети body в этом порядке", () => {
     const children = [...document.body.children];
 
-    expect(children.at(-2)).toBe(inviteEl());
+    expect(children.at(-3)).toBe(inviteEl());
+    expect(children.at(-2)).toBe(document.querySelector("[data-chat-window-backing]"));
     expect(children.at(-1)).toBe(windowEl());
+    expect(
+      document.querySelector("[data-chat-window-backing]")!.hasAttribute("data-chat-keyboard"),
+    ).toBe(false);
   });
 
   it("окно скрыто, id единственный, aria-controls плашки ведёт на него", () => {
@@ -930,6 +936,24 @@ describe("экранная клавиатура", () => {
     inputEl().blur();
 
     expect(lift()).toBe("");
+  });
+
+  it("mobile: подложка включается с клавиатурой, въезда шторки не меняет", async () => {
+    mobileChat = true;
+    await openChat();
+    expect(backingEl().hasAttribute("data-chat-keyboard")).toBe(false);
+
+    // на mobile открытие фокусирует «Закрыть»: клавиатуру поднимает тап по полю
+    inputEl().focus();
+    keyboard(468);
+    expect(backingEl().hasAttribute("data-chat-keyboard")).toBe(true);
+
+    inputEl().blur();
+    expect(backingEl().hasAttribute("data-chat-keyboard")).toBe(false);
+
+    keyboard(468);
+    pressEscape();
+    expect(backingEl().hasAttribute("data-chat-keyboard")).toBe(false);
   });
 
   it("над клавиатурой не помещается — окно урезано, твин причала окончен", async () => {

@@ -47,6 +47,34 @@ const keyboard = (page: Page, covered: number): Promise<void> =>
     covered,
   );
 
+/** Кадр, в котором появилась геометрия клавиатуры: снимаем коробку окна и
+    состояние подложки в той же задаче, без ожидания следующих кадров. */
+const firstKeyboardFrame = (
+  page: Page,
+  covered: number,
+): Promise<{ box: [number, number, number, number]; backing: boolean } | null> =>
+  page.evaluate(async (covered) => {
+    const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
+    const backing = document.querySelector<HTMLElement>("[data-chat-window-backing]")!;
+    (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(covered);
+    for (let i = 0; i < 40; i++) {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      if (win.style.getPropertyValue("--chat-keyboard-lift")) {
+        const r = win.getBoundingClientRect();
+        return {
+          box: [r.left, r.top, r.width, r.height],
+          backing: backing.hasAttribute("data-chat-keyboard"),
+        };
+      }
+    }
+    return null;
+  }, covered);
+
+const backingOn = (page: Page): Promise<boolean> =>
+  page.evaluate(() =>
+    document.querySelector("[data-chat-window-backing]")!.hasAttribute("data-chat-keyboard"),
+  );
+
 /** Первый кадр твина пишет доли пикселя — как и в tablet-спецификации,
     сравниваем с допуском 1px: ловим настоящий рывок, не шум GSAP. */
 const near = (actual: number, expected: number, tolerance = 1): boolean =>
@@ -222,6 +250,40 @@ test.describe("плашка и шторка", () => {
     await assertConsoleClean(page);
   });
 
+  test("первый кадр клавиатуры — без выезда окна и полосы сайта", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+    await page.tap("[data-chat-window-input]");
+    expect(await backingOn(page)).toBe(false); // во время въезда шторки подложки нет
+
+    const frame = await firstKeyboardFrame(page, 300);
+    // до исправления первый кадр был [300, 0, 390, 544]: окно уезжало вниз
+    expect(frame?.box).toEqual([0, 0, 390, 544]);
+    expect(frame?.backing).toBe(true);
+    await assertConsoleClean(page);
+  });
+
+  test("клавиатура выросла во время набора — щель цвета чата", async ({ page }) => {
+    await givenHome(page);
+    await givenWorks(page);
+    await openWindow(page);
+    await page.tap("[data-chat-window-input]");
+    await keyboard(page, 300);
+    await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 544]);
+
+    await keyboard(page, 360);
+    await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 484]);
+    expect(await backingOn(page)).toBe(true);
+    const colors = await page.evaluate(() => {
+      const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
+      const backing = document.querySelector<HTMLElement>("[data-chat-window-backing]")!;
+      return [getComputedStyle(win).backgroundColor, getComputedStyle(backing).backgroundColor];
+    });
+    expect(colors[1]).toBe(colors[0]);
+    await assertConsoleClean(page);
+  });
+
   test("Android: вьюпорт сжался и прокрутился — клавиатура распознана, шторка закрывает видимую область", async ({
     page,
   }) => {
@@ -273,13 +335,9 @@ test.describe("плашка и шторка", () => {
     await openWindow(page);
     await page.tap("[data-chat-window-input]");
     await keyboard(page, 300);
-    // translate едет с переходом 0.12s: ждём конца, иначе «первый кадр
-    // закрытия» сравнится с ещё не поднятой коробкой
-    await expect
-      .poll(() =>
-        page.locator("[data-chat-window]").evaluate((el) => getComputedStyle(el).translate),
-      )
-      .toBe("0px -300px");
+    // геометрия применяется в один кадр: перевод ждать не нужно
+    await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 544]);
+    expect(await backingOn(page)).toBe(true);
     const lifted = (await winBox(page))!;
 
     await page.tap("[data-chat-window-close]");
@@ -287,6 +345,7 @@ test.describe("плашка и шторка", () => {
     for (let i = 0; i < 4; i++) expect(near(first[i]!, lifted[i]!)).toBe(true); // первый кадр не скачет
     await expect.poll(() => winBox(page)).toBeNull();
     expect(await keyboardVars(page)).toEqual(["", ""]);
+    expect(await backingOn(page)).toBe(false);
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
     expect(
       await page.evaluate(() => document.activeElement?.classList.contains("chat-invite-button")),

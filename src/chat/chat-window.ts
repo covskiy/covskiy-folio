@@ -177,8 +177,8 @@ function measureCssPx(host: HTMLElement, property: string): number {
 }
 
 /**
- * Монтирует чат в <body>: плашку-приглашение и окно диалога с чипсами и
- * формой отправки. Возвращает teardown страницы (pagehide).
+ * Монтирует чат в <body>: плашку-приглашение, подложку mobile-шторки и окно
+ * диалога с чипсами и формой отправки. Возвращает teardown (pagehide).
  */
 export function mountChatWindow(): () => void {
   // Плашка-приглашение: закрытое состояние чата. Въезд с панелью Главы II,
@@ -281,8 +281,15 @@ export function mountChatWindow(): () => void {
     </div>
   `;
 
+  // Подложка mobile-шторки: цвет чата под окном на время клавиатуры, чтобы
+  // в щели между окном и ней не просвечивал сайт. Декор, без фокуса и кликов.
+  const backingEl = document.createElement("div");
+  backingEl.className = "chat-window-backing";
+  backingEl.setAttribute("data-chat-window-backing", "");
+  backingEl.setAttribute("aria-hidden", "true");
+
   // окно позже плашки: при равном z-index оно рисуется поверх
-  document.body.append(inviteEl, windowEl);
+  document.body.append(inviteEl, backingEl, windowEl);
 
   const inviteButtonEl = inviteEl.querySelector<HTMLButtonElement>(".chat-invite-button")!;
   // слои темы плашки — их тон окно берёт на первый кадр
@@ -366,6 +373,13 @@ export function mountChatWindow(): () => void {
     };
   }
 
+  /** Подложка под окном (mobile): включается в тот же кадр, что и геометрия
+      клавиатуры, — щель между окном и клавиатурой цвета чата, а не сайта.
+      Во время въезда шторки её нет: сайт закрывается поднимающимся окном. */
+  function setKeyboardBackdrop(active: boolean): void {
+    backingEl.toggleAttribute("data-chat-keyboard", active && isMobileChat());
+  }
+
   /** Окно над экранной клавиатурой (chat-keyboard.ts): подъём и, если над
       ней не помещается, урезанная высота. Лента, стоявшая у конца, остаётся
       у конца: до смены высоты до конца — одна высота, после неё — другая
@@ -373,6 +387,7 @@ export function mountChatWindow(): () => void {
   function applyKeyboard(state: ChatKeyboardState): void {
     const atEnd = isLogAtEnd(metricsOf(), FOLLOW_SLACK_UNITS * scaleUnit());
     setChatKeyboard(windowEl, state);
+    setKeyboardBackdrop(state.lift > 0 || state.height !== null);
     // урезанная высота не спорит с разворачиванием: твин, если идёт,
     // растит коробку до полной высоты — заканчиваем его сразу
     if (state.height !== null) finishChatWindowMotion(windowEl);
@@ -530,9 +545,10 @@ export function mountChatWindow(): () => void {
     windowEl.setAttribute("inert", "");
 
     const finish = (): void => {
-      // подъём и урезанная высота больше не нужны: скрытое окно обязано
-      // лежать на плашке (десктоп) / в полный рост снизу (mobile)
+      // подъём, урезанная высота и подложка больше не нужны: скрытое окно
+      // обязано лежать на плашке (десктоп) / в полный рост снизу (mobile)
       clearChatKeyboard(windowEl);
+      setKeyboardBackdrop(false);
       windowEl.hidden = true;
       windowEl.removeAttribute("inert");
       inviteEl.removeAttribute("data-chat-open");
@@ -837,6 +853,7 @@ export function mountChatWindow(): () => void {
     killChatLogMotion(windowEl);
     teardownRail();
     inviteEl.remove();
+    backingEl.remove();
     windowEl.remove();
   };
 }
