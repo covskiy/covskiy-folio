@@ -162,6 +162,15 @@
     .chat-invite {
       --chat-dock-right: var(--space-s);
       height: calc(4.4 * var(--scale));
+      /* Подъём над нижней строкой футера: translate, не transform —
+         transform держит GSAP (вход/выход y). Значение пишет chat-invite.ts. */
+      translate: 0 calc(var(--chat-invite-lift, 0px) * -1);
+      transition: translate 0.25s var(--ease-out);
+    }
+
+    /* Поднятая плашка стоит над строкой футера — скругляем и низ. */
+    .chat-invite[data-chat-lifted] .chat-invite-layer {
+      border-radius: calc(0.6 * var(--scale));
     }
 
     /* Слои 2…5 мобильной веткой не анимируются GSAP: базовое правило выше
@@ -215,6 +224,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
+      .chat-invite,
       .chat-invite-layer,
       .chat-invite-layer:nth-child(1),
       .chat-invite-text {

@@ -184,6 +184,56 @@ test.describe("плашка и шторка", () => {
     await assertConsoleClean(page);
   });
 
+  test("на футере плашка поднимается над нижней строкой и не перекрывает её", async ({ page }) => {
+    await givenHome(page);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect
+      .poll(() => inviteAttrs(page))
+      .toMatchObject({ mode: "compact", theme: "4", ready: true });
+
+    const metrics = await page.evaluate(() => {
+      const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+      const line = document.querySelector<HTMLElement>(".footer-bottom")!;
+      const layer = invite.querySelector<HTMLElement>(".chat-invite-layer")!;
+      const ir = invite.getBoundingClientRect();
+      const lr = line.getBoundingClientRect();
+      const overlapW = Math.max(0, Math.min(ir.right, lr.right) - Math.max(ir.left, lr.left));
+      const overlapH = Math.max(0, Math.min(ir.bottom, lr.bottom) - Math.max(ir.top, lr.top));
+      const cs = getComputedStyle(layer);
+      return {
+        lifted: invite.hasAttribute("data-chat-lifted"),
+        inviteBottom: ir.bottom,
+        lineTop: lr.top,
+        vh: window.innerHeight,
+        overlap: overlapW * overlapH,
+        radiusBottom: parseFloat(cs.borderBottomLeftRadius),
+      };
+    });
+
+    expect(metrics.lifted).toBe(true);
+    expect(metrics.overlap).toBe(0);
+    expect(metrics.inviteBottom).toBeLessThanOrEqual(metrics.lineTop + 1);
+    expect(metrics.radiusBottom).toBeGreaterThan(0);
+
+    // Возврат вверх — подъём снят, плашка снова у нижней кромки.
+    await scrollToSection(page, "home-works");
+    await expect.poll(() => inviteAttrs(page)).toEqual({ mode: "full", theme: "0", ready: true });
+    const after = await page.evaluate(() => {
+      const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+      const ir = invite.getBoundingClientRect();
+      return {
+        lifted: invite.hasAttribute("data-chat-lifted"),
+        liftVar: invite.style.getPropertyValue("--chat-invite-lift"),
+        inviteBottom: ir.bottom,
+        vh: window.innerHeight,
+      };
+    });
+    expect(after.lifted).toBe(false);
+    expect(after.liftVar).toBe("");
+    expect(after.inviteBottom).toBeCloseTo(after.vh, 0);
+    await assertConsoleClean(page);
+  });
+
   test("первый кадр шторки за кромкой, окно — 390×844", async ({ page }) => {
     await givenHome(page);
     await givenWorks(page);
@@ -445,3 +495,38 @@ for (const size of [
     });
   });
 }
+
+test.describe("desktop: подъём плашки не применяется", () => {
+  test.use({
+    viewport: { width: 1440, height: 900 },
+    hasTouch: false,
+    isMobile: false,
+    deviceScaleFactor: 1,
+  });
+
+  test("на футере нет data-chat-lifted и подъёма", async ({ page }) => {
+    captureConsole(page);
+    await page.route("**/api/chat", (route) =>
+      route.request().method() !== "POST"
+        ? route.fulfill({ json: BOOTSTRAP })
+        : route.fulfill({ json: { ok: true, text: LONG_REPLY, mode: "llm" } }),
+    );
+    await gotoHome(page);
+    await expect(page.locator("[data-menu-toggle]")).toBeEnabled({ timeout: 5_000 });
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(300);
+
+    const state = await page.evaluate(() => {
+      const invite = document.querySelector<HTMLElement>("[data-chat-invite]");
+      return {
+        exists: Boolean(invite),
+        lifted: invite?.hasAttribute("data-chat-lifted") ?? false,
+        liftVar: invite?.style.getPropertyValue("--chat-invite-lift") ?? "",
+      };
+    });
+    expect(state.lifted).toBe(false);
+    expect(state.liftVar).toBe("");
+    await assertConsoleClean(page);
+  });
+});

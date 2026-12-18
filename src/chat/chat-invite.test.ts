@@ -3,10 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   CHAT_INVITE_BOUNDARIES,
   CHAT_INVITE_LAYERS,
+  chatInviteLift,
   chatInviteMode,
+  chatInviteProbePoint,
   edge,
+  isWorksRevealReady,
+  shouldLiftChatInvite,
   themeLayerFor,
 } from "./chat-invite";
+import { sectionIndexAtPoint } from "../anim/header-theme";
 
 describe("карта темы триггера", () => {
   it("слои 0…4; фон — инверсия секций, у Главы V пепел: ink / milk / ink / ash / milk", () => {
@@ -124,5 +129,81 @@ describe("edge — границы ScrollTrigger от триггера", () => {
 
     expect(edge("right", el)()).toBe("left 1440px");
     expect(edge("left", el)()).toBe("left 1170px");
+  });
+});
+
+describe("chatInviteProbePoint — фиксированная точка пробы mobile-плашки", () => {
+  it("берёт X из центра плашки, а Y — у нижней кромки вьюпорта (без зависимости от подъёма)", () => {
+    // Подготовка: плашка 44px высотой (половина 22), вьюпорт 844px
+    const point = chatInviteProbePoint(844, 334, 44, 22);
+
+    // Проверка: x = left + width/2, y = viewportHeight - halfHeight
+    expect(point).toEqual({ x: 356, y: 822 });
+  });
+});
+
+describe("sectionIndexAtPoint — выбор секции по точке", () => {
+  const sections = [
+    { left: 0, top: 0, right: 390, bottom: 800 },
+    { left: 0, top: 800, right: 390, bottom: 1600 },
+    { left: 0, top: 1600, right: 390, bottom: 2400 },
+  ];
+
+  it("возвращает секцию, содержащую точку", () => {
+    expect(sectionIndexAtPoint(sections, 200, 100, 100, 100)).toBe(0);
+    expect(sectionIndexAtPoint(sections, 200, 822, 822, 822)).toBe(1);
+    expect(sectionIndexAtPoint(sections, 200, 1700, 1700, 1700)).toBe(2);
+  });
+
+  it("игнорирует скрытую (null) секцию", () => {
+    const withHidden = [null, sections[1], sections[2]];
+    expect(sectionIndexAtPoint(withHidden, 200, 100, 100, 100)).toBe(-1);
+    expect(sectionIndexAtPoint(withHidden, 200, 900, 900, 900)).toBe(1);
+  });
+
+  it("при промахе использует вертикальное перекрытие полосы якоря", () => {
+    // Точка по X вне секций, но по Y попадает в секцию 1; полоса якоря пересекает её.
+    const narrow = [{ left: 500, top: 0, right: 600, bottom: 800 }, sections[1]];
+    expect(sectionIndexAtPoint(narrow, 200, 822, 800, 844)).toBe(1);
+  });
+});
+
+describe("isWorksRevealReady — задержка появления полной плашки", () => {
+  it("полная плашка появляется после прохода ~30% вьюпорта, не сразу на входе секции", () => {
+    // viewport 800px: порог = 800 * 0.7 = 560
+    expect(isWorksRevealReady(800, 790, 0.3)).toBe(false); // только вошла
+    expect(isWorksRevealReady(800, 600, 0.3)).toBe(false); // ещё рано
+    expect(isWorksRevealReady(800, 560, 0.3)).toBe(true); // порог
+    expect(isWorksRevealReady(800, 200, 0.3)).toBe(true); // глубоко внутри
+  });
+});
+
+describe("chatInviteLift / shouldLiftChatInvite — подъём над строкой футера", () => {
+  it("линия футера в нижней зоне — плашка поднимается на перекрытие", () => {
+    // viewport 844, top строки 780 => низ плашки должен встать на 780, подъём 64
+    expect(chatInviteLift(844, 780)).toBe(64);
+    expect(shouldLiftChatInvite("home-footer", 844, 780)).toBe(true);
+  });
+
+  it("зазор добавляется к подъёму, чтобы плашка не касалась линии", () => {
+    expect(chatInviteLift(844, 780, 8)).toBe(72);
+    expect(chatInviteLift(844, 844, 8)).toBe(8);
+    expect(shouldLiftChatInvite("home-footer", 844, 844, 8)).toBe(true);
+  });
+
+  it("линия футера ниже вьюпорта — подъёма нет", () => {
+    expect(chatInviteLift(844, 860)).toBe(0);
+    expect(shouldLiftChatInvite("home-footer", 844, 860)).toBe(false);
+  });
+
+  it("линия ровно на краю — подъёма нет", () => {
+    expect(chatInviteLift(844, 844)).toBe(0);
+    expect(shouldLiftChatInvite("home-footer", 844, 844)).toBe(false);
+  });
+
+  it("не футерная секция — подъёма нет даже при пересечении", () => {
+    expect(shouldLiftChatInvite("home-faq", 844, 780)).toBe(false);
+    expect(shouldLiftChatInvite("home-works", 844, 780)).toBe(false);
+    expect(shouldLiftChatInvite(null, 844, 780)).toBe(false);
   });
 });

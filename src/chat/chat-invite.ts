@@ -27,7 +27,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
-import { sectionUnder } from "../anim/header-theme";
+import { sectionUnderPoint } from "../anim/header-theme";
 import { prefersReducedMotion, scaleUnit } from "../anim/motion";
 import { CHAT_INVITE_ICON_CHAT, CHAT_INVITE_ICON_HEAD } from "./chat-invite-icon";
 import { hasFinePointer } from "./chat-keyboard";
@@ -101,6 +101,49 @@ export function chatInviteMode(section: string | null): ChatInviteMode {
 export function themeLayerFor(section: string | null): number {
   const index = CHAT_INVITE_LAYERS.findIndex((layer) => layer.section === section);
   return index < 0 ? 0 : index;
+}
+
+/** Точка пробы секции для mobile-плашки: фиксированная у нижней кромки
+    вьюпорта (половина высоты плашки от низа), X — центр плашки. Фиксированный
+    Y не даёт пробе зависеть от подъёма самой плашки (translate). */
+export function chatInviteProbePoint(
+  viewportHeight: number,
+  inviteLeft: number,
+  inviteWidth: number,
+  halfHeight: number,
+): { x: number; y: number } {
+  return {
+    x: inviteLeft + inviteWidth / 2,
+    y: viewportHeight - halfHeight,
+  };
+}
+
+/** Подъём mobile-плашки над нижней строкой футера: низ плашки встаёт над
+    верхней кромкой .footer-bottom с небольшим зазором. 0, когда строка не
+    перекрывается. */
+export function chatInviteLift(viewportHeight: number, footerBottomTop: number, gap = 0): number {
+  return Math.max(0, viewportHeight - footerBottomTop + gap);
+}
+
+/** Поднимать ли плашку: активна футерная секция и строка футера заходит в
+    нижнюю зону вьюпорта (есть перекрытие с плашкой у края). */
+export function shouldLiftChatInvite(
+  section: string | null,
+  viewportHeight: number,
+  footerBottomTop: number,
+  gap = 0,
+): boolean {
+  return section === "home-footer" && chatInviteLift(viewportHeight, footerBottomTop, gap) > 0;
+}
+
+/** Глава II зашла в вьюпорт достаточно, чтобы показать полную плашку.
+    ratio — доля высоты вьюпорта, на которую секция должна подняться от низа. */
+export function isWorksRevealReady(
+  viewportHeight: number,
+  sectionTop: number,
+  ratio = 0.3,
+): boolean {
+  return sectionTop <= viewportHeight * (1 - ratio);
 }
 
 /** Анимируемые границы темы: входящая секция + номер раскрываемого слоя.
@@ -318,23 +361,31 @@ export function initChatInvite(
   });
 
   // Mobile: входа нет на Hero, на Главе II плашка с подписью, дальше —
-  // иконка. Хит-тест секции — тот, что у мобильного лейбла шапки
-  // (sectionUnder), но под плашкой у нижней кромки вьюпорта: так compact
-  // включается сразу при уходе вниз, а уход вверх идёт вместе с Главой II.
-  // Тема — тем же индексом CHAT_INVITE_LAYERS, но clip-path ведёт CSS, не
-  // scroll-driven GSAP: containerAnimation на mobile нет.
+  // иконка. Проба секции — от фиксированной точки у нижней кромки вьюпорта
+  // (не от живого rect плашки): подъём плашки над футером не должен смещать
+  // хит-тест и раскачивать состояние. Тема — тем же индексом
+  // CHAT_INVITE_LAYERS, но clip-path ведёт CSS, не scroll-driven GSAP:
+  // containerAnimation на mobile нет.
   mm.add("(max-width: 767px)", () => {
     const iconTeardown = initIconMorph(inviteEl);
     const sections = [...story.querySelectorAll<HTMLElement>("[data-section]")];
+    const footerBottom = story.querySelector<HTMLElement>(".footer-bottom");
     let frame = 0;
     // shown — плашка на экране; в отличие от data-ready живёт и на время
     // ухода, поэтому повторный scroll-кадр не перезапускает анимацию.
     let shown = false;
 
-    // Атрибуты пишем только при изменении: scroll приходит пачками кадров,
-    // лишние мутации зря пересчитывают стили и могут дёргать transition.
+    // Атрибуты/переменные пишем только при изменении: scroll приходит пачками
+    // кадров, лишние мутации зря пересчитывают стили и могут дёргать transition.
     const put = (name: string, value: string): void => {
       if (inviteEl.getAttribute(name) !== value) inviteEl.setAttribute(name, value);
+    };
+
+    const clearLift = (): void => {
+      if (inviteEl.hasAttribute("data-chat-lifted")) inviteEl.removeAttribute("data-chat-lifted");
+      if (inviteEl.style.getPropertyValue("--chat-invite-lift")) {
+        inviteEl.style.removeProperty("--chat-invite-lift");
+      }
     };
 
     const clearInvite = (): void => {
@@ -343,6 +394,7 @@ export function initChatInvite(
       inviteEl.removeAttribute("data-ready");
       inviteEl.removeAttribute("data-chat-mode");
       inviteEl.removeAttribute("data-chat-theme");
+      clearLift();
       gsap.set(inviteEl, { clearProps: "y,opacity,visibility" });
     };
 
@@ -365,9 +417,44 @@ export function initChatInvite(
       });
     };
 
+    const syncLift = (section: string | null): void => {
+      const top = footerBottom?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+      // Небольшой зазор над линией футера, чтобы плашка не касалась её.
+      const gap = 0.8 * scaleUnit();
+      const lift = shouldLiftChatInvite(section, window.innerHeight, top, gap)
+        ? chatInviteLift(window.innerHeight, top, gap)
+        : 0;
+      if (lift > 0) {
+        const value = `${lift}px`;
+        if (inviteEl.style.getPropertyValue("--chat-invite-lift") !== value) {
+          inviteEl.style.setProperty("--chat-invite-lift", value);
+        }
+        if (!inviteEl.hasAttribute("data-chat-lifted")) {
+          inviteEl.setAttribute("data-chat-lifted", "");
+        }
+      } else {
+        clearLift();
+      }
+    };
+
     const update = (): void => {
-      const section = sectionUnder(sections, inviteEl)?.getAttribute("data-section") ?? null;
-      const mode = chatInviteMode(section);
+      const rect = inviteEl.getBoundingClientRect();
+      const probe = chatInviteProbePoint(
+        window.innerHeight,
+        rect.left,
+        rect.width,
+        2.2 * scaleUnit(),
+      );
+      const sectionEl = sectionUnderPoint(sections, probe.x, probe.y);
+      const section = sectionEl?.getAttribute("data-section") ?? null;
+      let mode = chatInviteMode(section);
+      if (mode === "full" && sectionEl) {
+        // Полная плашка появляется не сразу при входе Главы II, а после
+        // заметного появления секции во вьюпорте.
+        if (!isWorksRevealReady(window.innerHeight, sectionEl.getBoundingClientRect().top)) {
+          mode = "hidden";
+        }
+      }
 
       if (mode === "hidden") {
         hide();
@@ -377,6 +464,7 @@ export function initChatInvite(
       put("data-chat-mode", mode);
       put("data-chat-theme", String(themeLayerFor(section)));
       put("data-ready", "");
+      syncLift(section);
 
       if (shown) return;
       shown = true;
