@@ -7,8 +7,13 @@ import {
   chatInviteMode,
   chatInviteProbePoint,
   edge,
+  INTERNAL_CHAT_INVITE_BOUNDARIES,
+  INTERNAL_CHAT_INVITE_THEMES,
+  internalChatInviteMode,
+  internalThemeLayerFor,
   isWorksRevealReady,
   shouldLiftChatInvite,
+  shouldLiftInternalChatInvite,
   themeLayerFor,
 } from "./chat-invite";
 import { sectionIndexAtPoint } from "../anim/header-theme";
@@ -60,6 +65,85 @@ describe("chatInviteMode — состояния мобильной плашки"
     for (const section of ["home-services", "home-formats", "home-faq", "home-footer"]) {
       expect(chatInviteMode(section)).toBe("compact");
     }
+  });
+});
+
+describe("internalChatInviteMode — плашка about/works", () => {
+  it("наверху и на пороге — полная подпись, после порога — иконка", () => {
+    expect(internalChatInviteMode(0, 5)).toBe("full");
+    expect(internalChatInviteMode(5, 5)).toBe("full");
+    expect(internalChatInviteMode(5.1, 5)).toBe("compact");
+    expect(internalChatInviteMode(120, 5)).toBe("compact");
+  });
+
+  it("возврат наверх снова раскрывает подпись", () => {
+    expect(internalChatInviteMode(120, 5)).toBe("compact");
+    expect(internalChatInviteMode(0, 5)).toBe("full");
+  });
+});
+
+describe("INTERNAL_CHAT_INVITE_BOUNDARIES — границы вайпа", () => {
+  it("about HD — одна граница, works — вертикальный вход футера", () => {
+    expect(INTERNAL_CHAT_INVITE_BOUNDARIES).toEqual([
+      {
+        from: "about-hero",
+        to: "about-career",
+        layer: 1,
+        trigger: "[data-section='about-career']",
+      },
+      {
+        from: "works",
+        to: "works-footer",
+        layer: 4,
+        trigger: "[data-section='works-footer']",
+        vertical: true,
+      },
+    ]);
+  });
+
+  it("между последними главами about границы нет: обе тёмные", () => {
+    expect(INTERNAL_CHAT_INVITE_BOUNDARIES.some((boundary) => boundary.to === "about-footer")).toBe(
+      false,
+    );
+  });
+});
+
+describe("internalThemeLayerFor — тема about/works по секции", () => {
+  it("секции internal-страниц дают слои инверсии их пары", () => {
+    expect(INTERNAL_CHAT_INVITE_THEMES).toEqual({
+      "about-hero": 0,
+      "about-career": 1,
+      "about-footer": 1,
+      works: 2,
+      "works-footer": 4,
+    });
+    for (const [section, layer] of Object.entries(INTERNAL_CHAT_INVITE_THEMES)) {
+      expect(internalThemeLayerFor(section)).toBe(layer);
+    }
+  });
+
+  it("последние главы about остаются на одном слое — нет моргания светлый → светлый", () => {
+    expect(internalThemeLayerFor("about-career")).toBe(internalThemeLayerFor("about-footer"));
+    expect(internalThemeLayerFor("works")).not.toBe(internalThemeLayerFor("works-footer"));
+  });
+
+  it("неизвестная секция и её отсутствие — базовый слой", () => {
+    expect(internalThemeLayerFor(null)).toBe(0);
+    expect(internalThemeLayerFor("home-works")).toBe(0);
+    expect(internalThemeLayerFor("about-unknown")).toBe(0);
+  });
+});
+
+describe("shouldLiftInternalChatInvite — подъём над строкой футера", () => {
+  it("футерные секции поднимают, остальные — нет", () => {
+    expect(shouldLiftInternalChatInvite("about-footer", 844, 820, 8)).toBe(true);
+    expect(shouldLiftInternalChatInvite("works-footer", 844, 820, 8)).toBe(true);
+    expect(shouldLiftInternalChatInvite("about-career", 844, 820, 8)).toBe(false);
+    expect(shouldLiftInternalChatInvite(null, 844, 820, 8)).toBe(false);
+  });
+
+  it("строка выше вьюпорта — подъёма нет", () => {
+    expect(shouldLiftInternalChatInvite("works-footer", 844, 900, 8)).toBe(false);
   });
 });
 

@@ -97,6 +97,53 @@ export function chatInviteMode(section: string | null): ChatInviteMode {
   return "compact";
 }
 
+/** Состояние плашки на внутренних страницах: с первой клетки full, после
+    начала скролла compact. Порог задаётся вызывающим (половина юнита макета),
+    чтобы субпиксельный шум не дёргал подпись. */
+export function internalChatInviteMode(scrollY: number, threshold: number): "full" | "compact" {
+  return scrollY > threshold ? "compact" : "full";
+}
+
+/** Секции внутренних страниц → слой темы CHAT_INVITE_LAYERS. Тон плашки —
+    инверсия пары «подложка/текст» секции: paper/ink → ink/paper (0),
+    forge/milk → milk/forge (1), cream/ink → ink/cream (2),
+    forge-deep/milk → milk/forge-deep (4). Исключение — about-footer: обе
+    последние главы about тёмные (forge и forge-deep), а слои 1 и 4 имеют
+    одинаковый светлый фон milk и различаются только оттенком текста. Их
+    переключение на mobile даёт моргание «светлый → светлый», поэтому футер
+    about остаётся на слое 1; works-footer меняет контраст по-настоящему
+    (cream → forge-deep) и остаётся на слое 4. */
+export const INTERNAL_CHAT_INVITE_THEMES: Readonly<Record<string, number>> = {
+  "about-hero": 0,
+  "about-career": 1,
+  "about-footer": 1,
+  works: 2,
+  "works-footer": 4,
+};
+
+/** Номер слоя темы по секции; неизвестная секция — база (0). */
+export function internalThemeLayerFor(section: string | null): number {
+  if (!section) return 0;
+  return INTERNAL_CHAT_INVITE_THEMES[section] ?? 0;
+}
+
+const INTERNAL_FOOTER_SECTIONS = new Set(["about-footer", "works-footer"]);
+
+/** Подъём компактной иконки над нижней строкой футера — тот же инвариант,
+    что на home (I36), но для секций about/works. */
+export function shouldLiftInternalChatInvite(
+  section: string | null,
+  viewportHeight: number,
+  footerBottomTop: number,
+  gap = 0,
+): boolean {
+  return (
+    section !== null &&
+    INTERNAL_FOOTER_SECTIONS.has(section) &&
+    chatInviteLift(viewportHeight, footerBottomTop, gap) > 0
+  );
+}
+
 /** Номер слоя темы по секции; 0 — база (home-works и всё неизвестное). */
 export function themeLayerFor(section: string | null): number {
   const index = CHAT_INVITE_LAYERS.findIndex((layer) => layer.section === section);
@@ -149,6 +196,34 @@ export function isWorksRevealReady(
 /** Анимируемые границы темы: входящая секция + номер раскрываемого слоя.
     Граница services-head → services-row внутри home-services цветов не
     меняет и здесь отсутствует. */
+/** Границы тем на внутренних страницах: те же пять слоёв, что home, но
+    свои пары секций. about — горизонтальная история (containerAnimation),
+    works — вертикальный поток (vertical). Границы about-career → about-footer
+    нет: обе главы тёмные и остаются на одном светлом слое 1. */
+export type InternalChatInviteBoundary = {
+  from: string;
+  to: string;
+  layer: number;
+  trigger: string;
+  vertical?: boolean;
+};
+
+export const INTERNAL_CHAT_INVITE_BOUNDARIES: readonly InternalChatInviteBoundary[] = [
+  {
+    from: "about-hero",
+    to: "about-career",
+    layer: 1,
+    trigger: "[data-section='about-career']",
+  },
+  {
+    from: "works",
+    to: "works-footer",
+    layer: 4,
+    trigger: "[data-section='works-footer']",
+    vertical: true,
+  },
+];
+
 export type ChatInviteBoundary = {
   /** секция, с которой граница приходит (только описание карты) */
   from: string;
@@ -513,5 +588,195 @@ export function initChatInvite(
   return () => {
     mm.revert();
     inviteEl.removeAttribute("data-ready");
+  };
+}
+
+/** Микро-задержка перед подъёмом плашки на внутренних страницах: страница
+    успевает отрисоваться, затем приглашение мягко выезжает снизу. */
+const INTERNAL_INVITE_DELAY = 0.2;
+const INTERNAL_INVITE_RISE = 2.4;
+const INTERNAL_INVITE_DURATION = 0.4;
+const INTERNAL_SCROLL_THRESHOLD_UNITS = 0.5;
+
+/** Плашка-приглашение на внутренних страницах (about, works).
+    Атрибуты ставятся синхронно, плашка видна сразу и один раз подъезжает
+    снизу (обычный временной твин). Дальше тема ведётся так же, как на home:
+    desktop — scroll-driven clip-path слоёв на границах секций (about через
+    containerAnimation горизонтальной истории, works через вертикальные
+    триггеры), mobile — дискретный data-chat-theme по секции под плашкой.
+    На mobile плашка сворачивается в иконку после начала скролла и на футере
+    поднимается над нижней строкой. Teardown снимает твины, слушатели,
+    атрибуты и переменную подъёма. */
+export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions = {}): () => void {
+  const inviteEl = document.querySelector<HTMLElement>("[data-chat-invite]");
+  if (!inviteEl) return () => {};
+
+  const sections = [...document.querySelectorAll<HTMLElement>("[data-section]")];
+  const footerBottom = document.querySelector<HTMLElement>(".footer-bottom");
+
+  inviteEl.setAttribute("data-ready", "");
+  inviteEl.setAttribute("data-chat-mode", "full");
+  // Mobile раскрывает слой по этому атрибуту; на десктопе им не пользуется.
+  inviteEl.setAttribute("data-chat-theme", "0");
+
+  const iconTeardown = initIconMorph(inviteEl);
+
+  if (!prefersReducedMotion()) {
+    // fromTo с immediateRender пишет стартовое состояние в первый кадр:
+    // data-ready уже стоит, но autoAlpha держит плашку невидимой до старта.
+    gsap.fromTo(
+      inviteEl,
+      { y: INTERNAL_INVITE_RISE * scaleUnit(), autoAlpha: 0 },
+      {
+        y: 0,
+        autoAlpha: 1,
+        delay: INTERNAL_INVITE_DELAY,
+        duration: INTERNAL_INVITE_DURATION,
+        ease: "power3.out",
+        onComplete: () => gsap.set(inviteEl, { clearProps: "y,opacity,visibility" }),
+      },
+    );
+  }
+
+  // Desktop: те же слои и тот же scroll-driven wipe, что на home. Границы
+  // about — по кромке панели в containerAnimation; works — вертикальный вход
+  // футера. Reduced-motion не выключает скраб: это не временная анимация.
+  const mm = gsap.matchMedia();
+  const ca = () => resolveContainerAnimation(containerAnimation);
+
+  mm.add("(min-width: 768px)", () => {
+    const layers = [...inviteEl.querySelectorAll<HTMLElement>(".chat-invite-layer")];
+    const tweens: gsap.core.Tween[] = [];
+    for (const boundary of INTERNAL_CHAT_INVITE_BOUNDARIES) {
+      const layerEl = layers[boundary.layer];
+      const incoming = document.querySelector<HTMLElement>(boundary.trigger);
+      if (!layerEl || !incoming) continue;
+      tweens.push(
+        gsap.to(layerEl, {
+          clipPath: CLIP_OPEN,
+          ease: "none",
+          immediateRender: true,
+          scrollTrigger: boundary.vertical
+            ? { trigger: incoming, start: "top bottom", end: "top 85%", scrub: true }
+            : {
+                trigger: incoming,
+                containerAnimation: ca() ?? undefined,
+                start: edge("right", inviteEl),
+                end: edge("left", inviteEl),
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+        }),
+      );
+    }
+    return () => {
+      for (const tween of tweens) {
+        tween.scrollTrigger?.kill();
+        tween.kill();
+      }
+      gsap.set(layers, { clearProps: "clipPath" });
+    };
+  });
+
+  const mobileMq = window.matchMedia("(max-width: 767px)");
+  let frame = 0;
+  let attached = false;
+
+  const put = (name: string, value: string): void => {
+    if (inviteEl.getAttribute(name) !== value) inviteEl.setAttribute(name, value);
+  };
+
+  const clearLift = (): void => {
+    if (inviteEl.hasAttribute("data-chat-lifted")) inviteEl.removeAttribute("data-chat-lifted");
+    if (inviteEl.style.getPropertyValue("--chat-invite-lift")) {
+      inviteEl.style.removeProperty("--chat-invite-lift");
+    }
+  };
+
+  const syncLift = (section: string | null): void => {
+    const top = footerBottom?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY;
+    const gap = 0.8 * scaleUnit();
+    const lift = shouldLiftInternalChatInvite(section, window.innerHeight, top, gap)
+      ? chatInviteLift(window.innerHeight, top, gap)
+      : 0;
+    if (lift > 0) {
+      const value = `${lift}px`;
+      if (inviteEl.style.getPropertyValue("--chat-invite-lift") !== value) {
+        inviteEl.style.setProperty("--chat-invite-lift", value);
+      }
+      put("data-chat-lifted", "");
+    } else {
+      clearLift();
+    }
+  };
+
+  // Проба mobile — от фиксированной точки у нижней кромки вьюпорта: подъём
+  // плашки над футером не должен смещать хит-тест и раскачивать состояние.
+  const sync = (): void => {
+    const rect = inviteEl.getBoundingClientRect();
+    const probe = chatInviteProbePoint(
+      window.innerHeight,
+      rect.left,
+      rect.width,
+      2.2 * scaleUnit(),
+    );
+    const sectionEl = sectionUnderPoint(sections, probe.x, probe.y);
+    const section = sectionEl?.getAttribute("data-section") ?? null;
+    put("data-chat-theme", String(internalThemeLayerFor(section)));
+    put(
+      "data-chat-mode",
+      internalChatInviteMode(window.scrollY, INTERNAL_SCROLL_THRESHOLD_UNITS * scaleUnit()),
+    );
+    syncLift(section);
+  };
+
+  // Скролл приходит пачками кадров: одна запись атрибутов на кадр, не на событие.
+  const schedule = (): void => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      sync();
+    });
+  };
+
+  const attach = (): void => {
+    if (attached) return;
+    attached = true;
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    // Перезагрузка посреди страницы: не ждём первого скролла.
+    sync();
+  };
+
+  const detach = (): void => {
+    if (!attached) return;
+    attached = false;
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    put("data-chat-mode", "full");
+    inviteEl.removeAttribute("data-chat-theme");
+    clearLift();
+  };
+
+  const onBreakpoint = (): void => {
+    if (mobileMq.matches) attach();
+    else detach();
+  };
+
+  if (mobileMq.matches) attach();
+  mobileMq.addEventListener("change", onBreakpoint);
+
+  return () => {
+    mobileMq.removeEventListener("change", onBreakpoint);
+    detach();
+    mm.revert();
+    gsap.killTweensOf(inviteEl);
+    gsap.set(inviteEl, { clearProps: "y,opacity,visibility" });
+    inviteEl.removeAttribute("data-ready");
+    inviteEl.removeAttribute("data-chat-mode");
+    inviteEl.removeAttribute("data-chat-theme");
+    iconTeardown();
   };
 }

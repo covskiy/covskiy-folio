@@ -117,6 +117,15 @@
     --chat-invite-glyph: var(--color-accent);
   }
 
+  /* Internal pages desktop: базовый слой works — cream/ink даёт ink/cream
+     (слой 2). Остальные слои на десктопе раскрывает GSAP-скраб (как home),
+     на mobile — data-chat-theme по правилам внутри media ниже. */
+  @media (min-width: 768px) {
+    body[data-page="works"] .chat-invite-layer:nth-child(3) {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
   .chat-invite-label {
     display: inline-flex;
     align-items: center;

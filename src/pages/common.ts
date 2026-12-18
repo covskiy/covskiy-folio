@@ -145,9 +145,10 @@ if (header) {
 
 // Чат на всех страницах: плашка-приглашение и окно. Монтирование — после
 // гейта `page-ready`, чтобы не мигать поверх заставки; на внутренних
-// страницах гейт уже открыт. Плашку оживляет home-boot.ts (chat-invite.ts),
-// открытие и закрытие окна — chat-window.ts. Cleanup в `cleanups` — teardown
-// pagehide-протокола страницы.
+// страницах гейт уже открыт. Плашку оживляет home-boot.ts (chat-invite.ts)
+// на home и модули about.ts/works.ts — на внутренних страницах, после этого
+// колбэка. Открытие и закрытие окна — chat-window.ts. Cleanup в `cleanups` —
+// teardown pagehide-протокола страницы.
 onPageReady(() => {
   cleanups.push(mountChatWindow());
 });

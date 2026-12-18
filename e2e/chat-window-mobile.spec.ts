@@ -191,46 +191,54 @@ test.describe("плашка и шторка", () => {
       .poll(() => inviteAttrs(page))
       .toMatchObject({ mode: "compact", theme: "4", ready: true });
 
-    const metrics = await page.evaluate(() => {
-      const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
-      const line = document.querySelector<HTMLElement>(".footer-bottom")!;
-      const layer = invite.querySelector<HTMLElement>(".chat-invite-layer")!;
-      const ir = invite.getBoundingClientRect();
-      const lr = line.getBoundingClientRect();
-      const overlapW = Math.max(0, Math.min(ir.right, lr.right) - Math.max(ir.left, lr.left));
-      const overlapH = Math.max(0, Math.min(ir.bottom, lr.bottom) - Math.max(ir.top, lr.top));
-      const cs = getComputedStyle(layer);
-      return {
-        lifted: invite.hasAttribute("data-chat-lifted"),
-        inviteBottom: ir.bottom,
-        lineTop: lr.top,
-        vh: window.innerHeight,
-        overlap: overlapW * overlapH,
-        radiusBottom: parseFloat(cs.borderBottomLeftRadius),
-      };
-    });
+    const metrics = () =>
+      page.evaluate(() => {
+        const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+        const line = document.querySelector<HTMLElement>(".footer-bottom")!;
+        const layer = invite.querySelector<HTMLElement>(".chat-invite-layer")!;
+        const ir = invite.getBoundingClientRect();
+        const lr = line.getBoundingClientRect();
+        const overlapW = Math.max(0, Math.min(ir.right, lr.right) - Math.max(ir.left, lr.left));
+        const overlapH = Math.max(0, Math.min(ir.bottom, lr.bottom) - Math.max(ir.top, lr.top));
+        const cs = getComputedStyle(layer);
+        return {
+          lifted: invite.hasAttribute("data-chat-lifted"),
+          inviteBottom: ir.bottom,
+          lineTop: lr.top,
+          vh: window.innerHeight,
+          overlap: overlapW * overlapH,
+          radiusBottom: parseFloat(cs.borderBottomLeftRadius),
+        };
+      });
 
-    expect(metrics.lifted).toBe(true);
-    expect(metrics.overlap).toBe(0);
-    expect(metrics.inviteBottom).toBeLessThanOrEqual(metrics.lineTop + 1);
-    expect(metrics.radiusBottom).toBeGreaterThan(0);
+    // Подъём — CSS translate 0.25 s: ждём конца transition, а не первого кадра.
+    await expect.poll(metrics).toMatchObject({ lifted: true, overlap: 0 });
+    const settled = await metrics();
+    expect(settled.inviteBottom).toBeLessThanOrEqual(settled.lineTop + 1);
+    expect(settled.radiusBottom).toBeGreaterThan(0);
 
     // Возврат вверх — подъём снят, плашка снова у нижней кромки.
     await scrollToSection(page, "home-works");
     await expect.poll(() => inviteAttrs(page)).toEqual({ mode: "full", theme: "0", ready: true });
-    const after = await page.evaluate(() => {
-      const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
-      const ir = invite.getBoundingClientRect();
-      return {
-        lifted: invite.hasAttribute("data-chat-lifted"),
-        liftVar: invite.style.getPropertyValue("--chat-invite-lift"),
-        inviteBottom: ir.bottom,
-        vh: window.innerHeight,
-      };
-    });
-    expect(after.lifted).toBe(false);
-    expect(after.liftVar).toBe("");
-    expect(after.inviteBottom).toBeCloseTo(after.vh, 0);
+    const after = () =>
+      page.evaluate(() => {
+        const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+        const ir = invite.getBoundingClientRect();
+        return {
+          lifted: invite.hasAttribute("data-chat-lifted"),
+          liftVar: invite.style.getPropertyValue("--chat-invite-lift"),
+          inviteBottom: ir.bottom,
+          vh: window.innerHeight,
+        };
+      });
+    await expect.poll(after).toMatchObject({ lifted: false, liftVar: "" });
+    // Возврат подъёма тоже идёт через CSS-transition — ждём его конца.
+    await expect
+      .poll(async () => {
+        const state = await after();
+        return Math.abs(state.inviteBottom - state.vh);
+      })
+      .toBeLessThan(0.5);
     await assertConsoleClean(page);
   });
 

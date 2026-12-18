@@ -8,6 +8,8 @@ import { initFooterReveal } from "../anim/footer-reveal";
 import { initAboutHero } from "../anim/about-hero";
 import { initCareerAccordion } from "../anim/career-accordion";
 import { safeRefresh } from "../anim/lenis";
+import { onPageReady } from "../anim/gate";
+import { initInternalChatInvite } from "../chat/chat-invite";
 
 // about — горизонтальная история (решение 2026-10-05): 3 кадра (проза
 // влита в первый), как на home; мобайл и no-JS остаются вертикальным
@@ -26,6 +28,14 @@ if (story) {
   cleanups.push(() => storyApi?.destroy());
 }
 const containerAnimation = () => storyApi?.containerAnimation ?? null;
+
+// Плашка-приглашение: desktop-тема — scroll-driven wipe по границам кадров
+// Horizontal Story, тот же приём, что на home; контейнер — от этого же пина.
+// common.ts монтирует DOM чата в предыдущем колбэке page-ready, поэтому здесь
+// узел уже есть.
+onPageReady(() => {
+  cleanups.push(initInternalChatInvite({ containerAnimation }));
+});
 
 const hero = document.querySelector<HTMLElement>("[data-section='about-hero']");
 if (hero) cleanups.push(initAboutHero(hero));
