@@ -33,8 +33,9 @@ TTL 24 часа; без Redis бот отвечает в stateless-режиме 
 - `scripts/gen-works.mjs` + `scripts/works-data.json` — генератор страниц
   кейсов (`npm run gen:works`); сгенерированные `works/*.html` коммитятся.
 - `docs/site/specs/splash.md`, `docs/site/specs/boot-order.md`,
-  `docs/site/specs/chat-motion.md`, `docs/site/assets.md`,
-  `docs/shared/testing.md`, `docs/site/known-issues/ca-trigger-jump.md` —
+  `docs/site/specs/chat-motion.md`, `docs/site/specs/chat-invite.md`,
+  `docs/site/assets.md`, `docs/shared/testing.md`,
+  `docs/site/known-issues/` (`ca-trigger-jump.md`, `chat-open-items.md`) —
   спецификации сайта.
 - `openpencil/` — исходники `.fig` и ТЗ на иллюстрации.
 
@@ -49,7 +50,7 @@ covskiy-folio/
 ├─ public/                              # favicon и ассеты, копируются в dist
 ├─ src/
 │  ├─ pages/, anim/, css/, assets/, test/             # сайт
-│  ├─ chat/                              # окно чата (плашка-приглашение и диалог; пока home, десктоп)
+│  ├─ chat/                              # окно чата: плашка-приглашение и диалог (на mobile — шторка)
 │  └─ vite-env.d.ts                      # типы Vite
 ├─ api/bot.ts                            # ЕДИНСТВЕННАЯ Vercel Function — роутер
 ├─ bot/                                  # серверная логика (вне api/)

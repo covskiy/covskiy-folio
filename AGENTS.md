@@ -44,7 +44,8 @@ CSS: слои `reset, constants, tokens, base, components, pages` (порядо�
 обработчики и «мозг» — в `bot/`. Вебчат монтируется из `src/pages/common.ts`
 по `onPageReady()` из `src/anim/gate.ts` (гейт заставки); стили чата обёрнуты в
 `@layer components` и используют токены сайта. Движение окна и диалога описано
-в `docs/site/specs/chat-motion.md`. Старые заглушки `src/main.ts` /
+в `docs/site/specs/chat-motion.md`, плашка-приглашение — в
+`docs/site/specs/chat-invite.md`. Старые заглушки `src/main.ts` /
 `src/style.css` не используются — год в футере выставляет `common.ts`.
 
 ### Вход страницы: два шага

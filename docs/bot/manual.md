@@ -3,7 +3,7 @@ title: Мануал владельца
 kind: guide
 status: actual
 audience: owner
-last-reviewed: 2026-12-13
+last-reviewed: 2026-12-21
 ---
 
 # Мануал владельца
@@ -69,38 +69,41 @@ Vercel Function (`api/bot.ts`, роутер по pathname), которая за 
 
 ### Дерево серверной части и фронта
 
-| Файл                             | Роль                                                                                                                                                                                                |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api/bot.ts`                     | Единственная Vercel Function — роутер по pathname: `/api/chat`, `/api/telegram`, `/api/telegram-setup`, иначе 404 JSON                                                                              |
-| `bot/config.ts`                  | Единый слайс env: типизированные `llm` / `redis` / `telegram` / `rateLimit` / `logLevel` над ленивыми геттерами; парсинг (trim, срез слэшей, числа с дефолтом) — только здесь                       |
-| `bot/log.ts`                     | Логгер-фабрика `createLogger()`: префикс `[модуль]`, уровень из `LOG_LEVEL` (дефолт warn), `warnThrottled`; таблица строк — раздел [9.2](#92-логи-vercel)                                           |
-| `bot/llm/index.ts`               | LLM-транспорт: `chat()` — цепочка OpenAI-совместимых провайдеров (`LLM_1_*`…`LLM_9_*`, fallback, общий бюджет, cooldown), `ping()` — health по каждому слоту                                        |
-| `bot/llm/openai.ts`              | OpenAI-совместимый адаптер: `chat()`/`probe()` на fetch (`/chat/completions`, `/models`), Bearer только при ключе                                                                                   |
-| `bot/brain/brain.ts`             | «Мозг»: `answer()` — LLM через транспорт `bot/llm/index.ts`; при любой ошибке dumb-режим — порог 0.3, ответ `title + text`, подсказки fallback (fetch/ping в brain не живёт)                        |
-| `bot/brain/search.ts`            | Dumb-поиск: `rankKnowledge()` — нормализация, стемминг, IDF, синонимы `keywords`; порога и сети в модуле нет — порог и подсказки решает brain.ts                                                    |
-| `bot/brain/knowledge.ts`         | Хранилище справки: `load()` — безопасное чтение и валидация формы (title/text, keywords, contact — никогда не бросает), `uiTopics()` — единый состав чипсов и кнопок /start                         |
-| `bot/brain/help.ts`              | Тексты помощи на оба канала (`?`/`/help` вебчата, `/help` Telegram, запасной текст вебчата); модуль без импортов — не зависит от LLM/Redis/справки                                                  |
-| `bot/brain/prompt.ts`            | Сборщик system-промта: `systemPrompt(entries)` склеивает `bot/brain/prompts/*.md` и вставляет справку вместо `{{KNOWLEDGE}}`                                                                        |
-| `bot/brain/knowledge.json`       | ★ Справка бота — массив `{id, title, text, keywords?, contact?, chip?, about?}`. Единственное место правки контента (контракт полей — §5.1)                                                         |
-| `bot/brain/prompts/`             | Разделы промта готовым текстом: `00-persona.md`, `10-rules.md`, `20-knowledge.md`                                                                                                                   |
-| `bot/redis-rest.ts`              | Транспорт Upstash REST: команда — JSON-массив в теле POST (`fetch`, таймаут 5 с, fail-open); логирует деградации с префиксом `[store]`                                                              |
-| `bot/store.ts`                   | История диалогов: домен поверх `bot/redis-rest.ts` — ключи `chat:web:{sessionId}` / `chat:tg:{chatId}`, TTL 24 ч, дедупликация, лимитер, fail-open                                                  |
-| `bot/rate-limit.ts`              | Лимитер «мозга»: `hitRateLimit(bucket)` — фиксированное окно в Redis, пороги из `config.rateLimit`, fail-open                                                                                       |
-| `bot/http/webchat.ts`            | Обработчик `/api/chat`: GET — чипсы и помощь; POST — валидация, история, `answer()`, ответ `{ok, text, mode, suggestions?}`                                                                         |
-| `bot/http/telegram-webhook.ts`   | Обработчик `/api/telegram`: секрет, команды `/start /help /reset /about` (`/help` — с кнопками тем), свободный текст, кнопки `ask:{id}` (/start и подсказки fallback)                               |
-| `bot/telegram-api.ts`            | Тонкая обёртка Bot API на fetch: `sendMessage` (резка на 4096), `answerCallbackQuery`, `editMessageText`, `sendChatAction`, `setWebhook`, `getWebhookInfo`                                          |
-| `bot/http/telegram-admin.ts`     | Админ-маршрут `/api/telegram-setup`: health, просмотр промта, диагностика/регистрация вебхука; без секрета — 404                                                                                    |
-| `src/chat/chat-api.ts`           | Клиент вебчата: sessionId в localStorage (ключ `covskiy-folio:chat-session-id`), `fetchChatBootstrap()` (чипсы + помощь), `askChat()`                                                               |
-| `src/chat/chat-window.ts`        | UI окна чата: плашка-приглашение и окно диалога (`mountChatWindow()`), «печатает…», бейдж «офлайн-справка», чипсы и подсказки fallback, помощь «?», команды `/help`/`/start`, кнопка «новый диалог» |
-| `src/chat/chat-window.css`       | Стили окна чата и плашки-приглашения (`chat-window.css`, `chat-home.css`)                                                                                                                           |
-| `src/chat/chat-window-motion.ts` | Разворачивание окна из плашки и сворачивание в неё (GSAP): геометрия причала, перекраска, морф глифа                                                                                                |
-| `src/chat/chat-log-motion.ts`    | Движение диалога (GSAP): реплики, строки ответа, чипсы, догон ленты, линия ожидания, рельс позиции, шторка «нового диалога»                                                                         |
-| `src/chat/chat-invite.ts`        | Плашка-приглашение: въезд с панелью главы 02, слои темы, hover-морф глифа                                                                                                                           |
-| `bot/dev/dev-function.mjs`       | Dev-адаптер функции (замена сломанного `vercel dev`): компиляция в `.tmp/dev-function`, контент, `.env.local`, порт 3000                                                                            |
-| `bot/tests/`                     | Юнит-тесты в 16 файлах (Vitest, сеть замокана) — раздел [10](#10-тесты)                                                                                                                             |
-| `vercel.json`                    | Только rewrites: `/api/chat`, `/api/telegram`, `/api/telegram-setup` → `/api/bot`                                                                                                                   |
-| `.env.example`                   | Шаблон env: слоты LLM_1_*…LLM_9_* (Cloudflare + запасной / llama.cpp) + плейсхолдеры Upstash/Telegram                                                                                               |
-| `src/pages/common.ts`, `*.html`  | Статика MPA: страницы, монтирование окна чата (`mountChatWindow()` в `src/pages/common.ts` по `onPageReady()`)                                                                                      |
+| Файл                             | Роль                                                                                                                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api/bot.ts`                     | Единственная Vercel Function — роутер по pathname: `/api/chat`, `/api/telegram`, `/api/telegram-setup`, иначе 404 JSON                                                                                                                |
+| `bot/config.ts`                  | Единый слайс env: типизированные `llm` / `redis` / `telegram` / `rateLimit` / `logLevel` над ленивыми геттерами; парсинг (trim, срез слэшей, числа с дефолтом) — только здесь                                                         |
+| `bot/log.ts`                     | Логгер-фабрика `createLogger()`: префикс `[модуль]`, уровень из `LOG_LEVEL` (дефолт warn), `warnThrottled`; таблица строк — раздел [9.2](#92-логи-vercel)                                                                             |
+| `bot/llm/index.ts`               | LLM-транспорт: `chat()` — цепочка OpenAI-совместимых провайдеров (`LLM_1_*`…`LLM_9_*`, fallback, общий бюджет, cooldown), `ping()` — health по каждому слоту                                                                          |
+| `bot/llm/openai.ts`              | OpenAI-совместимый адаптер: `chat()`/`probe()` на fetch (`/chat/completions`, `/models`), Bearer только при ключе                                                                                                                     |
+| `bot/brain/brain.ts`             | «Мозг»: `answer()` — LLM через транспорт `bot/llm/index.ts`; при любой ошибке dumb-режим — порог 0.3, ответ `title + text`, подсказки fallback (fetch/ping в brain не живёт)                                                          |
+| `bot/brain/search.ts`            | Dumb-поиск: `rankKnowledge()` — нормализация, стемминг, IDF, синонимы `keywords`; порога и сети в модуле нет — порог и подсказки решает brain.ts                                                                                      |
+| `bot/brain/knowledge.ts`         | Хранилище справки: `load()` — безопасное чтение и валидация формы (title/text, keywords, contact — никогда не бросает), `uiTopics()` — единый состав чипсов и кнопок /start                                                           |
+| `bot/brain/help.ts`              | Тексты помощи на оба канала (`?`/`/help` вебчата, `/help` Telegram, запасной текст вебчата); модуль без импортов — не зависит от LLM/Redis/справки                                                                                    |
+| `bot/brain/prompt.ts`            | Сборщик system-промта: `systemPrompt(entries)` склеивает `bot/brain/prompts/*.md` и вставляет справку вместо `{{KNOWLEDGE}}`                                                                                                          |
+| `bot/brain/knowledge.json`       | ★ Справка бота — массив `{id, title, text, keywords?, contact?, chip?, about?}`. Единственное место правки контента (контракт полей — §5.1)                                                                                           |
+| `bot/brain/prompts/`             | Разделы промта готовым текстом: `00-persona.md`, `10-rules.md`, `20-knowledge.md`                                                                                                                                                     |
+| `bot/redis-rest.ts`              | Транспорт Upstash REST: команда — JSON-массив в теле POST (`fetch`, таймаут 5 с, fail-open); логирует деградации с префиксом `[store]`                                                                                                |
+| `bot/store.ts`                   | История диалогов: домен поверх `bot/redis-rest.ts` — ключи `chat:web:{sessionId}` / `chat:tg:{chatId}`, TTL 24 ч, дедупликация, лимитер, fail-open                                                                                    |
+| `bot/rate-limit.ts`              | Лимитер «мозга»: `hitRateLimit(bucket)` — фиксированное окно в Redis, пороги из `config.rateLimit`, fail-open                                                                                                                         |
+| `bot/http/webchat.ts`            | Обработчик `/api/chat`: GET — чипсы и помощь; POST — валидация, история, `answer()`, ответ `{ok, text, mode, suggestions?}`                                                                                                           |
+| `bot/http/telegram-webhook.ts`   | Обработчик `/api/telegram`: секрет, команды `/start /help /reset /about` (`/help` — с кнопками тем), свободный текст, кнопки `ask:{id}` (/start и подсказки fallback)                                                                 |
+| `bot/telegram-api.ts`            | Тонкая обёртка Bot API на fetch: `sendMessage` (резка на 4096), `answerCallbackQuery`, `editMessageText`, `sendChatAction`, `setWebhook`, `getWebhookInfo`                                                                            |
+| `bot/http/telegram-admin.ts`     | Админ-маршрут `/api/telegram-setup`: health, просмотр промта, диагностика/регистрация вебхука; без секрета — 404                                                                                                                      |
+| `src/chat/chat-api.ts`           | Клиент вебчата: sessionId в localStorage (ключ `covskiy-folio:chat-session-id`), `fetchChatBootstrap()` (чипсы + помощь), `askChat()`                                                                                                 |
+| `src/chat/chat-window.ts`        | UI окна чата: плашка-приглашение и окно диалога (`mountChatWindow()`; на mobile — шторка на весь экран), «печатает…», бейдж «офлайн-справка», чипсы и подсказки fallback, помощь «?», команды `/help`/`/start`, кнопка «новый диалог» |
+| `src/chat/chat-window.css`       | Стили окна чата и плашки-приглашения (`chat-window.css`, `chat-home.css`)                                                                                                                                                             |
+| `src/chat/chat-window-motion.ts` | Разворачивание окна из плашки и сворачивание в неё (GSAP): геометрия причала, перекраска, морф глифа; на mobile — подъём и опускание шторки                                                                                           |
+| `src/chat/chat-log-motion.ts`    | Движение диалога (GSAP): реплики, строки ответа, чипсы, догон ленты, линия ожидания, рельс позиции, шторка «нового диалога»                                                                                                           |
+| `src/chat/chat-invite.ts`        | Плашка-приглашение: на home — въезд с панелью главы 02, слои темы, hover-морф глифа; на about/works и mobile — свои вход и состояния                                                                                                  |
+| `src/chat/chat-invite-icon.ts`   | Геометрия глифа «Нейросправка» (голова ↔ окно чата); исходники — `src/assets/chat-invite/`                                                                                                                                            |
+| `src/chat/chat-keyboard.ts`      | Экранная клавиатура: слушает `visualViewport` и фокус поля, считает подъём окна над клавиатурой и его высоту                                                                                                                          |
+| `src/chat/chat-window-icons.ts`  | Штриховые иконки окна: помощь, новый диалог, закрыть, отправить                                                                                                                                                                       |
+| `bot/dev/dev-function.mjs`       | Dev-адаптер функции (замена сломанного `vercel dev`): компиляция в `.tmp/dev-function`, контент, `.env.local`, порт 3000                                                                                                              |
+| `bot/tests/`                     | Юнит-тесты в 16 файлах (Vitest, сеть замокана) — раздел [10](#10-тесты)                                                                                                                                                               |
+| `vercel.json`                    | Только rewrites: `/api/chat`, `/api/telegram`, `/api/telegram-setup` → `/api/bot`                                                                                                                                                     |
+| `.env.example`                   | Шаблон env: слоты LLM_1_*…LLM_9_* (Cloudflare + запасной / llama.cpp) + плейсхолдеры Upstash/Telegram                                                                                                                                 |
+| `src/pages/common.ts`, `*.html`  | Статика MPA: страницы, монтирование окна чата (`mountChatWindow()` в `src/pages/common.ts` по `onPageReady()`)                                                                                                                        |
 
 ### Симптом → какие файлы смотреть первым делом
 
@@ -124,10 +127,16 @@ Vercel Function (`api/bot.ts`, роутер по pathname), которая за 
 
 1. **Окно чата.** `src/chat/chat-window.ts` → `mountChatWindow()` (вызывается
    из `src/pages/common.ts` по `onPageReady()`) монтирует плашку-приглашение
-   и окно диалога (пока home, десктоп): клик по плашке разворачивает окно,
-   `Escape` или ✕ сворачивает его обратно в плашку. Пользователь вводит текст
+   (home, about, works) и окно диалога. На десктопе клик по плашке
+   разворачивает окно из неё, `Escape` или ✕ сворачивает обратно в плашку. На
+   mobile (до 768px) окно открывается шторкой на весь экран, фон под ней
+   блокируется, закрыть можно ✕ или свайпом по шапке. На планшете с экранной
+   клавиатурой окно поднято над ней и при необходимости урезано по высоте
+   (`src/chat/chat-keyboard.ts`). Пользователь вводит текст
    в `maxlength="2000"` инпут и жмёт отправку → `sendMessage(content)` внутри
-   `chat-window.ts`. Клик по чипу или подсказке dumb-fallback — тот же
+   `chat-window.ts`. Движение окна и плашки описано в
+   [chat-motion.md](../site/specs/chat-motion.md) и
+   [chat-invite.md](../site/specs/chat-invite.md). Клик по чипу или подсказке dumb-fallback — тот же
    `sendMessage(title)`: чип отправляет свой текст как готовый вопрос.
 2. **Клиентский API.** `src/chat/chat-api.ts` → `askChat(sessionId, text)`:
    `POST /api/chat` с телом `{sessionId, text}`. sessionId берётся из

@@ -3,7 +3,7 @@ title: Документация проекта
 kind: index
 status: actual
 audience: owner
-last-reviewed: 2026-12-13
+last-reviewed: 2026-12-21
 ---
 
 # Документация
@@ -143,8 +143,12 @@ format:check → docs:check → lint → typecheck → test
   секции, teardown.
 - [docs/site/specs/chat-motion.md](site/specs/chat-motion.md) — движение окна
   чата: причал плашки, диалог, инварианты, проверки.
+- [docs/site/specs/chat-invite.md](site/specs/chat-invite.md) — плашка-приглашение
+  чата: геометрия, въезд с панелью, слои темы, глиф, проверки.
 - [docs/site/known-issues/ca-trigger-jump.md](site/known-issues/ca-trigger-jump.md) — открытая проблема
   CA-триггера и варианты решения.
+- [docs/site/known-issues/chat-open-items.md](site/known-issues/chat-open-items.md) — чат: непроверенное
+  на устройствах, отложенные шероховатости плашки, готовые рецепты.
 - [docs/site/assets.md](site/assets.md) — ассеты, изображения, экспорт, размерная
   сетка, OpenPencil-слайды.
 - [src/anim/README.md](../src/anim/README.md) — словарь `data-*`-хуков и
@@ -172,6 +176,7 @@ format:check → docs:check → lint → typecheck → test
 | `data-*`-хуки                   | `src/anim/README.md`; порядок инициализации — `docs/site/specs/boot-order.md`                         |
 | Заставка                        | `docs/site/specs/splash.md` + `src/anim/splash/`                                                      |
 | Движение окна чата              | `docs/site/specs/chat-motion.md` + `src/chat/`                                                        |
+| Плашка-приглашение чата         | `docs/site/specs/chat-invite.md` + `src/chat/chat-invite.ts`                                          |
 | Ассеты                          | `docs/site/assets.md`; исходники `openpencil/`, экспорт `public/`, `src/assets/`                      |
 | Тесты                           | `vitest.config.ts`, `playwright.config.ts`, `e2e/`, `bot/tests/`, `src/**/*.test.ts`                  |
 
