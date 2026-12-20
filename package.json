@@ -40,14 +40,5 @@
     "vercel": "^65.10.0",
     "vite": "^8.3.5",
     "vitest": "^5.1.0"
-  },
-  "lint-staged": {
-    "*.{ts,tsx,js,jsx,mjs,cjs,mts,cts}": [
-      "oxfmt",
-      "oxlint --fix"
-    ],
-    "*.{json,jsonc,css,html,md}": [
-      "oxfmt"
-    ]
   }
 }

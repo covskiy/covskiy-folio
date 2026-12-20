@@ -28,33 +28,69 @@ export const themeOf = (el: Element): HeaderTheme | null => {
   };
 };
 
-export const containsPoint = (el: Element, x: number, y: number): boolean => {
-  const r = el.getBoundingClientRect();
-  return x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+export type RectLike = {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
 };
+
+export const containsRectPoint = (r: RectLike, x: number, y: number): boolean =>
+  x >= r.left && x < r.right && y >= r.top && y < r.bottom;
+
+export const containsPoint = (el: Element, x: number, y: number): boolean =>
+  containsRectPoint(el.getBoundingClientRect(), x, y);
+
+/** Чистый выбор секции по точке: сначала точное попадание, затем секция с
+    максимальным вертикальным перекрытием полосы якоря (x игнорируем — рельс
+    шапки может не перекрываться секциями по горизонтали). */
+export function sectionIndexAtPoint(
+  rects: readonly (RectLike | null)[],
+  x: number,
+  y: number,
+  anchorTop: number,
+  anchorBottom: number,
+): number {
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (r && containsRectPoint(r, x, y)) return i;
+  }
+  let best = -1;
+  let bestOverlap = 0;
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i];
+    if (!r) continue;
+    if (y < r.top || y >= r.bottom) continue;
+    const overlap = Math.min(r.bottom, anchorBottom) - Math.max(r.top, anchorTop);
+    if (overlap > bestOverlap) {
+      bestOverlap = overlap;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/** Секция под произвольной точкой (DOM-обёртка над sectionIndexAtPoint). */
+export function sectionUnderPoint(sections: Element[], x: number, y: number): Element | null {
+  const rects = sections.map((s) =>
+    s.getAttribute("aria-hidden") === "true" ? null : s.getBoundingClientRect(),
+  );
+  // Полоса якоря для fallback — вырожденная в точку: совпадает с прежней
+  // логикой (перекрытие считается от y-точки шапки к полосе секции).
+  const index = sectionIndexAtPoint(rects, x, y, y, y);
+  return index >= 0 ? sections[index] : null;
+}
 
 export function sectionUnder(sections: Element[], header: HTMLElement): Element | null {
   const r = header.getBoundingClientRect();
   const x = r.left + r.width / 2;
   const y = r.top + r.height / 2;
-  for (const s of sections) {
-    if (s.getAttribute("aria-hidden") !== "true" && containsPoint(s, x, y)) return s;
-  }
-  // фолбэк: секция с максимальным вертикальным перекрытием центра шапки
-  // (x игнорируем — рельс может не перекрываться секциями по горизонтали)
-  let best: Element | null = null;
-  let bestOverlap = 0;
-  for (const s of sections) {
-    if (s.getAttribute("aria-hidden") === "true") continue;
-    const b = s.getBoundingClientRect();
-    if (y < b.top || y >= b.bottom) continue;
-    const overlap = Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top);
-    if (overlap > bestOverlap) {
-      bestOverlap = overlap;
-      best = s;
-    }
-  }
-  return best;
+  const rects = sections.map((s) =>
+    s.getAttribute("aria-hidden") === "true" ? null : s.getBoundingClientRect(),
+  );
+  // Fallback использует вертикальную полосу шапки, как раньше.
+  const index = sectionIndexAtPoint(rects, x, y, r.top, r.bottom);
+  return index >= 0 ? sections[index] : null;
 }
 
 export function applyTheme(header: HTMLElement, theme: HeaderTheme): void {

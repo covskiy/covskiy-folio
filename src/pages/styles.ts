@@ -30,5 +30,7 @@ import "../css/components/menu.css";
 import "../css/components/transition.css";
 import "../css/components/tablet-orientation-notice.css";
 
-// Виджет вебчата (слой components; свои токены маппированы на токены сайта).
-import "../chat/chat.css";
+// Чат: плашка-приглашение home и окно (слой компонентов, токены сайта).
+// Порядок важен: токен причала --chat-dock-right объявлен в chat-home.css.
+import "../chat/chat-home.css";
+import "../chat/chat-window.css";

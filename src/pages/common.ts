@@ -29,7 +29,7 @@ import { initTabletOrientationNotice } from "../anim/tablet-orientation-notice";
 import { initHeaderTheme, initHeaderScrollProgress } from "../anim/header-theme";
 import { initHeaderChapter } from "../anim/header-chapter";
 import { setSplit, setFullState, morphIntroToFull } from "../anim/menu-icon";
-import { mountChatWidget } from "../chat/chat-widget";
+import { mountChatWindow } from "../chat/chat-window";
 
 // Debug-подсветка границ. Vite заменяет import.meta.env.DEV константой на
 // этапе сборки: в prod ветка мертва и импорт выпадает из бандла целиком.
@@ -143,11 +143,14 @@ if (header) {
   cleanups.push(() => window.removeEventListener("scroll", fanOut));
 }
 
-// Чат-виджет на всех страницах. Монтирование — после гейта `page-ready`,
-// чтобы не мигать поверх заставки; на внутренних страницах гейт уже открыт.
-// Cleanup в `cleanups` — teardown pagehide-протокола страницы.
+// Чат на всех страницах: плашка-приглашение и окно. Монтирование — после
+// гейта `page-ready`, чтобы не мигать поверх заставки; на внутренних
+// страницах гейт уже открыт. Плашку оживляет home-boot.ts (chat-invite.ts)
+// на home и модули about.ts/works.ts — на внутренних страницах, после этого
+// колбэка. Открытие и закрытие окна — chat-window.ts. Cleanup в `cleanups` —
+// teardown pagehide-протокола страницы.
 onPageReady(() => {
-  cleanups.push(mountChatWidget());
+  cleanups.push(mountChatWindow());
 });
 
 // Отладочный доступ для проверки поведения:

@@ -115,7 +115,7 @@
         ]
       }
     ],
-    "next": "this-site",
+    "next": "telegram-bot",
     "tone": "bronze",
     "figures": ["bronze", "linen", "linen"],
     "figureMedia": [
@@ -150,87 +150,106 @@
       "Hand-built vector slide, not an original project document. Format 4:3. Second sheet of the same demonstration packet: an attachment to the payment notice with a table of meter readings. The service barcode and the «Лист 2 из 2» marking tie the sheet to the same recipient as the first sheet. All names, addresses and values are synthetic demonstration data."
     ]
   },
+  "telegram-bot": {
+    "title": "Нейрочат под все гаджеты",
+    "shortTitle": "Нейрочат",
+    "subtitle": "Telegram-бот и виджет на сайте на одном ядре: общая справка, история и механизм ответа",
+    "category": "Чат-боты",
+    "year": "2026",
+    "client": "Личный проект",
+    "scope": ["Проектирование системы", "Разработка", "LLM-интеграция"],
+    "preview": "https://t.me/botCovskiy",
+    "description": "Кейс Covskiy™: нейрочат под все гаджеты — Telegram-бот и виджет на сайте отвечают из одной справки на общем ядре; новый канал — один адаптер.",
+    "overview": "Нейросеть отвечает в обоих каналах — в Telegram-боте и в виджете на сайте — по одной справке. Каналы различаются только транспортом: у каждого свой адаптер, а хранилище истории и механизм ответа общие. Новый канал — это один адаптер и строка в роутере, ядро не меняется. Живой пример — бот из контактов этого сайта и окно чата на его страницах.",
+    "sections": [
+      {
+        "label": "Задача",
+        "paragraphs": [
+          "Клиент пишет оттуда, где ему удобно: в мессенджер, в окно на сайте, позже — в следующий канал. Если каждый канал делать отдельным ботом, ответы со временем расходятся: справка и правки умножаются на число каналов, у каждого экземпляра свои ошибки и свой счёт за нейросеть.",
+          "Нужна была система, в которой точка входа не влияет на ответ: одна справка, одно хранилище истории и один механизм ответа на все каналы, а новый канал подключается без переделки ядра. Ответ — живым языком на произвольный вопрос, но без выдуманных услуг, цен и условий."
+        ]
+      },
+      {
+        "label": "Решение",
+        "paragraphs": [
+          "Бэкенд — одна serverless-функция с роутером по пути. Внутри два слоя. Адаптер канала знает только свой транспорт: для Telegram — проверка секрета вебхука, защита от повторной доставки, индикатор «печатает…» и inline-кнопки; для веб-чата — проверка источника, лимит по IP и валидация сессии. Ядро не знает, откуда пришёл вопрос: оно получает текст и историю, а возвращает ответ в одном контракте — текст, режим и подсказки. Каждый канал рисует ответ своими средствами: в Telegram это кнопки, в окне на сайте — панель быстрых вопросов.",
+          "Ядро — справка, история и ответ. Знания лежат в данных, а не в коде. Небольшая справка целиком попадает в промпт вместе с историей диалога. Когда знаний становится много, тот же слой вырастает в поиск по базе знаний (RAG), а для крупной задачи — в полноценный пайплайн на бэкенде, где модель сама решает, какие данные запросить и какую нейросеть позвать. История живёт на сервере — клиент шлёт только текст вопроса. Провайдеры нейросети выстроены в цепочку: если один не ответил, отвечает следующий.",
+          "Что обязано быть предсказуемым, модель не пишет. Команды интерфейса — /start, /help, /reset, /about — отвечают готовым текстом, не тратя вызов нейросети и не попадая в историю. Когда нейросеть недоступна, включается локальный поиск по той же справке: бот отвечает найденной записью, а рядом предлагает темы и гарантирует контакт. Нет и справки — честно сообщает об этом, вместо того чтобы придумывать.",
+          "Под клиента система перестраивается контентом: меняются справка, промпт, тексты приветствия и настройки — провайдеры нейросети, Redis, токен бота. Новый канал — файл адаптера, ветка в роутере и rewrite; ядро, справка и история остаются как есть. Все зависимости внедряются, поэтому адаптеры и ядро тестируются без сети."
+        ]
+      },
+      {
+        "label": "Мой вклад",
+        "paragraphs": [
+          "Границу между каналом и логикой провёл сам: что попадает в адаптер, что остаётся в ядре и каким должен быть единый ответ. Разработал всё целиком — роутер, оба адаптера, ядро с интеграцией нейросети, хранение истории и тесты без сети. Диалог спроектировал от обратного: что клиент спросит сам и получит из справки, что бот отвечает готовым текстом."
+        ]
+      },
+      {
+        "label": "Живой пример",
+        "paragraphs": [
+          "Система работает в проде на этом сайте: @botCovskiy в Telegram и окно чата на страницах сайта ходят в один бэкенд. Спросите о проектах, стеке или условиях — ответ придёт из той же справки, в каком бы канале вы ни написали.",
+          "Справка — обычный текст: новые кейсы и условия дописываются в файл, и после деплоя оба канала отвечают по-новому. Переобучение и переразметка не нужны."
+        ]
+      }
+    ],
+    "next": "this-site",
+    "tone": "linen",
+    "figures": ["linen", "bronze", "ink", "bronze"],
+    "figureMedia": [
+      {
+        "src": "/images/works/neurochat/chat-tg-desktop-986.webp",
+        "srcset": "/images/works/neurochat/chat-tg-desktop-493.webp 1x, /images/works/neurochat/chat-tg-desktop-986.webp 2x, /images/works/neurochat/chat-tg-desktop-1479.webp 3x",
+        "sizes": "(min-width: 768px) 50vw, 76vw",
+        "pngSrc": "/images/works/neurochat/chat-tg-desktop-493.png",
+        "alt": "Окно Telegram Desktop: приветствие бота, три кнопки тем, вопрос пользователя и ответ со ссылками на Telegram и почту",
+        "caption": "Канал Telegram, настольный клиент. Темы — кнопками, ответ на свободный вопрос — из справки. Макет по реальному диалогу."
+      },
+      {
+        "src": "/images/works/neurochat/chat-tg-android-862.webp",
+        "srcset": "/images/works/neurochat/chat-tg-android-431.webp 1x, /images/works/neurochat/chat-tg-android-862.webp 2x, /images/works/neurochat/chat-tg-android-1293.webp 3x",
+        "sizes": "(min-width: 768px) 50vw, 100vw",
+        "pngSrc": "/images/works/neurochat/chat-tg-android-431.png",
+        "alt": "Телефон с чатом Telegram на экране: тот же диалог с ботом — приветствие, кнопки тем, вопрос и ответ",
+        "caption": "Канал Telegram, мобильный клиент: тот же диалог на экране телефона. Макет по реальному диалогу."
+      },
+      {
+        "src": "/images/works/neurochat/chat-web-810.webp",
+        "srcset": "/images/works/neurochat/chat-web-405.webp 1x, /images/works/neurochat/chat-web-810.webp 2x, /images/works/neurochat/chat-web-1215.webp 3x",
+        "sizes": "(min-width: 768px) 50vw, 100vw",
+        "pngSrc": "/images/works/neurochat/chat-web-405.png",
+        "alt": "Окно веб-чата сайта: приветствие, кнопки быстрых вопросов «Услуги», «Стоимость», «Контакты» и ответ на вопрос",
+        "caption": "Канал «виджет на сайте»: ответ тот же, рисуется другими средствами — темы кнопками. Макет окна веб-чата."
+      },
+      {
+        "src": "/images/works/neurochat/chat-scheme.svg",
+        "alt": "Схема: каналы через свои адаптеры сходятся в одно ядро со справкой, историей и ответом; третий канал показан пунктиром как место для следующего",
+        "caption": "Клиенты, адаптеры и одно ядро. Новый канал — один адаптер, ядро не меняется. Схема архитектуры."
+      }
+    ],
+    "figureNotes": [
+      "Источник: openpencil/neurochat/neurochat.fig, фрейм Chat window / botCovskiy. Растровый экспорт 1x, 2x и 3x: в SVG текст живой, а шрифт Segoe UI внутри img доступен только на Windows.",
+      "Источник: тот же документ, фрейм Chat window mobile / botCovskiy (корпус телефона, внутри экран из инстансов DS / Telegram). Растровый экспорт: шрифт Inter внутри img недоступен, страница его не передаёт.",
+      "Источник: тот же документ, фрейм Chat window / Web. Растровый экспорт: шрифт Onest внутри img недоступен, страница его не передаёт.",
+      "Источник: тот же документ, фрейм Scheme / One core. SVG с живым текстом Arial: системный шрифт, как у sync.svg кейса «Полевой учёт»."
+    ]
+  },
   "this-site": {
-    "title": "Этот сайт",
-    "shortTitle": "Этот сайт",
+    "title": "Живой сайт",
+    "shortTitle": "Живой сайт",
     "category": "Веб",
     "year": "2026",
     "client": "Личный проект",
     "scope": ["Дизайн", "Разработка"],
     "preview": null,
-    "description": "Кейс Covskiy™: этот сайт — портфолио на Vite + TypeScript + GSAP.",
+    "description": "Кейс Covskiy™: живой сайт — портфолио на Vite + TypeScript + GSAP.",
     "overview": "Портфолио, собранное как витрина подхода: MPA на Vite и TypeScript, каскадные слои CSS, анимации на GSAP и Lenis, кейс-страницы генерируются из JSON-данных. Всё, что сайт демонстрирует, на нём же и работает — от вступительной заставки на чистом rAF до горизонтальной истории опыта.",
-    "next": "telegram-bot",
+    "next": "meter-reading",
     "tone": "ink",
     "figures": ["ink", "linen", "bronze"],
     "figureNotes": [
       "Реальный скриншот (не генерация): hero home — имя после вступительной заставки.",
       "Реальный скриншот: works — горизонтальный трек карточек в драйве.",
       "Реальный скриншот: about — кадр «Опыт» с раскрытой записью аккордеона."
-    ]
-  },
-  "telegram-bot": {
-    "title": "Боты с LLM вместо FAQ",
-    "shortTitle": "Боты с LLM",
-    "subtitle": "Справочные боты: Telegram и веб-чат, ответ по справочнику и фоллбек на команды",
-    "category": "Чат-боты",
-    "year": "2026",
-    "client": "Личный проект",
-    "scope": ["Проектирование диалогов", "Разработка", "LLM-интеграция"],
-    "preview": "https://t.me/botCovskiy",
-    "description": "Кейс Covskiy™: справочные боты с нейросетью — Telegram и веб-чат отвечают по справочнику в промпте, телефон и спорные сценарии уходят в фоллбек на команды.",
-    "overview": "Бот закрывает первичные вопросы клиента — о проектах, стеке и условиях — без участия человека. Язык ответа живой, факты только из справочника: он целиком лежит в промпте вместе с последними десятью сообщениями диалога. Чего в справочнике нет, модель не додумывает: телефон и спорные сценарии уходят в фоллбек на /команды. Живой пример — бот из контактов этого сайта: @botCovskiy.",
-    "sections": [
-      {
-        "label": "Задача",
-        "paragraphs": [
-          "Первичные вопросы клиентов повторяются: чем занимаетесь, на чём пишете, как строятся условия, как связаться. Отвечать вручную — рутина, а форма «оставьте заявку» не отвечает ни на один вопрос. Кнопочный бот решает это жёстко: клиент угадывает формулировку меню или не находит нужного пункта.",
-          "Нужен был ответ живым языком на произвольный вопрос — но без риска, что модель придумает услугу, цену или условие. И без инфраструктуры, которую нечем оправдать: справочник небольшой, поиск по нему не нужен."
-        ]
-      },
-      {
-        "label": "Решение",
-        "paragraphs": [
-          "Справочник — около трёх тысяч токенов — целиком кладётся в системный промпт, к нему добавляются последние десять сообщений диалога. Этого хватает, чтобы держать контекст переписки: без векторной базы, эмбеддингов и поиска. Дёшево, предсказуемо, и нечему ломаться.",
-          "Модель отвечает только по справочнику и не додумывает то, чего в нём нет. Телефон и спорные сценарии уходят в фоллбек — набор /команд с детерминированными ответами: там, где ошибка недопустима, импровизация выключена.",
-          "Telegram и веб-чат на сайте шлют сообщения в один обработчик — serverless-функцию. Каналы разные, логика одна: справочник, история диалога и фоллбек общие, меняется только транспорт."
-        ]
-      },
-      {
-        "label": "Мой вклад",
-        "paragraphs": [
-          "Диалог спроектирован от обратного: что клиент спросит сам и получит из справочника, что бот выдаёт только по команде, где модель не должна импровизировать. Разработка — обработчик, интеграция LLM, фоллбек-команды и подключение обоих каналов."
-        ]
-      },
-      {
-        "label": "Живой пример",
-        "paragraphs": [
-          "Работающий пример — @botCovskiy из контактов этого сайта. Спросите его о проектах, стеке и условиях: ответы придут из того самого справочника. Веб-чат на сайте подключён к тому же обработчику.",
-          "Справочник — обычный текст: новые кейсы и условия дописываются в него, и бот отвечает по ним сразу. Переобучение и переразметка не нужны."
-        ]
-      }
-    ],
-    "next": "meter-reading",
-    "tone": "linen",
-    "figures": ["linen", "bronze", "ink"],
-    "figureMedia": [
-      {
-        "title": "Веб-чат на сайте",
-        "caption": "Веб-чат: вопрос о стеке и ответ по справочнику. Реальный скриншот будет добавлен."
-      },
-      {
-        "title": "Telegram: справочник и фоллбек",
-        "caption": "Telegram: свободный вопрос — ответ по справочнику, телефон — по команде. Реальный скриншот будет добавлен."
-      },
-      {
-        "title": "Один обработчик на два канала",
-        "caption": "Telegram и веб-чат → один обработчик → ответ по справочнику или фоллбек на команды. Схема будет добавлена после генерации."
-      }
-    ],
-    "figureNotes": [
-      "Реальный скриншот (не генерация): веб-чат на сайте — вопрос о стеке или условиях и ответ по справочнику. Снять с работающего чата; личные данные в кадре не показывать.",
-      "Реальный скриншот (не генерация): Telegram-диалог с @botCovskiy — свободный вопрос с ответом по справочнику и запрос телефона по команде. Номер в кадре скрыть или заменить демонстрационным.",
-      "Use case: an explanatory editorial architecture illustration for a software portfolio case about reference chatbots answered by an LLM. This is a deliberately composed explanatory visual, not a screenshot and not a photograph of an installation. Primary request: a portrait 4:5 composition on a flat warm off-white background, organized vertically from top to bottom. Use restrained photorealistic object illustrations with clean graphic organization, matching a calm practical editorial style. Layout: three spacious horizontal bands connected by simple downward arrows, plus one clearly marked branch at the bottom band. Stage one, two channels: show a smartphone with a generic messaging app and a small browser window with a chat widget, side by side. Both are unbranded, with soft abstract message bubbles and no readable text. Two thin arrows converge from these objects into a single point below, visually stating that both channels feed one destination. Place the temporary English label TWO CHANNELS in its own uncluttered caption area. Stage two, one handler: show a single restrained serverless function symbol, for example a modest cloud outline containing a simple lightning mark, drawn as an explanatory symbol rather than literal hardware. Beside it place two compact objects: a small document representing the reference handbook and a short stack of message cards representing the last ten messages of the dialogue. The handbook and the message stack are shown as inputs attached to the handler, not as separate stages. Temporary English label ONE HANDLER. Stage three, two answer paths: from the handler, exactly two branches lead to two small groups. The first branch shows a compact neural network symbol beside a speech bubble, meaning an answer composed from the handbook; temporary English label LLM ANSWER. The second branch shows a plain command card with a slash symbol and a short deterministic reply bubble; temporary English label COMMAND FALLBACK. Mark the branch point clearly so the reader understands the handler chooses one path per message. Style: precise, calm and practical; realistic paper and matte equipment materials, modest shadows, flat quiet background. Dark sans-serif temporary labels, each in its own empty rectangular area, no text crossing objects or arrows. These labels will be replaced with Cyrillic after generation. Constraints: exactly three bands, exactly two channels, exactly one handler, exactly two answer paths; no QR codes, no company logos, no readable personal data, no dates, no watermarks, no glowing sci-fi connections, no gradients, no glassmorphism, no cartoon styling, no vector database imagery, no search index imagery. Do not depict the model inventing facts outside the handbook. The result should read as a sober engineering diagram, not a marketing infographic."
     ]
   }
 }

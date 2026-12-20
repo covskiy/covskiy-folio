@@ -253,7 +253,7 @@ export function createStore(deps: StoreDeps = {}) {
 
   /**
    * Ключ истории вебчата.
-   * @param {string} sessionId - Идентификатор сессии из виджета (валидацию делает обработчик).
+   * @param {string} sessionId - Идентификатор сессии из вебчата (валидацию делает обработчик).
    * @returns {string} Ключ вида `chat:web:{sessionId}`.
    */
   function webKey(sessionId: string): string {
