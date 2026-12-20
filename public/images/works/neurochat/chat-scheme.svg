@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1500" viewBox="0 0 1200 1500">
+  <defs>
+    <clipPath id="clip0">
+      <rect width="1056" height="292" rx="16" ry="16"/>
+    </clipPath>
+    <clipPath id="clip1">
+      <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 276A16 16 0 0 1 1040 292L16 292A16 16 0 0 1 0 276L0 16A16 16 0 0 1 16 0Z"/>
+    </clipPath>
+    <clipPath id="clip2">
+      <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 168A12 12 0 0 1 310.67 180L12 180A12 12 0 0 1 0 168L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip3">
+      <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 168A12 12 0 0 1 310.67 180L12 180A12 12 0 0 1 0 168L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip4">
+      <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 168A12 12 0 0 1 310.67 180L12 180A12 12 0 0 1 0 168L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip5">
+      <rect width="1056" height="562" rx="16" ry="16"/>
+    </clipPath>
+    <clipPath id="clip6">
+      <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 546A16 16 0 0 1 1040 562L16 562A16 16 0 0 1 0 546L0 16A16 16 0 0 1 16 0Z"/>
+    </clipPath>
+    <clipPath id="clip7">
+      <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 164A12 12 0 0 1 310.67 176L12 176A12 12 0 0 1 0 164L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip8">
+      <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 164A12 12 0 0 1 310.67 176L12 176A12 12 0 0 1 0 164L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip9">
+      <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 164A12 12 0 0 1 310.67 176L12 176A12 12 0 0 1 0 164L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip10">
+      <path d="M14 0L1042 0A14 14 0 0 1 1056 14L1056 180A14 14 0 0 1 1042 194L14 194A14 14 0 0 1 0 180L0 14A14 14 0 0 1 14 0Z"/>
+    </clipPath>
+  </defs>
+  <g>
+    <rect width="1200" height="1500" fill="#EDEAE6"/>
+    <g transform="translate(72, 88)">
+      <text font-family="Arial" font-size="20" font-weight="700" fill="#C2410C" letter-spacing="2" xml:space="preserve"><tspan x="0" y="18.93">АРХИТЕКТУРА · ЧАТ-СИСТЕМА</tspan></text>
+    </g>
+    <g transform="translate(72, 128)">
+      <text font-family="Arial" font-size="64" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="59.19">Нейрочат под все гаджеты</tspan></text>
+    </g>
+    <g transform="translate(72, 216)">
+      <text font-family="Arial" font-size="28" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="27.71">Каналы различаются транспортом; справка, история и ответ — общие</tspan></text>
+    </g>
+    <g transform="translate(72, 280)">
+      <g>
+        <rect width="1056" height="292" rx="16" ry="16" fill="#FAF9F6"/>
+        <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 276A16 16 0 0 1 1040 292L16 292A16 16 0 0 1 0 276L0 16A16 16 0 0 1 16 0Z" fill="none" stroke="#E2DED8" stroke-width="2" clip-path="url(#clip1)"/>
+        <g clip-path="url(#clip0)">
+          <g>
+            <rect width="1056" height="72" fill="#1C1A18"/>
+            <g transform="translate(28, 18)">
+              <g transform="translate(0, 4)">
+                <g transform="translate(2.33, 2.33)">
+                  <path d="M16.34 9.34C16.34 10.63 15.29 11.67 14 11.67L5.64 11.67C5.02 11.67 4.42 11.92 3.99 12.35L1.42 14.92C1.18 15.16 0.82 15.23 0.51 15.1C0.21 14.97 0 14.67 0 14.34L0 2.34C0 1.05 1.05 0 2.34 0L14 0C15.29 0 16.34 1.05 16.34 2.34L16.34 9.34Z" fill="none" stroke="#FAF9F6" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 8.17C22.29 8.17 23.34 9.21 23.34 10.5L23.34 22.5C23.34 22.84 23.13 23.14 22.83 23.27C22.52 23.4 22.16 23.33 21.92 23.09L19.35 20.52C18.92 20.08 18.32 19.84 17.7 19.84L9.34 19.84C8.05 19.84 7 18.79 7 17.5L7 16.34" fill="none" stroke="#FAF9F6" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+              <g transform="translate(42, 0)">
+                <text font-family="Arial" font-size="28" font-weight="700" fill="#FAF9F6" xml:space="preserve"><tspan x="0" y="27.71">Каналы</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(819, 22)" opacity="0.72">
+              <text font-family="Arial" font-size="22" fill="#FAF9F6" xml:space="preserve"><tspan x="0" y="21.63">то, что видит клиент</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(0, 72)">
+            <g transform="translate(20, 20)">
+              <rect width="322.67" height="180" rx="12" ry="12" fill="#FAF9F6"/>
+              <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 168A12 12 0 0 1 310.67 180L12 180A12 12 0 0 1 0 168L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#E2DED8" stroke-width="2" clip-path="url(#clip2)"/>
+              <g transform="translate(20, 20)">
+                <rect width="48" height="48" rx="10" ry="10" fill="#EDEAE6"/>
+                <g transform="translate(10, 10)">
+                  <g transform="translate(2.34, 3.51)">
+                    <path d="M9.36 14.88C9.01 13.9 8.24 13.13 7.26 12.78L0.6 10.35C0.21 10.13 -0.03 9.71 0 9.26C0.02 8.82 0.3 8.42 0.72 8.25L20.55 0.08C20.98 -0.09 21.48 0.01 21.81 0.34C22.14 0.67 22.24 1.17 22.07 1.6L13.9 21.43C13.71 21.88 13.28 22.16 12.8 22.15C12.32 22.14 11.9 21.84 11.73 21.39L9.36 14.88Z" fill="none" stroke="#1C1A18" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M21.81 0.34L8.56 13.59" fill="none" stroke="#1C1A18" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                </g>
+              </g>
+              <g transform="translate(20, 76)">
+                <text font-family="Arial" font-size="30" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="28.4">Telegram</tspan></text>
+              </g>
+              <g transform="translate(20, 120)">
+                <text font-family="Arial" font-size="24" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="23.32">Мессенджер: компьютер </tspan><tspan x="0" y="53.32">и телефон</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(366.67, 20)">
+              <rect width="322.67" height="180" rx="12" ry="12" fill="#FAF9F6"/>
+              <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 168A12 12 0 0 1 310.67 180L12 180A12 12 0 0 1 0 168L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#E2DED8" stroke-width="2" clip-path="url(#clip3)"/>
+              <g transform="translate(20, 20)">
+                <rect width="48" height="48" rx="10" ry="10" fill="#EDEAE6"/>
+                <g transform="translate(10, 10)">
+                  <g transform="translate(2.33, 3.5)">
+                    <path d="M23.34 16.33C23.34 17.62 22.29 18.67 21 18.67L5.64 18.67C5.02 18.67 4.42 18.91 3.99 19.35L1.42 21.92C1.18 22.16 0.82 22.23 0.51 22.1C0.21 21.97 0 21.67 0 21.33L0 2.33C0 1.71 0.25 1.12 0.69 0.68C1.12 0.25 1.72 0 2.34 0L21 0C22.29 0 23.34 1.04 23.34 2.33L23.34 16.33Z" fill="none" stroke="#1C1A18" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M5.84 9.33L17.5 9.33M5.84 14L12.84 14M5.84 4.67L15.17 4.67" fill="none" stroke="#1C1A18" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                </g>
+              </g>
+              <g transform="translate(20, 76)">
+                <text font-family="Arial" font-size="30" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="28.4">Виджет на сайте</tspan></text>
+              </g>
+              <g transform="translate(20, 120)">
+                <text font-family="Arial" font-size="24" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="23.32">Окно чата на страницах </tspan><tspan x="0" y="53.32">сайта</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(713.33, 20)">
+              <rect width="322.67" height="180" rx="12" ry="12" fill="#FAF9F6"/>
+              <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 168A12 12 0 0 1 310.67 180L12 180A12 12 0 0 1 0 168L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#6F6A64" stroke-width="4" stroke-dasharray="12 10" clip-path="url(#clip4)"/>
+              <g transform="translate(20, 20)">
+                <rect width="48" height="48" rx="10" ry="10" fill="#E2DED8"/>
+                <g transform="translate(10, 10)">
+                  <g transform="translate(5.83, 5.83)">
+                    <path d="M0 8.17L16.34 8.17M8.17 0L8.17 16.34" fill="none" stroke="#6F6A64" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                  </g>
+                </g>
+              </g>
+              <g transform="translate(20, 76)">
+                <text font-family="Arial" font-size="30" font-weight="700" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="28.4">Следующий канал</tspan></text>
+              </g>
+              <g transform="translate(20, 120)">
+                <text font-family="Arial" font-size="24" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="23.32">Мессенджер, соцсеть, </tspan><tspan x="0" y="53.32">своё приложение</tspan></text>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0, 292)">
+        <g transform="translate(20, 0)">
+          <g transform="translate(151.33, 0)">
+            <g transform="translate(8, 0)">
+              <path d="M2 0L2 52" fill="none" stroke="#1C1A18" stroke-width="4"/>
+            </g>
+            <g transform="translate(0, 52)">
+              <path d="M0 0L20 0L10 12L0 0Z" fill="#1C1A18"/>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(366.67, 0)">
+          <g transform="translate(151.33, 0)">
+            <g transform="translate(8, 0)">
+              <path d="M2 0L2 52" fill="none" stroke="#1C1A18" stroke-width="4"/>
+            </g>
+            <g transform="translate(0, 52)">
+              <path d="M0 0L20 0L10 12L0 0Z" fill="#1C1A18"/>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(713.33, 0)">
+          <g transform="translate(151.33, 0)">
+            <g transform="translate(8, 0)">
+              <path d="M2 0L2 52" fill="none" stroke="#6F6A64" stroke-width="4" stroke-dasharray="8 6"/>
+            </g>
+            <g transform="translate(0, 52)">
+              <path d="M0 0L20 0L10 12L0 0Z" fill="#6F6A64"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(0, 356)">
+        <rect width="1056" height="562" rx="16" ry="16" fill="#FAF9F6"/>
+        <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 546A16 16 0 0 1 1040 562L16 562A16 16 0 0 1 0 546L0 16A16 16 0 0 1 16 0Z" fill="none" stroke="#E2DED8" stroke-width="2" clip-path="url(#clip6)"/>
+        <g clip-path="url(#clip5)">
+          <g>
+            <rect width="1056" height="72" fill="#1C1A18"/>
+            <g transform="translate(28, 18)">
+              <g transform="translate(0, 4)">
+                <g transform="translate(2.33, 2.33)">
+                  <path d="M2.34 0L21 0C22.29 0 23.34 1.05 23.34 2.34L23.34 7C23.34 8.29 22.29 9.34 21 9.34L2.34 9.34C1.72 9.34 1.12 9.09 0.69 8.65C0.25 8.22 0 7.62 0 7L0 2.34C0 1.05 1.05 0 2.34 0Z" fill="none" stroke="#FAF9F6" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g transform="translate(2.33, 16.33)">
+                  <path d="M2.34 0L21 0C22.29 0 23.34 1.05 23.34 2.34L23.34 7C23.34 8.29 22.29 9.34 21 9.34L2.34 9.34C1.05 9.34 0 8.29 0 7L0 2.34C0 1.05 1.05 0 2.34 0Z" fill="none" stroke="#FAF9F6" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g transform="translate(7, 7)">
+                  <path d="M0 0L0.01 0M0 14L0.01 14" fill="none" stroke="#FAF9F6" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+              <g transform="translate(42, 0)">
+                <text font-family="Arial" font-size="28" font-weight="700" fill="#FAF9F6" xml:space="preserve"><tspan x="0" y="27.71">Один бэкенд</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(854, 22)" opacity="0.72">
+              <text font-family="Arial" font-size="22" fill="#FAF9F6" xml:space="preserve"><tspan x="0" y="21.63">адаптеры и ядро</tspan></text>
+            </g>
+          </g>
+          <g transform="translate(0, 72)">
+            <g transform="translate(20, 20)">
+              <rect width="322.67" height="176" rx="12" ry="12" fill="#FAF9F6"/>
+              <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 164A12 12 0 0 1 310.67 176L12 176A12 12 0 0 1 0 164L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#E2DED8" stroke-width="2" clip-path="url(#clip7)"/>
+              <g transform="translate(20, 20)">
+                <text font-family="Arial" font-size="28" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="26.71">Адаптер Telegram</tspan></text>
+              </g>
+              <g transform="translate(20, 62)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">Секрет вебхука</tspan></text>
+              </g>
+              <g transform="translate(20, 96)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">Защита от повторов</tspan></text>
+              </g>
+              <g transform="translate(20, 130)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">«Печатает…» и кнопки</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(366.67, 20)">
+              <rect width="322.67" height="176" rx="12" ry="12" fill="#FAF9F6"/>
+              <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 164A12 12 0 0 1 310.67 176L12 176A12 12 0 0 1 0 164L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#E2DED8" stroke-width="2" clip-path="url(#clip8)"/>
+              <g transform="translate(20, 20)">
+                <text font-family="Arial" font-size="28" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="26.71">Адаптер веб-чата</tspan></text>
+              </g>
+              <g transform="translate(20, 62)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">Проверка источника</tspan></text>
+              </g>
+              <g transform="translate(20, 96)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">Лимит по IP</tspan></text>
+              </g>
+              <g transform="translate(20, 130)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">Сессия и кнопки тем</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(713.33, 20)">
+              <rect width="322.67" height="176" rx="12" ry="12" fill="#FAF9F6"/>
+              <path d="M12 0L310.67 0A12 12 0 0 1 322.67 12L322.67 164A12 12 0 0 1 310.67 176L12 176A12 12 0 0 1 0 164L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#6F6A64" stroke-width="4" stroke-dasharray="12 10" clip-path="url(#clip9)"/>
+              <g transform="translate(20, 20)">
+                <text font-family="Arial" font-size="28" font-weight="700" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="26.71">Адаптер N</tspan></text>
+              </g>
+              <g transform="translate(20, 62)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">Новый файл</tspan></text>
+              </g>
+              <g transform="translate(20, 96)">
+                <text font-family="Arial" font-size="22" fill="#6F6A64" xml:space="preserve"><tspan x="0" y="20.63">Строка в роутере</tspan></text>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 268)">
+            <g transform="translate(190.5, 18)">
+              <g>
+                <g transform="translate(8, 0)">
+                  <path d="M2 0L2 32" fill="none" stroke="#1C1A18" stroke-width="4"/>
+                </g>
+                <g transform="translate(0, 32)">
+                  <path d="M0 0L20 0L10 12L0 0Z" fill="#1C1A18"/>
+                </g>
+              </g>
+              <g transform="translate(34, 8)">
+                <text font-family="Arial" font-size="22" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="21.63">вопрос и история</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(491.5, 18)">
+              <g>
+                <g transform="translate(8, 0)">
+                  <path d="M2 0L2 32" fill="none" stroke="#C2410C" stroke-width="4"/>
+                </g>
+                <g transform="translate(0, 32)">
+                  <path d="M10 0L20 12L0 12L10 0Z" fill="#C2410C"/>
+                </g>
+              </g>
+              <g transform="translate(34, 8)">
+                <text font-family="Arial" font-size="22" font-weight="700" fill="#C2410C" xml:space="preserve"><tspan x="0" y="21.63">ответ: text · mode · suggestions</tspan></text>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(0, 348)">
+            <rect width="1056" height="194" rx="14" ry="14" fill="#EDEAE6"/>
+            <path d="M14 0L1042 0A14 14 0 0 1 1056 14L1056 180A14 14 0 0 1 1042 194L14 194A14 14 0 0 1 0 180L0 14A14 14 0 0 1 14 0Z" fill="none" stroke="#1C1A18" stroke-width="4" clip-path="url(#clip10)"/>
+            <g transform="translate(24, 20)">
+              <g transform="translate(0, 6)">
+                <g transform="translate(2.33, 2.33)">
+                  <path d="M11.67 21L11.67 23.34M11.67 0L11.67 2.34M17.5 21L17.5 23.34M17.5 0L17.5 2.34M0 11.67L2.34 11.67M0 17.5L2.34 17.5M0 5.84L2.34 5.84M21 11.67L23.34 11.67M21 17.5L23.34 17.5M21 5.84L23.34 5.84M5.84 21L5.84 23.34M5.84 0L5.84 2.34" fill="none" stroke="#1C1A18" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g transform="translate(4.67, 4.67)">
+                  <path d="M2.33 0L16.33 0C16.95 0 17.54 0.24 17.98 0.68C18.42 1.12 18.66 1.71 18.66 2.33L18.66 16.33C18.66 16.95 18.42 17.54 17.98 17.98C17.54 18.42 16.95 18.66 16.33 18.66L2.33 18.66C1.71 18.66 1.12 18.42 0.68 17.98C0.24 17.54 0 16.95 0 16.33L0 2.33C0 1.04 1.04 0 2.33 0Z" fill="none" stroke="#1C1A18" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g transform="translate(9.33, 9.33)">
+                  <path d="M1.17 0L8.17 0C8.48 0 8.78 0.13 8.99 0.35C9.21 0.56 9.34 0.86 9.34 1.17L9.34 8.17C9.34 8.48 9.21 8.78 8.99 8.99C8.78 9.21 8.48 9.34 8.17 9.34L1.17 9.34C0.86 9.34 0.56 9.21 0.35 8.99C0.13 8.78 0 8.48 0 8.17L0 1.17C0 0.53 0.53 0 1.17 0Z" fill="none" stroke="#1C1A18" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+              <g transform="translate(42, 3)">
+                <text font-family="Arial" font-size="28" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="26.71">Ядро</tspan></text>
+              </g>
+              <g transform="translate(129, 6)">
+                <text font-family="Arial" font-size="22" fill="#5B5650" xml:space="preserve"><tspan x="0" y="21.63">не знает, откуда пришёл вопрос</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(24, 60)">
+              <g>
+                <g transform="translate(0, 14)">
+                  <g transform="translate(0, 5)">
+                    <g transform="translate(2, 3)">
+                      <path d="M18 16C19.11 16 20 15.1 20 14L20 2C20 0.9 19.11 0 18 0L14 0C12.43 0 10.94 0.74 10 2C9.06 0.74 7.57 0 6 0L2 0C0.9 0 0 0.9 0 2L0 14C0 15.1 0.89 16 2 16L6 16C7.57 16 9.06 16.74 10 18C10.94 16.74 12.43 16 14 16L18 16Z" fill="none" stroke="#6F6A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M10 2L10 18" fill="none" stroke="#6F6A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                  </g>
+                  <g transform="translate(34, 0)">
+                    <text font-family="Arial" font-size="28" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="26.71">Справка</tspan></text>
+                  </g>
+                </g>
+                <g transform="translate(0, 54)">
+                  <text font-family="Arial" font-size="22" fill="#5B5650" xml:space="preserve"><tspan x="0" y="20.63">Текст целиком в промпте</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(319.33, 0)">
+                <rect width="1" height="110" fill="#E2DED8"/>
+              </g>
+              <g transform="translate(320.33, 0)">
+                <g transform="translate(24, 14)">
+                  <g transform="translate(0, 5)">
+                    <g transform="translate(3, 3)">
+                      <path d="M0 9C0 13.97 4.03 18 9 18C13.97 18 18 13.97 18 9C18 4.03 13.97 0 9 0C6.48 0.01 4.07 0.99 2.26 2.74L0 5" fill="none" stroke="#6F6A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                    <g transform="translate(3, 3)">
+                      <path d="M0 0L0 5L5 5M9 4L9 9L13 11" fill="none" stroke="#6F6A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                  </g>
+                  <g transform="translate(34, 0)">
+                    <text font-family="Arial" font-size="28" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="26.71">История</tspan></text>
+                  </g>
+                </g>
+                <g transform="translate(24, 54)">
+                  <text font-family="Arial" font-size="22" fill="#5B5650" xml:space="preserve"><tspan x="0" y="20.63">10 сообщений в промпте,</tspan><tspan x="0" y="46.63">24 часа в Redis</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(663.67, 0)">
+                <rect width="1" height="110" fill="#E2DED8"/>
+              </g>
+              <g transform="translate(664.67, 0)">
+                <g transform="translate(24, 14)">
+                  <g transform="translate(0, 5)">
+                    <g transform="translate(2, 2)">
+                      <path d="M9.02 0.81C9.11 0.34 9.52 0 10 0C10.48 0 10.89 0.34 10.98 0.81L12.03 6.37C12.19 7.18 12.82 7.81 13.63 7.97L19.19 9.02C19.66 9.11 20 9.52 20 10C20 10.48 19.66 10.89 19.19 10.98L13.63 12.03C12.82 12.19 12.19 12.82 12.03 13.63L10.98 19.19C10.89 19.66 10.48 20 10 20C9.52 20 9.11 19.66 9.02 19.19L7.97 13.63C7.81 12.82 7.18 12.19 6.37 12.03L0.81 10.98C0.34 10.89 0 10.48 0 10C0 9.52 0.34 9.11 0.81 9.02L6.37 7.97C7.18 7.81 7.81 7.18 7.97 6.37L9.02 0.81Z" fill="none" stroke="#6F6A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M18 0L18 4M20 2L16 2" fill="none" stroke="#6F6A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                    <g transform="translate(2, 18)">
+                      <path d="M0 2C0 3.1 0.9 4 2 4C3.1 4 4 3.1 4 2C4 0.9 3.1 0 2 0C0.9 0 0 0.9 0 2Z" fill="none" stroke="#6F6A64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                  </g>
+                  <g transform="translate(34, 0)">
+                    <text font-family="Arial" font-size="28" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0" y="26.71">Ответ</tspan></text>
+                  </g>
+                </g>
+                <g transform="translate(24, 54)">
+                  <text font-family="Arial" font-size="22" fill="#5B5650" xml:space="preserve"><tspan x="0" y="20.63">Нейросеть, при сбое —</tspan><tspan x="0" y="46.63">поиск по справке</tspan></text>
+                </g>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(72, 1240)">
+      <rect width="1056" height="96" rx="12" ry="12" fill="#F5E7DF"/>
+      <g transform="translate(109.5, 27)">
+        <text font-family="Arial" font-size="34" font-weight="700" fill="#1C1A18" xml:space="preserve"><tspan x="0.2" y="32.79">Новый канал — </tspan><tspan x="275.67" y="32.79" fill="#C2410C">один адаптер</tspan><tspan x="504.72" y="32.79">. Ядро не меняется.</tspan></text>
+      </g>
+    </g>
+    <g transform="translate(72, 1386)">
+      <text font-family="Arial" font-size="20" fill="#5B5650" xml:space="preserve"><tspan x="0" y="20.93">Схема архитектуры, не интерфейс. Два канала работают в проде, пунктир — место для следующего.</tspan><tspan x="0" y="48.93">Под клиента меняются справка, промпт и настройки; код ядра остаётся.</tspan></text>
+    </g>
+  </g>
+</svg>
