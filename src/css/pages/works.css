@@ -39,6 +39,14 @@
     display: none;
   }
 
+  /* Мобильная колонка: карточка во всю ширину трека. Медиа карточки 04
+     позиционировано абсолютно и не даёт собственной ширины, поэтому без
+     явной ширины карточка сжимается по длине подписи. На десктопе правило
+     переопределяется шириной 40u внутри медиазапроса драйва. */
+  .works-card {
+    width: 100%;
+  }
+
   .works-card-transform {
     display: flex;
     flex-direction: column;
@@ -53,6 +61,46 @@
   .works-card-media {
     display: block;
     aspect-ratio: 4 / 3;
+  }
+
+  /* Карточка 04: статичный кадр (~2 с) и видео заставки в одном слоте.
+     По умолчанию виден кадр — так работают no-js и reduced-motion; JS
+     переключает слой на видео, дождавшись первого кадра. Poster у видео —
+     кадр 0 того же цвета, что старт петли, чтобы не было вспышки. */
+  .works-card-still,
+  .works-card-video {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .works-card-still img {
+    object-fit: cover;
+  }
+
+  .works-card-video {
+    display: none;
+  }
+
+  [data-video-active] .works-card-video {
+    display: block;
+  }
+
+  [data-video-active] .works-card-still {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .works-card-video {
+      display: none !important;
+    }
+
+    .works-card-still {
+      display: block !important;
+    }
   }
 
   .works-card-caption {

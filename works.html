@@ -296,15 +296,63 @@
                     <span class="works-card-media" data-reveal-image-shell aria-hidden="true">
                       <span class="works-card-shade" data-reveal-image-overlay></span>
                       <span class="works-card-frame" data-reveal-image>
-                        <svg
-                          class="work-cover work-cover--ink"
-                          viewBox="0 0 401 300"
-                          preserveAspectRatio="none"
-                          focusable="false"
+                        <!-- Статичный кадр (~2 с): poster до старта ролика и
+                             единственная картинка при reduced-motion / без JS -->
+                        <picture class="works-card-still">
+                          <source
+                            type="image/webp"
+                            srcset="/images/works/this-site/works-card-still-800.webp"
+                          />
+                          <img
+                            class="work-cover"
+                            src="/images/works/this-site/works-card-still-800.png"
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </picture>
+                        <!-- Тиры по media-запросу: внутри video у source только
+                             src (srcset/sizes — только у picture) -->
+                        <video
+                          class="works-card-video"
+                          data-works-card-video
+                          muted
+                          loop
+                          playsinline
+                          preload="none"
+                          poster="/images/works/this-site/works-card-poster-800.webp"
                         >
-                          <rect width="401" height="300"></rect>
-                          <path d="M0 0L401 300"></path>
-                        </svg>
+                          <source
+                            media="(max-width: 767px)"
+                            type="video/webm"
+                            src="/images/works/this-site/works-card-800-60.webm"
+                          />
+                          <source
+                            media="(max-width: 767px)"
+                            type="video/mp4"
+                            src="/images/works/this-site/works-card-800-60.mp4"
+                          />
+                          <source
+                            media="(min-width: 768px) and (max-width: 2559px)"
+                            type="video/webm"
+                            src="/images/works/this-site/works-card-1440-60.webm"
+                          />
+                          <source
+                            media="(min-width: 768px) and (max-width: 2559px)"
+                            type="video/mp4"
+                            src="/images/works/this-site/works-card-1440-60.mp4"
+                          />
+                          <source
+                            media="(min-width: 2560px)"
+                            type="video/webm"
+                            src="/images/works/this-site/works-card-2048-60.webm"
+                          />
+                          <source
+                            media="(min-width: 2560px)"
+                            type="video/mp4"
+                            src="/images/works/this-site/works-card-2048-60.mp4"
+                          />
+                        </video>
                       </span>
                     </span>
                   </a>
