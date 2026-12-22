@@ -239,47 +239,117 @@
                  case-gallery.ts (scrub по внутреннему скроллу секции);
                  WebGL-волна — опционально в самом конце. -->
             <div class="case-gallery-content" data-lenis-gallery-content>
-              <figure class="case-fig">
+              <figure class="case-fig" data-case-figure="image">
                 <!-- Реальный скриншот (не генерация): hero home — имя после вступительной заставки. -->
                 <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--ink"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
+                  <picture
+                    ><source
+                      type="image/webp"
+                      srcset="
+                        /images/works/this-site/home-hero-760.webp   760w,
+                        /images/works/this-site/home-hero-1520.webp 1520w,
+                        /images/works/this-site/home-hero-2880.webp 2880w
+                      "
+                      sizes="(min-width: 768px) 48vw, 88vw" />
+                    <img
+                      class="case-image"
+                      src="/images/works/this-site/home-hero-760.png"
+                      alt="Home после вступительной заставки: слоган «e-commerce, веб и AI», имя Fullstack-инженер, портрет и подпись «Константин Ковский»"
+                      loading="lazy"
+                      decoding="async" /></picture
+                  ><video
+                    class="case-image case-video"
+                    data-case-video
+                    muted
+                    playsinline
+                    preload="none"
+                    poster="/images/works/this-site/splash-poster-1440.webp"
+                    aria-label="Вступительная заставка сайта: морф слова «E-commerce» с дефисом на петле, затем переход к home"
                   >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
+                    <source
+                      media="(max-width: 767px)"
+                      type="video/webm"
+                      src="/images/works/this-site/splash-1440-60.webm"
+                    />
+                    <source
+                      media="(max-width: 767px)"
+                      type="video/mp4"
+                      src="/images/works/this-site/splash-1440-60.mp4"
+                    />
+                    <source
+                      media="(min-width: 768px) and (max-width: 2559px)"
+                      type="video/webm"
+                      src="/images/works/this-site/splash-1440-60.webm"
+                    />
+                    <source
+                      media="(min-width: 768px) and (max-width: 2559px)"
+                      type="video/mp4"
+                      src="/images/works/this-site/splash-1440-60.mp4"
+                    />
+                    <source
+                      media="(min-width: 2560px)"
+                      type="video/webm"
+                      src="/images/works/this-site/splash-2880-60.webm"
+                    />
+                    <source
+                      media="(min-width: 2560px)"
+                      type="video/mp4"
+                      src="/images/works/this-site/splash-2880-60.mp4"
+                    />
+                  </video>
                 </div>
+                <figcaption class="case-caption">
+                  Вступительная заставка сайта: от появления слова до перехода к home. Записано на
+                  реальной странице.
+                </figcaption>
               </figure>
-              <figure class="case-fig">
+              <figure class="case-fig" data-case-figure="image">
                 <!-- Реальный скриншот: works — горизонтальный трек карточек в драйве. -->
                 <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--linen"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
+                  <picture
+                    ><source
+                      type="image/webp"
+                      srcset="
+                        /images/works/this-site/works-drive-760.webp   760w,
+                        /images/works/this-site/works-drive-1520.webp 1520w,
+                        /images/works/this-site/works-drive-2880.webp 2880w
+                      "
+                      sizes="(min-width: 768px) 48vw, 88vw" />
+                    <img
+                      class="case-image"
+                      src="/images/works/this-site/works-drive-760.png"
+                      alt="Страница работ: заголовок «Работы (04)» и горизонтальный трек карточек в движении — обложки и подписи четырёх кейсов"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
+                <figcaption class="case-caption">
+                  Работы: горизонтальный трек карточек в драйве. Реальный скриншот сайта.
+                </figcaption>
               </figure>
-              <figure class="case-fig">
+              <figure class="case-fig" data-case-figure="image">
                 <!-- Реальный скриншот: about — кадр «Опыт» с раскрытой записью аккордеона. -->
                 <div class="case-fig-media">
-                  <svg
-                    class="work-cover work-cover--bronze"
-                    viewBox="0 0 401 300"
-                    preserveAspectRatio="none"
-                    focusable="false"
-                  >
-                    <rect width="401" height="300"></rect>
-                    <path d="M0 0L401 300"></path>
-                  </svg>
+                  <picture
+                    ><source
+                      type="image/webp"
+                      srcset="
+                        /images/works/this-site/about-career-760.webp   760w,
+                        /images/works/this-site/about-career-1520.webp 1520w,
+                        /images/works/this-site/about-career-2880.webp 2880w
+                      "
+                      sizes="(min-width: 768px) 48vw, 88vw" />
+                    <img
+                      class="case-image"
+                      src="/images/works/this-site/about-career-760.png"
+                      alt="Страница «Обо мне», кадр «Опыт»: таблица записей о работе, раскрыта запись «Независимый разработчик»"
+                      loading="lazy"
+                      decoding="async"
+                  /></picture>
                 </div>
+                <figcaption class="case-caption">
+                  Обо мне, кадр «Опыт» с раскрытой записью аккордеона. Реальный скриншот сайта.
+                </figcaption>
               </figure>
             </div>
 

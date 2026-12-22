@@ -105,6 +105,17 @@ const figuresLoop = (d) =>
                     <rect width="401" height="300"></rect>
                     <path d="M0 0L401 300"></path>
                   </svg>`;
+      // figureMedia[].video — ролик в той же фигуре. <picture> остаётся
+      // фоллбеком (reduced-motion / no-js / сбой загрузки); loop не ставим:
+      // один проигрыш заканчивается стоп-кадром hero, как и скриншот.
+      const video = media?.video
+        ? `<video class="case-image case-video" data-case-video muted playsinline preload="none" poster="${media.video.poster}" aria-label="${media.video.alt ?? media.alt}">${media.video.sources
+            .map(
+              (s) =>
+                `<source media="${s.media}" type="video/webm" src="${s.webm}" /><source media="${s.media}" type="video/mp4" src="${s.mp4}" />`,
+            )
+            .join("")}</video>`
+        : "";
       const pending =
         media && !media.src
           ? `<div class="case-cover-pending"><span class="case-label">Иллюстрация готовится</span><p>${media.title ?? d.title}</p></div>`
@@ -115,7 +126,7 @@ const figuresLoop = (d) =>
       const coverClass = media?.fit === "cover" ? " case-fig--cover" : "";
       return `<figure class="case-fig${coverClass}"${state}>${comment}
                 <div class="case-fig-media">
-                  ${image}${pending}
+                  ${image}${video}${pending}
                 </div>${caption ? `\n                ${caption}` : ""}
               </figure>`;
     })

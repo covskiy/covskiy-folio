@@ -246,10 +246,81 @@
     "next": "meter-reading",
     "tone": "ink",
     "figures": ["ink", "linen", "bronze"],
+    "figureMedia": [
+      {
+        "src": "/images/works/this-site/home-hero-2880.webp",
+        "srcset": "/images/works/this-site/home-hero-760.webp 760w, /images/works/this-site/home-hero-1520.webp 1520w, /images/works/this-site/home-hero-2880.webp 2880w",
+        "sizes": "(min-width: 768px) 48vw, 88vw",
+        "pngSrc": "/images/works/this-site/home-hero-760.png",
+        "alt": "Home после вступительной заставки: слоган «e-commerce, веб и AI», имя Fullstack-инженер, портрет и подпись «Константин Ковский»",
+        "caption": "Вступительная заставка сайта: от появления слова до перехода к home. Записано на реальной странице.",
+        "video": {
+          "poster": "/images/works/this-site/splash-poster-1440.webp",
+          "alt": "Вступительная заставка сайта: морф слова «E-commerce» с дефисом на петле, затем переход к home",
+          "sources": [
+            {
+              "media": "(max-width: 767px)",
+              "webm": "/images/works/this-site/splash-1440-60.webm",
+              "mp4": "/images/works/this-site/splash-1440-60.mp4"
+            },
+            {
+              "media": "(min-width: 768px) and (max-width: 2559px)",
+              "webm": "/images/works/this-site/splash-1440-60.webm",
+              "mp4": "/images/works/this-site/splash-1440-60.mp4"
+            },
+            {
+              "media": "(min-width: 2560px)",
+              "webm": "/images/works/this-site/splash-2880-60.webm",
+              "mp4": "/images/works/this-site/splash-2880-60.mp4"
+            }
+          ]
+        }
+      },
+      {
+        "src": "/images/works/this-site/works-drive-2880.webp",
+        "srcset": "/images/works/this-site/works-drive-760.webp 760w, /images/works/this-site/works-drive-1520.webp 1520w, /images/works/this-site/works-drive-2880.webp 2880w",
+        "sizes": "(min-width: 768px) 48vw, 88vw",
+        "pngSrc": "/images/works/this-site/works-drive-760.png",
+        "alt": "Страница работ: заголовок «Работы (04)» и горизонтальный трек карточек в движении — обложки и подписи четырёх кейсов",
+        "caption": "Работы: горизонтальный трек карточек в драйве. Реальный скриншот сайта."
+      },
+      {
+        "src": "/images/works/this-site/about-career-2880.webp",
+        "srcset": "/images/works/this-site/about-career-760.webp 760w, /images/works/this-site/about-career-1520.webp 1520w, /images/works/this-site/about-career-2880.webp 2880w",
+        "sizes": "(min-width: 768px) 48vw, 88vw",
+        "pngSrc": "/images/works/this-site/about-career-760.png",
+        "alt": "Страница «Обо мне», кадр «Опыт»: таблица записей о работе, раскрыта запись «Независимый разработчик»",
+        "caption": "Обо мне, кадр «Опыт» с раскрытой записью аккордеона. Реальный скриншот сайта."
+      }
+    ],
     "figureNotes": [
       "Реальный скриншот (не генерация): hero home — имя после вступительной заставки.",
       "Реальный скриншот: works — горизонтальный трек карточек в драйве.",
       "Реальный скриншот: about — кадр «Опыт» с раскрытой записью аккордеона."
-    ]
+    ],
+    "cardVideo": {
+      "_note": "Маркер ручной доработки: gen-works.mjs не потребляет это поле, карточка 04 в works.html правится вручную. Не путать с preview — это ссылка «Открыть ↗» в таблице кейса.",
+      "poster": "/images/works/this-site/works-card-poster-800.webp",
+      "stillWebp": "/images/works/this-site/works-card-still-800.webp",
+      "stillPng": "/images/works/this-site/works-card-still-800.png",
+      "sources": [
+        {
+          "media": "(max-width: 767px)",
+          "webm": "/images/works/this-site/works-card-800-60.webm",
+          "mp4": "/images/works/this-site/works-card-800-60.mp4"
+        },
+        {
+          "media": "(min-width: 768px) and (max-width: 2559px)",
+          "webm": "/images/works/this-site/works-card-1440-60.webm",
+          "mp4": "/images/works/this-site/works-card-1440-60.mp4"
+        },
+        {
+          "media": "(min-width: 2560px)",
+          "webm": "/images/works/this-site/works-card-2048-60.webm",
+          "mp4": "/images/works/this-site/works-card-2048-60.mp4"
+        }
+      ],
+      "alt": "Вступительная заставка сайта: морф слова «E-commerce» с дефисом на петле"
+    }
   }
 }

@@ -129,6 +129,32 @@
     display: contents;
   }
 
+  /* Ролик первой фигуры: штатный слой, но его включает JS только при
+     prefers-reduced-motion: no-preference. Без JS, в reduce и при сбое
+     загрузки остаётся <picture> с текущим скриншотом hero. */
+  .case-video {
+    display: none;
+  }
+
+  [data-video-active] .case-video {
+    display: block;
+  }
+
+  [data-video-active] .case-fig-media picture {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-video,
+    [data-video-active] .case-video {
+      display: none !important;
+    }
+
+    [data-video-active] .case-fig-media picture {
+      display: contents !important;
+    }
+  }
+
   /* hero-фото (fit: "cover" в figureMedia): на десктопе у бокса заданы
      width и height, aspect-ratio 4/5 не действует — бокс тянется под
      50vw × (100dvh − подпись). cover заполняет бокс кадрированием по

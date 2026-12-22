@@ -13,6 +13,23 @@ const cleanups: Array<() => void> = [];
 
 cleanups.push(initWorkDetailPage());
 
+// Ролик первой фигуры: в разметке нет autoplay и loop. Запускаем один раз по
+// готовности первого кадра и только при no-preference; reduce, no-js и сбой
+// загрузки оставляют текущий <picture> со скриншотом hero.
+const caseVideo = document.querySelector<HTMLVideoElement>("[data-case-video]");
+if (caseVideo && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  caseVideo.addEventListener(
+    "loadeddata",
+    () => {
+      caseVideo.closest(".case-fig")?.setAttribute("data-video-active", "");
+      void caseVideo.play().catch(() => {});
+    },
+    { once: true },
+  );
+  void caseVideo.load();
+  cleanups.push(() => caseVideo.pause());
+}
+
 window.addEventListener(
   "pagehide",
   (e) => {
