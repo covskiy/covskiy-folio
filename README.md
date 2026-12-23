@@ -50,11 +50,11 @@ covskiy-folio/
 ├─ public/                              # favicon и ассеты, копируются в dist
 ├─ src/
 │  ├─ pages/, anim/, css/, assets/, test/             # сайт
-│  ├─ chat/                              # окно чата: плашка-приглашение и диалог (на mobile — шторка)
+│  ├─ chat/                              # веб-справка: плашка-приглашение и окно диалога (на mobile — шторка)
 │  └─ vite-env.d.ts                      # типы Vite
 ├─ api/bot.ts                            # ЕДИНСТВЕННАЯ Vercel Function — роутер
 ├─ bot/                                  # серверная логика (вне api/)
-│  ├─ http/                              # webchat, telegram-webhook, telegram-admin
+│  ├─ http/                              # веб-справка, telegram-webhook, telegram-admin
 │  ├─ brain/                             # brain.ts, search.ts, knowledge.json, prompts/
 │  ├─ store.ts                           # Upstash Redis, fail-open
 │  ├─ tests/                             # unit-тесты (Vitest)

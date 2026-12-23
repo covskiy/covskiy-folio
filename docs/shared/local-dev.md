@@ -37,7 +37,7 @@ npm run dev                      # открыть http://localhost:5173
 >    работает ни для одного пути (проверено: падает даже на файле), с `EISDIR`.
 > 3. Даже на физическом диске с Developer Mode CLI v65 (нативный бинарник)
 >    роутит иначе, чем прод-edge: rewrite из `vercel.json` до функции не
->    доводится — путь, не совпадающий с файлом в `api/` (как `/api/chat`),
+>    доводится — путь, не совпадающий с файлом в `api/` (как `/api/faq`),
 >    уезжает в заспавненный vite. Прокси автономного vite (`/api → :3000`)
 >    при этом замыкает петлю vercel → vite → vercel: заголовки `x-vercel-*`
 >    растут с каждым кругом до 431, POST с телом роняет обвязку
@@ -103,7 +103,7 @@ npx tsc --ignoreConfig api/bot.ts bot --outDir .tmp/sim \
   --module nodenext --moduleResolution nodenext --target es2022 \
   --lib es2022,dom,dom.iterable --skipLibCheck
 printf '{"type":"module"}' > .tmp/sim/package.json
-node --env-file=.env.local -e "import('./.tmp/sim/api/bot.js').then(h => h.default.fetch(new Request('http://x/api/chat'))).then(r => r.text()).then(console.log)"
+node --env-file=.env.local -e "import('./.tmp/sim/api/bot.js').then(h => h.default.fetch(new Request('http://x/api/faq'))).then(r => r.text()).then(console.log)"
 ```
 
 Именно нативная загрузка (а не `esbuild --bundle`, который всё склеивает) ловит

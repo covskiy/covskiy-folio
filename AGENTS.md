@@ -41,9 +41,12 @@ CSS: слои `reset, constants, tokens, base, components, pages` (порядо�
 в `src/css/layers.css`); классы — для стилей, `data-*` — для JS-хуков.
 
 Сервер: `api/bot.ts` — единственная Vercel Function (роутер по pathname);
-обработчики и «мозг» — в `bot/`. Вебчат монтируется из `src/pages/common.ts`
-по `onPageReady()` из `src/anim/gate.ts` (гейт заставки); стили чата обёрнуты в
-`@layer components` и используют токены сайта. Движение окна и диалога описано
+обработчики и «мозг» — в `bot/`. Веб-справка: в разметке главных страниц лежит
+только приглашение `<div class="faq-invite" data-faq-invite>Нейросправка</div>`;
+`src/pages/common.ts` по `onPageReady()` из `src/anim/gate.ts` (гейт заставки)
+обогащает его до плашки, а окно справки монтируется уже по первому клику
+(до клика в DOM нет ни поля, ни кнопок, и нет запросов к `/api/faq`); стили
+обёрнуты в `@layer components` и используют токены сайта. Движение окна и диалога описано
 в `docs/site/specs/chat-motion.md`, плашка-приглашение — в
 `docs/site/specs/chat-invite.md`. Старые заглушки `src/main.ts` /
 `src/style.css` не используются — год в футере выставляет `common.ts`.
@@ -309,7 +312,7 @@ connection refused.
 ## Платформа (Vercel)
 
 - Hobby-план, Fluid compute; functions в корневом `api/`, `vercel.json` — только
-  rewrites (`/api/chat`, `/api/telegram`, `/api/telegram-setup` → `/api/bot`).
+  rewrites (`/api/faq`, `/api/telegram`, `/api/telegram-setup` → `/api/bot`).
 - Env: полный reference — `docs/shared/env.md`; шаблон — `.env.example`.
   Значения — только в Vercel и локальном `.env.local`, в git и чат не попадают.
 - Env запекается в деплой: после правки переменных — Redeploy. `.env.local`

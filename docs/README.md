@@ -127,7 +127,7 @@ format:check → docs:check → lint → typecheck → test
 - [docs/shared/local-dev.md](shared/local-dev.md) — локальный запуск, `.env.local`,
   llama.cpp, проверки, `vercel dev`.
 - [docs/bot/manual.md](bot/manual.md) — мануал владельца бота и сайта-визитки:
-  контент, webchat, Telegram, дебаг.
+  контент, веб-справка, Telegram, дебаг.
 - [docs/bot/architecture.md](bot/architecture.md) — как устроен бот, LLM, память,
   деградации, Vercel-грабли.
 - [docs/shared/deploy.md](shared/deploy.md) — первый деплой GitHub → Vercel → Telegram.
