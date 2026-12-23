@@ -54,6 +54,15 @@ export async function openMenu(page: Page): Promise<void> {
   await expect(page.locator("[data-menu-toggle]")).toHaveAttribute("aria-expanded", "true");
 }
 
+/** Открыть окно справки: клик по приглашению и ожидание монтирования секции.
+    Секция монтируется лениво — до первого клика окна в DOM нет, поэтому
+    клик идёт по обогащённому узлу приглашения `[data-faq-invite-button]`
+    (это div с ролью кнопки, а не <button>). */
+export async function openFaqWindow(page: Page): Promise<void> {
+  await page.locator("[data-faq-invite-button]").click();
+  await expect(page.locator("[data-faq-window]")).toHaveCount(1);
+}
+
 /** Клик по пункту меню с нужным href (ссылки меню — data-nav-item). */
 export async function clickNavItem(page: Page, href: string): Promise<void> {
   await page.click(`[data-nav-item][href="${href}"]`);

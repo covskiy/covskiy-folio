@@ -23,7 +23,7 @@
 // разворачивания оно стоит ниже своего места и поднимается вместе с ростом
 // коробки — коробка открывает его снизу, движение читается как подъём из
 // причала; при сворачивании тело тем же ходом уходит вниз. Прозрачность не
-// нужна: тело обрезает поле под шапкой (chat-window.css, .chat-window-main).
+// нужна: тело обрезает поле под шапкой (chat-window.css, .faq-window-main).
 // Поле ввода при этом принимает фокус с первого кадра — transform, в отличие
 // от visibility, фокусу не мешает.
 //
@@ -114,21 +114,21 @@ export function dockOffset(
 }
 
 const glyphPathOf = (windowEl: HTMLElement): SVGPathElement =>
-  windowEl.querySelector<SVGPathElement>("[data-chat-window-glyph] path")!;
+  windowEl.querySelector<SVGPathElement>("[data-faq-window-glyph] path")!;
 const glyphOf = (windowEl: HTMLElement): SVGElement =>
-  windowEl.querySelector<SVGElement>("[data-chat-window-glyph]")!;
+  windowEl.querySelector<SVGElement>("[data-faq-window-glyph]")!;
 const headOf = (windowEl: HTMLElement): HTMLElement =>
-  windowEl.querySelector<HTMLElement>("[data-chat-window-head]")!;
+  windowEl.querySelector<HTMLElement>("[data-faq-window-head]")!;
 /** Тело — лента и форма, всегда полного размера (chat-window.css). */
 const bodyOf = (windowEl: HTMLElement): HTMLElement =>
-  windowEl.querySelector<HTMLElement>("[data-chat-window-body]")!;
+  windowEl.querySelector<HTMLElement>("[data-faq-window-body]")!;
 /** Ячейки действий шапки. Невидимые, но занимающие место, они обрезали бы
     подпись на первом кадре (плашка мест под них не оставляет) — поэтому
     растёт ещё и их ширина: от нуля до собственной. */
 const actionsOf = (windowEl: HTMLElement): HTMLElement =>
-  windowEl.querySelector<HTMLElement>(".chat-window-actions")!;
+  windowEl.querySelector<HTMLElement>(".faq-window-actions")!;
 const titleOf = (windowEl: HTMLElement): HTMLElement =>
-  windowEl.querySelector<HTMLElement>(".chat-window-title")!;
+  windowEl.querySelector<HTMLElement>(".faq-window-title")!;
 /** Ячейки шапки, которые подъезжают при приезде шторки (мобильная ветка). */
 const headCellsOf = (windowEl: HTMLElement): Array<HTMLElement | SVGElement> => [
   glyphOf(windowEl),

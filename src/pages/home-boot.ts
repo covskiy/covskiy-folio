@@ -19,7 +19,7 @@ import { scrollToStoryPanel } from "../anim/horizontal-story";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { safeRefresh } from "../anim/lenis";
 import { tabletNoticeMq } from "../anim/tablet-orientation-notice";
-import { markSiteReady } from "../anim/gate";
+import { markSiteReady, onPageReady } from "../anim/gate";
 import { startSplash } from "../anim/splash";
 import { initChatInvite } from "../chat/chat-invite";
 
@@ -38,19 +38,16 @@ const bootStory = () => {
 
   // Триггер-приглашение чата (home, десктоп): вход с Главой II,
   // слои темы; containerAnimation — от того же пина; пин не пересоздаётся.
-  // Чат монтируется common.ts по page-ready, который прелоадер открывает
-  // после onScrollUnlock — цепляем после текущего синхронного шага; teardown
-  // снимает и отложенный вызов, и созданные твины.
+  // common.ts обогащает статический div по page-ready раньше этого колбэка —
+  // пять слоёв темы уже есть; окно при этом ещё не смонтировано.
   let chatInviteDisposed = false;
   let chatInviteTeardown: (() => void) | null = null;
-  const attachChatInvite = () => {
+  onPageReady(() => {
     if (chatInviteDisposed) return;
     chatInviteTeardown = initChatInvite(story, {
       containerAnimation: () => storyApi.containerAnimation,
     });
-  };
-  if (document.querySelector("[data-chat-invite]")) attachChatInvite();
-  else queueMicrotask(attachChatInvite);
+  });
   cleanups.push(() => {
     chatInviteDisposed = true;
     chatInviteTeardown?.();

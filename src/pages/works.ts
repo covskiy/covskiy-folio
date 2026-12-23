@@ -14,8 +14,8 @@ import { initInternalChatInvite } from "../chat/chat-invite";
 const cleanups: Array<() => void> = [];
 
 // Плашка-приглашение: desktop-тему ведут вертикальные ScrollTrigger-ы на
-// входе футера, mobile — data-chat-theme по секции под плашкой. DOM чата
-// монтирует common.ts в предыдущем колбэке page-ready.
+// входе футера, mobile — data-faq-theme по секции под плашкой. DOM чата
+// обогащает common.ts в предыдущем колбэке page-ready (узел сам лежит в HTML).
 onPageReady(() => {
   cleanups.push(initInternalChatInvite());
 });

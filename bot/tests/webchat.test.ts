@@ -4,8 +4,7 @@ import { HELP_TEXT_WEBCHAT } from "../brain/help";
 import type { KnowledgeItem } from "../brain/knowledge";
 import type { ChatMessage } from "../store";
 
-const URL = "http://localhost/api/chat";
-const SESSION_ID = "3f2a9c8e-1b4d-4e6f-9a7b-2c5d8e0f1a2b";
+const URL = "http://localhost/api/faq";
 
 function post(body: unknown, headers: Record<string, string> = {}): Request {
   return new Request(URL, {
@@ -24,9 +23,7 @@ interface HarnessOptions {
   suggestions?: Array<{ id: string; title: string }>;
   /** Порог фейкового лимитера на один бакет (по умолчанию — без лимита). */
   rateLimitMax?: number;
-  /** Режим мёртвого Redis: store-фейк ведёт себя fail-open ([] / no-op) — как реальный store при недоступном Redis. */
-  deadStore?: boolean;
-  /** Записи справки для GET-чипсов (по умолчанию — фикстура из 4 тем). */
+  /** Записи справки для GET-чипсов (по умолчанию — фикстура из 5 записей). */
   entries?: KnowledgeItem[];
   /** Справка недоступна (load() → null). */
   noKnowledge?: boolean;
@@ -34,34 +31,17 @@ interface HarnessOptions {
 
 interface Harness {
   handle: (request: Request) => Promise<Response>;
-  history: Map<string, ChatMessage[]>;
-  store: {
-    getHistory: ReturnType<typeof vi.fn>;
-    appendHistory: ReturnType<typeof vi.fn>;
-  };
   brain: { answer: ReturnType<typeof vi.fn> };
   limit: ReturnType<typeof vi.fn>;
   knowledge: { load: ReturnType<typeof vi.fn> };
 }
 
 /**
- * Собирает обработчик на явных фейках: store — Map-бэкед история, brain —
- * управляемый ответ, limit — счётчик на бакет. Сеть не подменяется — её нет
- * ни в одном пути обработчика.
+ * Собирает обработчик на явных фейках: brain — управляемый ответ, limit —
+ * счётчик на бакет, knowledge — фикстура справки. Сеть не подменяется — её нет
+ * ни в одном пути обработчика; store в веб-канале не участвует вовсе.
  */
 function makeHarness(options: HarnessOptions = {}): Harness {
-  const history = new Map<string, ChatMessage[]>();
-  const dead = options.deadStore === true;
-
-  const store = {
-    getHistory: vi.fn(async (key: string): Promise<ChatMessage[]> =>
-      dead ? [] : (history.get(key) ?? []),
-    ),
-    appendHistory: vi.fn(async (key: string, messages: ChatMessage[]): Promise<void> => {
-      if (!dead) history.set(key, [...(history.get(key) ?? []), ...messages]);
-    }),
-  };
-
   const brain = {
     answer: vi.fn(
       async (
@@ -100,8 +80,8 @@ function makeHarness(options: HarnessOptions = {}): Harness {
     load: vi.fn(() => (options.noKnowledge ? null : (options.entries ?? DEFAULT_ENTRIES))),
   };
 
-  const handle = createWebChatHandler({ store, brain, limit, knowledge });
-  return { handle, history, store, brain, limit, knowledge };
+  const handle = createWebChatHandler({ brain, limit, knowledge });
+  return { handle, brain, limit, knowledge };
 }
 
 afterEach(() => {
@@ -150,31 +130,67 @@ describe("handleWebChat: POST", () => {
     expect(res.status).toBe(400);
   });
 
-  it("sessionId не проходит паттерн (короткий / чужие символы) → 400", async () => {
-    const { handle } = makeHarness();
-    for (const bad of ["abc", "с пробелом!!", "", 42, null]) {
-      const res = await handle(post({ sessionId: bad, text: "вопрос" }));
-      expect(res.status).toBe(400);
-    }
-  });
-
   it("пустой или слишком длинный text → 400", async () => {
     const { handle } = makeHarness();
     for (const bad of ["", "   \n", "x".repeat(2001), 42]) {
-      const res = await handle(post({ sessionId: SESSION_ID, text: bad }));
+      const res = await handle(post({ text: bad }));
       expect(res.status).toBe(400);
     }
   });
 
-  it("валидный вопрос → {ok, text, mode} от brain", async () => {
-    const { handle } = makeHarness({ llmText: "Ответ ассистента" });
-    const res = await handle(post({ sessionId: SESSION_ID, text: "  вопрос  " }));
+  it("валидный вопрос без истории → brain получает пустую историю", async () => {
+    const { handle, brain } = makeHarness({ llmText: "Ответ ассистента" });
+    const res = await handle(post({ text: "  вопрос  " }));
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toMatchObject({
       ok: true,
       text: "Ответ ассистента",
       mode: "llm",
     });
+    expect(brain.answer).toHaveBeenCalledWith("вопрос", []);
+  });
+
+  it("история из запроса уходит в brain; сервер её не сохраняет", async () => {
+    const { handle, brain } = makeHarness({ llmText: "Ответ" });
+    const history: ChatMessage[] = [
+      { role: "user", content: "первый вопрос" },
+      { role: "assistant", content: "Ответ" },
+    ];
+    await handle(post({ text: "второй вопрос", history }));
+    expect(brain.answer).toHaveBeenCalledWith("второй вопрос", history);
+  });
+
+  it("history валидируется: только role/content, кап 20 сообщений и 4000 символов", async () => {
+    const { handle, brain } = makeHarness();
+    const valid: ChatMessage = { role: "assistant", content: "ок" };
+    const dirty = [
+      { role: "user", content: "вопрос", extra: "отбросить" },
+      { role: "system", content: "не роль" },
+      { role: "assistant", content: 42 },
+      { role: "assistant", content: "x".repeat(4001) },
+      valid,
+    ];
+    await handle(
+      post({ text: "вопрос", history: [...Array.from({ length: 25 }, () => valid), ...dirty] }),
+    );
+    const passed = brain.answer.mock.calls[0]?.[1] as ChatMessage[];
+    expect(passed).toHaveLength(20);
+    expect(
+      passed.every(
+        (m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string",
+      ),
+    ).toBe(true);
+    expect(passed).not.toContainEqual({ role: "user", content: "вопрос", extra: "отбросить" });
+  });
+
+  it("битая history (не массив) → пустая история, запрос не падает", async () => {
+    const { handle, brain } = makeHarness();
+    for (const bad of [42, "строка", {}, null]) {
+      const res = await handle(post({ text: "вопрос", history: bad }));
+      expect(res.status).toBe(200);
+    }
+    expect(brain.answer).toHaveBeenCalledTimes(4);
+    expect(brain.answer).toHaveBeenLastCalledWith("вопрос", []);
   });
 
   it("dumb-fallback с подсказками → suggestions только {title} (без id)", async () => {
@@ -188,7 +204,7 @@ describe("handleWebChat: POST", () => {
       ],
     });
 
-    const res = await handle(post({ sessionId: SESSION_ID, text: "ракета на марс" }));
+    const res = await handle(post({ text: "ракета на марс" }));
 
     expect(res.status).toBe(200);
     // toEqual: id клиенту не нужен и в JSON не попадает
@@ -203,7 +219,7 @@ describe("handleWebChat: POST", () => {
   it("fallback без подсказок → поля suggestions в JSON нет", async () => {
     const { handle } = makeHarness({ mode: "dumb", llmText: "Не нашёл…" });
 
-    const res = await handle(post({ sessionId: SESSION_ID, text: "ракета на марс" }));
+    const res = await handle(post({ text: "ракета на марс" }));
 
     const data = (await res.json()) as Record<string, unknown>;
     expect(data).toEqual({ ok: true, text: "Не нашёл…", mode: "dumb" });
@@ -212,111 +228,60 @@ describe("handleWebChat: POST", () => {
 
   it("LLM-ответ и уверенный dumb-ответ → suggestions нет", async () => {
     const { handle } = makeHarness({ llmText: "Ответ ассистента" });
-    const llmRes = await handle(post({ sessionId: SESSION_ID, text: "вопрос" }));
+    const llmRes = await handle(post({ text: "вопрос" }));
     const llmData = (await llmRes.json()) as Record<string, unknown>;
     expect("suggestions" in llmData).toBe(false);
 
     // Уверенный dumb-ответ: brain нашёл запись, но подсказки при нём не прилагает
     const { handle: dumbHandle } = makeHarness({ mode: "dumb", llmText: "Стоимость\n\n…" });
-    const dumbRes = await dumbHandle(post({ sessionId: SESSION_ID, text: "вопрос" }));
+    const dumbRes = await dumbHandle(post({ text: "вопрос" }));
     const dumbData = (await dumbRes.json()) as Record<string, unknown>;
     expect("suggestions" in dumbData).toBe(false);
   });
 
-  it("вопрос уходит в brain без истории и пара вопрос/ответ сохраняется в store", async () => {
-    const { handle, history, brain, store } = makeHarness({ llmText: "Ответ" });
-    await handle(post({ sessionId: SESSION_ID, text: "первый вопрос" }));
-
-    expect(brain.answer).toHaveBeenCalledWith("первый вопрос", []);
-
-    expect(store.appendHistory).toHaveBeenCalledWith(`chat:web:${SESSION_ID}`, [
-      { role: "user", content: "первый вопрос" },
-      { role: "assistant", content: "Ответ" },
-    ]);
-    expect(history.get(`chat:web:${SESSION_ID}`)).toEqual([
-      { role: "user", content: "первый вопрос" },
-      { role: "assistant", content: "Ответ" },
-    ]);
-  });
-
-  it("второй вопрос того же sessionId уходит в brain вместе с историей", async () => {
-    const { handle, history, brain } = makeHarness({ llmText: "Ответ" });
-    await handle(post({ sessionId: SESSION_ID, text: "первый вопрос" }));
-    await handle(post({ sessionId: SESSION_ID, text: "второй вопрос" }));
-
-    // Второй вызов brain получил сохранённую пару как историю
-    expect(brain.answer).toHaveBeenLastCalledWith("второй вопрос", [
-      { role: "user", content: "первый вопрос" },
-      { role: "assistant", content: "Ответ" },
-    ]);
-    expect(history.get(`chat:web:${SESSION_ID}`)).toBeDefined();
-  });
-
   it("text ровно 2000 символов (граница лимита) проходит", async () => {
     const { handle } = makeHarness();
-    const res = await handle(post({ sessionId: SESSION_ID, text: "x".repeat(2_000) }));
+    const res = await handle(post({ text: "x".repeat(2_000) }));
     expect(res.status).toBe(200);
   });
 });
 
 describe("handleWebChat: стены против злоупотреблений (Origin, rate-limit)", () => {
-  it("чужой Origin → 403, без походов в store, brain и лимитер", async () => {
-    const { handle, store, brain, limit } = makeHarness();
-    const res = await handle(
-      post({ sessionId: SESSION_ID, text: "вопрос" }, { Origin: "https://evil.example" }),
-    );
+  it("чужой Origin → 403, без походов в brain и лимитер", async () => {
+    const { handle, brain, limit } = makeHarness();
+    const res = await handle(post({ text: "вопрос" }, { Origin: "https://evil.example" }));
     expect(res.status).toBe(403);
     expect(limit).not.toHaveBeenCalled();
-    expect(store.getHistory).not.toHaveBeenCalled();
     expect(brain.answer).not.toHaveBeenCalled();
   });
 
   it("свой Origin (совпал с origin запроса) → 200", async () => {
     const { handle } = makeHarness();
-    const res = await handle(
-      post({ sessionId: SESSION_ID, text: "вопрос" }, { Origin: "http://localhost" }),
-    );
+    const res = await handle(post({ text: "вопрос" }, { Origin: "http://localhost" }));
     expect(res.status).toBe(200);
   });
 
   it("без Origin (curl, скрипт) пропускается — скриптовый шторм ловит rate-limit", async () => {
     const { handle } = makeHarness();
-    const res = await handle(post({ sessionId: SESSION_ID, text: "вопрос" }));
+    const res = await handle(post({ text: "вопрос" }));
     expect(res.status).toBe(200);
   });
 
   it("превышен лимит (fakeLimit → false) → 429, brain вызван только на первый вопрос", async () => {
     const { handle, brain } = makeHarness({ rateLimitMax: 1 });
-    const first = await handle(post({ sessionId: SESSION_ID, text: "первый" }));
+    const first = await handle(post({ text: "первый" }));
     expect(first.status).toBe(200);
-    const second = await handle(post({ sessionId: SESSION_ID, text: "второй" }));
+    const second = await handle(post({ text: "второй" }));
     expect(second.status).toBe(429);
     expect(brain.answer).toHaveBeenCalledTimes(1);
   });
 
   it("бакет лимита — web:{ip}: запросы с разных IP не делят одно окно", async () => {
     const { handle, limit } = makeHarness({ rateLimitMax: 1 });
-    const first = await handle(
-      post({ sessionId: SESSION_ID, text: "первый" }, { "x-real-ip": "203.0.113.1" }),
-    );
-    const second = await handle(
-      post({ sessionId: SESSION_ID, text: "второй" }, { "x-real-ip": "203.0.113.2" }),
-    );
+    const first = await handle(post({ text: "первый" }, { "x-real-ip": "203.0.113.1" }));
+    const second = await handle(post({ text: "второй" }, { "x-real-ip": "203.0.113.2" }));
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
     expect(limit.mock.calls).toEqual([["web:203.0.113.1"], ["web:203.0.113.2"]]);
-  });
-});
-
-describe("handleWebChat: fail-open (store в режиме мёртвого Redis)", () => {
-  it("store не отвечает (пусто/no-op) — вебчат всё равно отвечает ответом brain, 200 ok", async () => {
-    const { handle, brain } = makeHarness({ deadStore: true, llmText: "Ответ" });
-
-    const res = await handle(post({ sessionId: SESSION_ID, text: "вопрос" }));
-
-    expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toMatchObject({ ok: true, text: "Ответ", mode: "llm" });
-    // brain вызван, несмотря на пустые историю и запись
-    expect(brain.answer).toHaveBeenCalledTimes(1);
   });
 });

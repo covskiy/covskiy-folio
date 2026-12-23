@@ -101,11 +101,11 @@ export function initFooterReveal(
     // Иконки-копии: popcorn-вход со строкой значения своей строки
     // (осознанное решение — иконки не остаются статичными). Отбор по
     // существующему data-хуку [data-copy-contact] (порядок DOM:
-    // mail/tg/bot = порядок строк). autoAlpha в from применяется сразу
+    // mail/tg = порядок строк). autoAlpha в from применяется сразу
     // (immediateRender) — до своего твина иконка невидима даже при
     // видимом блоке; clearProps в конце возвращает иконку под чистый
     // CSS (иначе inline-трансформа перекрыла бы hover-правила footer.css).
-    const ICON_AT_LINE = [2, 4, 7]; // mail / tg / bot → индекс строки значения
+    const ICON_AT_LINE = [2, 4]; // mail / tg → индекс строки значения
     const icons = [...contact.querySelectorAll<HTMLElement>("button[data-copy-contact] svg")];
     icons.forEach((icon, i) => {
       tl.fromTo(

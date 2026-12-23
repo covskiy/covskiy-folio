@@ -24,12 +24,12 @@ let teardown: () => void;
 
 beforeEach(() => {
   document.body.innerHTML = `
-    <div class="chat-window-log-frame">
-      <div data-chat-window-log></div>
-      <div data-chat-window-rail></div>
-      <div data-chat-window-rail-thumb></div>
+    <div class="faq-window-log-frame">
+      <div data-faq-window-log></div>
+      <div data-faq-window-rail></div>
+      <div data-faq-window-rail-thumb></div>
     </div>`;
-  log = document.querySelector<HTMLElement>("[data-chat-window-log]")!;
+  log = document.querySelector<HTMLElement>("[data-faq-window-log]")!;
   Object.defineProperties(log, {
     scrollHeight: { value: 800, configurable: true },
     clientHeight: { value: 400, configurable: true },

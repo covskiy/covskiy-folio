@@ -6,7 +6,7 @@ import { handleTelegramAdmin } from "../bot/http/telegram-admin.js";
 import { log } from "../bot/log.js";
 
 // Единственная Vercel Function проекта: маршрутизация по пути запроса.
-// /api/chat и /api/telegram попадают сюда через rewrites из vercel.json,
+// /api/faq и /api/telegram попадают сюда через rewrites из vercel.json,
 // а общий код живёт в bot/ (вне api/ — так Vercel собирает одну функцию).
 /**
  * Fetch-обработчик единственной Vercel Function: маршрутизация по pathname.
@@ -21,7 +21,7 @@ import { log } from "../bot/log.js";
  *
  * @param {Request} request - Входящий запрос.
  * @returns {Promise<Response>} Ответ соответствующего обработчика из bot/:
- *   /api/chat → webchat, /api/telegram → telegram-webhook,
+ *   /api/faq → webchat, /api/telegram → telegram-webhook,
  *   /api/telegram-setup → telegram-admin; неизвестный путь —
  *   404 JSON {ok:false, error:"Not Found"}; непредвиденный бросок
  *   обработчика — 500 JSON {ok:false, error:"Internal Error"}.
@@ -33,7 +33,7 @@ export default {
       // await обязателен в КАЖДОЙ ветке: return промиса без await уходит мимо
       // catch — реджекция не попадает в этот try (ловится только тестом).
       switch (pathname) {
-        case "/api/chat":
+        case "/api/faq":
           return await handleWebChat(request);
         case "/api/telegram":
           return await handleTelegramWebhook(request);

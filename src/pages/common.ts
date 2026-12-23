@@ -29,7 +29,7 @@ import { initTabletOrientationNotice } from "../anim/tablet-orientation-notice";
 import { initHeaderTheme, initHeaderScrollProgress } from "../anim/header-theme";
 import { initHeaderChapter } from "../anim/header-chapter";
 import { setSplit, setFullState, morphIntroToFull } from "../anim/menu-icon";
-import { mountChatWindow } from "../chat/chat-window";
+import { initFaqInvite } from "../chat/chat-window";
 
 // Debug-подсветка границ. Vite заменяет import.meta.env.DEV константой на
 // этапе сборки: в prod ветка мертва и импорт выпадает из бандла целиком.
@@ -143,14 +143,14 @@ if (header) {
   cleanups.push(() => window.removeEventListener("scroll", fanOut));
 }
 
-// Чат на всех страницах: плашка-приглашение и окно. Монтирование — после
-// гейта `page-ready`, чтобы не мигать поверх заставки; на внутренних
-// страницах гейт уже открыт. Плашку оживляет home-boot.ts (chat-invite.ts)
-// на home и модули about.ts/works.ts — на внутренних страницах, после этого
-// колбэка. Открытие и закрытие окна — chat-window.ts. Cleanup в `cleanups` —
-// teardown pagehide-протокола страницы.
+// Секция справки: в HTML уже лежит статический <div data-faq-invite>Нейросправка</div>.
+// По гейту `page-ready` JS обогащает этот же узел до плашки (5 слоёв темы,
+// глиф), но НЕ монтирует окно и не делает запросов: секция создаётся только
+// по первому клику (chat-window.ts). Въезд/тему плашки ведут home-boot.ts
+// (chat-invite.ts) на home и about.ts/works.ts на внутренних страницах —
+// их колбэки page-ready встают в очередь после этого. Cleanup — pagehide.
 onPageReady(() => {
-  cleanups.push(mountChatWindow());
+  cleanups.push(initFaqInvite());
 });
 
 // Отладочный доступ для проверки поведения:

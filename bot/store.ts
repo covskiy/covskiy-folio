@@ -10,7 +10,8 @@ import { config } from "./config.js";
 import type { AppConfig } from "./config.js";
 
 /**
- * Хранилище истории диалогов (вебчат + Telegram) поверх Upstash Redis REST API:
+ * Хранилище истории диалогов Telegram поверх Upstash Redis REST API
+ * (веб-справка держит историю на клиенте и на сервер её не пишет):
  * доменные операции над ключами (TTL, капы, парсинг) без протокола транспорта.
  * Фабрика createStore — шов для тестов (фейковый redis вместо сети); дефолтный
  * инстанс с поимённым переэкспортом — точка прямых импортов доменных операций.
@@ -213,7 +214,7 @@ export function createStore(deps: StoreDeps = {}) {
    * История диалога по ключу. Битое значение (не JSON, чужие элементы) молча
    * превращается в пустую историю: ключи формируются из данных клиента, и битое
    * значение в Redis — не повод ронять запрос.
-   * @param {string} key - Ключ Redis (см. webKey/tgKey).
+   * @param {string} key - Ключ Redis (см. tgKey).
    * @returns {Promise<ChatMessage[]>} Валидные сообщения в порядке добавления; [] при пусто/ошибке (fail-open).
    */
   async function getHistory(key: string): Promise<ChatMessage[]> {
@@ -252,15 +253,6 @@ export function createStore(deps: StoreDeps = {}) {
   // ── Помощники ключей ────────────────────────────────────────────
 
   /**
-   * Ключ истории вебчата.
-   * @param {string} sessionId - Идентификатор сессии из вебчата (валидацию делает обработчик).
-   * @returns {string} Ключ вида `chat:web:{sessionId}`.
-   */
-  function webKey(sessionId: string): string {
-    return `chat:web:${sessionId}`;
-  }
-
-  /**
    * Ключ истории Telegram-диалога.
    * @param {number|string} chatId - Идентификатор чата Telegram.
    * @returns {string} Ключ вида `chat:tg:{chatId}`.
@@ -289,7 +281,6 @@ export function createStore(deps: StoreDeps = {}) {
     getHistory,
     appendHistory,
     clearHistory,
-    webKey,
     tgKey,
     tgSeenKey,
   };
@@ -298,8 +289,8 @@ export function createStore(deps: StoreDeps = {}) {
 /** Тип инстанса хранилища — структурная подмена в тестах. */
 export type Store = ReturnType<typeof createStore>;
 
-// Дефолтный инстанс с поимённым переэкспортом: потребители (webchat,
-// telegram-*, rate-limit) импортируют доменные операции напрямую из store.js.
+// Дефолтный инстанс с поимённым переэкспортом: потребители (telegram-*,
+// rate-limit) импортируют доменные операции напрямую из store.js.
 const defaultStore = createStore();
 export const incrCounter = defaultStore.incrCounter;
 export const getValue = defaultStore.getValue;
@@ -311,6 +302,5 @@ export const ping = defaultStore.ping;
 export const getHistory = defaultStore.getHistory;
 export const appendHistory = defaultStore.appendHistory;
 export const clearHistory = defaultStore.clearHistory;
-export const webKey = defaultStore.webKey;
 export const tgKey = defaultStore.tgKey;
 export const tgSeenKey = defaultStore.tgSeenKey;

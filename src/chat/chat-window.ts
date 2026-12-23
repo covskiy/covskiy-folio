@@ -1,6 +1,6 @@
-// Окно чата — причал плашки-приглашения (пока home, десктоп).
+// Секция справки — причал плашки-приглашения (home/about/works, десктоп).
 //
-// Два fixed-узла в <body> с общим правым краем (токен --chat-dock-right):
+// Два fixed-узла в <body> с общим правым краем (токен --faq-dock-right):
 // плашка — закрытое состояние, шириной по контенту (около 18u) и 3.6u в
 // высоту; окно — открытое, 38u × 52u, стоит
 // на нижней кромке, как плашка. Клик по плашке разворачивает окно из её
@@ -12,7 +12,7 @@
 // оверлей. Поэтому сворачивание всегда идёт к прямоугольнику плашки
 // «сейчас»: на Hero плашка за правой кромкой, и окно уезжает туда же.
 //
-// Пока окно открыто, плашка скрыта (data-chat-open): тон плашки
+// Пока окно открыто, плашка скрыта (data-faq-open): тон плашки
 // инвертируется по секциям, и стык двух узлов пришлось бы рисовать.
 //
 // Диалог живёт движением — chat-log-motion.ts: реплика и чипсы въезжают
@@ -21,23 +21,18 @@
 // рельс позиции. Здесь логика без GSAP: движение — вызовы функций того
 // модуля (unit-тесты его подменяют).
 //
-// Логика диалога: транскрипт на странице — только до перезагрузки (история
-// держит сервер в Redis по sessionId из localStorage, TTL 24 ч); бутстрап
-// (чипсы + текст помощи) грузится GET /api/chat один раз за жизнь страницы;
+// Логика диалога: история аккумулируется на клиенте в sessionStorage
+// (faq-history.ts) и при каждом вопросе уходит вместе с текстом в POST /api/faq;
+// сервер ничего не хранит. Бутстрап (чипсы + текст помощи) запрашивается
+// GET /api/faq лениво — только после первого клика по приглашению;
 // /help и /start — локально, без POST; ошибка сети — системным сообщением.
 //
 // Экранная клавиатура (планшет) — chat-keyboard.ts: окно поднято над ней и,
 // если над ней не помещается, урезано по высоте; переменные снимаются по
 // концу сворачивания. На таче поле не фокусируется само: клавиатуру
 // поднимает только тап по полю.
-import {
-  askChat,
-  fetchChatBootstrap,
-  getSessionId,
-  renewSessionId,
-  type ChatBootstrap,
-  type ChatChip,
-} from "./chat-api";
+import { askChat, fetchChatBootstrap, type ChatBootstrap, type ChatChip } from "./chat-api";
+import { clearFaqHistory, loadFaqHistory, saveFaqHistory, type FaqMessage } from "./faq-history";
 // Единый источник текста помощи на оба канала: bot/brain/help.ts — модуль без
 // импортов и node-зависимостей, поэтому в бандл клиента уходит только строковая
 // константа, а не серверный код (дублировать текст помощи в src/ не нужно).
@@ -94,11 +89,11 @@ const GREETING =
 const ERROR_TEXT = "Не получилось связаться с сервером. Попробуй ещё раз чуть позже.";
 
 /** id окна: на него смотрит aria-controls кнопки плашки. */
-const WINDOW_ID = "chat-window";
+const WINDOW_ID = "faq-window";
 
 /** Окно меняет геометрию и движение на границе 767/768. */
 const MOBILE_CHAT_QUERY = "(max-width: 767px)";
-const CHAT_LOCK_OWNER = "chat";
+const CHAT_LOCK_OWNER = "faq";
 const isMobileChat = (): boolean => window.matchMedia(MOBILE_CHAT_QUERY).matches;
 
 /** Индикатор «печатает» показывается не меньше этого: на мгновенном ответе
@@ -177,106 +172,133 @@ function measureCssPx(host: HTMLElement, property: string): number {
 }
 
 /**
- * Монтирует чат в <body>: плашку-приглашение, подложку mobile-шторки и окно
- * диалога с чипсами и формой отправки. Возвращает teardown (pagehide).
+ * Точка входа секции справки (общий boot, по `page-ready`):
+ * в HTML уже лежит `<div class="faq-invite" data-faq-invite>Нейросправка</div>`.
+ * Здесь этот же узел обогащается до прежней плашки (5 слоёв темы, глиф,
+ * доступная роль) — новый узел не создаётся, якорь причала остаётся тем же.
+ * Окно, поле ввода и запросы к /api/faq не существуют до первого клика.
+ * Возвращает teardown (pagehide).
  */
-export function mountChatWindow(): () => void {
-  // Плашка-приглашение: закрытое состояние чата. Въезд с панелью Главы II,
-  // слои темы и hover-морф глифа ведёт chat-invite.ts (home, десктоп); здесь
-  // только DOM и клик. Надпись «Нейросправка» + глиф ассистента: 5 слоёв
-  // темы, копия подписи в каждом — только краска; доступное имя кнопки
-  // задаёт aria-label.
-  const inviteEl = document.createElement("div");
-  inviteEl.className = "chat-invite";
-  inviteEl.setAttribute("data-chat-invite", "");
+export function initFaqInvite(): () => void {
+  const inviteEl = document.querySelector<HTMLElement>("[data-faq-invite]");
+  if (!inviteEl) return () => {};
+
   const inviteLayer = (ariaHidden: boolean): string => `
-      <span class="chat-invite-layer"${ariaHidden ? ' aria-hidden="true"' : ""}>
-        <span class="chat-invite-label">
+      <span class="faq-invite-layer"${ariaHidden ? ' aria-hidden="true"' : ""}>
+        <span class="faq-invite-label">
           <svg
-            class="chat-invite-icon"
-            data-chat-invite-icon
+            class="faq-invite-icon"
+            data-faq-invite-icon
             viewBox="${CHAT_INVITE_ICON_VIEWBOX}"
             fill="none"
             aria-hidden="true"
           >
             <path d="${CHAT_INVITE_ICON_HEAD}" fill="currentColor" />
           </svg>
-          <span class="chat-invite-text">Нейросправка</span>
+          <span class="faq-invite-text">Нейросправка</span>
         </span>
       </span>`;
   inviteEl.innerHTML = `
-    <button
-      class="chat-invite-button"
-      type="button"
+    <div
+      class="faq-invite-button"
+      data-faq-invite-button
+      role="button"
+      tabindex="0"
       aria-label="Нейросправка"
       aria-expanded="false"
       aria-controls="${WINDOW_ID}"
-    >${inviteLayer(false)}${inviteLayer(true).repeat(4)}</button>
+    >${inviteLayer(false)}${inviteLayer(true).repeat(4)}</div>
   `;
 
+  const inviteButtonEl = inviteEl.querySelector<HTMLElement>(".faq-invite-button")!;
+  let section: ReturnType<typeof mountFaqSection> | null = null;
+  const activate = (): void => {
+    // Первый кадр ставится синхронно в обработчике клика: окно создаётся
+    // здесь же, до await (инвариант I4 из chat-motion.md).
+    section ??= mountFaqSection(inviteEl, inviteButtonEl);
+    section.open();
+  };
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    activate();
+  };
+  inviteButtonEl.addEventListener("click", activate);
+  inviteButtonEl.addEventListener("keydown", onKeyDown);
+
+  return () => {
+    inviteButtonEl.removeEventListener("click", activate);
+    inviteButtonEl.removeEventListener("keydown", onKeyDown);
+    section?.destroy();
+  };
+}
+
+/** Секция окна справки: подложка mobile-шторки и окно диалога. Монтируется
+ *  однократно по первому клику на приглашение; возвращает open/destroy. */
+function mountFaqSection(inviteEl: HTMLElement, inviteButtonEl: HTMLElement) {
   // Окно: открытое состояние. Глиф шапки — «окно чата» в акценте, то есть
   // hover-состояние плашки в момент клика. Кнопки шапки — квадратные ячейки
   // со штриховыми иконками; имена — aria-label.
   // data-lenis-prevent на корне: колесо над окном не листает историю.
   // Селекторы из JS — только data-*; классы — стили.
   const windowEl = document.createElement("section");
-  windowEl.className = "chat-window";
+  windowEl.className = "faq-window";
   windowEl.id = WINDOW_ID;
-  windowEl.setAttribute("data-chat-window", "");
+  windowEl.setAttribute("data-faq-window", "");
   windowEl.setAttribute("data-lenis-prevent", "");
-  windowEl.setAttribute("aria-label", "Чат-справка");
+  windowEl.setAttribute("aria-label", "Нейросправка");
   windowEl.hidden = true;
   windowEl.innerHTML = `
-    <div class="chat-window-head" data-chat-window-head>
+    <div class="faq-window-head" data-faq-window-head>
       <svg
-        class="chat-window-glyph"
-        data-chat-window-glyph
+        class="faq-window-glyph"
+        data-faq-window-glyph
         viewBox="${CHAT_INVITE_ICON_VIEWBOX}"
         fill="none"
         aria-hidden="true"
       >
         <path d="${CHAT_INVITE_ICON_CHAT}" fill="currentColor" />
       </svg>
-      <span class="chat-window-title">Нейросправка</span>
+      <span class="faq-window-title">Нейросправка</span>
       <!-- ячейки действий: chat-window-motion.ts растит их ширину от нуля
            с четверти разворачивания — на первом кадре подпись шапки получает
            всю ширину плашки -->
-      <span class="chat-window-actions">
-        <button class="chat-window-action" type="button" data-chat-window-help aria-label="Помощь" title="Помощь">${chatWindowIcon("help")}</button>
-        <button class="chat-window-action" type="button" data-chat-window-new aria-label="Новый диалог" title="Новый диалог">${chatWindowIcon("new")}</button>
-        <button class="chat-window-action" type="button" data-chat-window-close aria-label="Закрыть чат">${chatWindowIcon("close")}</button>
+      <span class="faq-window-actions">
+        <button class="faq-window-action" type="button" data-faq-window-help aria-label="Помощь" title="Помощь">${chatWindowIcon("help")}</button>
+        <button class="faq-window-action" type="button" data-faq-window-new aria-label="Новый диалог" title="Новый диалог">${chatWindowIcon("new")}</button>
+        <button class="faq-window-action" type="button" data-faq-window-close aria-label="Закрыть">${chatWindowIcon("close")}</button>
       </span>
       <!-- ожидание ответа: волосная линия растёт по нижней кромке шапки
            (chat-log-motion.ts) -->
-      <span class="chat-window-progress" data-chat-window-progress aria-hidden="true"></span>
+      <span class="faq-window-progress" data-faq-window-progress aria-hidden="true"></span>
     </div>
     <!-- поле под шапкой — видимая часть тела: растёт вместе с окном и обрезает
          тело, чтобы оно не заходило под шапку -->
-    <div class="chat-window-main">
+    <div class="faq-window-main">
       <!-- тело — лента и форма — всегда полного размера, прижато к правому
            нижнему углу поля (chat-window.css): разворачивание меняет только
            коробку окна, раскладку ленты твин не пересчитывает. Само тело
            подъезжает снизу и уходит вниз (chat-window-motion.ts) -->
-      <div class="chat-window-body" data-chat-window-body>
-        <div class="chat-window-log-frame">
-          <div class="chat-window-log" data-chat-window-log role="log" aria-live="polite"></div>
+      <div class="faq-window-body" data-faq-window-body>
+        <div class="faq-window-log-frame">
+          <div class="faq-window-log" data-faq-window-log role="log" aria-live="polite"></div>
           <!-- рельс позиции: бегунок скролла ленты поверх её правой кромки
                (chat-log-motion.ts) -->
-          <span class="chat-window-rail" data-chat-window-rail aria-hidden="true"><span class="chat-window-rail-thumb" data-chat-window-rail-thumb></span></span>
+          <span class="faq-window-rail" data-faq-window-rail aria-hidden="true"><span class="faq-window-rail-thumb" data-faq-window-rail-thumb></span></span>
         </div>
-        <form class="chat-window-form" data-chat-window-form>
+        <div class="faq-window-composer" data-faq-window-composer>
           <input
-            class="chat-window-input"
-            data-chat-window-input
+            class="faq-window-input"
+            data-faq-window-input
             type="text"
-            aria-label="Сообщение"
+            aria-label="Вопрос"
             placeholder="Спросите что-нибудь…"
             autocomplete="off"
             enterkeyhint="send"
             maxlength="2000"
           />
-          <button class="chat-window-send" type="submit" data-chat-window-send aria-label="Отправить">${chatWindowIcon("send")}</button>
-        </form>
+          <button class="faq-window-send" type="button" data-faq-window-send aria-label="Отправить">${chatWindowIcon("send")}</button>
+        </div>
       </div>
     </div>
   `;
@@ -284,37 +306,35 @@ export function mountChatWindow(): () => void {
   // Подложка mobile-шторки: цвет чата под окном на время клавиатуры, чтобы
   // в щели между окном и ней не просвечивал сайт. Декор, без фокуса и кликов.
   const backingEl = document.createElement("div");
-  backingEl.className = "chat-window-backing";
-  backingEl.setAttribute("data-chat-window-backing", "");
+  backingEl.className = "faq-window-backing";
+  backingEl.setAttribute("data-faq-window-backing", "");
   backingEl.setAttribute("aria-hidden", "true");
 
   // окно позже плашки: при равном z-index оно рисуется поверх
-  document.body.append(inviteEl, backingEl, windowEl);
+  document.body.append(backingEl, windowEl);
 
-  const inviteButtonEl = inviteEl.querySelector<HTMLButtonElement>(".chat-invite-button")!;
   // слои темы плашки — их тон окно берёт на первый кадр
-  const inviteLayers = [...inviteEl.querySelectorAll<HTMLElement>(".chat-invite-layer")];
-  const logEl = windowEl.querySelector<HTMLElement>("[data-chat-window-log]")!;
-  const formEl = windowEl.querySelector<HTMLFormElement>("[data-chat-window-form]")!;
-  const inputEl = windowEl.querySelector<HTMLInputElement>("[data-chat-window-input]")!;
-  const sendEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-send]")!;
-  const helpEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-help]")!;
-  const newEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-new]")!;
-  const closeEl = windowEl.querySelector<HTMLButtonElement>("[data-chat-window-close]")!;
-  const progressEl = windowEl.querySelector<HTMLElement>("[data-chat-window-progress]")!;
+  const inviteLayers = [...inviteEl.querySelectorAll<HTMLElement>(".faq-invite-layer")];
+  const logEl = windowEl.querySelector<HTMLElement>("[data-faq-window-log]")!;
+  const inputEl = windowEl.querySelector<HTMLInputElement>("[data-faq-window-input]")!;
+  const sendEl = windowEl.querySelector<HTMLButtonElement>("[data-faq-window-send]")!;
+  const helpEl = windowEl.querySelector<HTMLButtonElement>("[data-faq-window-help]")!;
+  const newEl = windowEl.querySelector<HTMLButtonElement>("[data-faq-window-new]")!;
+  const closeEl = windowEl.querySelector<HTMLButtonElement>("[data-faq-window-close]")!;
+  const progressEl = windowEl.querySelector<HTMLElement>("[data-faq-window-progress]")!;
   const sendIcon = sendEl.querySelector("svg")!;
   const newIcon = newEl.querySelector("svg")!;
 
   // Рельс позиции живёт, пока жива лента: слушает её скролл и resize
   const teardownRail = initChatRail(logEl);
 
-  // sessionId переживает перезагрузку (localStorage), сам транскрипт — нет:
-  // контекст диалога держит сервер в Redis (TTL 24ч), перезагрузка → пустый чат.
-  let sessionId = getSessionId();
+  // История живёт в sessionStorage (аналог splash-seen), сервер её не хранит:
+  // при каждом вопросе клиент шлёт текущий текст вместе с предыдущими репликами.
+  let transcript: FaqMessage[] = loadFaqHistory();
   let busy = false;
   let opened = false;
   // Текущий ряд чипов (стартовые чипсы или подсказки dumb-fallback — один
-  // элемент .chat-window-chips в ленте); null — на экране его нет.
+  // элемент .faq-window-chips в ленте); null — на экране его нет.
   let chipsEl: HTMLElement | null = null;
   // Чипсы уместны только в пустом диалоге: показываются при первом
   // открытии и после «нового диалога»; начатый диалог повторному открытию
@@ -329,11 +349,11 @@ export function mountChatWindow(): () => void {
     return bootstrapPromise;
   }
 
-  /** Запрос в полёте. Кроме логики — состояние окна data-chat-busy: отправка
+  /** Запрос в полёте. Кроме логики — состояние окна data-faq-busy: отправка
       и ячейки шапки приглушены (chat-window.css), клики по ним уже молчат. */
   function setBusy(value: boolean): void {
     busy = value;
-    windowEl.toggleAttribute("data-chat-busy", value);
+    windowEl.toggleAttribute("data-faq-busy", value);
   }
 
   const metricsOf = (): LogMetrics => ({
@@ -364,7 +384,7 @@ export function mountChatWindow(): () => void {
     );
     const layer = inviteLayers[topLayerIndex(reveals)] ?? inviteEl;
     const style = getComputedStyle(layer);
-    const icon = layer.querySelector<SVGElement>(".chat-invite-icon");
+    const icon = layer.querySelector<SVGElement>(".faq-invite-icon");
     return {
       rect: inviteEl.getBoundingClientRect(),
       background: style.backgroundColor,
@@ -377,7 +397,7 @@ export function mountChatWindow(): () => void {
       клавиатуры, — щель между окном и клавиатурой цвета чата, а не сайта.
       Во время въезда шторки её нет: сайт закрывается поднимающимся окном. */
   function setKeyboardBackdrop(active: boolean): void {
-    backingEl.toggleAttribute("data-chat-keyboard", active && isMobileChat());
+    backingEl.toggleAttribute("data-faq-keyboard", active && isMobileChat());
   }
 
   /** Окно над экранной клавиатурой (chat-keyboard.ts): подъём и, если над
@@ -404,16 +424,16 @@ export function mountChatWindow(): () => void {
       первое значение, пока окно открыто без клавиатуры. */
   let smallHeight: number | null = null;
   const mobileGeometry = (): ChatKeyboardGeometry => {
-    const natural = measureCssPx(windowEl, "--chat-window-h-natural");
+    const natural = measureCssPx(windowEl, "--faq-window-h-natural");
     const key = `${window.innerWidth}x${window.innerHeight}x${natural}`;
     if (cachedGeometry && key === cachedKey) return cachedGeometry;
     cachedKey = key;
-    if (smallHeight === null) smallHeight = measureCssPx(windowEl, "--chat-window-h-small");
+    if (smallHeight === null) smallHeight = measureCssPx(windowEl, "--faq-window-h-small");
     cachedGeometry = {
       natural,
       smallHeight,
-      gap: measureCssPx(windowEl, "--chat-keyboard-gap"),
-      min: measureCssPx(windowEl, "--chat-window-min-h"),
+      gap: measureCssPx(windowEl, "--faq-keyboard-gap"),
+      min: measureCssPx(windowEl, "--faq-window-min-h"),
     };
     return cachedGeometry;
   };
@@ -500,7 +520,7 @@ export function mountChatWindow(): () => void {
     // hover-морф плашки слушает только pointer/focus: скрытому элементу
     // браузер может не прислать pointerleave — глиф возвращаем в «голову» сами
     collapseChatInviteGlyph();
-    inviteEl.setAttribute("data-chat-open", "");
+    inviteEl.setAttribute("data-faq-open", "");
     windowEl.removeAttribute("inert");
     windowEl.hidden = false;
     if (isMobileChat()) {
@@ -551,7 +571,7 @@ export function mountChatWindow(): () => void {
       setKeyboardBackdrop(false);
       windowEl.hidden = true;
       windowEl.removeAttribute("inert");
-      inviteEl.removeAttribute("data-chat-open");
+      inviteEl.removeAttribute("data-faq-open");
       setModal(false);
       // фокус — на плашку, только если она в кадре и не на Hero
       if (
@@ -613,7 +633,7 @@ export function mountChatWindow(): () => void {
   // restoreChatWindow. При открытой клавиатуре его settle сбивал CSS translate —
   // окно дёргалось и на мгновение открывало фон (I32).
   let headPressed = false;
-  const swipeHead = windowEl.querySelector<HTMLElement>("[data-chat-window-head]")!;
+  const swipeHead = windowEl.querySelector<HTMLElement>("[data-faq-window-head]")!;
   const sheetSwipe = Observer.create({
     target: swipeHead,
     type: "touch",
@@ -651,16 +671,16 @@ export function mountChatWindow(): () => void {
       новой реплики. */
   function addMessage(message: BubbleMessage, into?: HTMLElement, follow = true): void {
     const bubble = into ?? document.createElement("div");
-    bubble.className = `chat-window-msg chat-window-msg--${message.role}`;
+    bubble.className = `faq-window-msg faq-window-msg--${message.role}`;
 
     const text = document.createElement("p");
-    text.className = "chat-window-text";
+    text.className = "faq-window-text";
     text.textContent = message.content;
     bubble.replaceChildren(text);
 
     if (message.role === "assistant" && message.mode === "dumb") {
       const badge = document.createElement("span");
-      badge.className = "chat-window-badge";
+      badge.className = "faq-window-badge";
       badge.textContent = "офлайн-справка";
       bubble.append(badge);
     }
@@ -675,7 +695,7 @@ export function mountChatWindow(): () => void {
 
   function showTyping(): HTMLElement {
     const bubble = document.createElement("div");
-    bubble.className = "chat-window-msg chat-window-msg--assistant chat-window-msg--typing";
+    bubble.className = "faq-window-msg faq-window-msg--assistant faq-window-msg--typing";
     for (let i = 0; i < 3; i++) bubble.append(document.createElement("span"));
     logEl.append(bubble);
     followLog();
@@ -696,7 +716,7 @@ export function mountChatWindow(): () => void {
     removeChips();
     if (chips.length === 0) return;
     chipsEl = document.createElement("div");
-    chipsEl.className = "chat-window-chips";
+    chipsEl.className = "faq-window-chips";
     for (const chip of chips) {
       chipsEl.append(renderChip(chip));
     }
@@ -709,7 +729,7 @@ export function mountChatWindow(): () => void {
   function renderChip(chip: ChatChip): HTMLButtonElement {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "chat-window-chip";
+    button.className = "faq-window-chip";
     button.textContent = chip.title;
     button.addEventListener("click", () => {
       if (!busy) void sendMessage(chip.title);
@@ -749,7 +769,8 @@ export function mountChatWindow(): () => void {
     if (busy) return;
     setBusy(true);
     spinActionIcon(newIcon);
-    sessionId = renewSessionId();
+    transcript = [];
+    clearFaqHistory();
     focusInput();
     // Шторка: прежний диалог уходит вниз, на его месте — приветствие и чипсы.
     clearChatLog(logEl, () => {
@@ -800,9 +821,17 @@ export function mountChatWindow(): () => void {
 
     // Индикатор показывается не меньше минимума: ответ ждёт его вместе с
     // сетью. askChat отклоняется — отклоняется и пара.
-    const reply = Promise.all([askChat(sessionId, content), delay(MIN_TYPING_MS)]);
+    const reply = Promise.all([askChat(content, transcript), delay(MIN_TYPING_MS)]);
     try {
       const [answer] = await reply;
+      // Успешный обмен попадает в историю клиента — следующий вопрос пошлёт
+      // её вместе с новым текстом; при ошибке лента не пополняется.
+      transcript = [
+        ...transcript,
+        { role: "user", content },
+        { role: "assistant", content: answer.text },
+      ];
+      saveFaqHistory(transcript);
       // лента у конца? — до подмены: после неё до конца уже высота ответа
       const follow = isLogAtEnd(metricsOf(), FOLLOW_SLACK_UNITS * scaleUnit());
       addMessage({ role: "assistant", content: answer.text, mode: answer.mode }, typing, follow);
@@ -822,8 +851,8 @@ export function mountChatWindow(): () => void {
     }
   }
 
-  formEl.addEventListener("submit", (event) => {
-    event.preventDefault();
+  // Без <form>: обычный div-композер, отправка по кнопке type=button или Enter.
+  const trySend = (): void => {
     const content = inputEl.value.trim();
     if (!content || busy) return;
     inputEl.value = "";
@@ -834,26 +863,42 @@ export function mountChatWindow(): () => void {
       return;
     }
     void sendMessage(content);
+  };
+  sendEl.addEventListener("click", trySend);
+  inputEl.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      trySend();
+    }
   });
 
-  showGreeting();
+  // Восстановление истории из sessionStorage до первого кадра: окно ещё hidden,
+  // поэтому motion-модули не создают твинов (moves() → false).
+  if (transcript.length > 0) {
+    for (const message of transcript) addMessage(message);
+    chipsShown = true;
+  } else {
+    showGreeting();
+  }
 
-  return () => {
-    document.removeEventListener("keydown", onKeydown);
-    window.removeEventListener("popstate", onPopState);
-    mobileMq.removeEventListener("change", onBreakpoint);
-    sheetSwipe.kill();
-    windowEl.removeEventListener("pointerdown", keepInputFocus);
-    windowEl.removeEventListener("mousedown", keepInputFocus);
-    // setModal(false) снимает и inert, и role/aria-modal, и замок чата —
-    // отдельный setScrollLocked(false, "chat") не нужен
-    setModal(false);
-    teardownKeyboard();
-    killChatWindowMotion(windowEl);
-    killChatLogMotion(windowEl);
-    teardownRail();
-    inviteEl.remove();
-    backingEl.remove();
-    windowEl.remove();
+  return {
+    open,
+    destroy: () => {
+      document.removeEventListener("keydown", onKeydown);
+      window.removeEventListener("popstate", onPopState);
+      mobileMq.removeEventListener("change", onBreakpoint);
+      sheetSwipe.kill();
+      windowEl.removeEventListener("pointerdown", keepInputFocus);
+      windowEl.removeEventListener("mousedown", keepInputFocus);
+      // setModal(false) снимает и inert, и role/aria-modal, и замок чата —
+      // отдельный setScrollLocked(false, "faq") не нужен
+      setModal(false);
+      teardownKeyboard();
+      killChatWindowMotion(windowEl);
+      killChatLogMotion(windowEl);
+      teardownRail();
+      backingEl.remove();
+      windowEl.remove();
+    },
   };
 }

@@ -32,14 +32,11 @@
     column-gap: calc(1.2 * var(--scale));
     row-gap: calc(0.8 * var(--scale));
     margin-top: var(--space-xxl);
-    /* Метка/иконка/значение — тройки в двух рядах; первая часть подсказки —
-       полный ряд, вторая встаёт в ряд с бот-иконкой и ботом. */
+    /* Метка/иконка/значение — тройки в двух рядах. */
     grid-template-areas:
       "heading      heading      heading"
       "mail-label   mail-icon    mail-value"
-      "tg-label     tg-icon      tg-value"
-      "hint-beg     hint-beg     hint-beg"
-      "hint-end     bot-icon     bot";
+      "tg-label     tg-icon      tg-value";
   }
 
   .footer-contact-heading {
@@ -50,17 +47,10 @@
     grid-area: heading;
   }
 
-  /* Метки строк и подсказка — без uppercase, крупнее mini-label */
-  .footer-contact-label,
-  .footer-bot-hint {
+  /* Метки строк — без uppercase, крупнее mini-label */
+  .footer-contact-label {
     text-transform: none;
     font-size: var(--text-lg);
-  }
-
-  /* Подсказка приглушена до «дыма» (--color-line, как footer-where):
-     значения и бот-ряд выходят на первый план иерархии. */
-  .footer-bot-hint {
-    color: var(--color-line);
   }
 
   .footer-contact-label--mail {
@@ -77,38 +67,6 @@
 
   .footer-link {
     grid-area: tg-value;
-  }
-
-  .footer-bot-hint--beg {
-    grid-area: hint-beg;
-    /* воздух перед бот-блоком: рядовой зазор 0.8 + --space-s */
-    margin-top: var(--space-s);
-  }
-
-  .footer-bot-hint--end {
-    grid-area: hint-end;
-  }
-
-  /* Первая часть подсказки живёт в области на всю ширину грида.
-     width: 0 снимает её вклад в max-content-размеры треков — иначе
-     spanning-элемент раздувает колонку auto (замер: +188px в колонку
-     меток); min-width: 100% заполняет область, а white-space: normal
-     переносит текст, если он не влез (специфичность 0,4,0 — перекрывает
-     nowrap из anim.css независимо от порядка импортов). Вторая часть
-     (--end) — обычная строка-метка в первой колонке, рядом с бот-иконкой
-     и ботом; reveal (yPercent у [data-line]) работает как у остальных
-     строк. */
-  .footer-bot-hint--beg .line-mask {
-    width: 0;
-    min-width: 100%;
-  }
-
-  .footer-bot-hint--beg .line-mask > [data-line] {
-    white-space: normal;
-  }
-
-  .footer-bot-link {
-    grid-area: bot;
   }
 
   /* Кнопки копирования: иконка в средней колонке, всегда видима. */
@@ -170,10 +128,6 @@
     grid-area: tg-icon;
   }
 
-  .footer-copy--bot {
-    grid-area: bot-icon;
-  }
-
   /* Плашка «Скопировано»: тултип над кнопкой, выезжает по .is-copied */
   .footer-copy::after {
     content: "Скопировано";
@@ -220,11 +174,10 @@
   }
 
   .footer-email,
-  .footer-link,
-  .footer-bot-link {
+  .footer-link {
     display: inline-flex;
     align-items: baseline;
-    /* единое оформление трёх значений: кегль и цвет — один на все строки */
+    /* единое оформление значений: кегль и цвет — один на все строки */
     font-size: var(--text-xl);
     font-weight: var(--font-weight-medium);
     line-height: 1.2;
@@ -232,17 +185,7 @@
   }
 
   .footer-email:hover,
-  .footer-link:hover,
-  .footer-bot-link:hover {
-    color: var(--color-accent-hot);
-  }
-
-  /* Бот-ряд — постоянный CTA-акцент панели (телефон запрашивают у бота):
-     иконка и ник всегда hot; hover цвет не меняет — сигнал
-     интерактивности несёт подчёркивание. Правило стоит после общего
-     блока значений: при равной специфичности каскад решает порядок. */
-  .footer-copy--bot,
-  .footer-bot-link {
+  .footer-link:hover {
     color: var(--color-accent-hot);
   }
 

@@ -31,6 +31,6 @@ import "../css/components/transition.css";
 import "../css/components/tablet-orientation-notice.css";
 
 // Чат: плашка-приглашение home и окно (слой компонентов, токены сайта).
-// Порядок важен: токен причала --chat-dock-right объявлен в chat-home.css.
+// Порядок важен: токен причала --faq-dock-right объявлен в chat-home.css.
 import "../chat/chat-home.css";
 import "../chat/chat-window.css";

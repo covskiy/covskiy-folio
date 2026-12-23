@@ -1,7 +1,7 @@
 // Триггер-приглашение чата home (десктоп и mobile; ветки разведены
 // gsap.matchMedia).
 //
-// Десктоп: триггер `.chat-invite` создаётся chat-window.ts соседом окна чата,
+// Десктоп: триггер `.faq-invite` создаётся chat-window.ts соседом окна чата,
 // но не участвует в раскладке: position: fixed в <body>, вход — единый
 // GSAP-твин x по containerAnimation горизонтальной истории, привязанный к
 // панели [data-section="home-works"]. После въезда триггер стоит на месте.
@@ -9,9 +9,9 @@
 // Mobile: horizontal-story не пинится, containerAnimation нет. Вход — свой:
 // плашка с подписью на Главе II, иконка на следующих главах, уход вместе с
 // Главой II на Hero. Тема по секциям — те же пять слоёв, но clip-path ведёт
-// CSS по data-chat-theme, не scroll-driven GSAP.
+// CSS по data-faq-theme, не scroll-driven GSAP.
 //
-// Тема: пять слоёв `.chat-invite-layer` (position: absolute; inset: 0), у
+// Тема: пять слоёв `.faq-invite-layer` (position: absolute; inset: 0), у
 // каждого свой фон/цвет и копия подписи с глифом; база (слой 0, home-works)
 // видна, остальные обрезаны clip-path inset(0 0 0 100%) и раскрываются
 // справа налево на границах входящих панелей. Слои не создаются здесь —
@@ -278,7 +278,7 @@ const CLIP_OPEN = "inset(0% 0% 0% 0%)";
     (≈15px) сдвигала границу стирания относительно кромки слайда. */
 export function edge(side: "right" | "left", inviteEl?: HTMLElement): () => string {
   return () => {
-    const el = inviteEl ?? document.querySelector<HTMLElement>("[data-chat-invite]");
+    const el = inviteEl ?? document.querySelector<HTMLElement>("[data-faq-invite]");
     const w = el?.offsetWidth ?? 0;
     const r = el ? parseFloat(getComputedStyle(el).right) || 0 : 0;
     const x = document.documentElement.clientWidth - r - (side === "right" ? 0 : w);
@@ -296,7 +296,7 @@ const resolveContainerAnimation = (
 let collapseGlyph: (() => void) | null = null;
 
 /** Вернуть глиф плашки в «голову», даже если курсор ещё на ней. Окно чата
-    скрывает плашку на всё открытое состояние (data-chat-open), а морф
+    скрывает плашку на всё открытое состояние (data-faq-open), а морф
     слушает только pointer/focus-события: скрытому элементу браузер может
     не прислать pointerleave — тогда плашка вернулась бы с глифом «окно». */
 export function collapseChatInviteGlyph(): void {
@@ -314,8 +314,8 @@ function initIconMorph(inviteEl: HTMLElement): () => void {
   // На таче pointerenter не приходит, а :focus-visible после тапа может
   // залипнуть — глиф остался бы окном чата. MORPH — только для мыши.
   if (!hasFinePointer()) return () => {};
-  const button = inviteEl.querySelector<HTMLButtonElement>(".chat-invite-button");
-  const paths = [...inviteEl.querySelectorAll<SVGPathElement>("[data-chat-invite-icon] path")];
+  const button = inviteEl.querySelector<HTMLElement>(".faq-invite-button");
+  const paths = [...inviteEl.querySelectorAll<SVGPathElement>("[data-faq-invite-icon] path")];
   if (!button || paths.length === 0) return () => {};
 
   const setShape = (d: string): void => {
@@ -368,7 +368,7 @@ export function initChatInvite(
   story: HTMLElement,
   { containerAnimation }: ChatInviteOptions = {},
 ): () => void {
-  const inviteEl = document.querySelector<HTMLElement>("[data-chat-invite]");
+  const inviteEl = document.querySelector<HTMLElement>("[data-faq-invite]");
   if (!inviteEl) return () => {};
 
   const mm = gsap.matchMedia();
@@ -405,7 +405,7 @@ export function initChatInvite(
 
       // Слои темы 1…4: scroll-driven clip-path, scrub + ease none,
       // функциональные границы + invalidateOnRefresh. Пин не пересоздаётся.
-      const layers = [...inviteEl.querySelectorAll<HTMLElement>(".chat-invite-layer")];
+      const layers = [...inviteEl.querySelectorAll<HTMLElement>(".faq-invite-layer")];
       for (const boundary of CHAT_INVITE_BOUNDARIES) {
         const layerEl = layers[boundary.layer];
         const incoming = story.querySelector<HTMLElement>(boundary.trigger);
@@ -457,9 +457,9 @@ export function initChatInvite(
     };
 
     const clearLift = (): void => {
-      if (inviteEl.hasAttribute("data-chat-lifted")) inviteEl.removeAttribute("data-chat-lifted");
-      if (inviteEl.style.getPropertyValue("--chat-invite-lift")) {
-        inviteEl.style.removeProperty("--chat-invite-lift");
+      if (inviteEl.hasAttribute("data-faq-lifted")) inviteEl.removeAttribute("data-faq-lifted");
+      if (inviteEl.style.getPropertyValue("--faq-invite-lift")) {
+        inviteEl.style.removeProperty("--faq-invite-lift");
       }
     };
 
@@ -467,8 +467,8 @@ export function initChatInvite(
       // data-ready снимается первым: подпись и тема меняются под скрытым
       // элементом, кадр с полным лейблом после compact не показывается
       inviteEl.removeAttribute("data-ready");
-      inviteEl.removeAttribute("data-chat-mode");
-      inviteEl.removeAttribute("data-chat-theme");
+      inviteEl.removeAttribute("data-faq-mode");
+      inviteEl.removeAttribute("data-faq-theme");
       clearLift();
       gsap.set(inviteEl, { clearProps: "y,opacity,visibility" });
     };
@@ -501,11 +501,11 @@ export function initChatInvite(
         : 0;
       if (lift > 0) {
         const value = `${lift}px`;
-        if (inviteEl.style.getPropertyValue("--chat-invite-lift") !== value) {
-          inviteEl.style.setProperty("--chat-invite-lift", value);
+        if (inviteEl.style.getPropertyValue("--faq-invite-lift") !== value) {
+          inviteEl.style.setProperty("--faq-invite-lift", value);
         }
-        if (!inviteEl.hasAttribute("data-chat-lifted")) {
-          inviteEl.setAttribute("data-chat-lifted", "");
+        if (!inviteEl.hasAttribute("data-faq-lifted")) {
+          inviteEl.setAttribute("data-faq-lifted", "");
         }
       } else {
         clearLift();
@@ -536,8 +536,8 @@ export function initChatInvite(
         return;
       }
 
-      put("data-chat-mode", mode);
-      put("data-chat-theme", String(themeLayerFor(section)));
+      put("data-faq-mode", mode);
+      put("data-faq-theme", String(themeLayerFor(section)));
       put("data-ready", "");
       syncLift(section);
 
@@ -603,21 +603,21 @@ const INTERNAL_SCROLL_THRESHOLD_UNITS = 0.5;
     снизу (обычный временной твин). Дальше тема ведётся так же, как на home:
     desktop — scroll-driven clip-path слоёв на границах секций (about через
     containerAnimation горизонтальной истории, works через вертикальные
-    триггеры), mobile — дискретный data-chat-theme по секции под плашкой.
+    триггеры), mobile — дискретный data-faq-theme по секции под плашкой.
     На mobile плашка сворачивается в иконку после начала скролла и на футере
     поднимается над нижней строкой. Teardown снимает твины, слушатели,
     атрибуты и переменную подъёма. */
 export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions = {}): () => void {
-  const inviteEl = document.querySelector<HTMLElement>("[data-chat-invite]");
+  const inviteEl = document.querySelector<HTMLElement>("[data-faq-invite]");
   if (!inviteEl) return () => {};
 
   const sections = [...document.querySelectorAll<HTMLElement>("[data-section]")];
   const footerBottom = document.querySelector<HTMLElement>(".footer-bottom");
 
   inviteEl.setAttribute("data-ready", "");
-  inviteEl.setAttribute("data-chat-mode", "full");
+  inviteEl.setAttribute("data-faq-mode", "full");
   // Mobile раскрывает слой по этому атрибуту; на десктопе им не пользуется.
-  inviteEl.setAttribute("data-chat-theme", "0");
+  inviteEl.setAttribute("data-faq-theme", "0");
 
   const iconTeardown = initIconMorph(inviteEl);
 
@@ -645,7 +645,7 @@ export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions
   const ca = () => resolveContainerAnimation(containerAnimation);
 
   mm.add("(min-width: 768px)", () => {
-    const layers = [...inviteEl.querySelectorAll<HTMLElement>(".chat-invite-layer")];
+    const layers = [...inviteEl.querySelectorAll<HTMLElement>(".faq-invite-layer")];
     const tweens: gsap.core.Tween[] = [];
     for (const boundary of INTERNAL_CHAT_INVITE_BOUNDARIES) {
       const layerEl = layers[boundary.layer];
@@ -687,9 +687,9 @@ export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions
   };
 
   const clearLift = (): void => {
-    if (inviteEl.hasAttribute("data-chat-lifted")) inviteEl.removeAttribute("data-chat-lifted");
-    if (inviteEl.style.getPropertyValue("--chat-invite-lift")) {
-      inviteEl.style.removeProperty("--chat-invite-lift");
+    if (inviteEl.hasAttribute("data-faq-lifted")) inviteEl.removeAttribute("data-faq-lifted");
+    if (inviteEl.style.getPropertyValue("--faq-invite-lift")) {
+      inviteEl.style.removeProperty("--faq-invite-lift");
     }
   };
 
@@ -701,10 +701,10 @@ export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions
       : 0;
     if (lift > 0) {
       const value = `${lift}px`;
-      if (inviteEl.style.getPropertyValue("--chat-invite-lift") !== value) {
-        inviteEl.style.setProperty("--chat-invite-lift", value);
+      if (inviteEl.style.getPropertyValue("--faq-invite-lift") !== value) {
+        inviteEl.style.setProperty("--faq-invite-lift", value);
       }
-      put("data-chat-lifted", "");
+      put("data-faq-lifted", "");
     } else {
       clearLift();
     }
@@ -722,9 +722,9 @@ export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions
     );
     const sectionEl = sectionUnderPoint(sections, probe.x, probe.y);
     const section = sectionEl?.getAttribute("data-section") ?? null;
-    put("data-chat-theme", String(internalThemeLayerFor(section)));
+    put("data-faq-theme", String(internalThemeLayerFor(section)));
     put(
-      "data-chat-mode",
+      "data-faq-mode",
       internalChatInviteMode(window.scrollY, INTERNAL_SCROLL_THRESHOLD_UNITS * scaleUnit()),
     );
     syncLift(section);
@@ -755,8 +755,8 @@ export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions
     window.removeEventListener("resize", schedule);
     if (frame) cancelAnimationFrame(frame);
     frame = 0;
-    put("data-chat-mode", "full");
-    inviteEl.removeAttribute("data-chat-theme");
+    put("data-faq-mode", "full");
+    inviteEl.removeAttribute("data-faq-theme");
     clearLift();
   };
 
@@ -775,8 +775,8 @@ export function initInternalChatInvite({ containerAnimation }: ChatInviteOptions
     gsap.killTweensOf(inviteEl);
     gsap.set(inviteEl, { clearProps: "y,opacity,visibility" });
     inviteEl.removeAttribute("data-ready");
-    inviteEl.removeAttribute("data-chat-mode");
-    inviteEl.removeAttribute("data-chat-theme");
+    inviteEl.removeAttribute("data-faq-mode");
+    inviteEl.removeAttribute("data-faq-theme");
     iconTeardown();
   };
 }

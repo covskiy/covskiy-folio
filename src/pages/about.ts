@@ -31,8 +31,8 @@ const containerAnimation = () => storyApi?.containerAnimation ?? null;
 
 // Плашка-приглашение: desktop-тема — scroll-driven wipe по границам кадров
 // Horizontal Story, тот же приём, что на home; контейнер — от этого же пина.
-// common.ts монтирует DOM чата в предыдущем колбэке page-ready, поэтому здесь
-// узел уже есть.
+// Статический div приглашения лежит в HTML; common.ts обогащает его в
+// предыдущем колбэке page-ready, поэтому здесь пять слоёв темы уже есть.
 onPageReady(() => {
   cleanups.push(initInternalChatInvite({ containerAnimation }));
 });

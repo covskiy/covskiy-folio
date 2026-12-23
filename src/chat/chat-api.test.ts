@@ -1,80 +1,83 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getSessionId, renewSessionId } from "./chat-api";
-
-const SECURE_ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
-let stored: string | null = null;
-let byteSeed = 0;
-
-/** Защищённый контекст — с randomUUID, http-страница — без него. */
-const install = (randomUUID: (() => string) | undefined): void => {
-  byteSeed = 0;
-  stored = null;
-  vi.stubGlobal("crypto", {
-    randomUUID,
-    getRandomValues: (bytes: Uint8Array): Uint8Array => {
-      for (let i = 0; i < bytes.length; i++) bytes[i] = (i * 17 + byteSeed) & 0xff;
-      byteSeed++;
-      return bytes;
-    },
-  });
-  vi.stubGlobal("localStorage", {
-    getItem: (): string | null => stored,
-    setItem: (_key: string, value: string): void => {
-      stored = value;
-    },
-  });
-};
+import { askChat, fetchChatBootstrap } from "./chat-api";
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("getSessionId — идентификатор сессии", () => {
-  it("защищённый контекст: randomUUID, id сохраняется и переживает повторный вызов", () => {
-    install(() => SECURE_ID);
+function stubFetch(response: unknown, status = 200): ReturnType<typeof vi.fn> {
+  const fn = vi.fn(async () => Response.json(response, { status }));
+  vi.stubGlobal("fetch", fn);
+  return fn;
+}
 
-    expect(getSessionId()).toBe(SECURE_ID);
-    expect(getSessionId()).toBe(SECURE_ID);
-    expect(stored).toBe(SECURE_ID);
-  });
-
-  it("http без randomUUID: uuid v4 из getRandomValues, формат и версия верные", () => {
-    install(undefined);
-
-    expect(getSessionId()).toBe("00112233-4455-4677-8899-aabbccddeeff");
-    expect(stored).toBe("00112233-4455-4677-8899-aabbccddeeff");
-  });
-
-  it("http без randomUUID: повторный вызов читает сохранённый id", () => {
-    install(undefined);
-    const first = getSessionId();
-
-    expect(getSessionId()).toBe(first);
-  });
-
-  it("новый диалог без randomUUID: sessionId меняется", () => {
-    install(undefined);
-    const first = getSessionId();
-
-    const next = renewSessionId();
-    expect(next).not.toBe(first);
-    expect(stored).toBe(next);
-  });
-
-  it("localStorage недоступен: id всё равно создаётся", () => {
-    install(undefined);
-    vi.stubGlobal("localStorage", {
-      getItem: () => {
-        throw new Error("denied");
-      },
-      setItem: () => {
-        throw new Error("denied");
-      },
+describe("fetchChatBootstrap — GET /api/faq", () => {
+  it("возвращает валидированные чипсы и help", async () => {
+    const fetch = stubFetch({
+      ok: true,
+      chips: [{ title: "Услуги" }, { title: 42 }, null, { title: "Контакты" }],
+      help: "Текст помощи",
     });
 
-    expect(getSessionId()).toMatch(
-      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    await expect(fetchChatBootstrap()).resolves.toEqual({
+      chips: [{ title: "Услуги" }, { title: "Контакты" }],
+      help: "Текст помощи",
+    });
+    expect(fetch).toHaveBeenCalledWith("/api/faq");
+  });
+
+  it("ошибка сети / не-2xx / битые данные → пустой бутстрап, не бросает", async () => {
+    stubFetch({ ok: false }, 500);
+    await expect(fetchChatBootstrap()).resolves.toEqual({ chips: [], help: "" });
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("offline");
+      }),
     );
+    await expect(fetchChatBootstrap()).resolves.toEqual({ chips: [], help: "" });
+  });
+});
+
+describe("askChat — POST /api/faq {text, history}", () => {
+  it("шлёт текущий вопрос и предыдущие реплики, без sessionId", async () => {
+    const fetch = stubFetch({ ok: true, text: "Ответ", mode: "llm" });
+    const history = [
+      { role: "user" as const, content: "первый" },
+      { role: "assistant" as const, content: "Ответ 1" },
+    ];
+
+    await expect(askChat("второй", history)).resolves.toEqual({ text: "Ответ", mode: "llm" });
+    expect(fetch).toHaveBeenCalledWith("/api/faq", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "второй", history }),
+    });
+    expect(fetch.mock.calls[0]?.[1]?.body).not.toContain("sessionId");
+  });
+
+  it("suggestions валидируются и режутся до 3", async () => {
+    stubFetch({
+      ok: true,
+      text: "Не нашёл",
+      mode: "dumb",
+      suggestions: [{ title: "A" }, { title: "B" }, { title: "C" }, { title: "D" }, { title: 7 }],
+    });
+
+    await expect(askChat("вопрос", [])).resolves.toEqual({
+      text: "Не нашёл",
+      mode: "dumb",
+      suggestions: [{ title: "A" }, { title: "B" }, { title: "C" }],
+    });
+  });
+
+  it("не-2xx и пустой text → Error", async () => {
+    stubFetch({ ok: false, error: "err" }, 429);
+    await expect(askChat("вопрос", [])).rejects.toThrow("API ответил 429");
+
+    stubFetch({ ok: true, text: "" });
+    await expect(askChat("вопрос", [])).rejects.toThrow("Пустой ответ API");
   });
 });

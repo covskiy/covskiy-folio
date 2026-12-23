@@ -24,7 +24,7 @@
 //   сворачивание само спускает окно к плашке (chat-window-motion.ts).
 import { scaleUnit } from "../anim/motion";
 
-/** Высота окна в юнитах макета — зеркало --chat-window-h
+/** Высота окна в юнитах макета — зеркало --faq-window-h
     (chat-window.css); связывает тест. */
 export const CHAT_WINDOW_H_UNITS = 52;
 /** Воздух над окном, когда оно упирается в верх видимой области, юниты
@@ -45,8 +45,8 @@ const ZOOMED = 1.01;
 export const KEYBOARD_SETTLE_MS = 120;
 
 /** inline-переменные окна: подъём и урезанная высота (chat-window.css). */
-export const CHAT_KEYBOARD_LIFT = "--chat-keyboard-lift";
-export const CHAT_WINDOW_HEIGHT = "--chat-window-h";
+export const CHAT_KEYBOARD_LIFT = "--faq-keyboard-lift";
+export const CHAT_WINDOW_HEIGHT = "--faq-window-h";
 
 /** Что известно о видимой области, px. */
 export type ViewportFrame = {

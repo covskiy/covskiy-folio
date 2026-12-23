@@ -21,4 +21,4 @@ export const CHAT_WINDOW_ICONS: Readonly<Record<ChatWindowIcon, string>> = {
 /** Готовый inline-SVG: краска — currentColor, без доступного имени (его
     несёт кнопка через aria-label). Статическая строка, не данные ответа. */
 export const chatWindowIcon = (icon: ChatWindowIcon): string =>
-  `<svg class="chat-window-icon" viewBox="${CHAT_WINDOW_ICON_VIEWBOX}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CHAT_WINDOW_ICONS[icon]}</svg>`;
+  `<svg class="faq-window-icon" viewBox="${CHAT_WINDOW_ICON_VIEWBOX}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CHAT_WINDOW_ICONS[icon]}</svg>`;

@@ -46,12 +46,12 @@ describe("роутер api/bot (единая функция)", () => {
     expect(handlers.telegramAdmin).not.toHaveBeenCalled();
   });
 
-  it("/api/chat прокидывается в вебчат", async () => {
-    const request = new Request("http://localhost/api/chat");
+  it("/api/faq прокидывается в вебчат", async () => {
+    const request = new Request("http://localhost/api/faq");
     const res = await bot.fetch(request);
     await expect(res.json()).resolves.toEqual({
       handler: "webchat",
-      url: "http://localhost/api/chat",
+      url: "http://localhost/api/faq",
     });
     expect(handlers.webChat).toHaveBeenCalledTimes(1);
     expect(handlers.webChat).toHaveBeenCalledWith(request);
@@ -78,7 +78,7 @@ describe("роутер api/bot (единая функция)", () => {
       throw new Error("boom");
     });
 
-    const res = await bot.fetch(new Request("http://localhost/api/chat"));
+    const res = await bot.fetch(new Request("http://localhost/api/faq"));
 
     expect(res.status).toBe(500);
     await expect(res.json()).resolves.toEqual({ ok: false, error: "Internal Error" });
@@ -86,7 +86,7 @@ describe("роутер api/bot (единая функция)", () => {
     expect(logFakes.error).toHaveBeenCalledTimes(1);
     const [scope, message] = logFakes.error.mock.calls[0] as [string, string];
     expect(scope).toBe("router");
-    expect(message).toContain("/api/chat");
+    expect(message).toContain("/api/faq");
     expect(message).toContain("boom");
   });
 });

@@ -124,14 +124,14 @@ describe("переменные окна", () => {
     expect(el.style.getPropertyValue(CHAT_WINDOW_HEIGHT)).toBe("");
   });
 
-  it("высота окна — зеркало CSS: юниты в JS равны юнитам в --chat-window-h", () => {
+  it("высота окна — зеркало CSS: юниты в JS равны юнитам в --faq-window-h", () => {
     const css = readFileSync(
       resolve(dirname(fileURLToPath(import.meta.url)), "chat-window.css"),
       "utf8",
     );
 
     expect(css).toMatch(
-      new RegExp(`--chat-window-h: calc\\(${CHAT_WINDOW_H_UNITS} \\* var\\(--scale\\)\\)`),
+      new RegExp(`--faq-window-h: calc\\(${CHAT_WINDOW_H_UNITS} \\* var\\(--scale\\)\\)`),
     );
   });
 });

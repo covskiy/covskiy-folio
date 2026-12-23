@@ -1,19 +1,23 @@
-/** E2E окна чата на home (десктоп 1440×900) — docs/shared/testing.md §5.
+/** E2E окна справки на home (десктоп 1440×900) — docs/shared/testing.md §5.
     Окно — причал плашки-приглашения: разворачивается из её прямоугольника,
     скролл его не трогает, сворачивается к плашке «сейчас» (на Hero она за
     правой кромкой). Формат кейсов — Given-When-Then через test.step.
+
+    Секция справки монтируется лениво: до первого клика по приглашению в DOM
+    нет ни окна, ни поля, ни кнопок, и ни одного запроса к /api/faq. Клик идёт
+    по div `[data-faq-invite-button]` (роль кнопки), а не по <button>.
 
     Диалог оживлён движением (src/chat/chat-log-motion.ts): его кейсы меряют
     раскладку по кадрам rAF — реплика и сплит строк не должны её менять.
 
     Прогон идёт против `build + preview`. Превью проксирует `/api` на
     локальную функцию (:3000 — наследует proxy dev-сервера), но в тестах
-    она не гарантирована: `/api/chat` подменяется через page.route —
+    она не гарантирована: `/api/faq` подменяется через page.route —
     тесты не ходят в сеть, консоль остаётся чистой. Прокрутка истории —
     нативный window.scrollTo по формуле field-accounting.spec.ts
     (скролл пина = offsetLeft панели − offsetLeft трека). */
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { assertConsoleClean, captureConsole, gotoHome } from "./helpers";
+import { assertConsoleClean, captureConsole, gotoHome, openFaqWindow } from "./helpers";
 
 const BOOTSTRAP = {
   ok: true,
@@ -29,12 +33,14 @@ const GREETING =
 /** Прямоугольник, округлённый до 0.1px: [left, top, width, height]. */
 type Box = [number, number, number, number];
 
-/** Тело POST /api/chat — то, что клиент отправил серверу. */
-type PostBody = { sessionId?: unknown; text?: unknown };
+/** Тело POST /api/faq — то, что клиент отправил серверу: текущий вопрос
+    и предыдущие реплики. Идентификатора сессии в теле нет. */
+type PostBody = { text?: unknown; history?: unknown };
 
 /** Состояние причала: окно, плашка, атрибуты, фокус. */
 type Dock = {
-  win: Box;
+  /** Прямоугольник окна; null — секция ещё не смонтирована (ленивый монтаж). */
+  win: Box | null;
   winHidden: boolean;
   /** inline-стили окна: после твина должны быть сняты */
   winStyle: string;
@@ -61,23 +67,24 @@ const dock = (page: Page): Promise<Dock> =>
         number,
       ];
     };
-    const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
-    const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
-    const inviteButton = invite.querySelector("button");
+    // окно монтируется лениво — до первого клика узла в DOM нет
+    const win = document.querySelector<HTMLElement>("[data-faq-window]");
+    const invite = document.querySelector<HTMLElement>("[data-faq-invite]")!;
+    const inviteButton = invite.querySelector<HTMLElement>(".faq-invite-button");
     const active = document.activeElement;
     return {
-      win: box(win),
-      winHidden: win.hidden !== false,
-      winStyle: win.getAttribute("style") ?? "",
-      bodyStyle: win.querySelector("[data-chat-window-body]")?.getAttribute("style") ?? "",
-      winPosition: getComputedStyle(win).position,
+      win: win ? box(win) : null,
+      winHidden: win ? win.hidden !== false : true,
+      winStyle: win?.getAttribute("style") ?? "",
+      bodyStyle: win?.querySelector("[data-faq-window-body]")?.getAttribute("style") ?? "",
+      winPosition: win ? getComputedStyle(win).position : "",
       invite: box(invite),
       inviteVisibility: getComputedStyle(invite).visibility,
-      inviteChatOpen: invite.hasAttribute("data-chat-open"),
+      inviteChatOpen: invite.hasAttribute("data-faq-open"),
       expanded: inviteButton?.getAttribute("aria-expanded") ?? null,
       viewport: [document.documentElement.clientWidth, window.innerHeight],
       scrollY: Math.round(window.scrollY),
-      focus: active?.hasAttribute("data-chat-window-input")
+      focus: active?.hasAttribute("data-faq-window-input")
         ? "input"
         : active === inviteButton
           ? "plaque"
@@ -88,7 +95,8 @@ const dock = (page: Page): Promise<Dock> =>
 /** Окно развёрнуто и твин закончился: 380×520 на причале, inline-стили сняты. */
 const WIN_OPEN: Box = [870, 380, 380, 520];
 
-/** Given: home с пропущенной заставкой, чат смонтирован, `/api/chat` подменён.
+/** Given: home с пропущенной заставкой, приглашение на месте, `/api/faq` подменён.
+    Секции справки в DOM ещё нет — окно монтируется по первому клику.
     `reply` — текст ответа сервера: короткий по умолчанию, длинный нужен
     сценариям повторного открытия (лента должна переполниться). `hold` —
     какую по счёту отправку удержать (сценарии ожидания): POST ждёт
@@ -101,7 +109,7 @@ const givenHome = async (
 ): Promise<PostBody[]> => {
   captureConsole(page);
   const posts: PostBody[] = [];
-  await page.route("**/api/chat", async (route) => {
+  await page.route("**/api/faq", async (route) => {
     if (route.request().method() !== "POST") {
       await route.fulfill({ json: BOOTSTRAP });
       return;
@@ -111,9 +119,11 @@ const givenHome = async (
     await route.fulfill({ json: { ok: true, text: reply, mode: "llm" } });
   });
   await gotoHome(page);
-  // бургер включается гейтом page-ready (конец интро); чат монтируется там же
+  // бургер включается гейтом page-ready (конец интро); там же обогащается
+  // приглашение — окно справки ещё не смонтировано
   await expect(page.locator("[data-menu-toggle]")).toBeEnabled({ timeout: 5_000 });
-  await expect(page.locator("[data-chat-window]")).toHaveCount(1);
+  await expect(page.locator("[data-faq-invite]")).toHaveCount(1);
+  await expect(page.locator("[data-faq-window]")).toHaveCount(0);
   return posts;
 };
 
@@ -131,7 +141,7 @@ type LogScroll = [number, number, number];
 
 const logScroll = (page: Page): Promise<LogScroll> =>
   page
-    .locator("[data-chat-window-log]")
+    .locator("[data-faq-window-log]")
     .evaluate((log): LogScroll => [log.scrollTop, log.clientHeight, log.scrollHeight]);
 
 /** История на Главе II: панель избранных работ доехала, плашка въехала и
@@ -164,7 +174,7 @@ const LONG_REPLY = "Длинный ответ сервера, который н�
 /** Открытое окно на Главе II, твин закончился — у окна и у тела inline-стилей нет. */
 const givenOpen = async (page: Page): Promise<void> => {
   await givenChapter2(page);
-  await page.locator("[data-chat-invite] button").click();
+  await openFaqWindow(page);
   await expect
     .poll(async () => {
       const state = await dock(page);
@@ -188,10 +198,10 @@ const givenHero = async (page: Page): Promise<void> => {
 
 /** Отправить вопрос и дождаться ответа: индикатор «печатает» встал и ушёл. */
 const ask = async (page: Page, text: string): Promise<void> => {
-  await page.locator("[data-chat-window-input]").fill(text);
-  await page.locator("[data-chat-window-input]").press("Enter");
-  await expect(page.locator(".chat-window-msg--typing")).toHaveCount(1);
-  await expect(page.locator(".chat-window-msg--typing")).toHaveCount(0);
+  await page.locator("[data-faq-window-input]").fill(text);
+  await page.locator("[data-faq-window-input]").press("Enter");
+  await expect(page.locator(".faq-window-msg--typing")).toHaveCount(1);
+  await expect(page.locator(".faq-window-msg--typing")).toHaveCount(0);
 };
 
 /** Лента на конце диалога (твин догона доехал). */
@@ -215,8 +225,8 @@ type Rail = {
 
 const rail = (page: Page): Promise<Rail> =>
   page.evaluate(() => {
-    const el = document.querySelector<HTMLElement>("[data-chat-window-rail]")!;
-    const thumb = document.querySelector<HTMLElement>("[data-chat-window-rail-thumb]")!;
+    const el = document.querySelector<HTMLElement>("[data-faq-window-rail]")!;
+    const thumb = document.querySelector<HTMLElement>("[data-faq-window-rail-thumb]")!;
     const transform = getComputedStyle(thumb).transform;
     const m = transform === "none" ? null : new DOMMatrixReadOnly(transform);
     const style = getComputedStyle(el);
@@ -241,13 +251,15 @@ test.describe("Окно чата — причал плашки", () => {
   test("Когда клик по плашке на Главе II — окно развёрнуто на её причале", async ({ page }) => {
     await givenHome(page);
 
-    await test.step("Given: история на Главе II, плашка на месте, окно скрыто", async () => {
+    await test.step("Given: история на Главе II, плашка на месте, окно ещё не смонтировано", async () => {
       await givenChapter2(page);
-      expect((await dock(page)).winHidden).toBe(true);
+      const state = await dock(page);
+      expect(state.win).toBeNull();
+      expect(state.winHidden).toBe(true);
     });
 
-    await test.step("When: клик по кнопке плашки", async () => {
-      await page.locator("[data-chat-invite] button").click();
+    await test.step("When: клик по приглашению", async () => {
+      await page.locator("[data-faq-invite-button]").click();
     });
 
     await test.step("Then: плашка скрыта, состояние доступности согласовано", async () => {
@@ -266,8 +278,8 @@ test.describe("Окно чата — причал плашки", () => {
 
       expect(state.winHidden).toBe(false);
       expect(state.winPosition).toBe("fixed");
-      expect(state.win[0]).toBe(clientWidth - 190 - 380);
-      expect(state.win[1] + state.win[3]).toBe(innerHeight);
+      expect(state.win![0]).toBe(clientWidth - 190 - 380);
+      expect(state.win![1] + state.win![3]).toBe(innerHeight);
     });
 
     await test.step("Then: твин закончился — inline-стили окна и тела сняты, фокус в поле", async () => {
@@ -290,11 +302,11 @@ test.describe("Окно чата — причал плашки", () => {
     });
 
     // Клик и замер — одна задача страницы: первый кадр ставится синхронно.
-    const firstTop = await test.step("When: клик по кнопке плашки", () =>
+    const firstTop = await test.step("When: клик по приглашению", () =>
       page.evaluate(() => {
-        document.querySelector<HTMLButtonElement>("[data-chat-invite] button")!.click();
+        document.querySelector<HTMLElement>("[data-faq-invite-button]")!.click();
         return document
-          .querySelector<HTMLElement>("[data-chat-window-body]")!
+          .querySelector<HTMLElement>("[data-faq-window-body]")!
           .getBoundingClientRect().top;
       }));
 
@@ -302,7 +314,7 @@ test.describe("Окно чата — причал плашки", () => {
       await expect.poll(async () => (await dock(page)).bodyStyle).toBe("");
       const settledTop = await page.evaluate(
         () =>
-          document.querySelector<HTMLElement>("[data-chat-window-body]")!.getBoundingClientRect()
+          document.querySelector<HTMLElement>("[data-faq-window-body]")!.getBoundingClientRect()
             .top,
       );
       // подъём тела — 10u, на 1440×900 это 100px
@@ -322,10 +334,9 @@ test.describe("Окно чата — причал плашки", () => {
     // Первый кадр разворачивания ставится синхронно в обработчике клика
     // (chat-window-motion.ts). Клик и замер — одна задача страницы: rAF между
     // ними не протикает, замер снят до первого тика твина.
-    const first = await test.step("When: клик по кнопке плашки", () =>
+    const first = await test.step("When: клик по приглашению", () =>
       page.evaluate(() => {
-        const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
-        const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
+        const invite = document.querySelector<HTMLElement>("[data-faq-invite]")!;
         const box = (el: Element): [number, number, number, number] => {
           const r = el.getBoundingClientRect();
           return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10) as [
@@ -336,7 +347,9 @@ test.describe("Окно чата — причал плашки", () => {
           ];
         };
         const before = box(invite);
-        invite.querySelector("button")!.click();
+        // окно монтируется в обработчике клика — ищем его уже после клика
+        invite.querySelector<HTMLElement>(".faq-invite-button")!.click();
+        const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
         return { before, after: box(win) };
       }));
 
@@ -442,7 +455,9 @@ test.describe("Окно чата — причал плашки", () => {
     await assertConsoleClean(page);
   });
 
-  test("Когда вопрос отправлен — в ленте реплика и ответ, POST нёс sessionId", async ({ page }) => {
+  test("Когда вопрос отправлен — в ленте реплика и ответ, POST несёт текст и историю", async ({
+    page,
+  }) => {
     const posts = await givenHome(page);
 
     await test.step("Given: окно открыто на Главе II", async () => {
@@ -450,21 +465,99 @@ test.describe("Окно чата — причал плашки", () => {
     });
 
     await test.step("When: вопрос отправлен Enter", async () => {
-      await page.locator("[data-chat-window-input]").fill("Как связаться?");
-      await page.locator("[data-chat-window-input]").press("Enter");
+      // края обрезаются: в теле — обрезанный по trim текст
+      await page.locator("[data-faq-window-input]").fill("  Как связаться?  ");
+      await page.locator("[data-faq-window-input]").press("Enter");
     });
 
     await test.step("Then: в ленте приветствие, вопрос и ответ сервера", async () => {
-      await expect(page.locator(".chat-window-msg--user")).toHaveText("Как связаться?");
-      await expect(page.locator(".chat-window-msg--assistant")).toHaveText([
+      await expect(page.locator(".faq-window-msg--user")).toHaveText("Как связаться?");
+      await expect(page.locator(".faq-window-msg--assistant")).toHaveText([
         GREETING,
         "Ответ сервера",
       ]);
-      await expect(page.locator(".chat-window-msg--typing")).toHaveCount(0);
+      await expect(page.locator(".faq-window-msg--typing")).toHaveCount(0);
     });
 
-    await test.step("Then: сервер получил sessionId и текст вопроса", async () => {
-      expect(posts).toEqual([{ sessionId: expect.any(String), text: "Как связаться?" }]);
+    await test.step("Then: сервер получил текст вопроса, история пуста, sessionId нет", async () => {
+      expect(posts).toHaveLength(1);
+      expect(posts[0]).toEqual({ text: "Как связаться?", history: [] });
+      expect(posts[0]).not.toHaveProperty("sessionId");
+    });
+
+    await assertConsoleClean(page);
+  });
+
+  test("Когда вопросов два — второй POST несёт предыдущие реплики в history", async ({ page }) => {
+    const posts = await givenHome(page);
+
+    await test.step("Given: окно открыто на Главе II", async () => {
+      await givenOpen(page);
+    });
+
+    await test.step("When: заданы два вопроса", async () => {
+      await ask(page, "Вопрос 1");
+      await ask(page, "Вопрос 2");
+    });
+
+    await test.step("Then: второй POST несёт текст и историю предыдущих реплик", async () => {
+      expect(posts).toHaveLength(2);
+      expect(posts[1]).toEqual({
+        text: "Вопрос 2",
+        history: [
+          { role: "user", content: "Вопрос 1" },
+          { role: "assistant", content: "Ответ сервера" },
+        ],
+      });
+      expect(posts[1]).not.toHaveProperty("sessionId");
+    });
+
+    await test.step("Then: история живёт в sessionStorage, localStorage пуст", async () => {
+      const stored = await page.evaluate(() => sessionStorage.getItem("faq-history"));
+      expect(JSON.parse(stored ?? "null")).toEqual([
+        { role: "user", content: "Вопрос 1" },
+        { role: "assistant", content: "Ответ сервера" },
+        { role: "user", content: "Вопрос 2" },
+        { role: "assistant", content: "Ответ сервера" },
+      ]);
+      expect(await page.evaluate(() => localStorage.length)).toBe(0);
+    });
+
+    await assertConsoleClean(page);
+  });
+
+  test("Когда страница перезагружена — лента восстановлена из sessionStorage", async ({ page }) => {
+    const posts = await givenHome(page);
+
+    await test.step("Given: диалог из вопроса и ответа", async () => {
+      await givenOpen(page);
+      await ask(page, "Вопрос 1");
+    });
+
+    await test.step("When: страница перезагружена и приглашение открыто снова", async () => {
+      await page.reload();
+      await expect(page.locator("[data-menu-toggle]")).toBeEnabled({ timeout: 5_000 });
+      // ленивый монтаж: после перезагрузки окна в DOM снова нет
+      await expect(page.locator("[data-faq-window]")).toHaveCount(0);
+      await givenChapter2(page);
+      await openFaqWindow(page);
+    });
+
+    await test.step("Then: лента восстановлена — реплики без приветствия", async () => {
+      await expect(page.locator(".faq-window-msg")).toHaveCount(2);
+      await expect(page.locator(".faq-window-msg--user")).toHaveText("Вопрос 1");
+      await expect(page.locator(".faq-window-msg--assistant")).toHaveText("Ответ сервера");
+    });
+
+    await test.step("Then: новый вопрос уходит с восстановленной историей", async () => {
+      await ask(page, "Вопрос 2");
+      expect(posts[1]).toEqual({
+        text: "Вопрос 2",
+        history: [
+          { role: "user", content: "Вопрос 1" },
+          { role: "assistant", content: "Ответ сервера" },
+        ],
+      });
     });
 
     await assertConsoleClean(page);
@@ -487,13 +580,13 @@ test.describe("Окно чата — причал плашки", () => {
 
     // Клик и замер — одна задача страницы: твин стартует в обработчике, кадры
     // снимаются rAF-ом с первого до конца твина и после него.
-    const trace = await test.step("When: Escape, затем клик по кнопке плашки", async () => {
+    const trace = await test.step("When: Escape, затем клик по приглашению", async () => {
       await page.keyboard.press("Escape");
       await expect.poll(async () => (await dock(page)).winHidden).toBe(true);
       return page.evaluate(async () => {
-        const log = document.querySelector<HTMLElement>("[data-chat-window-log]")!;
+        const log = document.querySelector<HTMLElement>("[data-faq-window-log]")!;
         const frames = { total: 0, offEnd: 0 };
-        document.querySelector<HTMLButtonElement>("[data-chat-invite] button")!.click();
+        document.querySelector<HTMLElement>("[data-faq-invite-button]")!.click();
         await new Promise<void>((resolve) => {
           const start = performance.now();
           const tick = (): void => {
@@ -539,10 +632,10 @@ test.describe("Окно чата — диалог", () => {
 
     // Кадры — с отправки до конца показа: блок ассистента меряется, пока
     // сплит в DOM.
-    await page.locator("[data-chat-window-input]").fill("Как связаться?");
+    await page.locator("[data-faq-window-input]").fill("Как связаться?");
     const frames = await test.step("When: вопрос отправлен кнопкой «Отправить»", () =>
       page.evaluate(async () => {
-        const log = document.querySelector<HTMLElement>("[data-chat-window-log]")!;
+        const log = document.querySelector<HTMLElement>("[data-faq-window-log]")!;
         type Frame = {
           masks: number;
           lifted: number;
@@ -552,11 +645,11 @@ test.describe("Окно чата — диалог", () => {
           scroll: number;
         };
         const frames: Frame[] = [];
-        document.querySelector<HTMLButtonElement>("[data-chat-window-send]")!.click();
+        document.querySelector<HTMLButtonElement>("[data-faq-window-send]")!.click();
         await new Promise<void>((resolve) => {
           const start = performance.now();
           const tick = (): void => {
-            const answers = log.querySelectorAll<HTMLElement>(".chat-window-msg--assistant");
+            const answers = log.querySelectorAll<HTMLElement>(".faq-window-msg--assistant");
             const answer = answers[answers.length - 1];
             if (answer) {
               const box = answer.getBoundingClientRect();
@@ -606,12 +699,12 @@ test.describe("Окно чата — диалог", () => {
     });
 
     await test.step("Then: сплит откатился, фиксация ширины снята, текст тот же", async () => {
-      await expect(page.locator("[data-chat-window-log] .split-line-mask")).toHaveCount(0);
-      const answer = page.locator(".chat-window-msg--assistant").last();
+      await expect(page.locator("[data-faq-window-log] .split-line-mask")).toHaveCount(0);
+      const answer = page.locator(".faq-window-msg--assistant").last();
       await expect(answer).toHaveText(reply);
       expect(await inlineStyle(answer)).toBe("");
       // clip реплики пользователя снят
-      expect(await inlineStyle(page.locator(".chat-window-msg--user"))).toBe("");
+      expect(await inlineStyle(page.locator(".faq-window-msg--user"))).toBe("");
       await expect.poll(() => logAtEnd(page)).toBe(true);
     });
 
@@ -652,7 +745,7 @@ test.describe("Окно чата — диалог", () => {
     });
 
     await test.step("Когда лента прокручена к началу — бегунок наверху", async () => {
-      await page.locator("[data-chat-window-log]").evaluate((log) => {
+      await page.locator("[data-faq-window-log]").evaluate((log) => {
         (log as HTMLElement).scrollTop = 0;
       });
       await expect.poll(async () => (await rail(page)).offset).toBeLessThan(1);
@@ -674,23 +767,23 @@ test.describe("Окно чата — диалог", () => {
     });
 
     await test.step("When: второй вопрос, ответ удержан; лента прокручена к началу", async () => {
-      await page.locator("[data-chat-window-input]").fill("Вопрос 2");
-      await page.locator("[data-chat-window-input]").press("Enter");
-      await expect(page.locator(".chat-window-msg--typing")).toHaveCount(1);
+      await page.locator("[data-faq-window-input]").fill("Вопрос 2");
+      await page.locator("[data-faq-window-input]").press("Enter");
+      await expect(page.locator(".faq-window-msg--typing")).toHaveCount(1);
       // индикатор доехал с лентой до конца — только тогда уходим вверх
       await expect.poll(() => logAtEnd(page)).toBe(true);
       // реальный scrolling начинается с ввода: он снимает догон, иначе его
       // незавершённый твин дёрнет ленту обратно (logAtEnd — с допуском)
-      await page.locator("[data-chat-window-log]").dispatchEvent("pointerdown");
-      await page.locator("[data-chat-window-log]").evaluate((log) => {
+      await page.locator("[data-faq-window-log]").dispatchEvent("pointerdown");
+      await page.locator("[data-faq-window-log]").evaluate((log) => {
         (log as HTMLElement).scrollTop = 0;
       });
       held.release();
-      await expect(page.locator(".chat-window-msg--typing")).toHaveCount(0);
+      await expect(page.locator(".faq-window-msg--typing")).toHaveCount(0);
     });
 
     await test.step("Then: ответ в ленте, а она стоит на начале диалога", async () => {
-      await expect(page.locator(".chat-window-msg--assistant")).toHaveCount(3);
+      await expect(page.locator(".faq-window-msg--assistant")).toHaveCount(3);
       expect((await logScroll(page))[0]).toBe(0);
     });
 
@@ -713,16 +806,16 @@ test.describe("Окно чата — диалог", () => {
     });
 
     await test.step("When: вопрос отправлен, ответ удержан", async () => {
-      await page.locator("[data-chat-window-input]").fill("Как связаться?");
-      await page.locator("[data-chat-window-input]").press("Enter");
-      await expect(page.locator(".chat-window-msg--typing")).toHaveCount(1);
+      await page.locator("[data-faq-window-input]").fill("Как связаться?");
+      await page.locator("[data-faq-window-input]").press("Enter");
+      await expect(page.locator(".faq-window-msg--typing")).toHaveCount(1);
     });
 
     await test.step("Then: окно помечено занятым, линия под шапкой видна и растёт", async () => {
-      await expect(page.locator("[data-chat-window]")).toHaveAttribute("data-chat-busy", "");
+      await expect(page.locator("[data-faq-window]")).toHaveAttribute("data-faq-busy", "");
       // два замера по кадрам: линия не стоит на месте и не добежала
       const growth = await page.evaluate(async () => {
-        const line = document.querySelector<HTMLElement>("[data-chat-window-progress]")!;
+        const line = document.querySelector<HTMLElement>("[data-faq-window-progress]")!;
         const scaleX = (): number => {
           const transform = getComputedStyle(line).transform;
           return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).a;
@@ -747,15 +840,15 @@ test.describe("Окно чата — диалог", () => {
 
     await test.step("When: ответ отпущен", async () => {
       held.release();
-      await expect(page.locator(".chat-window-msg--typing")).toHaveCount(0);
+      await expect(page.locator(".faq-window-msg--typing")).toHaveCount(0);
     });
 
     await test.step("Then: занятость снята, линия ожидания погашла", async () => {
-      await expect(page.locator("[data-chat-window]")).not.toHaveAttribute("data-chat-busy", "");
+      await expect(page.locator("[data-faq-window]")).not.toHaveAttribute("data-faq-busy", "");
       await expect
         .poll(async () =>
           page
-            .locator("[data-chat-window-progress]")
+            .locator("[data-faq-window-progress]")
             .evaluate((line) => getComputedStyle(line).opacity),
         )
         .toBe("0");
@@ -764,7 +857,7 @@ test.describe("Окно чата — диалог", () => {
     await assertConsoleClean(page);
   });
 
-  test("Когда «новый диалог» — прежний диалог уходит шторкой, лента чиста и сессия новая", async ({
+  test("Когда «новый диалог» — прежний диалог уходит шторкой, лента чиста и история пуста", async ({
     page,
   }) => {
     const posts = await givenHome(page);
@@ -775,22 +868,23 @@ test.describe("Окно чата — диалог", () => {
     });
 
     await test.step("When: клик «новый диалог»", async () => {
-      await page.locator("[data-chat-window-new]").click();
+      await page.locator("[data-faq-window-new]").click();
     });
 
     await test.step("Then: шторка идёт под занятостью, затем лента — одно приветствие с чипсами", async () => {
-      await expect(page.locator("[data-chat-window]")).toHaveAttribute("data-chat-busy", "");
-      await expect(page.locator("[data-chat-window]")).not.toHaveAttribute("data-chat-busy", "");
-      await expect(page.locator(".chat-window-msg")).toHaveCount(1);
-      await expect(page.locator(".chat-window-msg--assistant")).toHaveText(GREETING);
-      await expect(page.locator(".chat-window-chip")).toHaveCount(2);
+      await expect(page.locator("[data-faq-window]")).toHaveAttribute("data-faq-busy", "");
+      await expect(page.locator("[data-faq-window]")).not.toHaveAttribute("data-faq-busy", "");
+      await expect(page.locator(".faq-window-msg")).toHaveCount(1);
+      await expect(page.locator(".faq-window-msg--assistant")).toHaveText(GREETING);
+      await expect(page.locator(".faq-window-chip")).toHaveCount(2);
     });
 
-    await test.step("Then: новый вопрос уходит с новой сессией", async () => {
+    await test.step("Then: история очищена — новый вопрос уходит с пустой историей", async () => {
+      expect(await page.evaluate(() => sessionStorage.getItem("faq-history"))).toBeNull();
       await ask(page, "Вопрос 2");
       expect(posts).toHaveLength(2);
-      expect(posts[1]?.sessionId).not.toBe(posts[0]?.sessionId);
-      expect(posts[1]?.text).toBe("Вопрос 2");
+      expect(posts[1]).toEqual({ text: "Вопрос 2", history: [] });
+      expect(posts[1]).not.toHaveProperty("sessionId");
     });
 
     await assertConsoleClean(page);
@@ -808,8 +902,8 @@ test.describe("Окно чата — reduced-motion", () => {
       await givenChapter2(page);
     });
 
-    await test.step("When: клик по кнопке плашки", async () => {
-      await page.locator("[data-chat-invite] button").click();
+    await test.step("When: клик по приглашению", async () => {
+      await page.locator("[data-faq-invite-button]").click();
     });
 
     await test.step("Then: конечная геометрия сразу, твин не запускался", async () => {
@@ -839,11 +933,11 @@ test.describe("Окно чата — reduced-motion", () => {
     });
 
     await test.step("Then: твинов не было — ни масок строк, ни inline-стилей, лента сразу на конце", async () => {
-      await expect(page.locator("[data-chat-window-log] .split-line-mask")).toHaveCount(0);
+      await expect(page.locator("[data-faq-window-log] .split-line-mask")).toHaveCount(0);
       for (const selector of [
-        ".chat-window-msg--user",
-        ".chat-window-msg--assistant",
-        "[data-chat-window-body]",
+        ".faq-window-msg--user",
+        ".faq-window-msg--assistant",
+        "[data-faq-window-body]",
       ]) {
         expect(await inlineStyle(page.locator(selector).last()), selector).toBe("");
       }

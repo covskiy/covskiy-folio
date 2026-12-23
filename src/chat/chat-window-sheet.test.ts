@@ -40,12 +40,12 @@ beforeEach(() => {
   document.body.innerHTML = "";
   windowEl = document.createElement("section");
   windowEl.innerHTML = `
-    <div data-chat-window-head>
-      <svg data-chat-window-glyph><path></path></svg>
-      <span class="chat-window-title"></span>
-      <span class="chat-window-actions"></span>
+    <div data-faq-window-head>
+      <svg data-faq-window-glyph><path></path></svg>
+      <span class="faq-window-title"></span>
+      <span class="faq-window-actions"></span>
     </div>
-    <div data-chat-window-body></div>`;
+    <div data-faq-window-body></div>`;
   document.body.append(windowEl);
   box(0, 844);
   vi.clearAllMocks();

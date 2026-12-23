@@ -5,7 +5,7 @@
     scroll, кейсы задают числа и диспетчируют событие. Поведение браузера
     (Safari на iPad, Chrome на Android) проверяется на устройстве; здесь —
     геометрия окна и порядок состояний.
-    Прогон против build + preview; /api/chat подменён (helpers.ts). */
+    Прогон против build + preview; /api/faq подменён (helpers.ts). */
 import { expect, test, type Page } from "@playwright/test";
 import { assertConsoleClean, captureConsole, gotoHome } from "./helpers";
 
@@ -65,65 +65,69 @@ const keyboard = (page: Page, covered: number, pan = 0): Promise<void> =>
     [covered, pan],
   );
 
-/** Прямоугольник окна, null — скрыто. */
+/** Прямоугольник окна, null — скрыто или ещё не смонтировано (ленивый монтаж). */
 type Box4 = [number, number, number, number];
 
 const winBox = (page: Page): Promise<Box4 | null> =>
-  page.locator("[data-chat-window]").evaluate((win) => {
-    if ((win as HTMLElement).hidden) return null;
+  page.evaluate(() => {
+    const win = document.querySelector<HTMLElement>("[data-faq-window]");
+    if (!win || win.hidden) return null;
     const r = win.getBoundingClientRect();
     return [r.left, r.top, r.width, r.height];
   });
 
 const styleOf = (page: Page): Promise<string> =>
-  page.locator("[data-chat-window]").evaluate((win) => win.getAttribute("style") ?? "");
+  page.locator("[data-faq-window]").evaluate((win) => win.getAttribute("style") ?? "");
 
 const translateOf = (page: Page): Promise<string> =>
-  page.locator("[data-chat-window]").evaluate((win) => getComputedStyle(win).translate);
+  page.locator("[data-faq-window]").evaluate((win) => getComputedStyle(win).translate);
 
 /** Переменные клавиатуры в inline-стиле окна: после сворачивания GSAP может
     оставить `transform: translate(0px, 0px)`, поэтому проверяем не пустой
     style, а именно отсутствие наших двух переменных (зонд E). */
 const keyboardVars = (page: Page): Promise<[string, string]> =>
-  page.locator("[data-chat-window]").evaluate((win) => {
+  page.locator("[data-faq-window]").evaluate((win) => {
     const el = win as HTMLElement;
     return [
-      el.style.getPropertyValue("--chat-keyboard-lift"),
-      el.style.getPropertyValue("--chat-window-h"),
+      el.style.getPropertyValue("--faq-keyboard-lift"),
+      el.style.getPropertyValue("--faq-window-h"),
     ];
   });
 
 const isTyping = (page: Page): Promise<boolean> =>
-  page.evaluate(() => document.activeElement?.hasAttribute("data-chat-window-input") === true);
+  page.evaluate(() => document.activeElement?.hasAttribute("data-faq-window-input") === true);
 
 /** Лента на конце диалога. */
 const logAtEnd = (page: Page): Promise<boolean> =>
   page
-    .locator("[data-chat-window-log]")
+    .locator("[data-faq-window-log]")
     .evaluate((log) => log.scrollTop + log.clientHeight === log.scrollHeight);
 
 /** Ответ, длиннее ленты: сценариям переполнения. */
 const askLong = async (page: Page): Promise<void> => {
-  await page.locator("[data-chat-window-input]").fill("Вопрос");
-  await page.locator("[data-chat-window-input]").press("Enter");
-  await expect(page.locator(".chat-window-msg--typing")).toHaveCount(1);
-  await expect(page.locator(".chat-window-msg--typing")).toHaveCount(0);
+  await page.locator("[data-faq-window-input]").fill("Вопрос");
+  await page.locator("[data-faq-window-input]").press("Enter");
+  await expect(page.locator(".faq-window-msg--typing")).toHaveCount(1);
+  await expect(page.locator(".faq-window-msg--typing")).toHaveCount(0);
   await expect.poll(() => logAtEnd(page)).toBe(true);
 };
 
-/** Given: home с пропущенной заставкой, чат смонтирован, /api/chat подменён,
-    история на Главе II — плашка на причале (правый край в 19u от кромки). */
+/** Given: home с пропущенной заставкой, приглашение на месте, /api/faq подменён,
+    история на Главе II — плашка на причале (правый край в 19u от кромки).
+    Секция справки ещё не смонтирована: окно появляется по клику. */
 const givenHome = async (page: Page): Promise<void> => {
   captureConsole(page);
   await mockKeyboard(page);
-  await page.route("**/api/chat", (route) =>
+  await page.route("**/api/faq", (route) =>
     route.request().method() !== "POST"
       ? route.fulfill({ json: BOOTSTRAP })
       : route.fulfill({ json: { ok: true, text: LONG_REPLY, mode: "llm" } }),
   );
   await gotoHome(page);
-  // бургер включается гейтом page-ready (конец интро); чат монтируется там же
+  // бургер включается гейтом page-ready (конец интро); там же обогащается
+  // приглашение — окно справки ещё не смонтировано
   await expect(page.locator("[data-menu-toggle]")).toBeEnabled({ timeout: 5_000 });
+  await expect(page.locator("[data-faq-window]")).toHaveCount(0);
   // предусловие тач-ветки: без неё кейсы проверят десктопную
   expect(await page.evaluate(() => matchMedia("(hover: none) and (pointer: coarse)").matches)).toBe(
     true,
@@ -135,15 +139,16 @@ const givenHome = async (page: Page): Promise<void> => {
   });
   await expect
     .poll(async () => {
-      const r = await page.locator("[data-chat-invite]").boundingBox();
+      const r = await page.locator("[data-faq-invite]").boundingBox();
       return r ? [r.x + r.width, r.y + r.height] : null;
     })
     .toEqual([expect.closeTo(1024 - 19 * UNIT, 1), 768]);
 };
 
-/** Открыть окно тапом и дождаться конца разворачивания. */
+/** Открыть окно тапом по приглашению и дождаться конца разворачивания. */
 const openWindow = async (page: Page): Promise<void> => {
-  await page.tap("[data-chat-invite] button");
+  await page.tap("[data-faq-invite-button]");
+  await expect(page.locator("[data-faq-window]")).toHaveCount(1);
   await expect
     .poll(() => winBox(page))
     .toEqual([
@@ -157,7 +162,7 @@ const openWindow = async (page: Page): Promise<void> => {
 /** Given: поле в фокусе, клавиатура перекрывает `covered` px. Подъём
     применяется в один кадр: ждём точное значение, без перехода. */
 const givenKeyboard = async (page: Page, covered: number): Promise<void> => {
-  await page.tap("[data-chat-window-input]");
+  await page.tap("[data-faq-window-input]");
   await keyboard(page, covered);
   await expect.poll(() => translateOf(page)).toBe(`0px -${covered}px`);
 };
@@ -167,14 +172,14 @@ const givenKeyboard = async (page: Page, covered: number): Promise<void> => {
     последний видимый. */
 const closeAndRecord = (page: Page) =>
   page.evaluate(async () => {
-    const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
-    const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+    const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
+    const invite = document.querySelector<HTMLElement>("[data-faq-invite]")!;
     const box = (el: Element): Box4 => {
       const r = el.getBoundingClientRect();
       return [r.left, r.top, r.width, r.height];
     };
     const before = box(win);
-    win.querySelector<HTMLElement>("[data-chat-window-close]")!.click();
+    win.querySelector<HTMLElement>("[data-faq-window-close]")!.click();
     const frames: Box4[] = [box(win)];
     await new Promise<void>((resolve) => {
       const tick = (): void => {
@@ -203,7 +208,7 @@ test("Когда на таче тапнули по плашке — окно р�
   page,
 }) => {
   await givenHome(page);
-  await test.step("Given: плашка на причале, /api/chat подменён", async () => {
+  await test.step("Given: плашка на причале, /api/faq подменён", async () => {
     expect(await winBox(page)).toBeNull();
   });
   await test.step("When: тап по плашке, твин разворачивания закончился", async () => {
@@ -222,7 +227,7 @@ test("Когда поле в фокусе и клавиатура подняла
   await givenHome(page);
   await openWindow(page);
   await test.step("When: тап по полю, клавиатура 300px", async () => {
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     await keyboard(page, 300);
   });
   await test.step("Then: окно поднято на 300px, inline-высоты нет", async () => {
@@ -234,7 +239,7 @@ test("Когда поле в фокусе и клавиатура подняла
         expect.closeTo(WIN_W, 1),
         expect.closeTo(WIN_H, 1),
       ]);
-    expect(await styleOf(page)).toBe("--chat-keyboard-lift: 300px;");
+    expect(await styleOf(page)).toBe("--faq-keyboard-lift: 300px;");
     expect(await isTyping(page)).toBe(true);
     await assertConsoleClean(page);
   });
@@ -244,7 +249,7 @@ test("Когда Safari сдвинул видимую область — сдв�
   await givenHome(page);
   await openWindow(page);
   await test.step("When: клавиатура 300px, видимая область сдвинута на 40px", async () => {
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     await keyboard(page, 300, 40);
   });
   await test.step("Then: подъём тот же 300px, а не 340px", async () => {
@@ -302,7 +307,7 @@ test("Когда над клавиатурой окно не помещаетс�
         expect.closeTo(WIN_W, 1),
         expect.closeTo(350 - TOP_GAP, 1),
       ]);
-    expect(await styleOf(page)).toContain("--chat-window-h:");
+    expect(await styleOf(page)).toContain("--faq-window-h:");
     expect(await logAtEnd(page)).toBe(true);
     await assertConsoleClean(page);
   });
@@ -313,13 +318,13 @@ test("Когда клавиатура поднялась в первые кад�
 }) => {
   await givenHome(page);
   let tops: number[] = [];
-  await test.step("When: тап по плашке, сразу фокус в поле и клавиатура 418px; кадры разворачивания", async () => {
-    await page.tap("[data-chat-invite] button");
+  await test.step("When: тап по приглашению, сразу фокус в поле и клавиатура 418px; кадры разворачивания", async () => {
+    await page.tap("[data-faq-invite-button]");
     tops = await page.evaluate(
       async () =>
         new Promise<number[]>((resolve) => {
-          const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
-          (document.querySelector("[data-chat-window-input]") as HTMLInputElement).focus();
+          const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
+          (document.querySelector("[data-faq-window-input]") as HTMLInputElement).focus();
           (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(418);
           const frames: number[] = [];
           const tick = (): void => {
@@ -364,7 +369,7 @@ test("Когда закрыли окно, поднятое над клавиат
     for (let i = 0; i < 4; i++) expect(near(last[i]!, plaque[i]!, 1)).toBe(true);
     expect(await winBox(page)).toBeNull();
     expect(await keyboardVars(page)).toEqual(["", ""]);
-    await expect(page.locator("[data-chat-invite]")).toBeVisible();
+    await expect(page.locator("[data-faq-invite]")).toBeVisible();
     await assertConsoleClean(page);
   });
 });
@@ -388,11 +393,11 @@ test("Когда кликнули по кнопке окна в поле в фо
   await openWindow(page);
   let posted!: ReturnType<typeof page.waitForResponse>;
   await test.step("Given: тап по полю; When: клик мышью по чипсу", async () => {
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     posted = page.waitForResponse(
-      (response) => response.url().includes("/api/chat") && response.request().method() === "POST",
+      (response) => response.url().includes("/api/faq") && response.request().method() === "POST",
     );
-    await page.locator(".chat-window-chip").first().click();
+    await page.locator(".faq-window-chip").first().click();
   });
   await test.step("Then: фокус в поле, вопрос чипса отправлен", async () => {
     await posted;
@@ -410,7 +415,7 @@ test.describe("reduced-motion", () => {
     await givenHome(page);
     await openWindow(page);
     await test.step("When: тап по полю, клавиатура 300px", async () => {
-      await page.tap("[data-chat-window-input]");
+      await page.tap("[data-faq-window-input]");
       await keyboard(page, 300);
     });
     await test.step("Then: подъём есть, перехода нет", async () => {
@@ -424,13 +429,13 @@ test.describe("reduced-motion", () => {
         ]);
       expect(
         await page
-          .locator("[data-chat-window]")
+          .locator("[data-faq-window]")
           .evaluate((win) => getComputedStyle(win).transitionDuration),
       ).toBe("0s");
     });
     await test.step("When: ✕; Then: окно скрыто сразу, inline-стили сняты", async () => {
-      await page.locator("[data-chat-window-close]").click();
-      await expect(page.locator("[data-chat-window]")).toBeHidden();
+      await page.locator("[data-faq-window-close]").click();
+      await expect(page.locator("[data-faq-window]")).toBeHidden();
       expect(await keyboardVars(page)).toEqual(["", ""]);
       await assertConsoleClean(page);
     });

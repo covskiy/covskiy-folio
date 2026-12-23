@@ -2,7 +2,7 @@
     модальность, клавиатура, «Назад» и свайп вниз.
     Клавиатура эмулируется подменой чисел VisualViewport (рецепт
     chat-window-tablet.spec.ts); поведение браузера проверяется на устройстве.
-    Прогон против build + preview; /api/chat подменён (helpers.ts). */
+    Прогон против build + preview; /api/faq подменён (helpers.ts). */
 import { expect, test, type Page } from "@playwright/test";
 import { assertConsoleClean, captureConsole, gotoHome } from "./helpers";
 
@@ -54,16 +54,16 @@ const firstKeyboardFrame = (
   covered: number,
 ): Promise<{ box: [number, number, number, number]; backing: boolean } | null> =>
   page.evaluate(async (covered) => {
-    const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
-    const backing = document.querySelector<HTMLElement>("[data-chat-window-backing]")!;
+    const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
+    const backing = document.querySelector<HTMLElement>("[data-faq-window-backing]")!;
     (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(covered);
     for (let i = 0; i < 40; i++) {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      if (win.style.getPropertyValue("--chat-keyboard-lift")) {
+      if (win.style.getPropertyValue("--faq-keyboard-lift")) {
         const r = win.getBoundingClientRect();
         return {
           box: [r.left, r.top, r.width, r.height],
-          backing: backing.hasAttribute("data-chat-keyboard"),
+          backing: backing.hasAttribute("data-faq-keyboard"),
         };
       }
     }
@@ -72,7 +72,7 @@ const firstKeyboardFrame = (
 
 const backingOn = (page: Page): Promise<boolean> =>
   page.evaluate(() =>
-    document.querySelector("[data-chat-window-backing]")!.hasAttribute("data-chat-keyboard"),
+    document.querySelector("[data-faq-window-backing]")!.hasAttribute("data-faq-keyboard"),
   );
 
 /** Первый кадр твина пишет доли пикселя — как и в tablet-спецификации,
@@ -81,9 +81,11 @@ const near = (actual: number, expected: number, tolerance = 1): boolean =>
   Math.abs(actual - expected) <= tolerance;
 
 type Box4 = [number, number, number, number];
+/** Прямоугольник окна, null — скрыто или ещё не смонтировано (ленивый монтаж). */
 const winBox = (page: Page): Promise<Box4 | null> =>
-  page.locator("[data-chat-window]").evaluate((win) => {
-    if ((win as HTMLElement).hidden) return null;
+  page.evaluate(() => {
+    const win = document.querySelector<HTMLElement>("[data-faq-window]");
+    if (!win || win.hidden) return null;
     const r = win.getBoundingClientRect();
     return [r.left, r.top, r.width, r.height];
   });
@@ -91,9 +93,9 @@ const winBox = (page: Page): Promise<Box4 | null> =>
 const inviteAttrs = (
   page: Page,
 ): Promise<{ mode: string | null; theme: string | null; ready: boolean }> =>
-  page.locator("[data-chat-invite]").evaluate((el) => ({
-    mode: el.getAttribute("data-chat-mode"),
-    theme: el.getAttribute("data-chat-theme"),
+  page.locator("[data-faq-invite]").evaluate((el) => ({
+    mode: el.getAttribute("data-faq-mode"),
+    theme: el.getAttribute("data-faq-theme"),
     ready: el.hasAttribute("data-ready"),
   }));
 
@@ -106,13 +108,15 @@ const scrollToSection = (page: Page, section: string): Promise<void> =>
 const givenHome = async (page: Page): Promise<void> => {
   captureConsole(page);
   await mockKeyboard(page);
-  await page.route("**/api/chat", (route) =>
+  await page.route("**/api/faq", (route) =>
     route.request().method() !== "POST"
       ? route.fulfill({ json: BOOTSTRAP })
       : route.fulfill({ json: { ok: true, text: LONG_REPLY, mode: "llm" } }),
   );
   await gotoHome(page);
   await expect(page.locator("[data-menu-toggle]")).toBeEnabled({ timeout: 5_000 });
+  // секция справки монтируется лениво — до клика окна в DOM нет
+  await expect(page.locator("[data-faq-window]")).toHaveCount(0);
 };
 
 const givenWorks = async (page: Page): Promise<void> => {
@@ -122,22 +126,23 @@ const givenWorks = async (page: Page): Promise<void> => {
 
 const openWindow = async (page: Page): Promise<void> => {
   const { width, height } = page.viewportSize()!;
-  await page.tap("[data-chat-invite] button");
+  await page.tap("[data-faq-invite-button]");
+  await expect(page.locator("[data-faq-window]")).toHaveCount(1);
   await expect.poll(() => winBox(page)).toEqual([0, 0, width, height]);
 };
 
 const keyboardVars = (page: Page): Promise<[string, string]> =>
-  page.locator("[data-chat-window]").evaluate((win) => {
+  page.locator("[data-faq-window]").evaluate((win) => {
     const el = win as HTMLElement;
     return [
-      el.style.getPropertyValue("--chat-keyboard-lift"),
-      el.style.getPropertyValue("--chat-window-h"),
+      el.style.getPropertyValue("--faq-keyboard-lift"),
+      el.style.getPropertyValue("--faq-window-h"),
     ];
   });
 
 const logAtEnd = (page: Page): Promise<boolean> =>
   page
-    .locator("[data-chat-window-log]")
+    .locator("[data-faq-window-log]")
     .evaluate((log) => log.scrollTop + log.clientHeight === log.scrollHeight);
 
 test.describe("плашка и шторка", () => {
@@ -146,7 +151,7 @@ test.describe("плашка и шторка", () => {
     expect(await inviteAttrs(page)).toEqual({ mode: null, theme: null, ready: false });
 
     await givenWorks(page);
-    await expect(page.locator(".chat-invite-text").first()).toBeVisible();
+    await expect(page.locator(".faq-invite-text").first()).toBeVisible();
     await assertConsoleClean(page);
   });
 
@@ -165,11 +170,11 @@ test.describe("плашка и шторка", () => {
       await expect.poll(() => inviteAttrs(page)).toEqual({ mode: "compact", theme, ready: true });
       // подпись схлопывается transition 0.25s: ждём конца, а не первого кадра
       await expect
-        .poll(async () => (await page.locator("[data-chat-invite] button").boundingBox())?.width)
+        .poll(async () => (await page.locator("[data-faq-invite-button]").boundingBox())?.width)
         .toBeCloseTo(44, 0);
-      const box = await page.locator("[data-chat-invite] button").boundingBox();
+      const box = await page.locator("[data-faq-invite-button]").boundingBox();
       expect(box?.height).toBeCloseTo(44, 0);
-      await expect(page.locator(".chat-invite-text").first()).not.toBeVisible();
+      await expect(page.locator(".faq-invite-text").first()).not.toBeVisible();
     }
     await assertConsoleClean(page);
   });
@@ -193,16 +198,16 @@ test.describe("плашка и шторка", () => {
 
     const metrics = () =>
       page.evaluate(() => {
-        const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+        const invite = document.querySelector<HTMLElement>("[data-faq-invite]")!;
         const line = document.querySelector<HTMLElement>(".footer-bottom")!;
-        const layer = invite.querySelector<HTMLElement>(".chat-invite-layer")!;
+        const layer = invite.querySelector<HTMLElement>(".faq-invite-layer")!;
         const ir = invite.getBoundingClientRect();
         const lr = line.getBoundingClientRect();
         const overlapW = Math.max(0, Math.min(ir.right, lr.right) - Math.max(ir.left, lr.left));
         const overlapH = Math.max(0, Math.min(ir.bottom, lr.bottom) - Math.max(ir.top, lr.top));
         const cs = getComputedStyle(layer);
         return {
-          lifted: invite.hasAttribute("data-chat-lifted"),
+          lifted: invite.hasAttribute("data-faq-lifted"),
           inviteBottom: ir.bottom,
           lineTop: lr.top,
           vh: window.innerHeight,
@@ -222,11 +227,11 @@ test.describe("плашка и шторка", () => {
     await expect.poll(() => inviteAttrs(page)).toEqual({ mode: "full", theme: "0", ready: true });
     const after = () =>
       page.evaluate(() => {
-        const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+        const invite = document.querySelector<HTMLElement>("[data-faq-invite]")!;
         const ir = invite.getBoundingClientRect();
         return {
-          lifted: invite.hasAttribute("data-chat-lifted"),
-          liftVar: invite.style.getPropertyValue("--chat-invite-lift"),
+          lifted: invite.hasAttribute("data-faq-lifted"),
+          liftVar: invite.style.getPropertyValue("--faq-invite-lift"),
           inviteBottom: ir.bottom,
           vh: window.innerHeight,
         };
@@ -247,8 +252,9 @@ test.describe("плашка и шторка", () => {
     await givenWorks(page);
 
     const first = await page.evaluate(() => {
-      const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
-      document.querySelector<HTMLElement>("[data-chat-invite] button")!.click();
+      // окно монтируется в обработчике клика — ищем его уже после клика
+      document.querySelector<HTMLElement>("[data-faq-invite-button]")!.click();
+      const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
       const r = win.getBoundingClientRect();
       return [r.top, r.height];
     });
@@ -263,7 +269,7 @@ test.describe("плашка и шторка", () => {
     await openWindow(page);
 
     expect(
-      await page.evaluate(() => document.activeElement?.hasAttribute("data-chat-window-close")),
+      await page.evaluate(() => document.activeElement?.hasAttribute("data-faq-window-close")),
     ).toBe(true);
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("hidden");
     expect(
@@ -274,8 +280,8 @@ test.describe("плашка и шторка", () => {
           ).length,
       ),
     ).toBe(2);
-    await expect(page.locator("[data-chat-window]")).toHaveAttribute("role", "dialog");
-    await expect(page.locator("[data-chat-window]")).toHaveAttribute("aria-modal", "true");
+    await expect(page.locator("[data-faq-window]")).toHaveAttribute("role", "dialog");
+    await expect(page.locator("[data-faq-window]")).toHaveAttribute("aria-modal", "true");
     await assertConsoleClean(page);
   });
 
@@ -284,7 +290,7 @@ test.describe("плашка и шторка", () => {
     await givenWorks(page);
     await openWindow(page);
 
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     await expect.poll(() => keyboardVars(page)).toEqual(["", ""]);
     await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 844]);
     await assertConsoleClean(page);
@@ -294,12 +300,12 @@ test.describe("плашка и шторка", () => {
     await givenHome(page);
     await givenWorks(page);
     await openWindow(page);
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     await keyboard(page, 300);
 
     await expect
       .poll(() =>
-        page.locator("[data-chat-window]").evaluate((el) => getComputedStyle(el).translate),
+        page.locator("[data-faq-window]").evaluate((el) => getComputedStyle(el).translate),
       )
       .toBe("0px -300px");
     // mobile-зазор нулевой: шторка занимает всю видимую область (544), а не 544−24
@@ -312,7 +318,7 @@ test.describe("плашка и шторка", () => {
     await givenHome(page);
     await givenWorks(page);
     await openWindow(page);
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     expect(await backingOn(page)).toBe(false); // во время въезда шторки подложки нет
 
     const frame = await firstKeyboardFrame(page, 300);
@@ -326,7 +332,7 @@ test.describe("плашка и шторка", () => {
     await givenHome(page);
     await givenWorks(page);
     await openWindow(page);
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     await keyboard(page, 300);
     await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 544]);
 
@@ -334,8 +340,8 @@ test.describe("плашка и шторка", () => {
     await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 484]);
     expect(await backingOn(page)).toBe(true);
     const colors = await page.evaluate(() => {
-      const win = document.querySelector<HTMLElement>("[data-chat-window]")!;
-      const backing = document.querySelector<HTMLElement>("[data-chat-window-backing]")!;
+      const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
+      const backing = document.querySelector<HTMLElement>("[data-faq-window-backing]")!;
       return [getComputedStyle(win).backgroundColor, getComputedStyle(backing).backgroundColor];
     });
     expect(colors[1]).toBe(colors[0]);
@@ -348,7 +354,7 @@ test.describe("плашка и шторка", () => {
     await givenHome(page);
     await givenWorks(page);
     await openWindow(page);
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     // Chrome 158 на Android: высота 478, дельта 64 и прокрутка вьюпорта 302.
     await page.evaluate(() =>
       (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(64, 302),
@@ -359,7 +365,7 @@ test.describe("плашка и шторка", () => {
     await assertConsoleClean(page);
   });
 
-  test("адресная строка вышла вместе с клавиатурой — форма не садится под неё", async ({
+  test("адресная строка вышла вместе с клавиатурой — строка ввода не садится под неё", async ({
     page,
   }) => {
     // Шторка открыта при скрытой панели: 768 и innerHeight, и 100dvh.
@@ -368,22 +374,22 @@ test.describe("плашка и шторка", () => {
     await page.setViewportSize({ width: 390, height: 768 });
     await givenHome(page);
     await givenWorks(page);
-    await page
-      .locator("[data-chat-window]")
-      .evaluate((el) => (el as HTMLElement).style.setProperty("--chat-window-h-small", "711px"));
+    // svh снимается до первого фокуса — ставим 711 правилом: окно монтируется
+    // по клику, и его собственная переменная должна быть верной сразу
+    await page.addStyleTag({ content: "[data-faq-window] { --faq-window-h-small: 711px; }" });
     await openWindow(page);
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     await page.evaluate(() =>
       (window as unknown as { __keyboard: KeyboardMock }).__keyboard.show(64, 302),
     );
 
     await expect.poll(() => keyboardVars(page)).toEqual(["121px", "345px"]);
-    // низ формы — 647: видимая область без полосы браузера (302 + 345)
+    // низ строки ввода — 647: видимая область без полосы браузера (302 + 345)
     await expect.poll(() => winBox(page)).toEqual([0, 302, 390, 345]);
-    const formBottom = await page
-      .locator("[data-chat-window-form]")
+    const composerBottom = await page
+      .locator("[data-faq-window-composer]")
       .evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
-    expect(formBottom).toBe(647);
+    expect(composerBottom).toBe(647);
     await assertConsoleClean(page);
   });
 
@@ -391,14 +397,14 @@ test.describe("плашка и шторка", () => {
     await givenHome(page);
     await givenWorks(page);
     await openWindow(page);
-    await page.tap("[data-chat-window-input]");
+    await page.tap("[data-faq-window-input]");
     await keyboard(page, 300);
     // геометрия применяется в один кадр: перевод ждать не нужно
     await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 544]);
     expect(await backingOn(page)).toBe(true);
     const lifted = (await winBox(page))!;
 
-    await page.tap("[data-chat-window-close]");
+    await page.tap("[data-faq-window-close]");
     const first = (await winBox(page))!;
     for (let i = 0; i < 4; i++) expect(near(first[i]!, lifted[i]!)).toBe(true); // первый кадр не скачет
     await expect.poll(() => winBox(page)).toBeNull();
@@ -406,7 +412,7 @@ test.describe("плашка и шторка", () => {
     expect(await backingOn(page)).toBe(false);
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
     expect(
-      await page.evaluate(() => document.activeElement?.classList.contains("chat-invite-button")),
+      await page.evaluate(() => document.activeElement?.classList.contains("faq-invite-button")),
     ).toBe(true);
 
     await openWindow(page);
@@ -422,7 +428,7 @@ test.describe("плашка и шторка", () => {
     // 768×600 — ландшафт: планшетный notice «поверните экран» не держит замок
     await page.setViewportSize({ width: 768, height: 600 });
     await expect.poll(() => winBox(page)).toBeNull();
-    await expect(page.locator("[data-chat-window]")).not.toHaveAttribute("role", "dialog");
+    await expect(page.locator("[data-faq-window]")).not.toHaveAttribute("role", "dialog");
     expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
     await assertConsoleClean(page);
   });
@@ -445,7 +451,7 @@ test.describe("плашка и шторка", () => {
     await openWindow(page);
 
     await page.evaluate(() => {
-      const head = document.querySelector<HTMLElement>("[data-chat-window-head]")!;
+      const head = document.querySelector<HTMLElement>("[data-faq-window-head]")!;
       const touch = (y: number): Touch =>
         new Touch({ identifier: 1, target: head, clientX: 195, clientY: y });
       const fire = (type: string, y: number): void => {
@@ -477,9 +483,9 @@ test.describe("reduced-motion", () => {
     await givenHome(page);
     await givenWorks(page);
 
-    await page.tap("[data-chat-invite] button");
+    await page.tap("[data-faq-invite-button]");
     await expect.poll(() => winBox(page)).toEqual([0, 0, 390, 844]);
-    await page.tap("[data-chat-window-close]");
+    await page.tap("[data-faq-window-close]");
     await expect.poll(() => winBox(page)).toBeNull();
     await assertConsoleClean(page);
   });
@@ -512,9 +518,9 @@ test.describe("desktop: подъём плашки не применяется", 
     deviceScaleFactor: 1,
   });
 
-  test("на футере нет data-chat-lifted и подъёма", async ({ page }) => {
+  test("на футере нет data-faq-lifted и подъёма", async ({ page }) => {
     captureConsole(page);
-    await page.route("**/api/chat", (route) =>
+    await page.route("**/api/faq", (route) =>
       route.request().method() !== "POST"
         ? route.fulfill({ json: BOOTSTRAP })
         : route.fulfill({ json: { ok: true, text: LONG_REPLY, mode: "llm" } }),
@@ -526,11 +532,11 @@ test.describe("desktop: подъём плашки не применяется", 
     await page.waitForTimeout(300);
 
     const state = await page.evaluate(() => {
-      const invite = document.querySelector<HTMLElement>("[data-chat-invite]");
+      const invite = document.querySelector<HTMLElement>("[data-faq-invite]");
       return {
         exists: Boolean(invite),
-        lifted: invite?.hasAttribute("data-chat-lifted") ?? false,
-        liftVar: invite?.style.getPropertyValue("--chat-invite-lift") ?? "",
+        lifted: invite?.hasAttribute("data-faq-lifted") ?? false,
+        liftVar: invite?.style.getPropertyValue("--faq-invite-lift") ?? "",
       };
     });
     expect(state.lifted).toBe(false);

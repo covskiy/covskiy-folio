@@ -13,7 +13,7 @@
 //   ни высоту, ни ширину блока (фиксация ширины — здесь, правила пустой строки
 //   — chat-window.css). Иначе раскладка меняется по ходу показа, браузер
 //   подгоняет скролл ленты — тот же дефект, что был у разворачивания окна
-//   (chat-window.css, .chat-window-body).
+//   (chat-window.css, .faq-window-body).
 // - Реплику не прятать через visibility: лента — живая область (role="log"),
 //   вставленный узел с первого кадра должен быть в дереве доступности.
 // - Скрытому окну движение не нужно (ответ пришёл в закрытое окно, приветствие
@@ -270,9 +270,9 @@ export function railThumb(
 }
 
 const railOf = (log: HTMLElement): HTMLElement | null =>
-  log.parentElement?.querySelector<HTMLElement>("[data-chat-window-rail]") ?? null;
+  log.parentElement?.querySelector<HTMLElement>("[data-faq-window-rail]") ?? null;
 const thumbOf = (log: HTMLElement): HTMLElement | null =>
-  log.parentElement?.querySelector<HTMLElement>("[data-chat-window-rail-thumb]") ?? null;
+  log.parentElement?.querySelector<HTMLElement>("[data-faq-window-rail-thumb]") ?? null;
 
 /** quickTo бегунка — по одному на окно: на скролле твин переиспользуется, а не
     пересоздаётся каждый кадр. visible — состояние рельса, чтобы не заводить

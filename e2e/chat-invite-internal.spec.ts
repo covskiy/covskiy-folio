@@ -1,6 +1,6 @@
 /** E2E плашки-приглашения на внутренних страницах (about/works):
     видна без скролла, мягко подъезжает, на mobile full → compact после
-    начала скролла. Given-When-Then через test.step; /api/chat подменён,
+    начала скролла. Given-When-Then через test.step; /api/faq подменён,
     консоль чистая; прогон против build + preview (docs/shared/testing.md §5). */
 import { expect, test, type Page } from "@playwright/test";
 import { assertConsoleClean, captureConsole } from "./helpers";
@@ -32,15 +32,15 @@ type InviteState = {
 };
 
 const inviteState = (page: Page): Promise<InviteState> =>
-  page.locator("[data-chat-invite]").evaluate((el) => {
+  page.locator("[data-faq-invite]").evaluate((el) => {
     const invite = el as HTMLElement;
     const cs = getComputedStyle(invite);
-    const text = invite.querySelector<HTMLElement>(".chat-invite-text")!;
+    const text = invite.querySelector<HTMLElement>(".faq-invite-text")!;
     const round = (n: number): number => Math.round(n * 10) / 10;
     return {
       ready: invite.hasAttribute("data-ready"),
-      mode: invite.getAttribute("data-chat-mode"),
-      theme: invite.getAttribute("data-chat-theme"),
+      mode: invite.getAttribute("data-faq-mode"),
+      theme: invite.getAttribute("data-faq-theme"),
       visibility: cs.visibility,
       opacity: cs.opacity,
       width: round(invite.getBoundingClientRect().width),
@@ -64,7 +64,7 @@ const clipLeftPercent = (clip: string): number => {
 /** Проход по документу с замером clip-path: ловим промежуточные кадры вайпа. */
 const wipeSamples = async (page: Page, layerIndex: number): Promise<number[]> => {
   const clips = await page.evaluate(async (index) => {
-    const layer = document.querySelectorAll<HTMLElement>(".chat-invite-layer")[index]!;
+    const layer = document.querySelectorAll<HTMLElement>(".faq-invite-layer")[index]!;
     const out: string[] = [];
     const max = document.documentElement.scrollHeight - window.innerHeight;
     for (let i = 0; i <= 60; i++) {
@@ -80,16 +80,16 @@ const wipeSamples = async (page: Page, layerIndex: number): Promise<number[]> =>
 /** Метрики подъёма компактной иконки над нижней строкой футера. */
 const footerMetrics = (page: Page) =>
   page.evaluate(() => {
-    const invite = document.querySelector<HTMLElement>("[data-chat-invite]")!;
+    const invite = document.querySelector<HTMLElement>("[data-faq-invite]")!;
     const line = document.querySelector<HTMLElement>(".footer-bottom")!;
-    const layer = invite.querySelector<HTMLElement>(".chat-invite-layer")!;
+    const layer = invite.querySelector<HTMLElement>(".faq-invite-layer")!;
     const ir = invite.getBoundingClientRect();
     const lr = line.getBoundingClientRect();
     const overlapW = Math.max(0, Math.min(ir.right, lr.right) - Math.max(ir.left, lr.left));
     const overlapH = Math.max(0, Math.min(ir.bottom, lr.bottom) - Math.max(ir.top, lr.top));
     return {
-      lifted: invite.hasAttribute("data-chat-lifted"),
-      lift: invite.style.getPropertyValue("--chat-invite-lift"),
+      lifted: invite.hasAttribute("data-faq-lifted"),
+      lift: invite.style.getPropertyValue("--faq-invite-lift"),
       overlap: overlapW * overlapH,
       radiusBottom: Number.parseFloat(getComputedStyle(layer).borderBottomLeftRadius),
     };
@@ -107,7 +107,7 @@ const watchEntrance = async (page: Page): Promise<void> => {
     const frames: Frame[] = [];
     (window as unknown as { __inviteFrames: Frame[] }).__inviteFrames = frames;
     const tick = (): void => {
-      const el = document.querySelector<HTMLElement>("[data-chat-invite]");
+      const el = document.querySelector<HTMLElement>("[data-faq-invite]");
       if (el) {
         frames.push({
           opacity: getComputedStyle(el).opacity,
@@ -126,13 +126,15 @@ const entranceFrames = (page: Page): Promise<Frame[]> =>
 const givenPage = async (page: Page, url: string): Promise<void> => {
   captureConsole(page);
   await watchEntrance(page);
-  await page.route("**/api/chat", (route) =>
+  await page.route("**/api/faq", (route) =>
     route.request().method() !== "POST"
       ? route.fulfill({ json: BOOTSTRAP })
       : route.fulfill({ json: { ok: true, text: "Ответ справки", mode: "llm" } }),
   );
   await page.goto(url);
-  await expect(page.locator("[data-chat-invite]")).toHaveCount(1);
+  await expect(page.locator("[data-faq-invite]")).toHaveCount(1);
+  // секция справки монтируется лениво — до клика окна в DOM нет
+  await expect(page.locator("[data-faq-window]")).toHaveCount(0);
 };
 
 for (const url of ["/about.html", "/works.html"]) {
@@ -145,7 +147,7 @@ for (const url of ["/about.html", "/works.html"]) {
       });
 
       await test.step("When: ждём конца въезда", async () => {
-        await expect(page.locator("[data-chat-invite]")).toBeVisible();
+        await expect(page.locator("[data-faq-invite]")).toBeVisible();
         await expect.poll(async () => (await inviteState(page)).inline).toBe("");
       });
 
@@ -165,15 +167,15 @@ for (const url of ["/about.html", "/works.html"]) {
           ),
         ).toBe(true);
 
-        await page.click("[data-chat-invite] button");
-        await expect(page.locator("[data-chat-window]")).toBeVisible();
-        await expect(page.locator("[data-chat-invite] button")).toHaveAttribute(
+        await page.click("[data-faq-invite-button]");
+        await expect(page.locator("[data-faq-window]")).toBeVisible();
+        await expect(page.locator("[data-faq-invite-button]")).toHaveAttribute(
           "aria-expanded",
           "true",
         );
         await page.keyboard.press("Escape");
-        await expect(page.locator("[data-chat-window]")).toBeHidden();
-        await expect(page.locator("[data-chat-invite]")).toBeVisible();
+        await expect(page.locator("[data-faq-window]")).toBeHidden();
+        await expect(page.locator("[data-faq-invite]")).toBeVisible();
       });
 
       await test.step("Then: слои раскрываются вайпом по границам секций", async () => {
@@ -196,7 +198,7 @@ for (const url of ["/about.html", "/works.html"]) {
 
     test("подъём выключен: плашка сразу в конечном состоянии", async ({ page }) => {
       await givenPage(page, url);
-      await expect(page.locator("[data-chat-invite]")).toBeVisible();
+      await expect(page.locator("[data-faq-invite]")).toBeVisible();
       const state = await inviteState(page);
       expect(state).toMatchObject({
         ready: true,
@@ -219,7 +221,7 @@ for (const url of ["/about.html", "/works.html"]) {
     test("full наверху, compact после скролла, снова full наверху", async ({ page }) => {
       await test.step("Given: внутренняя страница загружена", async () => {
         await givenPage(page, url);
-        await expect(page.locator("[data-chat-invite]")).toBeVisible();
+        await expect(page.locator("[data-faq-invite]")).toBeVisible();
       });
 
       await test.step("When: страница наверху", async () => {
@@ -249,13 +251,13 @@ for (const url of ["/about.html", "/works.html"]) {
       await test.step("Then: из compact открывается шторка", async () => {
         await page.evaluate(() => window.scrollTo(0, 100));
         await expect.poll(() => modeOf(page)).toBe("compact");
-        await page.tap("[data-chat-invite] button");
-        await expect(page.locator("[data-chat-window]")).toBeVisible();
+        await page.tap("[data-faq-invite-button]");
+        await expect(page.locator("[data-faq-window]")).toBeVisible();
         await expect
-          .poll(async () => (await page.locator("[data-chat-window]").boundingBox())?.height)
+          .poll(async () => (await page.locator("[data-faq-window]").boundingBox())?.height)
           .toBe(844);
-        await page.tap("[data-chat-window-close]");
-        await expect(page.locator("[data-chat-window]")).toBeHidden();
+        await page.tap("[data-faq-window-close]");
+        await expect(page.locator("[data-faq-window]")).toBeHidden();
       });
 
       await assertConsoleClean(page);
@@ -272,7 +274,7 @@ for (const url of ["/about.html", "/works.html"]) {
 
       await test.step("Given: внутренняя страница загружена", async () => {
         await givenPage(page, url);
-        await expect(page.locator("[data-chat-invite]")).toBeVisible();
+        await expect(page.locator("[data-faq-invite]")).toBeVisible();
         await expect.poll(() => themeOf(page)).toBe(TOP_THEME[url]);
       });
 
