@@ -84,19 +84,22 @@ test("Когда открыты личные проекты — их годы и
   });
 
   await test.step("When: открываем каждый из остальных кейсов", async () => {
-    for (const [id, year] of [
-      ["this-site", "2026"],
-      ["telegram-bot", "2026"],
-    ]) {
+    // Число галерейных кадров у каждого кейса своё: у «Живой сайт» три
+    // кадра, у кейса справки — четыре (галерея дополнена скриншотами).
+    for (const [id, year, figures] of [
+      ["this-site", "2026", 3],
+      ["telegram-bot", "2026", 4],
+    ] as const) {
       await page.goto(`/works/${id}.html`);
       await expect(page.locator(".case-table")).toContainText(year);
-      await expect(page.locator(".case-fig")).toHaveCount(3);
+      await expect(page.locator(".case-fig")).toHaveCount(figures);
       await assertConsoleClean(page);
     }
   });
 
-  await test.step("Then: следующий проект бота назван Полевой учёт", async () => {
-    await expect(page.locator(".case-next-link")).toHaveText("Полевой учёт");
+  await test.step("Then: следующий проект после кейса справки — Живой сайт", async () => {
+    // Цепочка кейсов: Полевой учёт → Печатный конвейер → Нейрочат → Живой сайт.
+    await expect(page.locator(".case-next-link")).toHaveText("Живой сайт");
   });
 });
 
