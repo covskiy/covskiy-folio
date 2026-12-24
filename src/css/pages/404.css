@@ -1,0 +1,144 @@
+@layer pages {
+  /* 404: один непрокручиваемый кадр на бумаге first-slide about.
+     Тема шапки (paper / ink / line-light) задана data-header-* на <main>,
+     чтобы header-theme.ts применил её до первого кадра без вспышки. */
+  html:has(body[data-page="404"]),
+  body[data-page="404"] {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Та же тема, что data-header-* на <main>: без JS header-theme.ts не
+     работает, поэтому бумажную шапку держит CSS-дефолт. */
+  body[data-page="404"] header {
+    --header-bg: var(--color-paper);
+    --header-text: var(--color-ink);
+    --header-border: var(--color-line-light);
+  }
+
+  /* Кадр: верхняя четверть — заголовок, нижние три четверти — 404.
+     Отступ под рельс (десктоп) или топ-бар (мобайл) не съедает высоту
+     строк: на десктопе верх свободен, на мобайле сдвигается весь кадр. */
+  .not-found {
+    display: grid;
+    grid-template-rows: 1fr 3fr;
+    justify-items: center;
+    align-items: center;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    padding: 0 var(--space-m);
+
+    @media (min-width: 768px) {
+      padding-left: calc(var(--header-strip) + var(--space-m));
+    }
+
+    @media (max-width: 767px) {
+      padding-top: var(--header-strip);
+    }
+  }
+
+  .not-found-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    /* 20 знаков в капсе Russo One ≈ 12.15em: 10u = 121.5u на холсте 1440
+       при доступных 132.8u — максимум в одну строку с запасом по краям. */
+    font-size: calc(10 * var(--scale));
+    line-height: 1.1;
+    letter-spacing: var(--tracking-display);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* Контейнер второй строки: на десктопе просто центрирует SVG, на мобиле
+     становится рамкой, подрезающей viewBox по бокам (см. медиа ниже). */
+  .not-found-stage {
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Пепельные краски SVG: источник из Inkscape несёт чёрный, инлайн-копия
+     в 404.html сняла жёсткие цвета, поэтому токен управляет всеми путями.
+     0.75 кадра по высоте × отношение сторон 105.83333 / 56 = 1.41741:
+     на широком экране SVG занимает всю высоту строки, на узком и высоком
+     (планшет) упирается в ширину колонки, сохраняя пропорции. */
+  .not-found-figure {
+    width: min(100%, calc(1.41741 * 100dvh));
+    height: auto;
+    max-height: 100%;
+    overflow: hidden;
+    color: var(--color-ash);
+
+    [data-not-found-final],
+    [data-not-found-part] {
+      fill: currentColor;
+      stroke: none;
+    }
+
+    [fill="none"] {
+      fill: none;
+      stroke: currentColor;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* Две строки «СТРАНИЦА» / «НЕ НАЙДЕНА»: длинная ≈ 6.49em,
+       на 390px доступно 34.2u → 5u ≈ 32.5u в одну строку. */
+    .not-found-title {
+      font-size: calc(5 * var(--scale));
+
+      span {
+        display: block;
+      }
+    }
+
+    /* Подрезка по бокам без правки viewBox и без JS: видимый диапазон
+       x = 13.214…96.522 (по 5 единиц запаса от цифр 18.214…91.522) →
+       ширина 83.308, масштаб 105.83333 / 83.308 = 1.2704. Рамка держит
+       aspect 83.308 / 56, SVG выходит за неё на 27.04%. Атрибут viewBox
+       остаётся общим для всех viewport'ов. */
+    .not-found-stage {
+      position: relative;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 83.308 / 56;
+      overflow: hidden;
+    }
+
+    .not-found-figure {
+      position: absolute;
+      top: 0;
+      left: -15.86%;
+      width: 127.04%;
+      height: 100%;
+      /* max-width: 100% из reset.css мешает увеличить SVG внутрь рамки */
+      max-width: none;
+      max-height: none;
+    }
+  }
+
+  /* Дефолт (JS выключен / reduced-motion): только три конечных path. */
+  .not-found-figure [data-not-found-part] {
+    display: none;
+  }
+
+  /* Сценарий анимации стартует сразу в скрытом состоянии: составные части
+     свёрнуты стартовыми атрибутами в HTML (clip height=0, dasharray=0),
+     конечные пути скрыты до замены в конце таймлайна. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .not-found-figure [data-not-found-part] {
+      display: inline;
+    }
+
+    .not-found-figure [data-not-found-final] {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}

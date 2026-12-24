@@ -145,6 +145,8 @@ format:check → docs:check → lint → typecheck → test
   чата: причал плашки, диалог, инварианты, проверки.
 - [docs/site/specs/chat-invite.md](site/specs/chat-invite.md) — плашка-приглашение
   чата: геометрия, въезд с панелью, слои темы, глиф, проверки.
+- [docs/site/specs/404.md](site/specs/404.md) — устройство страницы 404:
+  композиция кадра, карта ID SVG, таймлайн появления ~2 с, сценарии деградации.
 - [docs/site/known-issues/ca-trigger-jump.md](site/known-issues/ca-trigger-jump.md) — открытая проблема
   CA-триггера и варианты решения.
 - [docs/site/known-issues/chat-open-items.md](site/known-issues/chat-open-items.md) — чат: непроверенное
@@ -177,6 +179,7 @@ format:check → docs:check → lint → typecheck → test
 | Заставка                        | `docs/site/specs/splash.md` + `src/anim/splash/`                                                      |
 | Движение окна чата              | `docs/site/specs/chat-motion.md` + `src/chat/`                                                        |
 | Плашка-приглашение чата         | `docs/site/specs/chat-invite.md` + `src/chat/chat-invite.ts`                                          |
+| Страница 404                    | `docs/site/specs/404.md` + `src/anim/not-found.ts`, `src/assets/404.svg`                              |
 | Ассеты                          | `docs/site/assets.md`; исходники `openpencil/`, экспорт `public/`, `src/assets/`                      |
 | Тесты                           | `vitest.config.ts`, `playwright.config.ts`, `e2e/`, `bot/tests/`, `src/**/*.test.ts`                  |
 
