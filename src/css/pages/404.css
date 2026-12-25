@@ -75,14 +75,14 @@
     max-height: 100%;
   }
 
-  /* Пепельные краски SVG: источник из Inkscape несёт чёрный, инлайн-копия
+  /* Краски SVG: источник из Inkscape несёт чёрный, инлайн-копия
      в 404.html сняла жёсткие цвета, поэтому токен управляет всеми путями. */
   .not-found-figure {
     display: block;
     width: 100%;
     height: 100%;
     overflow: hidden;
-    color: var(--color-ash);
+    color: var(--color-forge);
 
     [data-not-found-final],
     [data-not-found-part] {

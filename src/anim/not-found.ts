@@ -68,29 +68,27 @@ export function initNotFound(svg: SVGSVGElement, onFinal?: () => void): () => vo
   // 4_1: движущаяся лента — нижняя граница уходит в полностью открытое
   // положение, затем верхняя подтягивается к верхней точке цифры.
   tl.to(clip41, { attr: { y: 0, height: CLIP_BOTTOM }, duration: 0.45 }, 0)
-    .to(
-      clip41,
-      { attr: { y: CLIP_TOP, height: CLIP_HEIGHT }, duration: 0.35, ease: "power2.inOut" },
-      0.45,
-    )
-    .to(q("svg_4_1_b"), { drawSVG: "100%", duration: 0.55 }, 0.1)
-    .to(q("svg_4_1_c"), { drawSVG: "100%", duration: 0.55 }, 0.3)
+    .to(clip41, { attr: { y: CLIP_TOP, height: CLIP_HEIGHT }, duration: 0.43 }, 0.37)
+    .to(q("svg_4_1_b"), { drawSVG: "100%", duration: 0.55 }, 0.37)
+    .to(q("svg_4_1_c"), { drawSVG: "100%", duration: 0.55 }, 0.4)
+    .to(q("svg_4_1_c"), { drawSVG: "62.6679% 100%", duration: 0.55 }, 0.55)
 
-    // 0: диагональ прочерчивается целиком, затем её нижний край
-    // подтягивается к нулю — штрих «перетекает» в обводящийся круг.
-    .to(q("svg_0_in"), { drawSVG: "100%", duration: 0.45 }, 0.25)
-    .to(q("svg_0_in"), { drawSVG: "0% 0%", duration: 0.45, ease: "power2.in" }, 0.85)
-    .to(q("svg_0_circle_path"), { drawSVG: "100%", duration: 0.75, ease: "power1.inOut" }, 0.8)
+    // // 0: диагональ прочерчивается целиком, затем её нижний край
+    // // подтягивается к нулю — штрих «перетекает» в обводящийся круг.
+    .to(q("svg_0_in"), { drawSVG: "100%", duration: 0.45 }, 0.6)
+    .to(q("svg_0_in"), { drawSVG: "100% 100%", duration: 0.4 }, 1.25)
+    .to(q("svg_0_circle_path"), { drawSVG: "100%", duration: 0.95, ease: "power4.inOut" }, 0.9)
 
-    // 4_2: раскрытие секции снизу вверх + горизонталь и стойка.
-    .to(clip42, { attr: { y: CLIP_TOP, height: CLIP_HEIGHT }, duration: 0.6 }, 0.6)
-    .to(q("svg_4_2_b"), { drawSVG: "100%", duration: 0.55 }, 0.75)
-    .to(q("svg_4_2_c"), { drawSVG: "100%", duration: 0.55 }, 0.95)
+    // // 4_2: раскрытие секции снизу вверх + горизонталь и стойка.
+    .to(q("svg_4_2_b"), { drawSVG: "100%", duration: 0.45 }, 1.1)
+    .to(q("svg_4_2_b"), { drawSVG: "38.1299% 100%", duration: 0.45 }, 1.65)
+    .to(clip42, { attr: { y: CLIP_TOP, height: CLIP_HEIGHT }, duration: 0.7 }, 1.45)
+    .to(q("svg_4_2_c"), { drawSVG: "100%", duration: 0.45 }, 1.4)
+    .to(q("svg_4_2_c"), { drawSVG: "69.5798% 100%", duration: 0.3 }, 1.6)
 
     // Замена: составные уходят, три конечных path приходят на смену (итого 2 с).
-    .set(parts, { autoAlpha: 0, display: "none" }, 1.8)
-    .to(finals, { autoAlpha: 1, duration: 0.2, ease: "power1.out" }, 1.8);
-
+    .set(parts, { autoAlpha: 0, display: "none" }, 2.15)
+    .set(finals, { autoAlpha: 1 }, 2.15);
   return () => {
     tl.kill();
   };
