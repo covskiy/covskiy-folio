@@ -271,7 +271,7 @@ return Response.json({ ok: true });
 - Устаревший комментарий в `bot/brain/brain.ts` (строки ~230–240): «Telegram-
   обработчик пока зовёт `answer(question)` без истории, контекст подключит
   шаг 5 плана». Telegram уже передаёт историю — текст вводит в заблуждение.
-- `docs/architecture.md` §Telegram: после §3–§5 обновить описание потока
+- `docs/bot/architecture.md` §Telegram: после §3–§5 обновить описание потока
   (typing, dedupe, порядок send/append).
 
 ---
@@ -527,21 +527,21 @@ export const app = createApp(); // дефолт для `api/bot.ts`
 
 ## 18. Затрагиваемые файлы (сводка)
 
-| Файл                                     | Что меняется                                  |
-| ---------------------------------------- | --------------------------------------------- |
-| `bot/telegram-api.ts`                    | `sendChatAction`, `retry_after` в типе ошибки |
-| `bot/http/telegram-webhook.ts`           | typing, dedupe, порядок send/append           |
-| `bot/http/webchat.ts`                    | комментарий про порядок (код не меняется)     |
-| `bot/log.ts`                             | `createLogger`                                |
-| `bot/redis-rest.ts`                      | **новый** — транспорт Upstash                 |
-| `bot/store.ts`                           | домен истории + `isSeen`/`markSeen`           |
-| `bot/llm.ts`                             | **новый** — транспорт LLM                     |
-| `bot/brain/brain.ts`                     | остаётся доменом, уходит `fetch`/`ping`       |
-| `bot/contracts.ts`                       | **новый** — порты                             |
-| `bot/app.ts`                             | **новый** — composition root                  |
-| `api/bot.ts`                             | берёт обработчики из `app`                    |
-| `bot/tests/*`                            | новые/переведённые на фабрики                 |
-| `docs/architecture.md`, `docs/manual.md` | описание потока и слоёв                       |
+| Файл                                             | Что меняется                                  |
+| ------------------------------------------------ | --------------------------------------------- |
+| `bot/telegram-api.ts`                            | `sendChatAction`, `retry_after` в типе ошибки |
+| `bot/http/telegram-webhook.ts`                   | typing, dedupe, порядок send/append           |
+| `bot/http/webchat.ts`                            | комментарий про порядок (код не меняется)     |
+| `bot/log.ts`                                     | `createLogger`                                |
+| `bot/redis-rest.ts`                              | **новый** — транспорт Upstash                 |
+| `bot/store.ts`                                   | домен истории + `isSeen`/`markSeen`           |
+| `bot/llm.ts`                                     | **новый** — транспорт LLM                     |
+| `bot/brain/brain.ts`                             | остаётся доменом, уходит `fetch`/`ping`       |
+| `bot/contracts.ts`                               | **новый** — порты                             |
+| `bot/app.ts`                                     | **новый** — composition root                  |
+| `api/bot.ts`                                     | берёт обработчики из `app`                    |
+| `bot/tests/*`                                    | новые/переведённые на фабрики                 |
+| `docs/bot/architecture.md`, `docs/bot/manual.md` | описание потока и слоёв                       |
 
 ---
 

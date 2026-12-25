@@ -164,6 +164,19 @@ describe("rankKnowledge: нормализация и стемминг (чере�
   it("стоп-слово вопроса само по себе ничего не находит", () => {
     expect(rankKnowledge("сколько?", BASE)).toEqual([]);
   });
+
+  it("«все/всё» — стоп-слово: не тянет к записи, где оно в заголовке", () => {
+    const entries: KnowledgeItem[] = [
+      {
+        id: "case",
+        title: "Кейс: Нейрочат под все гаджеты",
+        text: "Чат и бот отвечают по одной справке.",
+      },
+      { id: "services", title: "Услуги", text: "Пять направлений работы." },
+    ];
+    expect(rankKnowledge("все услуги", entries)[0].item.id).toBe("services");
+    expect(rankKnowledge("спасибо, всё понятно", entries)).toEqual([]);
+  });
 });
 
 describe("rankKnowledge: скоринг", () => {

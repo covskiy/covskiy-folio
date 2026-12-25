@@ -6,8 +6,8 @@
 Дата: 2026-11-08.
 Основание: разбор `bot/brain/brain.ts`, `bot/brain/knowledge.ts`,
 `bot/brain/prompt.ts`, `bot/http/webchat.ts`,
-`bot/http/telegram-webhook.ts`, `src/chat/*`, `docs/architecture.md`,
-`docs/manual.md` + обсуждение объёма.
+`bot/http/telegram-webhook.ts`, `src/chat/*`, `docs/bot/architecture.md`,
+`docs/bot/manual.md` + обсуждение объёма.
 
 Цель — сделать dumb-режим не «аварийной заглушкой», а полноценным
 offline-сценарием: понятные ответы по справке, подсказки следующего вопроса,
@@ -664,7 +664,7 @@ const FALLBACK_PLAIN = ["Не нашёл точного ответа в спра
 
 ## 8. Документация
 
-- `docs/architecture.md`:
+- `docs/bot/architecture.md`:
   - схема: dumb-поиск → `bot/brain/search.ts`;
   - контракт `knowledge.json`:
     `{id, title, text, keywords?, contact?, chip?, about?}`;
@@ -675,7 +675,7 @@ const FALLBACK_PLAIN = ["Не нашёл точного ответа в спра
   - Telegram: подсказки как inline-клавиатура, `/help` с темами;
   - fallback гарантирует контакт через `contact: true`;
   - ограничения: морфология + IDF + `keywords`, без векторов.
-- `docs/manual.md`:
+- `docs/bot/manual.md`:
   - §2 таблица файлов: `search.ts`, `help.ts`;
   - §3 шаг 6: `rankKnowledge`, порог `0.3`, `title + text`;
   - §5.1: `keywords` — как заполнять и что они не идут в промт; `contact: true`

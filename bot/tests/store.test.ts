@@ -358,9 +358,8 @@ describe("store: фабрика и дефолтный инстанс", () => {
     expect(second.command).toHaveBeenCalledWith(["get", "chat:web:abc"]);
   });
 
-  it("помощники ключей формируют префиксы chat:web / chat:tg / tg:seen", () => {
+  it("помощники ключей формируют префиксы chat:tg / tg:seen", () => {
     const store = createStore();
-    expect(store.webKey("abc")).toBe("chat:web:abc");
     expect(store.tgKey(42)).toBe("chat:tg:42");
     expect(store.tgSeenKey(987654)).toBe("tg:seen:987654");
   });
@@ -370,7 +369,6 @@ describe("store: фабрика и дефолтный инстанс", () => {
     // Чистые помощники доступны без сети и env — этого достаточно, чтобы
     // убедиться, что переэкспорт жив; сетевые ветки дефолтного инстанса
     // покрывают тесты webchat/telegram-webhook/telegram-admin.
-    expect(store.webKey("abc")).toBe("chat:web:abc");
     expect(typeof store.appendHistory).toBe("function");
     expect(typeof store.incrCounter).toBe("function");
     expect(typeof store.ping).toBe("function");

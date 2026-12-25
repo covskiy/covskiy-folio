@@ -1,0 +1,25 @@
+@layer reset {
+  /* Механическая нейтрализация UA, без мнения о дизайне.
+     Отступы — в нуль целиком, как preflight Tailwind v4 оригинала:
+     макет задаёт всё сам, через семантические токены. */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  img,
+  svg,
+  video {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* маркеры списков — тоже UA-мнение; в макете списки всегда кастомные */
+  ul,
+  ol {
+    list-style: none;
+  }
+}

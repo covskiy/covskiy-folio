@@ -106,7 +106,7 @@ pre-commit ловят битую правку контента до коммит
 - Симптом → файл: поток Telegram — `bot/http/telegram-webhook.ts` (кнопки —
   `startKeyboard`/`handleCallbackQuery`, формат `ask:{id}`); глупые/неверные
   ответы — `bot/brain/knowledge.json` и `prompts/*.md` (правятся без кода,
-  контракт полей — `docs/manual.md` §5.1); состав чипсов/кнопок — пометки `chip`
+  контракт полей — `docs/bot/manual.md` §5.1); состав чипсов/кнопок — пометки `chip`
   в том же JSON; недоступность справки — `bot/brain/knowledge.ts` (`load`) и
   логи `[knowledge]`; недоступность — health-роут + логи.
 - Возвращайся в ZCode с симптомами: контекст — `tasks/03-chat-audit-findings.md`

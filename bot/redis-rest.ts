@@ -41,7 +41,7 @@ export interface RedisRestDeps {
 
 // Деградация Redis — это деградация store целиком (история, лимитер,
 // дедупликация), поэтому модуль в логах остаётся «store»: таблицы диагностики
-// в docs/manual.md и runbook завязаны на этот префикс.
+// в docs/bot/manual.md и runbook завязаны на этот префикс.
 const LOG_MODULE = "store";
 
 // Дефолт таймаута одного REST-запроса.

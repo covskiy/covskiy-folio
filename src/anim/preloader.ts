@@ -1,0 +1,217 @@
+import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
+import { prefersReducedMotion, mobileScale } from "./motion";
+import { revealLines } from "./lines";
+import { markIntroDone, markIntroStart, markPageReady, onSplashDone, onSplashLeave } from "./gate";
+
+/** Прелоадер home: хэнд-офф hero → слова заголовка → тэглайн → мета.
+
+    Сцены у прелоадера больше нет: её унесли в отдельную вступительную
+    заставку (anim/splash/*), которая играет ДО прихода GSAP и уходит
+    отдельным оверлеем. Хэнд-офф hero стартует по фазе splash-leave — то
+    есть одновременно с уходом заставки вверх: слова заголовка поднимаются
+    снизу навстречу уходящему фону (вертикальная смена слайдов).
+
+    Шапка приходит на фазе splash-done (оверлей снят) отдельным твином: на
+    заставке её нет вовсе — бургер там всё равно неактивен до готовности
+    слайда, и надвигаться на уходящую заставку она не должна.
+
+    Тайминги сохранены: шапка 2.5s / power3.out
+    (задержка 0.5s отсчитывалась от начала загрузки, где шапка проявлялась
+    поверх прелоадера; здесь шапки на заставке нет — она приходит сразу
+    после ухода); слова 1.7s / stagger 0.2 / power3.out / origin «50% 100%»;
+    тэглайн stagger 0.2. Осознанное решение: мета едет
+    одновременно со словами и тэглайном, а не после них — приглашение
+    к скроллу не должно догонять героя (решение 2026-10-24); к разблокировке
+    скролла она успевает доехать целиком. */
+
+const CFG = {
+  // Задержка 0.5s отсчитывалась от начала загрузки, где шапка
+  // проявлялась поверх прелоадера; здесь шапка приходит на фазе splash-done,
+  // поэтому отдельной задержки не нужно.
+  headerFade: { duration: 2.5, ease: "power3.out" },
+  nameWords: {
+    yPercent: 102,
+    duration: 1.7,
+    stagger: 0.2,
+    ease: "power3.out",
+    transformOrigin: "50% 100%",
+  },
+  taglineLineStagger: 0.2,
+};
+
+export function initPreloader({
+  onScrollUnlock,
+}: { onScrollUnlock?: () => void } = {}): () => void {
+  (window as unknown as Record<string, unknown>).__preloaderInitCount =
+    (((window as unknown as Record<string, unknown>).__preloaderInitCount as number | undefined) ??
+      0) + 1;
+  const section = document.querySelector<HTMLElement>("[data-section='loading']");
+  const header = document.querySelector<HTMLElement>("[data-intro-header]");
+  if (!section || !header) {
+    // прелоадера нет — страница готова сразу (на случай снятия секции)
+    markIntroStart();
+    markIntroDone();
+    markPageReady();
+    onScrollUnlock?.();
+    return () => {};
+  }
+
+  if (prefersReducedMotion()) {
+    // reduced-motion: интро пропускается целиком, но гейты и разблокировка
+    // всё равно нужны — иначе меню остаётся disabled (menu.ts включает
+    // бургер по onIntroDone), а page-ready не наступает.
+    skipToReady(section, header);
+    markIntroStart();
+    markIntroDone();
+    markPageReady();
+    onScrollUnlock?.();
+    return () => {};
+  }
+
+  markIntroStart();
+  const splits: SplitText[] = [];
+  const scale = mobileScale();
+  // предохранитель: колбэк разблокировки обязан выстрелить один раз —
+  // повторный дожиг колбэка таймлайна каскадит bootStory ×2 → два пина →
+  // спейсер ×2 (грабля Фазы 3). Сейчас мета короче хэнд-оффа слов, но
+  // страховка бесплатна: любой будущий хвост в этом же таймлайне,
+  // сдвинув его длительность, зажёг бы баг снова.
+  let unlocked = false;
+  const unlockOnce = () => {
+    if (unlocked) return;
+    unlocked = true;
+    finalizeDom(section);
+    markIntroDone();
+    onScrollUnlock?.();
+    markPageReady();
+  };
+  const rows = [...section.querySelectorAll<HTMLElement>("[data-name-line-text]")];
+  const tagline = section.querySelector<HTMLElement>("[data-loading-tagline]");
+  const meta = [...section.querySelectorAll<HTMLElement>("[data-hero-meta]")];
+
+  const words: HTMLElement[] = [];
+  for (const row of rows) {
+    const split = SplitText.create(row, { type: "words" });
+    splits.push(split);
+    for (const w of (split.words ?? []) as HTMLElement[]) {
+      if (w.textContent && w.textContent.trim() !== "") words.push(w);
+    }
+  }
+
+  // Хэнд-офф собран сразу, но играет по фазе splash-leave: заставка уходит
+  // вверх, hero поднимается снизу одновременно с ней.
+  const tl = gsap.timeline({ defaults: { ease: "power3.out" }, paused: true });
+  const nameTl = gsap.timeline({
+    onComplete: () => gsap.set(words, { clearProps: "transform,transformOrigin,willChange" }),
+  });
+  nameTl.set(words, { willChange: "transform", force3D: true }, 0);
+  nameTl.fromTo(
+    words,
+    {
+      yPercent: CFG.nameWords.yPercent,
+      opacity: 1,
+      transformOrigin: CFG.nameWords.transformOrigin,
+      force3D: true,
+    },
+    {
+      yPercent: 0,
+      opacity: 1,
+      duration: CFG.nameWords.duration * scale,
+      ease: CFG.nameWords.ease,
+      stagger: CFG.nameWords.stagger * scale,
+      force3D: false, // origin-фаза без 3D-слоя
+    },
+    0,
+  );
+  tl.add(nameTl, 0);
+  tl.set(rows, { opacity: 1 }, 0);
+
+  if (tagline) {
+    tl.add(
+      revealLines([tagline], {
+        scale,
+        splitCollector: splits,
+        staggerEach: CFG.taglineLineStagger,
+        revertOnComplete: false,
+      }),
+      0,
+    );
+  }
+  // Мета — параллельно словам и тэглайну (см. решение по шапке выше):
+  // блок ~1.77s короче хэнд-оффа слов (~1.9s), к unlock доезжает целиком.
+  if (meta.length > 0) {
+    tl.add(revealLines(meta, { scale, splitCollector: splits, revertOnComplete: false }), 0);
+  }
+
+  // Слова доехали — страница готова: замок открывается, bootStory (шаг 4)
+  // стартует по onScrollUnlock; хвосты мета добираются сами.
+  const readyAt = nameTl.duration();
+  tl.call(unlockOnce, undefined, readyAt);
+
+  // Фаза splash-leave могла открыться раньше (повторный визит, skip,
+  // watchdog) — тогда гейт выполнит колбэт сразу микротаском.
+  let disposed = false;
+  onSplashLeave(() => {
+    if (disposed) return;
+    tl.play(0);
+  });
+
+  // Шапка — отдельный твин: на заставке её нет (бургер неактивен до
+  // готовности слайда), и она не должна наезжать на уходящую заставку.
+  // Поэтому приходит на фазе splash-done — когда оверлей уже снят.
+  let headerTween: gsap.core.Tween | null = null;
+  onSplashDone(() => {
+    if (disposed) return;
+    headerTween?.kill();
+    headerTween = gsap.fromTo(
+      header,
+      { opacity: 0 },
+      {
+        opacity: 1,
+        duration: CFG.headerFade.duration * scale,
+        ease: CFG.headerFade.ease,
+      },
+    );
+  });
+
+  return () => {
+    disposed = true;
+    markIntroDone();
+    markPageReady();
+    tl.kill();
+    headerTween?.kill();
+    headerTween = null;
+    for (const s of splits) s.revert();
+    splits.length = 0;
+  };
+}
+
+/** Финальное состояние hero: machinery убрано, заголовок и тэглайн
+    на месте. Твины мета-строк НЕ трогаем: они живут в том же таймлайне —
+    killTweensOf вырвал бы живые твины и ужал бы таймлайн (см. предохранитель
+    у unlockOnce). Мета доезжает до целевого состояния сама. */
+function finalizeDom(section: HTMLElement) {
+  // Тема hero становится непрозрачной: transparent нужна только
+  // прелоадеру (шапка fade'ом проявляется поверх hero). Без этого при
+  // горизонтальном уходе панели её тёмный фон просвечивает сквозь
+  // прозрачную шапку — первый кадр выглядит лежащим ПОВЕРХ рельса,
+  // тогда как остальные проходят под ним (находка пользователя).
+  // forge совпадает с фоном hero — на первом экране вид не меняется.
+  section.dataset.headerBg = "var(--color-forge)";
+  const rows = [...section.querySelectorAll<HTMLElement>("[data-name-line-text]")];
+  const tagline = section.querySelector<HTMLElement>("[data-loading-tagline]");
+  gsap.set(rows, { opacity: 1, clearProps: "transform" });
+  // Контейнерам opacity остаётся инлайном: clearProps вернул бы
+  // CSS-старт (opacity 0 в anim.css), у этих хуков нет data-line-ready.
+  if (tagline) gsap.set(tagline, { opacity: 1 });
+  for (const el of section.querySelectorAll<HTMLElement>("[data-hero-meta]")) {
+    gsap.set(el, { opacity: 1 });
+  }
+}
+
+/** reduced-motion: интро пропускается целиком, страница сразу готова. */
+function skipToReady(section: HTMLElement, header: HTMLElement) {
+  finalizeDom(section);
+  gsap.set(header, { opacity: 1 });
+}

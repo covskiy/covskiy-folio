@@ -1,0 +1,1934 @@
+@layer pages {
+  /* Hero home: сцена «горн», первый экран. Композиция: тэглайн
+     прижат кверху, дисплейный заголовок — к низу, строка меты под ним.
+     Слева — копирайт-колонка, справа — слот портрета с подписью-автографом
+     «Константин Ковский» под рисунком (паттерн about-hero-grid); на мобайле
+     рисунок скрыт — плейсхолдер перегружает мобильный кадр, а подпись
+     остаётся и столбик собирает линию «Fullstack инженер Константин
+     Ковский». Поверхность, цвет и ремап акцента на глоу даёт panel--forge,
+     вёрстка сцены — .panel; здесь только композиция hero. */
+  .hero {
+    /* на мобиле контент начинается под фиксированным топ-баром */
+    padding: var(--header-strip) var(--space-m) var(--space-m);
+    display: grid;
+    /* Инфо растёт, мета по контенту внизу; между ними на мобайле — ряд
+       подписи портрета (рисунок скрыт, подпись остаётся). Ряд инфо на
+       мобайле — 1fr с минимумом по контенту (не minmax(0,1fr)): на коротких
+       экранах панель дорастёт и страница прокрутится — текст не сжимается.
+       Десктоп: кадр фиксированный (pin, overflow hidden), трек не должен
+       раздуваться от контента — там минимальный ряд всегда 0. */
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas: "info" "portrait" "meta";
+
+    @media (min-width: 768px) {
+      /* на десктопе шапка — рельс слева: по вертикали ничего не вычитаем,
+         тэглайн садится на высоту 8.4 юнита;
+         ряд инфо — minmax(0,1fr): кадр фиксированный (pin,
+         overflow hidden), трек не должен раздуваться от контента */
+      padding-top: calc(8.4 * var(--scale));
+      grid-template-columns: 70fr 29fr;
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "info portrait"
+        "meta meta";
+    }
+
+    /* Горизонтальная история: очистка рельса переезжает в панель
+       (panel.css), но шорткат padding выше (pages сильнее components)
+       его перебивает — повторяем здесь. */
+    @media (scripting: enabled) and (min-width: 768px) {
+      padding-left: calc(var(--header-strip) + var(--space-m));
+    }
+  }
+
+  /* копирайт-колонка: растянута на высоту ряда info (1fr), внутри — флекс:
+     тэглайн кверху (margin-bottom: auto у .hero-tagline), заголовок к низу */
+  .hero-info {
+    grid-area: info;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Слот портрета живёт на обоих экранах: рисунок — только на десктопе,
+     подпись — на обоих.
+     На десктопе подпись садится под изображением, на мобайле ряд
+     «portrait» держит одну подпись после заголовка — линия «Fullstack
+     инженер Константин Ковский» собирается столбиком без хаков. */
+  .hero-portrait {
+    grid-area: portrait;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+
+    @media (min-width: 768px) {
+      width: var(--portrait-w);
+    }
+  }
+
+  /* Слот портрета: WebP-тиры 720/1080, минимальный PNG — фоллбэк.
+     Flex-элемент — picture (img внутри него), поэтому рост по высоте
+     колонки задаётся обёртке; img обязан явно перебить height из атрибута. */
+  .hero-portrait-media {
+    display: block;
+    flex: 1 1 0px;
+    min-height: 0;
+
+    @media (max-width: 767px) {
+      display: none; /* подпись на мобайле живёт без рисунка */
+    }
+  }
+
+  .hero-portrait-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Автограф: имя с фамилией одним оформлением (визиточная «метка»),
+     сидит внутри слота портрета — на десктопе под рисунком, на мобайле
+     сразу после заголовка. */
+  .hero-sign {
+    margin-top: var(--space-m);
+    margin-bottom: var(--space-m);
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: var(--text-2xl);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    @media (min-width: 768px) {
+      margin-bottom: var(--space-l);
+    }
+  }
+
+  .hero-tagline {
+    margin-top: var(--space-m);
+    margin-bottom: auto; /* всё, что ниже, прижимается к низу сцены */
+    max-width: calc(34 * var(--scale));
+    font-size: var(--text-xl);
+    line-height: 1.3;
+    @media (min-width: 768px) {
+      margin-top: 0;
+      font-size: var(--text-lg);
+    }
+  }
+
+  .tagline-logo {
+    display: inline-block;
+    width: auto;
+    height: 1em;
+    vertical-align: -0.12em;
+  }
+
+  /* Оптическая посадка в строку: у вордмарков разная плотность viewBox
+     (у React буквы занимают ~53% высоты кадра, GSAP кропнут по буквам,
+     у Node.js гекс выше строчных). Подогнано под кап-высоту Onest. */
+  .tagline-logo--react {
+    height: 1.34em;
+    vertical-align: -0.33em;
+  }
+
+  .tagline-logo--gsap {
+    height: 0.72em;
+    vertical-align: -0.05em;
+  }
+
+  .tagline-logo--nodejs {
+    height: 1.1em;
+    vertical-align: -0.05em;
+  }
+
+  .hero-title {
+    display: flex;
+    flex-direction: column;
+    font: var(--type-mega);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+  }
+
+  .hero-title-row {
+    display: block;
+    /* строка заголовка — одно слово: без nowrap на мобиле строка
+       ломается по мягкой границе и композиция разъезжается */
+    white-space: nowrap;
+  }
+
+  /* Третья часть заголовка — «чуть меньшим размером» (REF_NOTES):
+     role --type-statement вместо гиганта --type-mega, цвет — глоу.
+     На мобиле кегль роли падает до 4u (tokens.css).
+     order: -1 — визуально первая строка (eyebrow); в DOM остаётся
+     третьей — от порядка зависят слова прелоадера и состав h1 для SEO. */
+  .hero-title-part {
+    display: block;
+    order: -1;
+    margin-bottom: var(--space-s);
+    font: var(--type-statement);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-accent);
+  }
+
+  .hero-meta {
+    display: none;
+    @media (min-width: 768px) {
+      grid-area: meta;
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-m);
+      margin-top: var(--space-m);
+      font-family: var(--font-mono);
+      font-size: var(--text-base);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--color-line); /* приглушённый «дым» на тёмном */
+    }
+  }
+
+  /* ── Приглашение к скроллу: стрелка-петля ──
+     Мини-маска в духе line-mask: окно в один глиф, трек из двух глифов
+     плывёт вниз (цикл ведёт anim/horizontal-story.ts, гасится при первом
+     флипе). Акцент — раскалённый глоу панели — остаётся навсегда, после
+     флипа не снимаем: стрелка становится указателем направления, акцент
+     ему помогает (решение 2026-10-25; снять = удалить строку color).
+     overflow ≠ visible ставит baseline inline-block'а по нижнему краю
+     бокса — выравнивание с текстом чинит vertical-align при равной
+     высоте строки. */
+  .hero-meta [data-horizontal-arrow] {
+    display: inline-block;
+    overflow: hidden;
+    height: 1.5em;
+    line-height: 1.5;
+    vertical-align: bottom;
+    color: var(--color-accent);
+    /* юникод-глиф «↓» тонковат на системном моно — давим жирным весом */
+    font-weight: var(--font-weight-bold);
+  }
+
+  .hero-meta [data-horizontal-arrow-track],
+  .hero-meta .hero-arrow-glyph {
+    display: block;
+  }
+
+  /* ── Глава 02 — работы ──
+     Список названий крупным дисплеем: строка со стрелкой и волосяной
+     линией снизу. Hover-линии и слот превью появятся в Фазе 3 вместе
+     с владельцами. */
+  .work-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+    width: min(100%, calc(72 * var(--scale)));
+    margin-top: var(--space-l);
+
+    @media (min-width: 768px) {
+      /* список крупнее узкой колонки: Russo One шире serif,
+         кегль и ширину подогнали под «Печатный конвейер» (--work-item-fs) */
+      align-self: flex-end;
+    }
+  }
+
+  .work-list {
+    display: flex;
+    flex-direction: column;
+    gap: calc(1.25 * var(--scale));
+    font-size: var(--work-item-fs);
+  }
+
+  .work-item {
+    position: relative; /* якорь линий-разделителей */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    padding: calc(0.625 * var(--scale)) 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .work-item-text {
+    white-space: nowrap;
+    /* затемнение соседей на ховере ведёт work-hover.ts */
+    transition: opacity 0.5s var(--ease-out);
+  }
+
+  /* Разделители списка вместо border: reveal списка тянет scaleX у
+     data-work-line, hover пункта — своя линия (work-hover.ts). Без JS
+     линия видима: старт-состояние только под scripting. */
+  .work-line,
+  .work-hover-line {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px; /* волосяная линия — исключение из scale-правила */
+    transform-origin: left;
+  }
+
+  .work-line {
+    background: var(--color-line);
+  }
+
+  .work-hover-line {
+    background: var(--color-ink);
+    transform: scaleX(0);
+  }
+
+  @media (scripting: enabled) {
+    .work-line {
+      transform: scaleX(0);
+    }
+
+    /* Список работ скрыт до срабатывания reveal'а (work-hover.ts).
+       Без старт-состояния текст виден весь пин, а в момент триггера
+       «left 50%» SplitText оборачивает строки в маски — текст резко
+       исчезает и появляется заново (вспышка). Состояние снимает
+       work-hover.ts атрибутом data-line-ready — как у [data-reveal-line]. */
+    [data-work-list]:not([data-line-ready]) {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .work-arrow {
+    width: calc(5.6 * var(--scale));
+    height: calc(5.6 * var(--scale));
+    flex-shrink: 0;
+    /* стрелка появляется на ховере пункта (work-hover.ts), без JS видна */
+    transition: opacity 0.3s var(--ease-out);
+
+    @media (scripting: enabled) {
+      opacity: 0;
+    }
+
+    @media (max-width: 767px) {
+      /* на мобиле стрелки нет — строка короче без неё */
+      display: none;
+    }
+  }
+
+  /* ── Слот hover-превью (work-hover.ts): placeholder + слот на кейс.
+     Обложки-плейсхолдеры — той же диагональю, что на /works. На мобиле
+     и без JS слот скрыт — интерактивного владельца нет. ── */
+  .work-preview {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 401 / 225;
+
+    @media (scripting: enabled) and (min-width: 768px) {
+      display: block;
+      position: absolute;
+      /* левая половина кадра, над строкой-примечанием works-foot */
+      bottom: calc(var(--space-l) + 9 * var(--scale));
+      left: calc(var(--header-strip) + var(--space-m));
+      width: calc(40.1 * var(--scale));
+    }
+  }
+
+  .work-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.3s var(--ease-out);
+  }
+
+  .work-preview-image {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0);
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  /* обложки слотов — общий блок components/work-cover.css: тон слота
+     совпадает с тоном карточки кейса на /works */
+
+  .works-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-m);
+    margin-top: auto; /* низ сцены */
+    padding-top: var(--space-l);
+
+    @media (min-width: 768px) {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+  }
+
+  .work-note {
+    max-width: calc(29.4 * var(--scale));
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+
+  .work-more {
+    display: inline-flex;
+    align-self: flex-start;
+    padding-block: var(--space-s);
+    font-family: var(--font-body);
+    font-size: var(--cta-fs);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.2;
+    white-space: nowrap;
+
+    @media (max-width: 767px) {
+      font-size: var(--text-lg);
+    }
+  }
+
+  .work-more .line-mask > [data-line] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .arrow-icon {
+    width: calc(2.4 * var(--scale));
+    height: calc(2.4 * var(--scale));
+  }
+
+  /* ── Глава 03 — услуги: два кадра-слайда ──
+     Слайд 1 — номер главы, подпись и PWA-питч display-строкой (слайд 1
+     REF_NOTES). Слайд 2 — четыре карточки сеткой 2×2: номер сверху,
+     название и описание прижаты к низу, волосяные разделители на тёмном.
+     В горизонтальной истории (scripting + ≥768) панель разворачивается
+     в ряд кадров и едет по контенту (width max-content);
+     мобайл и no-JS — прежний вертикальный поток. */
+  .services-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-l);
+  }
+
+  /* Тело слайда 1: под лейблом главы, по центру остатка кадра.
+     На мобиле — два ряда (заголовок + телефон, ниже текст), на десктопе один ряд.
+     --services-text-w — ширина текстовой колонки (слайд 1): общая для
+     абзаца и для базового размера блока-элемента ряда (см. десктопную
+     ветку ниже — почему размер блока нельзя отдавать max-content). */
+  .services-head-body {
+    --services-text-w: calc(63.6 * var(--scale));
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    row-gap: var(--space-l);
+    column-gap: 0;
+  }
+
+  .services-head-top {
+    order: 1;
+    flex: 0 1 auto;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Два auto-марджина делят свободу поровну — над номером и под
+     названием: пара «01 PWA» отцентрована в остатке колонки (лейбл
+     «Услуги» переехал в строку главы .chapter-head). */
+  .services-head-top .service-num {
+    margin-top: auto;
+  }
+
+  .services-head-top .service-title {
+    margin-bottom: auto;
+    /* заголовок слайда крупнее карточек той же главы: 3.2 против 2.4 */
+    font: var(--type-slide-title);
+  }
+
+  .services-head-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .services-display {
+    max-width: var(--services-text-w);
+    font-size: var(--text-lg);
+    line-height: 1.3;
+
+    @media (min-width: 768px) {
+      font-weight: var(--font-weight-medium);
+      font-size: var(--text-2xl);
+    }
+  }
+
+  .services-row {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-l);
+  }
+
+  .service-item {
+    position: relative;
+    /* isolation — свой стековый контекст карточки: без него фоновый слой
+       с z-index: -1 уехал бы под фон панели. */
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between; /* номер сверху, текст снизу */
+    gap: var(--space-m);
+    padding: var(--space-l) 0;
+    border-top: 1px solid var(--color-line-dark);
+  }
+
+  /* ── Фон карточки услуги (владелец — anim/service-bg.ts) ──
+     Слой под текстом карточки, картинка в нём, поверх — затемнение
+     (ориентир rgb(31 29 27 / .7)): текст остаётся читаемым поверх фото.
+     Стартовые состояния — здесь, JS только играет твины (правило Фазы 3):
+     десктоп — фон закрыт (ховер раскрывает), мобилка — clip открыт,
+     видимостью управляет JS (появление по скроллу). */
+  .service-bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    clip-path: inset(100% 0% 0% 0%);
+  }
+
+  .service-bg-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    /* Градиент, не плоская заливка: текст прижат к низу карточки —
+       плотный стоп держит его читаемость, верх фото остаётся открытым.
+       Плоский 0.72 гасил фото «наглухо»: его роль (слить заглушку с
+       панелью «горна») у фотографии не работает. */
+    background: linear-gradient(
+      180deg,
+      var(--color-service-shade-soft),
+      var(--color-service-shade)
+    );
+  }
+
+  .service-bg-media {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* picture — инлайн по умолчанию: разворачиваем в блочный слой 100%,
+     иначе процентные размеры img внутри него не считаются. */
+  .service-bg-media picture {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Мобильный кроп: picture выбирает портретный source, img заполняет
+     карточку cover. Desktop переопределяет раскладку ниже. */
+  .service-bg-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+  }
+
+  /* Мобильный вариант картинки (под высокую карточку) на десктопе не
+     показываем — и наоборот. */
+  [data-service-bg-media="mobile"] {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    /* Height-fit: img едет вправо, а левый излишек или нехватка ширины
+       остаются фону карточки. overflow не ставим на picture — он обрезал
+       бы вертикальный overscan scale(1.1) и открыл полосы при parallax;
+       левый край обрезает внешний .service-bg. */
+    .service-bg-media picture {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .service-bg-media .service-bg-img {
+      width: auto;
+      max-width: none;
+      height: 100%;
+      flex-shrink: 0;
+      object-position: right center;
+      transform: scale(1.1);
+      transform-origin: right center;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 30%);
+    }
+
+    .service-bg-media .work-cover {
+      transform: scale(1.1);
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* Карточка услуги на мобиле — высокая (70svh): фон
+       раскрывается по скроллу, поэтому карточке нужна площадь. Фул-блид
+       до краёв вьюпорта: изображение выходит из-под панельных полей,
+       текст сохраняет свою колонку компенсирующим паддингом — граница
+       кадра перестаёт совпадать с границей текста, не сужая его. */
+    .service-item {
+      min-height: 70svh;
+      margin-inline: calc(-1 * var(--space-m));
+      padding-inline: var(--space-m);
+    }
+
+    [data-service-bg-media="desktop"] {
+      display: none;
+    }
+
+    [data-service-bg-media="mobile"] {
+      display: block;
+    }
+
+    /* Мобильный якорь композиции — на единственном img карточки
+       (picture выбирает source сам, переключать варианты больше нечем). */
+    .service-bg-img {
+      object-position: right top;
+    }
+
+    /* Мобилка: клип открыт сразу, фон появляется по скроллу —
+       видимость (autoAlpha) ведёт JS. */
+    .service-bg {
+      clip-path: inset(0% 0% 0% 0%);
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* Сетка 2×2: правая колонка — линия слева, нижний ряд — линия сверху. */
+  @media (min-width: 768px) {
+    .services-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-auto-rows: 1fr;
+      margin-top: 0;
+    }
+
+    .service-item {
+      gap: 0;
+      padding: var(--space-l);
+      border-top: 0;
+    }
+
+    .service-item:nth-child(even) {
+      border-left: 1px solid var(--color-line-dark);
+    }
+
+    .service-item:nth-child(n + 3) {
+      border-top: 1px solid var(--color-line-dark);
+    }
+  }
+
+  @media (scripting: enabled) and (min-width: 768px) {
+    [data-section="home-services"] {
+      width: max-content;
+      /* слайды бок о бок; стык добирает левый отступ кадра до полного:
+         8.8 у панели (рельс + поле) = 2.4 хвостовых + 6.4 стыка */
+      flex-direction: row;
+      column-gap: var(--header-strip);
+    }
+
+    /* Каждый слайд — ровно кадр без рельса и полей панели. */
+    .services-head,
+    .services-row {
+      width: calc(100vw - var(--header-strip) - 2 * var(--space-m));
+      margin-top: 0;
+    }
+
+    .services-head-body {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      column-gap: var(--space-l);
+    }
+
+    .services-head-top {
+      flex: none;
+    }
+
+    /* Одновременно прижимает top к левому краю слайда
+       и отодвигает bottom от правой его границы. Свободное место делят
+       два auto-марджина — значит базовые размеры блоков обязаны быть
+       постоянными (см. min-width у .services-head-bottom ниже). */
+    .services-head-top,
+    .services-head-bottom {
+      margin-right: auto;
+    }
+
+    .services-head-bottom {
+      flex-basis: auto;
+      /* База ряда не должна зависеть от max-content абзаца: после сплита
+         SplitText отдаёт max-content = ширину самой длинной строки
+         (608px вместо 636px), ряд пересчитывает свободное место, и его
+         auto-марджины прыгают — телефон и текст едут на ±14px. min-width
+         держит гипотетический размер блока постоянным. */
+      min-width: var(--services-text-w);
+    }
+  }
+
+  /* ── Сцена телефона (слайд 1 главы 03) ──
+     CSS 3D без three.js: perspective на stage, preserve-3d по цепочке
+     rig → float → phone, шесть граней собирают корпус в пропорциях
+     1 : 2.1 : 0.11 (радиус ≈ 0.055 ширины); вытянут по пропорции до
+     1 : 2.3 — корпус стройнее, высота сцены не тронута
+     (высота считается от ширины холста, а панели главы — ровно 100dvh
+     с overflow hidden, так что растить телефон вверх нельзя). Дефолтное
+     состояние CSS — финальный кадр «экраном к пользователю»: стартовые
+     состояния выставляет phone-scene.ts, no-JS и reduced-motion видят
+     собранный телефон. Скругление корпуса имитируется: радиус несут
+     перед/зад, бока и крышки короче на радиус — на глубине 2.9 ед. стыки
+     не видны. */
+  .phone-scene {
+    --phone-h: calc(50 * var(--scale));
+    --phone-w: calc(var(--phone-h) / 2.3);
+    /* Единица псевдо-UI экрана: доля высоты телефона (--phone-h / 50),
+       чтобы содержимое экрана масштабировалось корпусом, а не холстом.
+       На десктопе --phone-h = 50*scale → --ps-u численно равна --scale
+       (экран не меняется); на мобиле корпус уменьшен — уменьшается
+       и вёрстка экрана. */
+    --ps-u: calc(var(--phone-h) / 50);
+    --phone-d: calc(var(--phone-w) * 0.11);
+    --phone-r: calc(var(--phone-w) * 0.055);
+    /* Наклон телефона в градусах: ось X — вверх-вниз, ось Y — влево-вправо.
+       Публикует anim/phone-scene.ts (сглаженное значение, из твина), читает
+       блик стекла в .phone-screen::after. */
+    --tilt-x: 0;
+    --tilt-y: 0;
+    /* Ход блика, ед. макета на градус наклона. Знаки разные: ключевой свет
+       неподвижен, поворачивается стекло — отражение уходит от курсора
+       (курсор вправо → полоса влево, курсор вверх → полоса вниз). */
+    --glare-x: -0.15;
+    --glare-y: 0.15;
+    position: relative;
+    /* isolation — свой стековый контекст сцены: тень лежит под z-index: -1
+       (под телефоном), но над фоном панели. Тот же приём, что у карточек
+       услуг (.service-item). */
+    isolation: isolate;
+    flex-shrink: 0;
+    order: 2;
+    margin-inline: auto;
+
+    @media (scripting: enabled) and (min-width: 768px) {
+      margin-inline: 0; /* auto — схема мобильной строки; кадр центрует justify-content */
+    }
+  }
+
+  .phone-stage {
+    /* запас ширины на размах tilt, чтобы грани не резались соседями */
+    width: calc(var(--phone-w) + 8 * var(--scale));
+    height: var(--phone-h);
+    perspective: calc(110 * var(--scale));
+  }
+
+  /* Подушка света под сценой: телефон читается силуэтом на подсвеченном
+     фоне. Нейтральная и светлее панели, с прозрачным затуханием к краю —
+     тёплое пятно снизу читалось грязной лужей. Форма и офсет тени — на
+     следующем шаге, когда объект уже читается. */
+  .phone-stage::before {
+    content: "";
+    position: absolute;
+    inset: -5% -12% -5% -12%;
+    pointer-events: none;
+    background: radial-gradient(
+      62% 54% at 50% 50%,
+      color-mix(in srgb, var(--color-scene-glow) 19%, transparent),
+      color-mix(in srgb, var(--color-scene-glow) 7%, transparent) 46%,
+      transparent 76%
+    );
+  }
+
+  /* Обёртки-слои: каждый твин — на своём элементе, чтобы не перетирать
+     друг другу инлайн-стили: stage — fade интро (autoAlpha), rig — tilt,
+     float — покачивание, phone — интро-трансформ; GSAP пишет transform,
+     preserve-3d не трогает. Fade не на phone: opacity < 1 на элементе с
+     preserve-3d принудительно даёт flat (grouping property) — при
+     rotationY −90° корпус схлопывался в ребро и всплытие не было видно. */
+  .phone-rig,
+  .phone-float {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+  }
+
+  .phone-float {
+    display: grid;
+    place-items: center;
+  }
+
+  .phone {
+    position: relative;
+    width: var(--phone-w);
+    height: var(--phone-h);
+    transform-style: preserve-3d;
+  }
+
+  .phone-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+
+  .phone-front {
+    transform: translateZ(calc(var(--phone-d) / 2));
+    border-radius: var(--phone-r);
+    /* Кромка сверху-слева ловит ключевой свет, по периметру — лёгкий
+       контур: без них тёмный корпус (#211d1b) не отделяется от панели
+       (#262220) — разница в 3–4 единицы. */
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--color-scene-light) 9%, transparent),
+      inset 0 calc(0.2 * var(--scale)) 0
+        color-mix(in srgb, var(--color-scene-light) 22%, transparent),
+      inset calc(0.2 * var(--scale)) 0 0
+        color-mix(in srgb, var(--color-scene-light) 11%, transparent),
+      inset 0 calc(-0.2 * var(--scale)) 0
+        color-mix(in srgb, var(--color-shadow-ink) 55%, transparent),
+      inset calc(-0.2 * var(--scale)) 0 0
+        color-mix(in srgb, var(--color-shadow-ink) 40%, transparent);
+    background: linear-gradient(
+      150deg,
+      var(--color-phone-edge),
+      var(--color-phone-body) 35%,
+      color-mix(in srgb, var(--color-phone-body), black 20%)
+    );
+  }
+
+  .phone-screen {
+    position: absolute;
+    inset: calc(var(--phone-w) * 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: calc(var(--phone-r) * 0.75);
+    /* обои «раскалённый металл»: тлеющее пятно у нижнего края. Основа —
+       холодный «включённый дисплей»: с цветами панели экран сливался с
+       фоном и телефон не читался. */
+    background:
+      radial-gradient(
+        circle at 50% 88%,
+        color-mix(in srgb, var(--color-accent-hot) 26%, transparent),
+        transparent 55%
+      ),
+      linear-gradient(180deg, var(--color-screen-lit), var(--color-screen-deep));
+    color: var(--color-milk);
+  }
+
+  /* Точка фронтальной камеры — «дырка» в матрице сверху по центру.
+     Размер — в --ps-u: дырка принадлежит корпусу и на мобиле жмётся
+     вместе с ним (--scale давал бы на мобиле точку вдвое крупнее
+     пропорции). На десктопе --ps-u = --scale, кадр не меняется. */
+  .phone-screen::before {
+    content: "";
+    position: absolute;
+    top: calc(1 * var(--ps-u));
+    left: calc(50% - 0.55 * var(--ps-u));
+    width: calc(1.1 * var(--ps-u));
+    height: calc(1.1 * var(--ps-u));
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2a3a44, #04070a 70%);
+    /* декоративный слой — не перекрывает клики демо-кнопки */
+    pointer-events: none;
+  }
+
+  /* Блик стекла поверх экрана — диагональ под ключевой свет.
+     Слой живёт ВНУТРИ экрана: overflow: hidden и скругление .phone-screen
+     обрезают его по кромке экрана, поэтому полоса уезжает «под рамку», а не
+     отрывается от неё (слой, равный экрану, при сдвиге тащил свою кромку
+     внутрь — получался стык у правого верхнего угла).
+     Слой при этом раздут наружу (13.8% от ширины и высоты экрана) — тогда
+     сама полоса никогда не режется внутри видимой области: обрезает только
+     кромка экрана. Из-за раздува пересчитаны стопы градиента: раздув
+     двигает положение полосы по оси градиента.
+     Двигается transform (без repaint). Наклон приходит сглаженным из
+     phone-scene.ts в CSS-переменных --tilt-x/--tilt-y: блик получает те
+     же градусы, что и корпус, в том же кадре. */
+  .phone-screen::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--phone-h) * 0.138) calc(-1 * var(--phone-w) * 0.138)
+      calc(-1 * var(--phone-h) * 0.138) calc(-1 * var(--phone-w) * 0.138);
+    background: linear-gradient(
+      115deg,
+      transparent 42.2%,
+      rgba(255, 255, 255, 0.09) 46.9%,
+      rgba(255, 255, 255, 0.01) 54.7%,
+      transparent 59.4%
+    );
+    transform: translate3d(
+      calc(var(--tilt-y) * var(--glare-x) * var(--scale)),
+      calc(var(--tilt-x) * var(--glare-y) * var(--scale)),
+      0
+    );
+    /* блик — декоративный слой поверх всего экрана; без этого он глотает
+       и click, и hover демо-кнопки (elementFromPoint отдавал phone-screen) */
+    pointer-events: none;
+  }
+
+  /* ── Псевдо-UI экрана: концепт-экран PWA (показания счётчиков) ──
+     Все размеры — в --ps-u (доля высоты телефона): экран масштабируется
+     корпусом, а не холстом. */
+  .ps-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(1 * var(--ps-u)) calc(1.8 * var(--ps-u)) 0;
+    font-family: var(--font-body);
+    font-size: calc(1.3 * var(--ps-u));
+    font-weight: var(--font-weight-medium);
+    font-feature-settings: "tnum";
+  }
+
+  .ps-battery {
+    width: calc(2.4 * var(--ps-u));
+    height: calc(1.2 * var(--ps-u));
+    padding: calc(0.15 * var(--ps-u));
+    border: 1px solid color-mix(in srgb, var(--color-milk), transparent 40%);
+    border-radius: calc(0.3 * var(--ps-u));
+    background: linear-gradient(var(--color-milk), var(--color-milk)) 0 0 / 70% 100% no-repeat
+      content-box;
+  }
+
+  .ps-header {
+    margin-top: calc(3.4 * var(--ps-u));
+    padding: 0 calc(1.8 * var(--ps-u));
+  }
+
+  .ps-title {
+    font-family: var(--font-display);
+    font-size: calc(2.4 * var(--ps-u));
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .ps-sub {
+    margin-top: calc(0.4 * var(--ps-u));
+    font-size: calc(1.1 * var(--ps-u));
+    color: var(--color-muted);
+  }
+
+  .ps-card {
+    margin: calc(1.6 * var(--ps-u)) calc(1.8 * var(--ps-u)) 0;
+    padding: calc(1.4 * var(--ps-u)) calc(1.6 * var(--ps-u));
+    border: 1px solid color-mix(in srgb, var(--color-line-dark), transparent 40%);
+    border-radius: calc(1.2 * var(--ps-u));
+    background: color-mix(in srgb, var(--color-forge-deep), transparent 35%);
+  }
+
+  .ps-label {
+    font-size: calc(1.1 * var(--ps-u));
+    color: var(--color-muted);
+  }
+
+  .ps-value {
+    margin-top: calc(0.4 * var(--ps-u));
+    font-family: var(--font-display);
+    font-size: calc(2.4 * var(--ps-u));
+    line-height: 1.2;
+  }
+
+  .ps-value span {
+    font-family: var(--font-body);
+    font-size: calc(1.2 * var(--ps-u));
+    color: var(--color-muted);
+  }
+
+  /* число в отдельном спане (data-ps-value-* ведёт phone-screen.ts):
+     размер и цвет — как у строки ps-value, отбор единиц не задевает */
+  .ps-value .ps-num {
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .ps-delta {
+    margin-top: calc(0.4 * var(--ps-u));
+    font-size: calc(1 * var(--ps-u));
+    color: var(--color-accent); /* внутри panel--forge это раскалённый глоу */
+  }
+
+  .ps-cta {
+    margin: auto calc(1.8 * var(--ps-u)) calc(2 * var(--ps-u));
+    padding: calc(1.2 * var(--ps-u)) 0;
+    border-radius: calc(2 * var(--ps-u));
+    background: linear-gradient(180deg, var(--color-phone-copper-hi), var(--color-phone-copper));
+    color: var(--color-forge-deep);
+    font-size: calc(1.3 * var(--ps-u));
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+  }
+
+  /* Мобильные кеги экрана: пропорциональная база выше сама съёживается
+     вместе с корпусом и на мобиле даёт нечитаемую миниатюру — ключевые
+     кеги подняты от неё до потолка, который держит горизонтальная
+     вписанность экрана (не скрытие карточек). Поля и разрывы карточек
+     при этом поджаты, чтобы подъём кеглей не вытолкнул контент.
+     Потолок держится горизонтальной вписанностью экрана. */
+  @media (max-width: 767px) {
+    /* Кегль title/value различен: потолок у каждого свой и держится
+       горизонтальной вписанностью экрана — «ПОКАЗАНИЯ» в display-шрифте
+       занимает ~6.2px на 1px кегля, цифры с единицами заметно уже. */
+    .ps-title {
+      font-size: calc(2.7 * var(--ps-u));
+    }
+
+    .ps-value {
+      font-size: calc(3.2 * var(--ps-u));
+    }
+
+    .ps-sub,
+    .ps-label,
+    .ps-delta {
+      font-size: calc(1.4 * var(--ps-u));
+    }
+
+    /* единицы («кВт·ч») растут вслед за значением, но остаются мета-текстом */
+    .ps-value span {
+      font-size: calc(1.5 * var(--ps-u));
+    }
+
+    .ps-header {
+      padding: 0 calc(1.2 * var(--ps-u));
+    }
+
+    .ps-card {
+      margin: calc(1.2 * var(--ps-u)) calc(1.2 * var(--ps-u)) 0;
+      padding: calc(1 * var(--ps-u)) calc(1.2 * var(--ps-u));
+    }
+
+    .ps-cta {
+      margin-inline: calc(1.2 * var(--ps-u));
+      font-size: calc(1.55 * var(--ps-u));
+    }
+  }
+
+  /* Демо-кнопка экрана (phone-screen.ts): стейты — data-ps-state на
+     data-phone-scene, вся графика состояний здесь; JS ставит только
+     атрибут и тексты. Правила под scripting: без JS ни атрибутов, ни
+     слушателей — кнопка остаётся декоративным кадром сцены (hover и
+     transition тоже, чтобы интерактив не «жил» без функциональности).
+     reduce гейтится в модуле (не инициализируется — атрибуты не
+     ставятся), но hover-движение дополнительно отсечено медией. */
+  @media (scripting: enabled) {
+    .ps-cta {
+      position: relative; /* полоска-прогресс позиционируется от кнопки */
+      overflow: hidden; /* полоска-шторка обрезается радиусом кнопки */
+      cursor: pointer;
+      user-select: none;
+      transition:
+        transform 0.25s var(--ease-out),
+        filter 0.25s var(--ease-out);
+    }
+
+    .ps-cta:active {
+      transform: scale(0.97);
+      transition-duration: 0.08s;
+    }
+
+    /* sending: полоска-шторка слева направо; duration синхронна с
+       SUBMIT_DUR в phone-screen.ts — меняются вместе */
+    .phone-scene[data-ps-state="sending"] .ps-cta::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, var(--color-milk), transparent 82%);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: ps-cta-strip 1.1s linear forwards;
+    }
+
+    /* accepted: числа тикнули, значения вспыхивают акцентом и гаснут,
+       дельта подскакивает; сам текст кнопки меняет модуль («Принято ✓») */
+    .phone-scene[data-ps-state="accepted"] .ps-value .ps-num {
+      animation: ps-value-flash 0.9s var(--ease-out) forwards;
+    }
+
+    .phone-scene[data-ps-state="accepted"] .ps-delta {
+      animation: ps-delta-bump 0.5s var(--ease-out);
+    }
+  }
+
+  @media (scripting: enabled) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .ps-cta:hover {
+      transform: scale(1.03);
+      filter: brightness(1.08);
+    }
+  }
+
+  @keyframes ps-cta-strip {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes ps-value-flash {
+    0% {
+      color: var(--color-accent);
+    }
+    60% {
+      color: var(--color-accent);
+    }
+    100% {
+      color: inherit;
+    }
+  }
+
+  @keyframes ps-delta-bump {
+    50% {
+      transform: scale(1.15);
+      transform-origin: left center;
+    }
+  }
+
+  /* Спинка: остров камер и две линзы — виден, пока телефон ребром. */
+  .phone-back {
+    transform: rotateY(180deg) translateZ(calc(var(--phone-d) / 2));
+    border-radius: var(--phone-r);
+    background: linear-gradient(
+      210deg,
+      var(--color-phone-edge),
+      var(--color-phone-body) 40%,
+      color-mix(in srgb, var(--color-phone-body), black 25%)
+    );
+  }
+
+  /* Остров 0.3×0.62 ширины, центр на 0.62 ширины вверх от середины
+     (позиции демо) — все смещения в долях --phone-w, переживают тюнинг
+     высоты телефона. */
+  .phone-island {
+    position: absolute;
+    top: calc(50% - var(--phone-w) * 0.93);
+    left: calc(50% - var(--phone-w) * 0.39);
+    width: calc(var(--phone-w) * 0.3);
+    height: calc(var(--phone-w) * 0.62);
+    border-radius: calc(var(--phone-w) * 0.09);
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-phone-edge), black 25%),
+      color-mix(in srgb, var(--color-phone-body), black 15%)
+    );
+  }
+
+  .phone-lens {
+    position: absolute;
+    top: calc(var(--phone-w) * 0.075);
+    left: calc(50% - var(--phone-w) * 0.085);
+    width: calc(var(--phone-w) * 0.17);
+    height: calc(var(--phone-w) * 0.17);
+    border-radius: 50%;
+    background: radial-gradient(circle at 36% 32%, #5b7686, #223140 28%, #0a1017 60%, #000 85%);
+    box-shadow:
+      inset 0 0 0 calc(0.5 * var(--scale)) rgba(0, 0, 0, 0.55),
+      inset 0 0 calc(0.6 * var(--scale)) rgba(255, 255, 255, 0.12);
+  }
+
+  .phone-lens + .phone-lens {
+    top: calc(var(--phone-w) * 0.375);
+  }
+
+  /* Бока и крышки: уже корпуса на радиус, чтобы не торчать из
+     скруглённых углов. Кнопкам нужен preserve-3d — иначе их translateZ
+     сплющится в плоскость грани. */
+  .phone-side {
+    top: var(--phone-r);
+    bottom: var(--phone-r);
+    left: calc(50% - var(--phone-d) / 2);
+    width: var(--phone-d);
+    transform-style: preserve-3d;
+    background: linear-gradient(
+      180deg,
+      var(--color-phone-edge),
+      color-mix(in srgb, var(--color-phone-body), black 15%)
+    );
+  }
+
+  .phone-side--r {
+    transform: rotateY(90deg) translateZ(calc(var(--phone-w) / 2));
+  }
+
+  .phone-side--l {
+    transform: rotateY(-90deg) translateZ(calc(var(--phone-w) / 2));
+    filter: brightness(0.72); /* левая грань в тени */
+  }
+
+  .phone-cap {
+    left: var(--phone-r);
+    right: var(--phone-r);
+    top: calc(50% - var(--phone-d) / 2);
+    height: var(--phone-d);
+    background: color-mix(in srgb, var(--color-phone-body), black 25%);
+  }
+
+  .phone-cap--t {
+    transform: rotateX(90deg) translateZ(calc(var(--phone-h) / 2));
+  }
+
+  .phone-cap--b {
+    transform: rotateX(-90deg) translateZ(calc(var(--phone-h) / 2));
+  }
+
+  /* Медные кнопки правого ребра: громкость ± и питание (позиции —
+     доли ширины из демо), выступают наружу translateZ от грани.
+
+     Кнопка — коробка: внешний торец (фон самой .phone-btn) плюс три
+     грани. Без них телефон в развороте (rotationY −90° → 0°) кнопка
+     схлопывается в ребро и мигает тонкой полосой.
+
+     Локальный фрейм кнопки: +x — к задней крышке телефона, +y — вниз,
+     +z — наружу от правого ребра. Плоскость .phone-btn — внешний торец,
+     плоскость корпуса — z = −p, поэтому каждая грань повёрнута на 90°
+     и лежит в слое z ∈ [−p, 0].
+
+     Радиус торца меньше вылета (1.2px против 3.1px): у скруглённого
+     короба плоские грани должны помещаться в толщину, иначе они
+     «съедают» друг друга. Грани не подрезаются под радиус — иначе у
+     скругления остаётся клин, сквозь который видно фон, и кнопка
+     читается оторванной от торца; без подрезки угол закрыт изнанкой
+     грани (её backface виден по умолчанию). Огрех — ~0.5px. */
+  .phone-btn {
+    --btn-p: calc(var(--phone-d) * 0.12); /* вылет наружу */
+    --btn-r: calc(0.12 * var(--scale)); /* радиус скругления торца */
+    position: absolute;
+    left: calc(50% - var(--phone-d) * 0.35);
+    width: calc(var(--phone-d) * 0.7);
+    border-radius: var(--btn-r);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-phone-copper), black 35%),
+      var(--color-phone-copper) 30%,
+      var(--color-phone-copper-hi) 60%,
+      color-mix(in srgb, var(--color-phone-copper), black 20%)
+    );
+    transform: translateZ(var(--btn-p));
+    /* preserve-3d: грани живут в 3D, без него они схлопываются в
+       плоскость торца и объёма не видно. */
+    transform-style: preserve-3d;
+  }
+
+  .phone-btn-face {
+    position: absolute;
+  }
+
+  /* Торец у края экрана: виден в развороте (нормаль разворачивается к
+     зрителю) и в финале — полоской у правого ребра телефона. */
+  .phone-btn-face--front {
+    left: 0;
+    top: 0;
+    width: var(--btn-p);
+    height: 100%;
+    transform-origin: 0 0;
+    transform: translateZ(calc(-1 * var(--btn-p))) rotateY(-90deg);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-phone-copper), black 45%),
+      color-mix(in srgb, var(--color-phone-copper), black 15%)
+    );
+  }
+
+  /* Верхняя грань: ловит ключевой свет при наклоне за курсором. */
+  .phone-btn-face--top {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: var(--btn-p);
+    transform-origin: 0 0;
+    transform: translateZ(calc(-1 * var(--btn-p))) rotateX(90deg);
+    background: color-mix(in srgb, var(--color-phone-copper-hi), white 4%);
+  }
+
+  /* Нижняя грань: в тени. */
+  .phone-btn-face--bottom {
+    left: 0;
+    top: 100%;
+    width: 100%;
+    height: var(--btn-p);
+    transform-origin: 0 0;
+    transform: rotateX(-90deg);
+    background: color-mix(in srgb, var(--color-phone-copper), black 55%);
+  }
+
+  .phone-btn--vol-up {
+    top: calc(50% - var(--phone-w) * 0.73);
+    height: calc(var(--phone-w) * 0.26);
+  }
+
+  .phone-btn--vol-down {
+    top: calc(50% - var(--phone-w) * 0.43);
+    height: calc(var(--phone-w) * 0.26);
+  }
+
+  .phone-btn--power {
+    top: calc(50% + var(--phone-w) * 0.03);
+    height: calc(var(--phone-w) * 0.18);
+  }
+
+  /* Тень на «полу». Живёт ВНЕ stage: подъём телефона гасит stage
+     (autoAlpha), и внутри тень появлялась бы вместе с подъёмом, а не в
+     момент разворота. Снаружи она под z-index: -1 (сцена — свой стек,
+     isolation: isolate), то есть под телефоном, но над фоном панели.
+
+     Две роли на двух элементах: обёртка — появление (интро, в момент
+     разворота экраном к зрителю), ядро — дыхание (боб: телефон выше —
+     тень мельче и мягче). Прозрачности перемножаются, поэтому роли не
+     мешают друг другу. */
+  .phone-shadow {
+    position: absolute;
+    bottom: calc(var(--phone-w) * -0.06);
+    left: 50%;
+    z-index: -1; /* под телефоном */
+    width: calc(var(--phone-w) * 1.3);
+    height: calc(var(--phone-w) * 0.24);
+    translate: -50% 0;
+    opacity: 1; /* появление ведёт интро; до разворота тени нет */
+  }
+
+  /* Ядро тени: форма и масштаб (transform-origin держит плотную часть у
+     базы, масштаб не отрывает её от корпуса). */
+  .phone-shadow-core {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 70%;
+    opacity: 0.78; /* середина диапазона боба */
+    background:
+      radial-gradient(
+        24% 28% at 50% 62%,
+        color-mix(in srgb, var(--color-shadow-ink) 95%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 76% at 50% 62%,
+        color-mix(in srgb, var(--color-shadow-ink) 55%, transparent),
+        transparent 74%
+      );
+    filter: blur(calc(0.6 * var(--scale)));
+  }
+
+  @media (max-width: 767px) {
+    .phone-scene {
+      /* мобильный холст 39 ед.; телефон поднят до 34 ед. (~137px ширины
+         при 360) — экран телефона остаётся читаемым кадром, а не
+         миниатюрой: строка «01 PWA» + телефон умещаются в 360, а панель
+         главы на мобиле — вертикальный поток, высота не режется.
+       */
+      --phone-h: calc(34 * var(--scale));
+    }
+
+    .phone-stage {
+      width: calc(var(--phone-w) + 4 * var(--scale));
+      perspective: calc(30 * var(--scale));
+    }
+  }
+
+  .service-num {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-display);
+    font-size: calc(5 * var(--scale));
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+
+    @media (min-width: 768px) {
+      font-size: calc(5 * var(--scale));
+    }
+  }
+
+  .service-title {
+    font: var(--type-card-title);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+  }
+
+  .service-title-break {
+    display: none;
+
+    @media (max-width: 767px) {
+      display: initial;
+    }
+  }
+
+  .service-desc {
+    font-size: var(--text-lg);
+    line-height: 1.3;
+  }
+
+  /* ── Прелоадер: machinery входа (owner — anim/preloader.ts) ──
+     Слот сцены и ember-линия ушли в заставку (anim/splash/*) — здесь
+     остались только слова заголовка, тэглайн и мета. */
+
+  /* ── Глава 04 — форматы: три колонки-карточки на весь кадр ──
+     База перенесена из about.css §«Форматы» (паттерн карточек услуг
+     .service-item на светлой поверхности). Строка-шапка главы — общая
+     для глав 04–05: номер главы и служебная подпись — двумя лейблами
+     слева; flex-wrap — на 390px два лейбла text-lg в строку не
+     помещаются, второй переезжает. */
+  /* Шторка reveal'а — тон панели: фон рисунков совпадает с фоном страницы, и
+     полутон --c-shade на «пустом» слоте читается чужим блоком.
+     Мягкий полутон (полтона темнее cream) делает шторку проходящим листом
+     бумаги; механика ухода — sweepOut в image-reveal.ts. Переопределение —
+     на секции, модуль reveal общий (works, about сохраняют общий тон). */
+  .home-formats {
+    --color-image-shade: var(--color-image-shade-soft);
+  }
+
+  .chapter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: var(--space-m);
+  }
+
+  .formats-grid {
+    display: grid;
+    gap: var(--space-l);
+    margin-top: var(--space-l);
+
+    @media (min-width: 768px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .format-item {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .format-stage {
+    display: contents;
+  }
+
+  .format-title {
+    font: var(--type-card-title);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+  }
+
+  .format-desc {
+    margin-top: var(--space-s);
+    font-size: var(--text-lg);
+    line-height: 1.3;
+    color: var(--color-muted);
+  }
+
+  /* Один медиаслот 4:5 для desktop/mobile; на мобиле он выходит
+     на всю ширину, а scripting-десктоп растягивает его по высоте кадра. */
+  .format-media {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    margin-top: var(--space-m);
+  }
+
+  .format-media-frame,
+  .format-media-frame picture {
+    height: 100%;
+  }
+
+  /* Вписывание по высоте: ширина следует пропорции мастера 4:5, вертикального
+     кропа нет вовсе. На ландшафтных боксах по бокам остаются поля панели, на
+     узких излишек ширины уходит в обрезку с двух сторон (центрированная
+     композиция, как у cover). На слоте ровно 4:5 (мобилка, no-JS) поведение
+     прежнее. */
+  .format-media-frame picture {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .format-media-img {
+    display: block;
+    width: auto;
+    height: 100%;
+    max-width: none; /* глобальный img-лимит reset.css сжал бы картинку */
+    flex-shrink: 0;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Ландшафтные планшеты: слот узкий (до ~0.56 на 4:3 при мастере 0.9),
+     боковой кроп выходит за кольцо воздуха и режет штрихи о границу слота
+     жёсткой вертикалью. Мягкий фейд краёв растворяет линию среза — штрихи
+     сходят «на нет», как незаконченный скетч. Маска на .format-media, а не
+     на img: на узких слотах края img лежат за границей слота, фейд на нём
+     обрезался бы вместе с картинкой. На широких слотах фейд лежит в воздухе
+     (рисунок начинается дальше 8% от края) и невидим; мобилка не режет
+     штрихи вовсе (кроп 5.6% при запасе контента ~12%) — ей маска не нужна. */
+  @media (min-width: 768px) {
+    .format-media {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent 0%,
+        #000 8%,
+        #000 92%,
+        transparent 100%
+      );
+      mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .format-media {
+      position: relative;
+      z-index: 1;
+      width: calc(100% + 2 * var(--space-m));
+      margin-inline: calc(-1 * var(--space-m));
+      aspect-ratio: 4 / 5;
+    }
+
+    .format-desc {
+      color: var(--color-ink);
+    }
+
+    /* Мобайл: карточки в столбик, волосяные линии между ними. */
+    .format-item + .format-item {
+      padding-top: var(--space-l);
+      border-top: 1px solid var(--color-line);
+    }
+  }
+
+  @media (scripting: enabled) and (max-width: 767px) {
+    .home-formats .formats-grid {
+      gap: 0;
+    }
+
+    .home-formats .format-item {
+      min-height: calc(100svh + 56 * var(--scale));
+    }
+
+    .home-formats .format-stage {
+      position: sticky;
+      top: var(--header-strip);
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      padding-top: var(--space-s); /* воздух между шапкой и заголовком сцены */
+      background: var(--color-cream);
+    }
+
+    .home-formats .format-title {
+      grid-row: 1;
+      grid-column: 1;
+      position: relative;
+      z-index: 3;
+      padding-bottom: var(--space-s);
+      background: var(--color-cream);
+    }
+
+    .home-formats .format-media {
+      grid-row: 2;
+      grid-column: 1;
+      margin-top: 0;
+    }
+
+    /* Описание занимает весь ряд изображения: наплыв закрывает медиа целиком.
+       Верхняя кромка растворяется градиентом в картинку — лист въезжает без
+       жёсткой линии; ниже стопа градиент продолжается cream до низа коробки.
+       Фонового цвета нет: solid-подложка под градиентом свела бы прозрачную
+       зону к cream-on-cream, и кромка осталась бы резкой. Стоп — на границе
+       паддинга: сплошной cream начинается ровно там, где начинается текст,
+       штрихи рисунка за первой строкой не просвечивают. Статичный градиент
+       растрируется в слой один раз, transform-анимация перекрасок не даёт. */
+    .home-formats .format-desc {
+      grid-row: 2;
+      grid-column: 1;
+      position: relative;
+      z-index: 2;
+      margin: 0 calc(-1 * var(--space-m));
+      padding: var(--space-m);
+      background-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        var(--color-cream) var(--space-m)
+      );
+      will-change: transform;
+    }
+  }
+
+  @media (scripting: enabled) and (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    .home-formats .format-item {
+      min-height: 0;
+    }
+
+    .home-formats .format-stage {
+      position: static;
+      display: contents;
+    }
+
+    .home-formats .format-title {
+      position: relative;
+      padding-bottom: 0;
+    }
+
+    .home-formats .format-media {
+      margin-top: var(--space-m);
+    }
+
+    .home-formats .format-desc {
+      position: relative;
+      margin-top: var(--space-m);
+      padding: 0;
+      background: transparent;
+      will-change: auto;
+    }
+  }
+
+  /* Десктоп: колонки, вертикальные волосяные линии между ними. */
+  @media (min-width: 768px) {
+    .format-item {
+      overflow: hidden;
+    }
+
+    .format-item + .format-item {
+      border-top: 0;
+      border-left: 1px solid var(--color-line);
+      padding-left: var(--space-l);
+    }
+  }
+
+  /* Растяжка карточек на весь кадр — только при scripting: кадр фиксирован
+     пином с overflow hidden (панель — flex-column высотой 100dvh), и
+     grid-template-rows: 1fr растягивает карточки на высоту кадра.
+     Без JS и на мобайле панель — вертикальный поток с min-height 100svh:
+     тянуться карточкам нельзя, иначе пустота растёт вместе с контентом. */
+  @media (scripting: enabled) and (min-width: 768px) {
+    /* Фолбэк для браузеров без subgrid (ветка @supports ниже): каркас
+       карточки flex'ом — заголовок вверху, слот растягивается на остаток
+       своей карточки, описание прижато к низу кадра. Цена фолбэка: слоты
+       и начала описаний разной высоты (растут от разной длины описаний);
+       низы описаний выровнены. Без JS и на мобиле слот живёт по
+       aspect-ratio естественной высоты. */
+    .home-formats .formats-grid {
+      flex: 1;
+      min-height: 0;
+      grid-template-rows: 1fr;
+    }
+
+    .format-item {
+      display: flex;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .format-media {
+      flex: 1 1 0px;
+      min-height: 0;
+      aspect-ratio: auto;
+      margin-top: var(--space-m);
+    }
+
+    .format-desc {
+      margin-top: var(--space-m);
+    }
+
+    /* Ряды общие для всех трёх колонок: заголовок / слот / описание.
+       Ряд слота 1fr — плейсхолдеры одной высоты у всех карточек, ряд
+       описания стартует на одной линии (описания прижаты к низу кадра,
+       «рваный» низ остаётся внутри ряда). Фолбэк без subgrid — flex
+       выше: слот тянется на остаток своей карточки, низы описаний
+       выровнены, а их начала и высоты слотов — нет. Крайний случай: если
+       на узком десктопе заголовок переносится на две строки, ряд auto
+       берёт высоту самого высокого заголовка — слоты остаются выровнены. */
+    @supports (grid-template-rows: subgrid) {
+      .home-formats .formats-grid {
+        grid-template-rows: auto 1fr auto;
+        gap: var(--space-m) var(--space-l);
+      }
+
+      .format-item {
+        display: grid;
+        grid-row: span 3;
+        grid-template-rows: subgrid;
+      }
+
+      .format-media {
+        flex: none;
+        min-height: 0;
+        aspect-ratio: auto;
+        margin-top: 0; /* интервалы несёт row-gap общей сетки */
+      }
+
+      .format-desc {
+        margin-top: 0;
+      }
+    }
+  }
+
+  /* ── Глава 05 — FAQ ──
+     Пары «вопрос–ответ», волосяные линии между вопросами. В
+     горизонтальном кадре 6 пар в один столбец не влезают в 100dvh — на
+     десктопе раскладываем 3+3; на мобиле — аккордеон (владелец —
+     anim/faq-accordion.ts, состояние — data-faq-open, свёрнутость и
+     стрелка-приглашение ниже), no-JS остаётся колонкой открытых пар. */
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    max-width: calc(80.2 * var(--scale));
+    margin-top: var(--space-l);
+
+    @media (scripting: enabled) and (min-width: 768px) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0 var(--space-l);
+      max-width: none;
+      align-content: start;
+
+      /* линии только между строками сетки (пары 3–6), внутри колонки
+         их нет */
+      .faq-item + .faq-item {
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .faq-item:nth-child(n + 3) {
+        padding-top: var(--space-l);
+        border-top: 1px solid var(--color-line);
+      }
+    }
+  }
+
+  .faq-item + .faq-item {
+    padding-top: var(--space-l);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .faq-q {
+    font: var(--type-heading-s);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+    font-size: var(--text-xl);
+  }
+
+  .faq-a {
+    max-width: calc(61.2 * var(--scale));
+    margin-top: var(--space-s);
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  /* Вопрос — кнопка аккордеона: сброс стилевой обёртки кнопки,
+     типографику несёт h3.faq-q. На десктопе визуально неотличима от
+     прежнего текста в h3 (аккордеон там не работает — пары открыты). */
+  .faq-summary {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    text-align: left;
+  }
+
+  /* Мобайл: аккордеон. Свёрнутость и кликабельность — только при JS
+     (no-JS — пары открыты, всё видно). Приём career-details (about.css):
+     разворачивание сеткой minmax(0,0fr) → minmax(0,1fr), scroll-
+     контейнер в клипе даёт нулевой min-content — 0fr схлопывает трек
+     честно. Зазор вопроса-ответа — прежний margin-top .faq-a: внутри
+     клипа свёрнутый трек прячет его вместе с текстом. */
+  @media (scripting: enabled) and (max-width: 767px) {
+    .faq-q {
+      /* Токены шевронов — здесь, а не на .faq-arrow: по ним живёт и
+         стрелка (наследует вниз), и min-height свёрнутой пары. */
+      --faq-chev-w: calc(1.6 * var(--scale));
+      --faq-chev-h: calc(var(--faq-chev-w) * 0.78);
+      --faq-chev-gap: calc(0.2 * var(--scale));
+
+      position: relative;
+
+      /* Однострочный вопрос ниже колонки шевронов, а стрелка абсолютна
+         и высоту пары не растит — разделитель следующей пары резал её.
+         Добираем высоту до стрелки в её самом высоком состоянии: колонка
+         трёх шевронов = 3h + 2g, но на hover/focus/open последнее
+         остриё выдвигается ещё на полслота (3.5h + 2g) — калибруем по
+         растянутому состоянию, иначе при наведении остриё снова
+         пересекало разделитель. Двухстрочным запас не мешает (их текст
+         и так выше); открытая пара не меняется — вопрос сверху, ответ
+         раскрывается снизу. */
+      min-height: calc(var(--faq-chev-h) * 3.5 + var(--faq-chev-gap) * 2);
+    }
+
+    .faq-item:has([data-faq-toggle]) {
+      cursor: pointer;
+    }
+
+    /* Клик по открытому ответу — чтение/выделение текста */
+    .faq-answer {
+      cursor: auto;
+    }
+
+    /* Текст вопроса не заезжает под стрелку */
+    .faq-summary {
+      padding-right: calc(2.8 * var(--scale));
+    }
+
+    .faq-answer {
+      display: grid;
+      grid-template-rows: minmax(0, 0fr);
+      transition: grid-template-rows 0.5s var(--ease-out);
+    }
+
+    .faq-answer-clip {
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .faq-item[data-faq-open] .faq-answer {
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .faq-answer {
+        transition: none;
+      }
+    }
+  }
+
+  /* ── Стрелка-приглашение аккордеона FAQ ──
+     Пара к .career-arrow (about.css) — при изменении синхронизировать.
+     Три вертикальных шеврона: покой — волна opacity по очереди,
+     hover/focus/open — волна гаснет, последний вытягивается вниз.
+     Отличия от career: живёт только на мобиле (аккордеон FAQ —
+     мобильный, на десктопе пары открыты); активные шевроны — ink,
+     не milk (панель paper, milk на ней невидим). Токены шевронов
+     объявлены на .faq-q — их же читает min-height свёрнутой пары.
+     Сосед кнопки внутри h3, а не внутри кнопки: кнопка — цель
+     SplitText'а reveal'а, нетекстовые элементы внутрь цели не даём.
+     Появляется вместе с вопросом: стартовое скрытие держится на
+     data-line-ready кнопки-соседа (до reveal'а вопрос тоже скрыт).
+     Без JS и на десктопе стрелки нет. */
+  .faq-arrow {
+    display: none;
+  }
+
+  @media (scripting: enabled) and (max-width: 767px) {
+    .faq-item {
+      position: relative;
+    }
+
+    .faq-arrow {
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--faq-chev-gap);
+      /* Ждём reveal вопроса: data-line-ready на кнопке-соседе */
+      opacity: 0;
+      transform-origin: center;
+      transition:
+        opacity 0.3s var(--ease-out),
+        transform 0.4s var(--ease-in-out);
+    }
+
+    .faq-q:has([data-line-ready]) .faq-arrow {
+      opacity: 1;
+    }
+
+    .faq-arrow-chev {
+      display: block;
+      width: var(--faq-chev-w);
+      height: var(--faq-chev-h);
+      background: var(--color-muted);
+      opacity: 0.45;
+      /* Вертикальный шеврон: выемка сверху по центру, остриё снизу */
+      clip-path: polygon(0% 0%, 50% 50%, 100% 0%, 100% 50%, 50% 100%, 0% 50%);
+      transition:
+        background-color 0.3s var(--ease-in-out),
+        opacity 0.3s var(--ease-in-out),
+        clip-path 0.45s var(--ease-in-out);
+    }
+
+    /* Последний шеврон: слот в 1.5 раза длиннее, в покое занят на 2/3
+       (тело совпадает с первыми двумя), на hover вытягивается на весь
+       слот. Отрицательный margin убирает пустой запас из высоты
+       обёртки, чтобы при повороте на 180° стрелка не «съезжала». */
+    .faq-arrow-chev:last-child {
+      height: calc(var(--faq-chev-h) * 1.5);
+      margin-bottom: calc(var(--faq-chev-h) * -0.5);
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 33.3%, 50% 66.7%, 0% 33.3%);
+    }
+
+    .faq-item:hover .faq-arrow-chev,
+    .faq-item:has([data-faq-toggle]:focus-visible) .faq-arrow-chev,
+    .faq-item[data-faq-open] .faq-arrow-chev {
+      background: var(--color-ink);
+      opacity: 0.9;
+    }
+
+    .faq-item:hover .faq-arrow-chev:last-child,
+    .faq-item:has([data-faq-toggle]:focus-visible) .faq-arrow-chev:last-child,
+    .faq-item[data-faq-open] .faq-arrow-chev:last-child {
+      background: var(--color-accent);
+      opacity: 1;
+      clip-path: polygon(0% 0%, 50% 33.3%, 100% 0%, 100% 66.7%, 50% 100%, 0% 66.7%);
+    }
+
+    /* Раскрыто — стрелка смотрит вверх (свернуть) */
+    .faq-item[data-faq-open] .faq-arrow {
+      transform: rotate(180deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .faq-arrow-chev {
+        animation: faq-chevron-march 3.6s ease-in-out infinite;
+      }
+
+      .faq-arrow-chev:nth-child(2) {
+        animation-delay: 1.2s;
+      }
+
+      .faq-arrow-chev:nth-child(3) {
+        animation-delay: 2.4s;
+      }
+
+      .faq-item:hover .faq-arrow-chev,
+      .faq-item:has([data-faq-toggle]:focus-visible) .faq-arrow-chev,
+      .faq-item[data-faq-open] .faq-arrow-chev {
+        animation: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .faq-arrow,
+      .faq-arrow-chev {
+        transition: none;
+      }
+
+      .faq-arrow-chev {
+        opacity: 0.65;
+      }
+    }
+  }
+
+  /* Волна opacity шевронов — как career-chevron-march (about.css) */
+  @keyframes faq-chevron-march {
+    0%,
+    45%,
+    100% {
+      opacity: 0.45;
+    }
+
+    15% {
+      opacity: 1;
+    }
+  }
+}

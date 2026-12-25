@@ -1,0 +1,117 @@
+@layer components {
+  /* Каркас истории: контент страницы (панели + футер) сдвинут от левого
+     края под вертикальный рельс шапки. На мобиле рельс — топ-бар, очистку
+     верха делает паддинг первой панели, поэтому сдвиг только по горизонтали. */
+  .story {
+    @media (min-width: 768px) {
+      padding-left: var(--header-strip);
+    }
+  }
+
+  /* Сцена-секция: полный фон на весь экран. Статика Фазы 2 — вертикальный
+     поток сцен; в Фазах 3/5 поверх потоков home/works наденутся
+     горизонтальные истории (пин + трек), вёрстка секций к тому готова:
+     фон, минимальная высота экрана и внутренние отступы уже «панельные».
+     overflow не режем, пока нет трека — случайно вылезший nowrap-текст
+     должен быть виден, а не спрятан. */
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    /* svh, не dvh: на мобиле dvh растёт при прятаньи адресной строки —
+       панель переверстывает на лету и контент прыгает под пальцем */
+    min-height: 100svh;
+    /* мобайл: верхняя очистка под фиксированный топ-бар;
+       низ — общий ритм --space-l, десктоп перекрывает верх сам */
+    padding: var(--header-strip) var(--space-m) var(--space-l);
+
+    @media (min-width: 768px) {
+      padding-top: var(--space-l);
+    }
+  }
+
+  /* Поверхности сцен: светлые — «бумага мастера», тёмные — «горн».
+     Тёмные ремапят акцент на раскалённый глоу точечно, как шапка. */
+  .panel--paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  .panel--cream {
+    background: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  .panel--forge {
+    background: var(--color-forge);
+    color: var(--color-milk);
+    --color-accent: var(--color-accent-hot);
+  }
+
+  .panel--forge-deep {
+    background: var(--color-forge-deep);
+    color: var(--color-milk);
+    --color-accent: var(--color-accent-hot);
+  }
+
+  /* Заголовочная пара секций: номер главы + название. Роль --type-heading-s
+     обслуживает h2 главы, кикер «Глава NN» и h3 FAQ: один кегль и
+     интерлиньяж на всех главах home. */
+  .panel-label {
+    font: var(--type-heading-s);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+  }
+
+  .mini-label {
+    /* font-size: calc(1.1 * var(--scale)); */
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  /* ── Горизонтальная история home (Фаза 3, owner — anim/horizontal-story.ts) ──
+     Панели становятся кадрами трека: колонка по умолчанию (вертикальный
+     поток статики), ряд — только при включённом JS на десктопе. Без JS
+     и на мобайле страница живёт вертикально, как в Фазе 2. */
+  @media (scripting: enabled) {
+    [data-horizontal-track] {
+      display: flex;
+      flex-direction: column;
+      will-change: transform;
+    }
+  }
+
+  @media (scripting: enabled) and (min-width: 768px) {
+    /* фон панелей заходит под рельс: story отдаёт свой сдвиг, clearance
+       переезжает в паддинг панелей (pl-16 внутри панелей).
+       +--space-m сохраняет прежнюю позицию контента (было: сдвиг story
+       + паддинг панели), пер панели подгоняется по месту. */
+    .story[data-horizontal-story] {
+      padding-left: 0;
+    }
+
+    [data-horizontal-pin] {
+      height: 100dvh;
+      overflow: hidden;
+      /* тач: вертикальный свайп — нативный скролл (он ведёт пин),
+         горизонтальный браузеру не отдаём — его ведёт Observer
+         (horizontal-story.ts), иначе жесты конфликтуют */
+      touch-action: pan-y;
+    }
+
+    [data-horizontal-track] {
+      flex-direction: row;
+      flex-wrap: nowrap;
+      height: 100dvh;
+    }
+
+    [data-horizontal-panel] {
+      height: 100dvh;
+      min-height: 0;
+      width: 100%;
+      flex-shrink: 0;
+      padding-left: calc(var(--header-strip) + var(--space-m));
+    }
+  }
+}

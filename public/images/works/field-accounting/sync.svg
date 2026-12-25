@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="1500" viewBox="0 0 1200 1500">
+  <defs>
+    <clipPath id="clip0">
+      <rect width="1056" height="480" rx="16" ry="16"/>
+    </clipPath>
+    <clipPath id="clip1">
+      <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 464A16 16 0 0 1 1040 480L16 480A16 16 0 0 1 0 464L0 16A16 16 0 0 1 16 0Z"/>
+    </clipPath>
+    <clipPath id="clip2">
+      <rect width="960" height="120" rx="12" ry="12"/>
+    </clipPath>
+    <clipPath id="clip3">
+      <path d="M12 0L948 0A12 12 0 0 1 960 12L960 108A12 12 0 0 1 948 120L12 120A12 12 0 0 1 0 108L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip4">
+      <rect width="960" height="160" rx="12" ry="12"/>
+    </clipPath>
+    <clipPath id="clip5">
+      <path d="M12 0L948 0A12 12 0 0 1 960 12L960 148A12 12 0 0 1 948 160L12 160A12 12 0 0 1 0 148L0 12A12 12 0 0 1 12 0Z"/>
+    </clipPath>
+    <clipPath id="clip6">
+      <rect width="1056" height="360" rx="16" ry="16"/>
+    </clipPath>
+    <clipPath id="clip7">
+      <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 344A16 16 0 0 1 1040 360L16 360A16 16 0 0 1 0 344L0 16A16 16 0 0 1 16 0Z"/>
+    </clipPath>
+    <clipPath id="clip8">
+      <path d="M8 0L161 0A8 8 0 0 1 169 8L169 20A8 8 0 0 1 161 28L8 28A8 8 0 0 1 0 20L0 8A8 8 0 0 1 8 0Z"/>
+    </clipPath>
+  </defs>
+  <g>
+    <rect width="1200" height="1500" fill="#F4F5F2"/>
+    <g transform="translate(72, 88)">
+      <text font-family="Arial" font-size="16" font-weight="700" fill="#8A6D2F" letter-spacing="2" xml:space="preserve"><tspan x="0" y="16.05">СИНХРОНИЗАЦИЯ · ОФЛАЙН-ОЧЕРЕДЬ</tspan></text>
+    </g>
+    <g transform="translate(72, 128)">
+      <text font-family="Arial" font-size="56" font-weight="700" fill="#203A50" xml:space="preserve"><tspan x="0" y="55.91">От устройства до отдела</tspan></text>
+    </g>
+    <g transform="translate(72, 204)">
+      <text font-family="Arial" font-size="22" fill="#5C6670" xml:space="preserve"><tspan x="0" y="22.13">Путь заявки №024 — от закрытия на планшете до дашборда абонентского отдела</tspan></text>
+    </g>
+    <g transform="translate(72, 260)">
+      <rect width="1056" height="480" rx="16" ry="16" fill="#FFFFFF"/>
+      <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 464A16 16 0 0 1 1040 480L16 480A16 16 0 0 1 0 464L0 16A16 16 0 0 1 16 0Z" fill="none" stroke="#DDE1DC" stroke-width="2" clip-path="url(#clip1)"/>
+      <g clip-path="url(#clip0)">
+        <g>
+          <rect width="1056" height="64" fill="#203A50"/>
+          <g transform="translate(28, 20)">
+            <g transform="translate(4, 2)">
+              <path d="M2 0L14 0C15.1 0 16 0.9 16 2L16 18C16 19.1 15.1 20 14 20L2 20C0.9 20 0 19.1 0 18L0 2C0 0.9 0.9 0 2 0Z" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(12, 18)">
+              <path d="M0 0L0.01 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g transform="translate(64, 16.5)">
+            <text font-family="Arial" font-size="24" font-weight="700" fill="#FFFFFF" xml:space="preserve"><tspan x="0" y="23.82">На устройстве</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(48, 100)">
+          <rect width="960" height="120" rx="12" ry="12" fill="#FFFFFF"/>
+          <path d="M12 0L948 0A12 12 0 0 1 960 12L960 108A12 12 0 0 1 948 120L12 120A12 12 0 0 1 0 108L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#DDE1DC" stroke-width="2" clip-path="url(#clip3)"/>
+          <g clip-path="url(#clip2)">
+            <path d="M4 0L4 0L4 120L4 120A4 4 0 0 1 0 116L0 4A4 4 0 0 1 4 0Z" fill="#A73D3B"/>
+            <g transform="translate(4, 0)">
+              <g transform="translate(24, 27.5)">
+                <text font-family="Arial" font-size="24" font-weight="700" fill="#1F2833" xml:space="preserve"><tspan x="0" y="23.82" fill="#203A50">№024</tspan><tspan x="66.8" y="23.82"> · Площадка А</tspan></text>
+              </g>
+              <g transform="translate(24, 66.5)">
+                <text font-family="Arial" font-size="20" fill="#5C6670" xml:space="preserve"><tspan x="0" y="19.93">Контролёр закрывает заявку на объекте</tspan></text>
+              </g>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(48, 260)">
+          <rect width="960" height="160" rx="12" ry="12" fill="#FFFFFF"/>
+          <path d="M12 0L948 0A12 12 0 0 1 960 12L960 148A12 12 0 0 1 948 160L12 160A12 12 0 0 1 0 148L0 12A12 12 0 0 1 12 0Z" fill="none" stroke="#8A6D2F" stroke-width="4" clip-path="url(#clip5)"/>
+          <g clip-path="url(#clip4)">
+            <g>
+              <g transform="translate(24, 32)">
+                <g>
+                  <text font-family="Arial" font-size="24" font-weight="700" fill="#1F2833" xml:space="preserve"><tspan x="0" y="23.82">Локальная очередь</tspan></text>
+                </g>
+                <g transform="translate(847, 1.5)">
+                  <rect width="65" height="28" rx="8" ry="8" fill="#E7EDF2"/>
+                  <g transform="translate(10, 3.5)">
+                    <text font-family="Arial" font-size="16" font-weight="700" fill="#203A50" xml:space="preserve"><tspan x="0" y="16.05">№024</tspan></text>
+                  </g>
+                </g>
+              </g>
+              <g transform="translate(24, 71)">
+                <g>
+                  <rect width="154" height="28" rx="8" ry="8" fill="#F4EDDC"/>
+                  <g transform="translate(10, 10)">
+                    <ellipse cx="4" cy="4" rx="4" ry="4" fill="#8A6D2F"/>
+                  </g>
+                  <g transform="translate(24, 3.5)">
+                    <text font-family="Arial" font-size="16" font-weight="700" fill="#8A6D2F" xml:space="preserve"><tspan x="0" y="16.05">Ожидает связи</tspan></text>
+                  </g>
+                </g>
+                <g transform="translate(166, 1)">
+                  <text font-family="Arial" font-size="20" fill="#5C6670" xml:space="preserve"><tspan x="0" y="19.93">Заявка хранится на устройстве</tspan></text>
+                </g>
+              </g>
+              <g transform="translate(24, 107)">
+                <text font-family="Arial" font-size="16" fill="#8A939C" xml:space="preserve"><tspan x="0" y="16.05">Название статуса условное</tspan></text>
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(598, 480)">
+      <path d="M2 0L2 40" fill="none" stroke="#203A50" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(592, 506)">
+      <path d="M0 0L16 0L8 14L0 0Z" fill="#203A50"/>
+    </g>
+    <g transform="translate(598, 740)">
+      <path d="M2 0L2 140" fill="none" stroke="#8A6D2F" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 8"/>
+    </g>
+    <g transform="translate(592, 866)">
+      <path d="M0 0L16 0L8 14L0 0Z" fill="#8A6D2F"/>
+    </g>
+    <g transform="translate(72, 780)">
+      <g transform="translate(354, 10)">
+        <rect width="348" height="40" rx="8" ry="8" fill="#F4F5F2"/>
+        <g transform="translate(14, 8)">
+          <g transform="translate(2, 5)">
+            <path d="M10 15L10.01 15M0 3.82C5.69 -1.27 14.31 -1.27 20 3.82M3 7.86C6.89 4.05 13.11 4.05 17 7.86M6.5 11.43C8.44 9.52 11.56 9.52 13.5 11.43" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+        <g transform="translate(48, 5.5)">
+          <text font-family="Arial" font-size="22" font-weight="700" fill="#203A50" xml:space="preserve"><tspan x="0" y="22.13">При появлении интернета</tspan></text>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(72, 880)">
+      <rect width="1056" height="360" rx="16" ry="16" fill="#FFFFFF"/>
+      <path d="M16 0L1040 0A16 16 0 0 1 1056 16L1056 344A16 16 0 0 1 1040 360L16 360A16 16 0 0 1 0 344L0 16A16 16 0 0 1 16 0Z" fill="none" stroke="#DDE1DC" stroke-width="2" clip-path="url(#clip7)"/>
+      <g clip-path="url(#clip6)">
+        <g>
+          <rect width="1056" height="64" fill="#203A50"/>
+          <g transform="translate(28, 20)">
+            <g transform="translate(10, 8)">
+              <path d="M0 4L4 4M0 0L4 0M4 13L4 10C4 8.9 3.1 8 2 8C0.9 8 0 8.9 0 10L0 13" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(2, 7)">
+              <path d="M4 3L2 3C0.9 3 0 3.9 0 5L0 12C0 13.1 0.9 14 2 14L18 14C19.1 14 20 13.1 20 12L20 2C20 0.9 19.1 0 18 0L16 0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(6, 3)">
+              <path d="M0 18L0 2C0 0.9 0.9 0 2 0L10 0C11.1 0 12 0.9 12 2L12 18" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g transform="translate(64, 16.5)">
+            <text font-family="Arial" font-size="24" font-weight="700" fill="#FFFFFF" xml:space="preserve"><tspan x="0" y="23.82">В абонентском отделе</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(48, 100)">
+          <rect width="960" height="72" rx="12" ry="12" fill="#EEF0EC"/>
+          <g transform="translate(24, 24)">
+            <g transform="translate(2, 2)">
+              <path d="M2 0L18 0C19.1 0 20 0.9 20 2L20 6C20 7.1 19.1 8 18 8L2 8C0.9 8 0 7.1 0 6L0 2C0 0.9 0.9 0 2 0Z" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(2, 14)">
+              <path d="M2 0L18 0C19.1 0 20 0.9 20 2L20 6C20 7.1 19.1 8 18 8L2 8C0.9 8 0 7.1 0 6L0 2C0 0.9 0.9 0 2 0Z" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g transform="translate(6, 6)">
+              <path d="M0 0L0.01 0M0 12L0.01 12" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g transform="translate(0, 20)">
+            <text font-family="Arial" font-size="24" font-weight="700" fill="#1F2833" xml:space="preserve"><tspan x="436.11" y="23.82">Сервер</tspan></text>
+          </g>
+        </g>
+        <g transform="translate(48, 200)">
+          <rect width="960" height="120" rx="12" ry="12" fill="#EEF0EC"/>
+          <g transform="translate(24, 27.5)">
+            <g>
+              <g transform="translate(0, 3.5)">
+                <g transform="translate(3, 3)">
+                  <path d="M1 0L6 0C6.55 0 7 0.45 7 1L7 8C7 8.55 6.55 9 6 9L1 9C0.45 9 0 8.55 0 8L0 1C0 0.45 0.45 0 1 0Z" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g transform="translate(14, 3)">
+                  <path d="M1 0L6 0C6.55 0 7 0.45 7 1L7 4C7 4.55 6.55 5 6 5L1 5C0.45 5 0 4.55 0 4L0 1C0 0.45 0.45 0 1 0Z" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g transform="translate(14, 12)">
+                  <path d="M1 0L6 0C6.55 0 7 0.45 7 1L7 8C7 8.55 6.55 9 6 9L1 9C0.45 9 0 8.55 0 8L0 1C0 0.45 0.45 0 1 0Z" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+                <g transform="translate(3, 16)">
+                  <path d="M1 0L6 0C6.55 0 7 0.45 7 1L7 4C7 4.55 6.55 5 6 5L1 5C0.45 5 0 4.55 0 4L0 1C0 0.45 0.45 0 1 0Z" fill="none" stroke="#203A50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </g>
+              </g>
+              <g transform="translate(36, 0)">
+                <text font-family="Arial" font-size="24" font-weight="700" fill="#1F2833" xml:space="preserve"><tspan x="0" y="23.82">Существующий дашборд</tspan></text>
+              </g>
+            </g>
+            <g transform="translate(743, 1.5)">
+              <rect width="169" height="28" rx="8" ry="8" fill="#FFFFFF"/>
+              <path d="M8 0L161 0A8 8 0 0 1 169 8L169 20A8 8 0 0 1 161 28L8 28A8 8 0 0 1 0 20L0 8A8 8 0 0 1 8 0Z" fill="none" stroke="#DDE1DC" stroke-width="2" clip-path="url(#clip8)"/>
+              <g transform="translate(10, 3.5)">
+                <text font-family="Arial" font-size="16" font-weight="700" fill="#5C6670" xml:space="preserve"><tspan x="0" y="16.05">Система компании</tspan></text>
+              </g>
+            </g>
+          </g>
+          <g transform="translate(24, 66.5)">
+            <text font-family="Arial" font-size="20" fill="#5C6670" xml:space="preserve"><tspan x="0" y="19.93">Статусы заявок и прикреплённые материалы</tspan></text>
+          </g>
+        </g>
+      </g>
+    </g>
+    <g transform="translate(598, 1052)">
+      <path d="M2 0L2 28" fill="none" stroke="#203A50" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(592, 1066)">
+      <path d="M0 0L16 0L8 14L0 0Z" fill="#203A50"/>
+    </g>
+    <g transform="translate(72, 1280)">
+      <rect width="1056" height="96" rx="12" ry="12" fill="#F6E9E7"/>
+      <g transform="translate(167, 22)">
+        <text font-family="Arial" font-size="32" font-weight="700" fill="#1F2833" xml:space="preserve"><tspan x="0" y="39.87">Закрыта на устройстве </tspan><tspan x="377.75" y="39.87" font-size="40" fill="#A73D3B">≠</tspan><tspan x="399.7" y="39.87"> получена сервером</tspan></text>
+      </g>
+    </g>
+    <g transform="translate(72, 1420)">
+      <text font-family="Arial" font-size="16" fill="#8A939C" xml:space="preserve"><tspan x="0" y="16.05">Названия статусов условные · схема интеграции, не оригинальный интерфейс</tspan></text>
+    </g>
+    <g transform="translate(72, 1444)">
+      <text font-family="Arial" font-size="16" fill="#8A939C" xml:space="preserve"><tspan x="0" y="16.05">Демонстрационные данные · сервер и дашборд — существующая система компании</tspan></text>
+    </g>
+  </g>
+</svg>

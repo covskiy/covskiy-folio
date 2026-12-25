@@ -132,6 +132,7 @@ function compile() {
     "--types",
     "node",
     "--skipLibCheck",
+    "--sourceMap",
   ].join(" ");
   const result = spawnSync(command, { cwd: ROOT, shell: true, stdio: "inherit" });
   if (result.status !== 0) {

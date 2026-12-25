@@ -1,0 +1,503 @@
+/* Окно чата: открытое состояние причала плашки-приглашения (плашка —
+   chat-home.css; home, десктоп ≥768px).
+
+   Два fixed-узла с общим правым краем: токен --faq-dock-right объявлен в
+   chat-home.css списком селекторов. Окно 38u × 52u (380×520 на 1440×900)
+   стоит на нижней кромке, как плашка; скруглены только верхние углы.
+
+   Всё — в юнитах --scale и токенах, без px. Сетка — кратные шага --spacing
+   (0.4u): шапка 3.6u, ячейки кнопок 3.6u, форма 6u, отступы 2.4u, зазоры
+   1.2u. px остался только у волосяных линий — исключение из правила
+   масштаба, как у рельса шапки.
+
+   Шапка высотой с плашку, с теми же левым полем, глифом, зазором и кеглем
+   подписи: на первом кадре разворачивания глиф и подпись совпадают с
+   плашечными (chat-window-motion.ts).
+
+   Движение (развернуться, свернуться, перекраска) ведёт GSAP: у x/y, width,
+   height, background-color, color и box-shadow здесь нет transition — иначе
+   CSS догонял бы твин. Движение диалога — реплики, строки ответа, лента,
+   линия ожидания, рельс позиции — chat-log-motion.ts, той же краской.
+   Перехода у геометрии нет: подъём и урезанная высота над клавиатурой
+   применяются в одном кадре. Transition — только у hover-красок внутри окна.
+
+   На mobile к двум узлам добавляется подложка .faq-window-backing: она
+   активна только пока клавиатура и закрывает цветом чата щель между окном
+   и ней (включается в кадре переменных геометрии, не при открытии шторки).
+
+   z-index 80: выше контента (≤10), ниже меню (90), splash (100/101), шапки
+   (110), notice/переходов (120). */
+
+@layer components {
+  .faq-window {
+    /* Геометрия окна — в одном месте: коробкой пользуется и твин (ставит её
+       inline — chat-window-motion.ts), а шириной и высотой шапки — тело
+       (chat-window-body), которое обязано совпасть с ними. */
+    --faq-window-w: calc(38 * var(--scale));
+    --faq-window-h: calc(52 * var(--scale));
+    --faq-window-head-h: calc(3.6 * var(--scale));
+    position: fixed;
+    right: var(--faq-dock-right);
+    bottom: 0;
+    /* Экранная клавиатура (chat-keyboard.ts): на сколько окно поднято над
+       нижней кромкой. Свойство translate, не transform: transform (x, y)
+       ведёт твин причала (chat-window-motion.ts), подъём с ним не спорит.
+       Значение — px из измерения вьюпорта, не размер макета. */
+    translate: 0 calc(var(--faq-keyboard-lift, 0px) * -1);
+    /* Высота и сдвиг применяются одним кадром: окно сразу встаёт над
+       клавиатурой, без выезда за видимую область и обратного въезда. */
+    /* тач: двойной тап по кнопке не зумит страницу */
+    touch-action: manipulation;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    width: var(--faq-window-w);
+    height: var(--faq-window-h);
+    /* внешняя рамка — волосяное кольцо наружу: у плашки рамки нет, и кольцо
+       цветом фона делает первый кадр разворачивания неотличимым от плашки */
+    box-shadow: 0 0 0 1px var(--color-ash);
+    border-radius: calc(0.6 * var(--scale)) calc(0.6 * var(--scale)) 0 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    overflow: hidden;
+  }
+
+  /* hidden-атрибут обязан побеждать display: flex из этого слоя */
+  .faq-window[hidden] {
+    display: none;
+  }
+
+  /* Подложка под mobile-шторкой: включается атрибутом data-faq-keyboard
+     вместе с геометрией клавиатуры и снимается вместе с ней. На десктопе
+     не показывается: там вокруг окна видна страница. */
+  .faq-window-backing {
+    display: none;
+  }
+
+  /* фокус — рамка акцентом, как у ссылок кейсов (field-slides.css) */
+  .faq-window :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: calc(0.3 * var(--scale));
+  }
+
+  /* ячейки шапки и кнопка отправки прижаты к кромкам — рамка уходит внутрь,
+     снаружи её срезал бы overflow */
+  .faq-window-action:focus-visible,
+  .faq-window-send:focus-visible {
+    outline-offset: calc(-0.3 * var(--scale));
+  }
+
+  /* ── Шапка: глиф, подпись, три ячейки действий ─────────────────────── */
+
+  /* relative — позиционирует линию ожидания (ниже) */
+  .faq-window-head {
+    position: relative;
+    flex: none;
+    display: flex;
+    gap: calc(0.8 * var(--scale));
+    align-items: center;
+    height: var(--faq-window-head-h);
+    padding-left: var(--space-m);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  /* ожидание ответа: волосная линия идёт по нижней кромке шапки от правого
+     края — общего края причала; ведёт chat-log-motion.ts, старт — здесь */
+  .faq-window-progress {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* глиф ассистента: в открытом окне — «окно чата» и акцент, то есть
+     hover-состояние плашки. Размер — как у плашки, 2.6u */
+  .faq-window-glyph {
+    flex: none;
+    width: calc(2.6 * var(--scale));
+    height: calc(2.6 * var(--scale));
+    color: var(--color-accent);
+  }
+
+  .faq-window-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--text-sm);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* ширину растит chat-window-motion.ts (от нуля): пока ячейки закрыты,
+     подпись шапки получает всю ширину коробки — как на плашке */
+  .faq-window-actions {
+    display: flex;
+    flex: none;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  /* квадратные ячейки 3.6u с волосяными разделителями */
+  .faq-window-action {
+    display: grid;
+    place-items: center;
+    width: calc(3.6 * var(--scale));
+    height: 100%;
+    color: var(--color-muted);
+    border-left: 1px solid var(--color-line);
+    transition:
+      color 0.15s var(--ease-out),
+      background-color 0.15s var(--ease-out);
+  }
+
+  .faq-window-action:hover,
+  .faq-window-action:focus-visible {
+    color: var(--color-accent);
+    background: var(--color-cream);
+  }
+
+  .faq-window-icon {
+    width: calc(1.8 * var(--scale));
+    height: calc(1.8 * var(--scale));
+  }
+
+  /* ── Поле и тело: лента и форма вне раскладки твина ─────────────────── */
+
+  /* Поле под шапкой — видимая часть тела: занимает остаток высоты окна и
+     обрезает тело, чтобы оно не заходило под шапку. */
+  .faq-window-main {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Тело — лента и форма — всегда полного размера, прижато к правому нижнему
+     углу поля. Разворачивание растит коробку окна и открывает тело с угла,
+     его раскладку твин не трогает; само тело подъезжает снизу и уходит вниз
+     (chat-window-motion.ts). Иначе твин каждый кадр перекладывает ленту,
+     начиная с нулевой высоты: браузер подгоняет её скролл по ходу роста и в
+     последнем кадре сбрасывает — лента прыгает к началу диалога (найдено в
+     браузере; держит E2E-кейс «Повторное открытие»). */
+  .faq-window-body {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: var(--faq-window-w);
+    height: calc(var(--faq-window-h) - var(--faq-window-head-h));
+  }
+
+  /* ── Лента сообщений ───────────────────────────────────────────────── */
+
+  /* рамка ленты: сама лента скроллится, рельс позиции лежит поверх её
+     правого поля (ниже) */
+  .faq-window-log-frame {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  .faq-window-log {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding: var(--space-m);
+    overflow-y: auto;
+    /* колесо над лентой не уводит страницу: без Lenis (reduced-motion) */
+    overscroll-behavior: contain;
+    /* нативный скроллбар скрыт: webkit-правило — base.css, а Firefox не
+       наследует scrollbar-width, и правило там накрывает только корень и
+       data-lenis-prevent (атрибут на корне окна). Позицию показывает рельс */
+    scrollbar-width: none;
+    background: var(--color-cream);
+  }
+
+  /* Рельс позиции: волосный трек и бегунок на правом поле ленты — как полоса
+     прогресса шапки (header.css, .rail-progress). Бегунок — полнорельсовый
+     элемент: chat-log-motion.ts рисует его scaleY и сдвигом, старт нулевой.
+     Отступ от рамки окна и от реплик — не читается утолщением рамки. */
+  .faq-window-rail {
+    position: absolute;
+    top: 0;
+    right: calc(1.2 * var(--scale));
+    bottom: 0;
+    width: 1px;
+    background: var(--color-line);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* на волосок шире трека, внутрь от него */
+  .faq-window-rail-thumb {
+    position: absolute;
+    inset: 0 0 0 calc(-0.1 * var(--scale));
+    background: var(--color-ash);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  /* интерлиньяж — переменной: его же держит пустая строка сплита (ниже) */
+  .faq-window-msg {
+    --faq-window-leading: 1.5;
+    max-width: 80%;
+    padding: calc(1.2 * var(--scale)) calc(1.6 * var(--scale));
+    font-size: var(--text-sm);
+    line-height: var(--faq-window-leading);
+  }
+
+  .faq-window-msg--user {
+    align-self: flex-end;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* блок ассистента и индикатор «печатает» — одна поверхность */
+  .faq-window-msg--assistant {
+    align-self: flex-start;
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+  }
+
+  .faq-window-text {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+
+  /* Сплит строк ответа (SplitText, chat-log-motion.ts): строка — блок в
+     маске (anim.css, .split-line-mask). Текст реплик — pre-wrap, и пустая
+     строка между абзацами попадает в сплит пустым блоком нулевой высоты:
+     без правила просвет схлопывался бы на время показа и блок прыгал.
+     Пустая строка хранит высоту строки; последняя — нет: висячий перенос в
+     конце текста естественная вёрстка не отрисовывает. */
+  .faq-window-text .split-line:empty {
+    height: calc(var(--faq-window-leading) * 1em);
+  }
+
+  .faq-window-text .split-line-mask:last-child .split-line:empty {
+    height: auto;
+  }
+
+  /* «офлайн-справка»: ответ без нейросети (mode=dumb) */
+  .faq-window-badge {
+    display: inline-block;
+    margin-top: var(--space-s);
+    padding: 0 calc(0.8 * var(--scale));
+    border: 1px solid var(--color-line);
+    font-size: var(--text-xs);
+    line-height: calc(1.6 * var(--scale));
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .faq-window-msg--typing {
+    display: flex;
+    gap: calc(0.4 * var(--scale));
+  }
+
+  .faq-window-msg--typing span {
+    width: calc(0.6 * var(--scale));
+    height: calc(0.6 * var(--scale));
+    background: var(--color-muted);
+    animation: chat-window-blink 1.2s infinite ease-in-out;
+  }
+
+  .faq-window-msg--typing span:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+
+  .faq-window-msg--typing span:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+
+  @keyframes chat-window-blink {
+    0%,
+    80%,
+    100% {
+      opacity: 0.25;
+    }
+
+    40% {
+      opacity: 1;
+    }
+  }
+
+  /* ── Чипсы-подсказки: ряд в ленте ──────────────────────────────────── */
+
+  .faq-window-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .faq-window-chip {
+    padding: calc(0.8 * var(--scale)) calc(1.2 * var(--scale));
+    border: 1px solid var(--color-ash);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    text-align: left;
+    transition:
+      border-color 0.15s var(--ease-out),
+      color 0.15s var(--ease-out);
+  }
+
+  .faq-window-chip:hover,
+  .faq-window-chip:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* ── Строка ввода (без <form>) ─────────────────────────────────────── */
+
+  .faq-window-composer {
+    flex: none;
+    display: flex;
+    gap: var(--space-s);
+    padding: var(--space-s) var(--space-m);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .faq-window-input {
+    flex: 1;
+    min-width: 0;
+    height: calc(3.6 * var(--scale));
+    padding: 0 calc(1.2 * var(--scale));
+    border: 1px solid var(--color-line);
+    background: var(--color-paper);
+    color: inherit;
+    font: inherit;
+    font-size: var(--text-sm);
+  }
+
+  .faq-window-input::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .faq-window-input:focus-visible {
+    border-color: var(--color-accent);
+  }
+
+  /* overflow — маска петли стрелки (chat-log-motion.ts, pulseSendIcon) */
+  .faq-window-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: calc(3.6 * var(--scale));
+    height: calc(3.6 * var(--scale));
+    overflow: hidden;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    transition: background-color 0.15s var(--ease-out);
+  }
+
+  .faq-window-send:hover,
+  .faq-window-send:focus-visible {
+    background: var(--color-accent);
+  }
+
+  /* запрос в полёте (data-faq-busy, chat-window.ts): отправка и ячейки
+     шапки приглушены — клики по ним уже ничего не делают */
+  .faq-window[data-faq-busy] .faq-window-send,
+  .faq-window[data-faq-busy] .faq-window-action {
+    opacity: 0.45;
+  }
+
+  /* reduce — окно показывается и прячется мгновенно (chat-window-motion.ts);
+     здесь гасятся остаточные переходы и мигание индикатора */
+  @media (prefers-reduced-motion: reduce) {
+    .faq-window-action,
+    .faq-window-chip,
+    .faq-window-send {
+      transition: none;
+    }
+
+    .faq-window-msg--typing span {
+      animation: none;
+      opacity: 0.6;
+    }
+  }
+
+  /* Mobile: шторка на весь экран. --faq-window-h-natural — источник для
+     chat-keyboard.ts; --faq-window-h — эффективная высота (её переопределяет
+     клавиатура). Обе читают корень и тело: --faq-window-h не меняет
+     адресацию, поэтому урезание не обрезает поле сверху. */
+  @media (max-width: 767px) {
+    .faq-window {
+      --faq-window-w: 100vw;
+      --faq-window-h-natural: 100dvh;
+      /* Высота при показанной панели браузера: 100svh. Android в
+         resizes-visual не меняет innerHeight/vv/100dvh, когда адресная
+         строка выходит вместе с клавиатурой, — svh, снятая до фокуса,
+         даёт опорную высоту видимой области (I33). */
+      --faq-window-h-small: 100svh;
+      --faq-window-h: var(--faq-window-h-natural);
+      --faq-window-min-h: calc(19.2 * var(--scale));
+      /* воздух над окном здесь не нужен: шторка обязана закрыть видимую
+         область без полосы фона сверху, поэтому высота = visualViewport.height */
+      --faq-keyboard-gap: 0px;
+      --faq-window-head-h: calc(4.4 * var(--scale));
+      right: 0;
+      bottom: 0;
+      /* выше шапки (110) и меню (90), ниже переходной шторки (120) */
+      z-index: 115;
+      border-radius: 0;
+      /* шторка во весь экран: волосяное кольцо десктопа по кромкам не нужно */
+      box-shadow: none;
+    }
+
+    /* Подложка на время клавиатуры: цвет чата под окном, чтобы в щели между
+       ним и клавиатурой не просвечивала страница. Появляется в кадре
+       переменных геометрии, поэтому анимация въезда шторки не меняется. */
+    .faq-window-backing {
+      position: fixed;
+      inset: 0;
+      /* выше шапки (110) и окна чата десктопа (80), ниже шторки (115) */
+      z-index: 114;
+      background: var(--color-paper);
+      pointer-events: none;
+    }
+
+    .faq-window-backing[data-faq-keyboard] {
+      display: block;
+    }
+
+    /* Точки взаимодействия: 4.4u — квадратная тач-цель на мобильном холсте */
+    .faq-window-action,
+    .faq-window-send {
+      width: calc(4.4 * var(--scale));
+    }
+
+    .faq-window-send,
+    .faq-window-input {
+      height: calc(4.4 * var(--scale));
+    }
+
+    .faq-window-input {
+      /* iOS Safari зумит поле с кеглем < 16px; 16px — порог браузера,
+         не размер макета, поэтому исключение из правила --scale */
+      font-size: max(var(--text-sm), 16px);
+    }
+
+    .faq-window-chip {
+      min-height: calc(4.4 * var(--scale));
+    }
+
+    .faq-window-composer {
+      min-height: calc(6.8 * var(--scale));
+    }
+  }
+}

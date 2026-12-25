@@ -3,8 +3,8 @@
 Статус: **черновик задачи, ничего не реализовано**.
 Дата: 2026-11-10.
 Основание: разбор `bot/llm.ts`, `bot/config.ts`, `bot/http/telegram-admin.ts`,
-`bot/tests/llm.test.ts`, `bot/tests/config.test.ts`, `docs/architecture.md`,
-`docs/manual.md`, `.env.example`, `AGENTS.md` + обсуждение с владельцем.
+`bot/tests/llm.test.ts`, `bot/tests/config.test.ts`, `docs/bot/architecture.md`,
+`docs/bot/manual.md`, `.env.example`, `AGENTS.md` + обсуждение с владельцем.
 Внешняя сверка: Cloudflare Workers AI, OpenAI-compatible endpoints
 (`https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/`).
 Уточнено после обсуждения: слоты `LLM_1_*`…`LLM_9_*`, единая директория
@@ -497,17 +497,17 @@ LLM_TOTAL_TIMEOUT_MS=60000
 
 ### Документация
 
-- `docs/architecture.md`: схема «LLM chain», описание слоёв
+- `docs/bot/architecture.md`: схема «LLM chain», описание слоёв
   `llm/index.ts`/`llm/openai.ts`/`llm/types.ts`, таблица деградаций (падение
   одного провайдера → следующий, всех → dumb), таблица таймаутов, health, env.
-- `docs/manual.md`: заменить `LLM_BASE_URL`-рецепты на `LLM_1_*`; Cloudflare
+- `docs/bot/manual.md`: заменить `LLM_BASE_URL`-рецепты на `LLM_1_*`; Cloudflare
   как основной профиль; llama.cpp — локальный профиль; обновить health-таблицу,
   диагностику `[llm]`/`[brain]`, счётчики тестов.
 - `.env.example`: Cloudflare + запасной провайдер; локальный llama.cpp;
   убрать Ollama-профиль.
 - `AGENTS.md`: список env (`LLM_1_*`…`LLM_9_*`, `LLM_TOTAL_TIMEOUT_MS`,
   `LLM_COOLDOWN_MS`), описание архитектуры LLM-транспорта.
-- `docs/deploy.md`, `docs/local-dev.md`: заменить старые `LLM_BASE_URL`-рецепты
+- `docs/shared/deploy.md`, `docs/shared/local-dev.md`: заменить старые `LLM_BASE_URL`-рецепты
   на нумерованные слоты.
 - `README.md`: таблица env (`LLM_BASE_URL`/`LLM_API_KEY`/`LLM_MODEL`) и фраза
   «по умолчанию Ollama Cloud» описывают изменившийся контракт — заменить на

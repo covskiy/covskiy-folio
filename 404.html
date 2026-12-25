@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Covskiy™ — Страница не найдена</title>
+    <meta name="description" content="Страница не найдена — Covskiy™." />
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+
+  <body data-page="404">
+    <!-- data-intro-header: шапка доезжает fade'ом 0.8s (common.ts) -->
+    <header data-intro-header>
+      <a class="header-logo" href="/" aria-label="Covskiy — home">
+        <!-- Контурная наковальня (контур favicon.svg): currentColor,
+             чтобы перекрашиваться красками шапки по секциям. -->
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M7 10H6a4 4 0 0 1-4-4a1 1 0 0 1 1-1h4m0 0a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1a7 7 0 0 1-7 7H8a1 1 0 0 1-1-1zm2 7v5m6-5v5M5 20a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1"
+          />
+        </svg>
+      </a>
+
+      <button
+        class="menu-toggle"
+        data-menu-toggle
+        type="button"
+        disabled
+        aria-expanded="false"
+        aria-label="Открыть меню"
+      >
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect y="15" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="lower" y="22" width="32" height="2" fill="currentColor"></rect>
+          <rect data-menu-icon-bar="upper" y="8" width="32" height="2" fill="currentColor"></rect>
+        </svg>
+      </button>
+
+      <span class="rail-text">Folio — Edition</span>
+      <!-- До fullscreen-меню (Фаза 4) имя в рельсе — путь на home -->
+      <a class="rail-name" href="/">Covskiy<span class="rail-name-tm"> TM</span></a>
+      <span class="rail-year">© 2026</span>
+      <div class="rail-progress" data-header-scroll-progress aria-hidden="true"></div>
+    </header>
+
+    <!-- Полноэкранное меню: <dialog> без JS просто не открывается.
+         Владелец — anim/menu.ts, стили — components/menu.css; тоггл
+         выше disabled до page-ready. -->
+    <dialog class="menu" data-menu aria-label="Навигация по сайту">
+      <div class="menu-reveal" data-menu-panel>
+        <button
+          class="menu-close"
+          type="button"
+          data-menu-close
+          data-from-link-underline
+          aria-label="Закрыть меню"
+        >
+          <span data-line>Закрыть</span>
+        </button>
+        <div class="menu-band">
+          <div class="menu-band-inner">
+            <nav class="menu-nav" aria-label="Разделы">
+              <a data-nav-item href="/">
+                <span class="menu-num" data-menu-num><span data-line>01.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Главная</span></span>
+              </a>
+              <a data-nav-item href="/about.html">
+                <span class="menu-num" data-menu-num><span data-line>02.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Обо мне</span></span>
+              </a>
+              <a data-nav-item href="/works.html">
+                <span class="menu-num" data-menu-num><span data-line>03.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Работы</span></span>
+              </a>
+              <a data-nav-item href="/#contact">
+                <span class="menu-num" data-menu-num><span data-line>04.</span></span>
+                <span class="menu-text" data-menu-text><span data-line>Контакты</span></span>
+              </a>
+            </nav>
+            <nav class="menu-social" aria-label="Контакты">
+              <a
+                data-social-link
+                data-to-link-underline
+                href="https://t.me/devCovskiy"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <span data-line>Telegram — @devCovskiy</span>
+              </a>
+              <a data-social-link data-to-link-underline href="mailto:covskiy@yandex.ru">
+                <span data-line>covskiy@yandex.ru</span>
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Единственный кадр: тема шапки берётся с первого слайда about
+         (paper / ink / line-light), скролла нет, навигация — через шапку. -->
+    <main
+      class="not-found"
+      data-header-bg="var(--color-paper)"
+      data-header-text="var(--color-ink)"
+      data-header-border="var(--color-line-light)"
+    >
+      <h1 class="not-found-title"><span>СТРАНИЦА</span> <span>НЕ НАЙДЕНА</span></h1>
+
+      <div class="not-found-stage">
+        <div class="not-found-visual">
+          <!-- Инлайн-копия src/assets/404.svg (источник из Inkscape): убраны
+           служебные атрибуты и жёсткие цвета, чтобы краски задавал CSS.
+           Геометрия и svg_*-ID совпадают с файлом-источником 1-в-1. -->
+          <svg
+            class="not-found-figure"
+            data-not-found-figure
+            viewBox="0 14 105.83333 56"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <defs>
+              <clipPath clipPathUnits="userSpaceOnUse" id="clipPath39">
+                <path
+                  id="path39"
+                  d="m 58.986866,33.58683 c 0,-1.486911 -0.749366,-2.230366 -2.248093,-2.230366 h -4.121502 c -1.498727,0 -2.248093,0.743455 -2.248093,2.230366 v 11.895282 c 0,1.486911 0.749366,2.230366 2.248093,2.230366 h 4.121502 c 1.498727,0 2.248093,-0.743455 2.248093,-2.230366 z m 6.744277,11.895282 c 0,2.602093 -0.599493,4.497904 -1.798476,5.687433 -1.174004,1.164749 -3.072392,1.747121 -5.695167,1.747121 h -7.118956 c -2.622777,0 -4.533654,-0.582372 -5.732637,-1.747121 -1.174001,-1.189529 -1.761003,-3.08534 -1.761003,-5.687433 V 33.58683 c 0,-2.602093 0.587002,-4.485513 1.761003,-5.650262 1.198983,-1.189527 3.10986,-1.784291 5.732637,-1.784291 H 58.2375 c 2.622775,0 4.521163,0.594764 5.695167,1.784291 1.198983,1.164749 1.798476,3.048169 1.798476,5.650262 z"
+                />
+              </clipPath>
+              <clipPath clipPathUnits="userSpaceOnUse" id="clipPath3">
+                <rect
+                  data-not-found-clip="4_1_a"
+                  id="rect3"
+                  x="18.213982"
+                  y="0"
+                  width="31.763929"
+                  height="0"
+                />
+              </clipPath>
+              <clipPath clipPathUnits="userSpaceOnUse" id="clipPath4">
+                <rect
+                  data-not-found-clip="4_2_a"
+                  id="rect5"
+                  x="68.28627"
+                  y="47.340752"
+                  width="16.486332"
+                  height="0"
+                />
+              </clipPath>
+            </defs>
+
+            <!-- 4_2: конечный путь + составные части -->
+            <g id="layer2">
+              <path
+                id="svg_4_2"
+                data-not-found-final
+                d="M 82.14971,47.340752 H 68.286476 v -5.204188 l 8.992368,-15.61256 h 7.493641 l -8.992369,15.61256 H 82.14971 V 36.56065 h 6.744277 v 5.575914 h 2.622774 v 5.204188 h -2.622774 v 5.204186 H 82.14971 Z"
+              />
+              <path
+                id="svg_4_2_a"
+                data-not-found-part
+                clip-path="url(#clipPath4)"
+                d="M 77.279003,26.523962 68.28627,42.136445 v 5.204334 h 7.493599 v -5.204334 l 8.992733,-15.612483 z"
+              />
+              <path
+                id="svg_4_2_c"
+                data-not-found-part
+                fill="none"
+                stroke-width="6.74423"
+                stroke-dasharray="0 9999"
+                d="m 85.521394,0 5.29e-4,52.544937"
+              />
+              <path
+                id="svg_4_2_b"
+                data-not-found-part
+                fill="none"
+                stroke-width="5.20435"
+                stroke-dasharray="0 9999"
+                d="M 105.83333,44.738657 H 68.286476"
+              />
+            </g>
+
+            <!-- 0: конечный путь + диагональ и кольцевой штрих -->
+            <g id="layer3">
+              <path
+                id="svg_0"
+                data-not-found-final
+                d="m 58.986865,33.58683 c 0,-1.486911 -0.749364,-2.230367 -2.248092,-2.230367 h -4.121502 c -1.498728,0 -2.248092,0.743456 -2.248092,2.230367 v 11.895283 c 0,1.486911 0.749364,2.230366 2.248092,2.230366 h 4.121502 c 1.498728,0 2.248092,-0.743455 2.248092,-2.230366 z m 6.744277,11.895283 c 0,2.602093 -0.599492,4.497904 -1.798475,5.687433 -1.174003,1.164747 -3.072392,1.74712 -5.695166,1.74712 h -7.118958 c -2.622775,0 -4.533653,-0.582373 -5.732635,-1.74712 -1.174003,-1.189529 -1.761005,-3.08534 -1.761005,-5.687433 V 33.58683 c 0,-2.602094 0.587002,-4.485514 1.761005,-5.650261 1.198982,-1.189528 3.10986,-1.784292 5.732635,-1.784292 h 7.118958 c 2.622774,0 4.521163,0.594764 5.695166,1.784292 1.198983,1.164747 1.798475,3.048167 1.798475,5.650261 z"
+              />
+              <path
+                id="svg_0_in"
+                data-not-found-part
+                fill="none"
+                stroke-width="6.69131"
+                stroke-dasharray="0 9999"
+                d="M 80.966562,81.893928 48.401456,49.328819"
+              />
+              <path
+                id="svg_0_circle_path"
+                data-not-found-part
+                fill="none"
+                stroke-width="7.40833"
+                stroke-dasharray="0 9999"
+                clip-path="url(#clipPath39)"
+                d="m 48.522716,49.207734 c -0.09968,-0.09941 -0.207622,-0.194366 -0.301926,-0.300564 -0.815833,-0.958232 -1.22375,-2.485413 -1.22375,-4.581544 v -9.582312 c 0,-2.09613 0.407917,-3.61333 1.22375,-4.551599 0.833189,-0.958231 2.161088,-1.437345 3.983695,-1.437345 h 4.947074 c 1.822605,0 3.141825,0.479114 3.957658,1.437345 0.833191,0.938269 1.249787,2.455469 1.249787,4.551599 v 9.582312 c 0,2.096131 -0.416596,3.623312 -1.249787,4.581544 -0.815833,0.938268 -2.135053,1.407402 -3.957658,1.407402 h -4.947074 c -1.616315,0 -2.891085,-0.318246 -3.681769,-1.106838"
+              />
+            </g>
+
+            <!-- 4_1: конечный путь + составные части -->
+            <g id="layer4">
+              <path
+                id="svg_4_1"
+                data-not-found-final
+                d="M 32.077217,47.340752 H 18.213982 v -5.204188 l 8.992369,-15.61256 h 7.49364 l -8.992368,15.61256 h 6.369594 V 36.56065 h 6.744276 v 5.575914 h 2.622774 v 5.204188 h -2.622774 v 5.204186 h -6.744276 z"
+              />
+              <path
+                id="svg_4_1_a"
+                data-not-found-part
+                clip-path="url(#clipPath3)"
+                d="M 42.484313,0 18.213875,42.136445 v 5.204334 h 7.493599 V 42.136445 L 49.977912,0 Z"
+              />
+              <path
+                id="svg_4_1_b"
+                data-not-found-part
+                fill="none"
+                stroke-width="5.20435"
+                stroke-dasharray="0 9999"
+                d="M 18.213982,44.738657 H 41.444267"
+              />
+              <path
+                id="svg_4_1_c"
+                data-not-found-part
+                fill="none"
+                stroke-width="6.74423"
+                stroke-dasharray="0 9999"
+                d="m 35.449353,79.377065 3e-6,-42.816414"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </main>
+
+    <!-- Шторка перехода между страницами: цвет пишет transition.ts -->
+    <div class="page-transition" data-page-transition></div>
+
+    <script type="module" src="/src/pages/404.ts"></script>
+  </body>
+</html>

@@ -308,7 +308,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
     // Спиннер гасим сразу: пользователь не должен ждать LLM с «часиками».
     // Но ack до ответа — косметика: просроченный/повторный callback бросает
     // «query is too old…», и без глотания пользователь не получил бы ответа
-    // вовсе (дефект №1 из docs/diagnosis.md §10).
+    // вовсе. Диагностика — docs/bot/telegram-webhook-runbook.md.
     try {
       await tg.answerCallbackQuery(callback.id);
     } catch (error) {

@@ -2,16 +2,35 @@ import { answer, type Brain } from "../brain/brain.js";
 import { HELP_TEXT_WEBCHAT } from "../brain/help.js";
 import { uiTopics, knowledge as rootKnowledge, type KnowledgeStore } from "../brain/knowledge.js";
 import { hitRateLimit } from "../rate-limit.js";
-import { appendHistory, getHistory, webKey, type Store } from "../store.js";
+import type { ChatMessage } from "../store.js";
 
-// sessionId — данные клиента и часть ключа Redis, поэтому жёсткий белый список:
-// только [A-Za-z0-9_-], длина 8–64 (uuid и crypto-строки проходят). Всё, что не
-// прошло паттерн, до ключа не доходит.
-const SESSION_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;
+// Лимит текста вопроса: совпадает с maxlength поля секции справки
+// (src/chat/chat-window.ts) — длиннее клиент всё равно не отправит.
+// Это кап ТЕКУЩЕГО вопроса, а не реплики истории: ответ ассистента длиннее
+// 2000 символов, поэтому у истории свой кап (MAX_HISTORY_CONTENT_LENGTH).
+const MAX_QUESTION_LENGTH = 2_000;
 
-// Лимит текста вопроса: совпадает с maxlength инпута виджета
-// (src/chat/chat-widget.ts) — длиннее клиент всё равно не отправит.
-const MAX_TEXT_LENGTH = 2_000;
+// Историю веб-канала аккумулирует клиент (sessionStorage) и присылает её вместе
+// с текущим вопросом; сервер ничего не сохраняет. Капы зеркалят store.ts:
+// последние 20 сообщений, каждая реплика до 4000 символов.
+const MAX_HISTORY_MESSAGES = 20;
+const MAX_HISTORY_CONTENT_LENGTH = 4_000;
+
+/** Валидировать историю из тела запроса: только role/content, без лишних полей. */
+function parseHistory(value: unknown): ChatMessage[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (item): item is ChatMessage =>
+        typeof item === "object" &&
+        item !== null &&
+        ((item as ChatMessage).role === "user" || (item as ChatMessage).role === "assistant") &&
+        typeof (item as ChatMessage).content === "string" &&
+        (item as ChatMessage).content.length <= MAX_HISTORY_CONTENT_LENGTH,
+    )
+    .map(({ role, content }) => ({ role, content }))
+    .slice(-MAX_HISTORY_MESSAGES);
+}
 
 // Origin-проверка — стена против drive-by из чужих страниц: браузер сам ставит
 // Origin на каждый POST и JS не может его подделать (forbidden header name),
@@ -45,9 +64,7 @@ function clientIp(request: Request): string {
  * сборка handleWebChat берёт дефолтные инстансы store/brain/rate-limit.
  */
 export interface WebChatHandlerDeps {
-  /** Слайс хранилища: достать и дописать историю диалога. */
-  store: Pick<Store, "getHistory" | "appendHistory">;
-  /** «Мозг»: ответ на вопрос с учётом истории. */
+  /** «Мозг»: ответ на вопрос с учётом истории из запроса. */
   brain: Pick<Brain, "answer">;
   /** Лимитер по бакету `web:{ip}`; true — запрос в пределах лимита. */
   limit: (bucket: string) => Promise<boolean>;
@@ -56,30 +73,29 @@ export interface WebChatHandlerDeps {
 }
 
 /**
- * Фабрика обработчика /api/chat: тело и приватные помощники (sameOrigin,
+ * Фабрика обработчика /api/faq: тело и приватные помощники (sameOrigin,
  * clientIp) живут в замыкании над deps — тесты подставляют фейки вместо
- * store/brain/лимитера, не трогая сеть.
- * @param {WebChatHandlerDeps} deps - Инъекции store/brain/limit.
+ * brain/лимитера/справки, не трогая сеть.
+ * @param {WebChatHandlerDeps} deps - Инъекции brain/limit/knowledge.
  * @returns Обработчик handleWebChat(request).
  */
 export function createWebChatHandler(deps: WebChatHandlerDeps) {
-  const { store, brain, limit, knowledge } = deps;
+  const { brain, limit, knowledge } = deps;
 
   /**
-   * Обработчик /api/chat — бэкенд вебчата. GET отдаёт статус, чипсы-подсказки
+   * Обработчик /api/faq — бэкенд справки сайта. GET отдаёт статус, чипсы-подсказки
    * (uiTopics: помеченные chip: true записи, максимум 3; недоступная справка —
-   * пустой список: чипсы декорация, виджет переживает их отсутствие) и текст
+   * пустой список: чипсы декорация, окно переживает их отсутствие) и текст
    * помощи — статическую константу из brain/help.ts, не зависящую от справки:
    * она отдаётся всегда, кнопка «?» обязана работать и в offline-режиме.
-   * POST {sessionId, text} — ответ «мозга» с серверной историей диалога
-   * (достать → спросить → дописать пару вопрос/ответ).
+   * POST {text, history} — ответ «мозга»; история приходит от клиента
+   * (sessionStorage), сервер её не хранит и не пишет в Redis.
    *
    * Стены против злоупотреблений, до парсинга тела: same-origin (чужая страница
    * не может гонять запросы из браузеров посетителей) → rate-limit по IP
-   * (см. bot/rate-limit.ts). Дальше валидация: sessionId —
-   * [A-Za-z0-9_-]{8,64}, text — непустой до 2000 символов; нарушение, битый JSON
-   * или чужой метод — JSON с ok:false (400/405).
-   * Fail-open по store: без Redis ответ всё равно уходит, просто без контекста.
+   * (см. bot/rate-limit.ts). Дальше валидация: text — непустой до 2000 символов,
+   * history — до 20 сообщений {role, content} до 4000 символов; нарушение,
+   * битый JSON или чужой метод — JSON с ok:false (400/405).
    *
    * @param {Request} request - Входящий запрос функции.
    * @returns {Promise<Response>} GET → {ok, service, chips, help};
@@ -121,36 +137,23 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
       return Response.json({ ok: false, error: "Invalid JSON" }, { status: 400 });
     }
 
-    const { sessionId, text } = (payload ?? {}) as { sessionId?: unknown; text?: unknown };
-
-    if (typeof sessionId !== "string" || !SESSION_ID_PATTERN.test(sessionId)) {
-      return Response.json({ ok: false, error: "Некорректный sessionId" }, { status: 400 });
-    }
+    const { text, history: rawHistory } = (payload ?? {}) as {
+      text?: unknown;
+      history?: unknown;
+    };
 
     const question = typeof text === "string" ? text.trim() : "";
-    if (!question || question.length > MAX_TEXT_LENGTH) {
+    if (!question || question.length > MAX_QUESTION_LENGTH) {
       return Response.json(
-        { ok: false, error: `Нужен непустой text до ${MAX_TEXT_LENGTH} символов` },
+        { ok: false, error: `Нужен непустой text до ${MAX_QUESTION_LENGTH} символов` },
         { status: 400 },
       );
     }
 
-    // История диалога живёт на сервере: достали → спросили → сохранили пару
-    // вопрос/ответ. Fail-open store: без Redis ответ всё равно уходит.
-    //
-    // Асимметрия каналов сознательна: здесь запись ДО возврата ответа — после
-    // return в serverless ничего не выполнить, а waitUntil (новая зависимость)
-    // сознательно не заводим. У вебчата нет автоматического повтора доставки,
-    // поэтому «фантомная пара» при упавшей отправке менее вредна, чем в
-    // Telegram, где порядок обратный — отправить → записать (см.
-    // bot/http/telegram-webhook.ts).
-    const key = webKey(sessionId);
-    const history = await store.getHistory(key);
+    // История приходит с клиента: валидируем и отдаём в brain, ничего не
+    // сохраняя на сервере (ни в Redis, ни в логи).
+    const history = parseHistory(rawHistory);
     const { text: reply, mode, suggestions } = await brain.answer(question, history);
-    await store.appendHistory(key, [
-      { role: "user", content: question },
-      { role: "assistant", content: reply },
-    ]);
 
     // Подсказки — UI-слой поверх текста: клиенту хватает {title} (id нужен
     // только Telegram для callback_data), в историю диалога они не идут. Поле
@@ -175,7 +178,6 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
 // Дефолтная сборка из поимённых экспортов модулей: api/bot.ts импортирует
 // handler напрямую, тесты приходят со своими фейками через createWebChatHandler.
 export const handleWebChat = createWebChatHandler({
-  store: { getHistory, appendHistory },
   brain: { answer },
   limit: hitRateLimit,
   knowledge: rootKnowledge,
