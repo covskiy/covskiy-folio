@@ -113,6 +113,49 @@ curl -X POST https://covskiy-folio.vercel.app/api/telegram-setup \
 - Написать боту в Telegram `/start` → приветствие; вопрос → ответ.
 - Логи функции: `npx vercel logs <deployment-url>` или дашборд → Observability.
 
+## Тонкие настройки Vercel
+
+`vercel.json` помимо трёх rewrites на `/api/bot` задаёт:
+
+- `trailingSlash: false` — каноничный путь без завершающего слеша (иначе `/about.html` и `/about.html/` отдаются как дубли).
+- `headers`:
+  - `/(.*)` — `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`;
+  - `/assets/(.*)` — `public, max-age=31536000, immutable` (ассеты Vite хешируются);
+  - `/images/(.*)` и `/favicon.svg` — `public, max-age=3600` (файлы из `public/` без хеша, `immutable` им нельзя);
+  - `/assets/portrait-hero-(.*)` и `/assets/portrait-about-(.*)` — `X-Robots-Tag: noimageindex, noindex`;
+  - `/about.html`, `/works.html`, `/works/(.*)`, `/404.html` — `X-Robots-Tag: noindex, nofollow`.
+- CSP пока не включаем: в HTML есть инлайн-`<script>` и инлайн-`style=`, плюс GSAP ставит инлайн-стили.
+
+`public/robots.txt` (попадает в `dist/` при сборке): `Allow: /`, `Disallow: /api/`,
+`Disallow: /assets/portrait-hero-`, `Disallow: /assets/portrait-about-`.
+**Не** закрываем неглавные HTML в `robots.txt`: по документации Google и Яндекса
+краулер тогда не загрузит страницу и не увидит на ней `noindex`, а URL всё равно
+может появиться в выдаче по внешним ссылкам. Двойная защита (`meta name="robots"`
+в `<head>` + `X-Robots-Tag`) нужна, чтобы запрет работал и на другой статике,
+не только на Vercel. На главной стоит `<meta name="robots" content="noimageindex, max-image-preview: none">`:
+главная индексируется, но её изображения — нет.
+
+`404.html` в корне `dist/` Vercel подхватывает **автоматически** и отдаёт со
+статусом `404` для всех путей, не совпавших с файлом и не начинающихся с `/api`.
+Редирект на `/404.html` дал бы `308`, а rewrite — `200` (soft 404), поэтому
+ничего дополнительного в `vercel.json` для 404 не требуется.
+
+Проверка после деплоя:
+
+```bash
+curl -I https://covskiy-folio.vercel.app/                      # 200, без x-robots-tag
+curl -I https://covskiy-folio.vercel.app/about.html            # x-robots-tag: noindex, nofollow
+curl -I https://covskiy-folio.vercel.app/assets/portrait-hero-720-*.webp
+# x-robots-tag: noimageindex, noindex + cache-control: immutable
+curl -I https://covskiy-folio.vercel.app/does-not-exist        # 404, наша страница
+curl https://covskiy-folio.vercel.app/robots.txt
+```
+
+Vercel сам ставит `x-robots-tag: noindex` на preview и сгенерированные
+production-URL; наши правила этот заголовок не снимают. Когда страницы будут
+готовы к публикации, снять запрет можно, убрав `meta` и соответствующие правила
+`X-Robots-Tag` (и обновив `robots.txt`, если меняется статус портретов).
+
 ## Обычный цикл разработки
 
 ```bash
