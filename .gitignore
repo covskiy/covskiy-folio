@@ -43,13 +43,3 @@ agent/
 .env.*.local
 .env*
 !.env.example
-
-# Temporary portrait placeholders: kept on disk, intentionally excluded from git.
-# Add real replacements explicitly with `git add -f`, or remove these lines.
-src/assets/home/portrait-about-1500.webp
-src/assets/home/portrait-about-2250.webp
-src/assets/home/portrait-about-750.png
-src/assets/home/portrait-about-750.webp
-src/assets/home/portrait-hero-1080.webp
-src/assets/home/portrait-hero-720.png
-src/assets/home/portrait-hero-720.webp
