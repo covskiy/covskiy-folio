@@ -6,8 +6,10 @@ import { initSparkCanvas } from "../anim/sparks/canvas";
 
 // 404: один непрокручиваемый кадр. Общий boot (common.ts) поднимает
 // шапку, меню, темы и переходы; локальный модуль ведёт SVG-таймлайн,
-// а по его завершении запускается один выброс искр внутри цифр.
+// а по его завершении запускает выброс искр внутри цифр, далее —
+// повтор каждые 5 с и по клику по контейнеру.
 // Без JS и при reduced-motion SVG остаётся в конечном состоянии (CSS-дефолт).
+const SPARKS_INTERVAL_MS = 5000;
 const cleanups: Array<() => void> = [];
 
 const visual = document.querySelector<HTMLElement>(".not-found-visual");
@@ -15,7 +17,24 @@ const figure = document.querySelector<SVGSVGElement>("[data-not-found-figure]");
 if (visual && figure) {
   const sparks = initSparkCanvas(visual, figure);
   cleanups.push(sparks.destroy);
-  cleanups.push(initNotFound(figure, sparks.start));
+
+  let intervalId: number | undefined;
+  const launch = (): void => {
+    sparks.start();
+  };
+
+  cleanups.push(
+    initNotFound(figure, () => {
+      launch();
+      intervalId = window.setInterval(launch, SPARKS_INTERVAL_MS);
+    }),
+  );
+
+  visual.addEventListener("click", launch);
+  cleanups.push(() => visual.removeEventListener("click", launch));
+  cleanups.push(() => {
+    if (intervalId !== undefined) window.clearInterval(intervalId);
+  });
 }
 
 window.addEventListener(
