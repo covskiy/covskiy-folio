@@ -51,17 +51,20 @@ export function initAboutHero(hero: HTMLElement): () => void {
   }
 
   const tl = gsap.timeline();
-  // строки имени скрыты CSS (anim.css) — открываем сразу, слова приедут твинами
+  // строки имени скрыты CSS (anim.css) — открываем сразу, слова приедут твинами.
+  // from-поза задаётся сразу и держится до старта твина на 0.2s: fromTo в таймлайне
+  // с разрывом по времени не фиксирует from до своего старта (immediateRender тут
+  // не спасает), поэтому 0.2s слова видны в финальной позиции и потом прыгают вниз.
+  gsap.set(wordEls, {
+    yPercent: NAME_WORDS.yPercent,
+    opacity: 1,
+    transformOrigin: NAME_WORDS.transformOrigin,
+    willChange: "transform",
+    force3D: true,
+  });
   gsap.set([heading, ...rows], { opacity: 1 });
-  tl.set(wordEls, { willChange: "transform", force3D: true }, 0);
-  tl.fromTo(
+  tl.to(
     wordEls,
-    {
-      yPercent: NAME_WORDS.yPercent,
-      opacity: 1,
-      transformOrigin: NAME_WORDS.transformOrigin,
-      force3D: true,
-    },
     {
       yPercent: 0,
       opacity: 1,
@@ -71,7 +74,7 @@ export function initAboutHero(hero: HTMLElement): () => void {
       stagger: NAME_WORDS.stagger * ms,
       force3D: true,
       onComplete: () => {
-        gsap.set(wordEls, { clearProps: "transform,transformOrigin" });
+        gsap.set(wordEls, { clearProps: "transform,transformOrigin,willChange" });
       },
     },
     0.2,
