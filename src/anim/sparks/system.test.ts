@@ -163,6 +163,6 @@ describe("createTrajectory — выбор и параметры", () => {
     ];
 
     // Act / Assert
-    expect(profiles.map((p) => p.emitCount)).toEqual([30, 40, 65]);
+    expect(profiles.map((p) => p.emitCount)).toEqual([30, 55, 65]);
   });
 });

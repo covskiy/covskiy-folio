@@ -128,8 +128,8 @@ const SHARED_JITTER: SparkJitter = { x: 8, y: 4 };
 
 /** Спираль: радиус 8 при 6 рад/сек ≈ оборот за 1.05 с; синусоида: 2.5 при 8 рад/сек. */
 const DEFAULT_TRAJECTORY_PARAMS: TrajectoryParams = {
-  spiralRadius: 8.0,
-  spiralAngularSpeed: 6.0,
+  spiralRadius: 5.0,
+  spiralAngularSpeed: 3.0,
   sinAmplitude: 2.5,
   sinFrequency: 8.0,
   sinPhase: 0,
@@ -178,18 +178,18 @@ const MOBILE_PROFILE: SparkProfile = {
 /** Tablet-профиль (768–1023px) — наследует mobile, увеличивает радиус и число искр. */
 const TABLET_PROFILE: SparkProfile = {
   ...MOBILE_PROFILE,
-  baseRadius: 2.2,
+  baseRadius: 1.3,
   lifetime: 2.0,
-  speed: 30,
-  emitCount: 40,
+  speed: 20,
+  emitCount: 55,
 };
 
 /** Desktop-профиль (≥1024px) — максимальное число искр и время жизни. */
 const DESKTOP_PROFILE: SparkProfile = {
   ...MOBILE_PROFILE,
-  baseRadius: 2.2,
-  lifetime: 2.5,
-  speed: 30,
+  baseRadius: 1.0,
+  lifetime: 3,
+  speed: 17,
   emitCount: 65,
 };
 
