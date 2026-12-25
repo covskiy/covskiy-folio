@@ -186,6 +186,11 @@ mobile `max-width`/`opacity` схлопывают его в `compact`, а ико
 - `menu-icon.ts` — морф бургера: split/full/collapsed через attr-твины
 - `menu.ts` — fullscreen-меню `<dialog>`: клип-ревил панели, stagger
   пунктов, Escape, inert тела (кроме шапки), скролл-лок, тема меню
+- `sparks/*` — искры внутри цифр 404: config + три
+  профиля, траектории spiral/sinwave, чистая система частиц, канвас с
+  гибридным клиппингом (mobile-mask / desktop-clip) и одним выбросом после
+  финального появления; reduced/no-JS отключены; спецификация —
+  `docs/site/specs/404.md` §6
 - `not-found.ts` — появление 404 из составных линий за ~2 с (DrawSVG для
   штрихов, attr-твины clip-прямоугольников, замена на три конечных path);
   reduced-motion и no-JS — статичный финальный кадр; спецификация —

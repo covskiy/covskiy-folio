@@ -33,7 +33,7 @@ const CLIP_TOP = 26.523962;
 const CLIP_BOTTOM = 47.340752;
 const CLIP_HEIGHT = CLIP_BOTTOM - CLIP_TOP;
 
-export function initNotFound(svg: SVGSVGElement): () => void {
+export function initNotFound(svg: SVGSVGElement, onFinal?: () => void): () => void {
   if (prefersReducedMotion()) return () => {};
 
   const nodes = new Map<string, Element>();
@@ -59,7 +59,10 @@ export function initNotFound(svg: SVGSVGElement): () => void {
 
   const tl = gsap.timeline({
     defaults: { ease: "power2.out" },
-    onComplete: () => svg.setAttribute("data-not-found-state", "final"),
+    onComplete: () => {
+      svg.setAttribute("data-not-found-state", "final");
+      onFinal?.();
+    },
   });
 
   // 4_1: движущаяся лента — нижняя граница уходит в полностью открытое
