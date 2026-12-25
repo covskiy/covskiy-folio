@@ -19,19 +19,22 @@ if (visual && figure) {
   cleanups.push(sparks.destroy);
 
   let intervalId: number | undefined;
-  const launch = (): void => {
-    sparks.start();
+  const launchAuto = (): void => {
+    sparks.start("auto");
+  };
+  const launchManual = (): void => {
+    sparks.start("manual");
   };
 
   cleanups.push(
     initNotFound(figure, () => {
-      launch();
-      intervalId = window.setInterval(launch, SPARKS_INTERVAL_MS);
+      launchAuto();
+      intervalId = window.setInterval(launchAuto, SPARKS_INTERVAL_MS);
     }),
   );
 
-  visual.addEventListener("click", launch);
-  cleanups.push(() => visual.removeEventListener("click", launch));
+  visual.addEventListener("click", launchManual);
+  cleanups.push(() => visual.removeEventListener("click", launchManual));
   cleanups.push(() => {
     if (intervalId !== undefined) window.clearInterval(intervalId);
   });

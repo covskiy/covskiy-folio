@@ -15,10 +15,13 @@ import {
 } from "./config";
 import { createSparkSystem } from "./system";
 
+/** Источник запуска залпа: авто (таймер/onFinal) или ручной (клик). */
+export type SparkStartSource = "auto" | "manual";
+
 /** Контроллер канваса искр, привязанный к одному SVG. */
 export type SparkCanvas = {
   /** Один выброс, размазанный на config.emissionWindow (без зацикливания). */
-  start: () => void;
+  start: (source?: SparkStartSource) => void;
   /** Полная уборка: твин, RAF, ResizeObserver, частицы и элемент `<canvas>`. */
   destroy: () => void;
 };
@@ -56,7 +59,8 @@ export function initSparkCanvas(
   let cullLineY = 0;
   let rafId: number | null = null;
   let lastTime = 0;
-  let tween: gsap.core.Tween | null = null;
+  const activeTweens = new Set<gsap.core.Tween>();
+  let autoTween: gsap.core.Tween | null = null;
   let profile: SparkProfile = selectSparkProfile(window.innerWidth);
   let destroyed = false;
 
@@ -181,13 +185,18 @@ export function initSparkCanvas(
   window.addEventListener("resize", onResize);
 
   return {
-    start: () => {
+    start: (source: SparkStartSource = "manual") => {
       if (destroyed) return;
+      if (source === "auto") {
+        autoTween?.kill();
+        if (autoTween) activeTweens.delete(autoTween);
+        autoTween = null;
+      }
       profile = selectSparkProfile(window.innerWidth);
       ensureRunning();
       let emitted = 0;
       const progress = { value: 0 };
-      tween = gsap.to(progress, {
+      const tw = gsap.to(progress, {
         value: 1,
         duration: Math.max(0.01, config.emissionWindow),
         ease: "none",
@@ -199,12 +208,20 @@ export function initSparkCanvas(
             emit(delta);
           }
         },
+        onComplete: () => {
+          activeTweens.delete(tw);
+          if (autoTween === tw) autoTween = null;
+        },
       });
+      activeTweens.add(tw);
+      if (source === "auto") autoTween = tw;
     },
     destroy: () => {
       if (destroyed) return;
       destroyed = true;
-      tween?.kill();
+      for (const tw of activeTweens) tw.kill();
+      activeTweens.clear();
+      autoTween = null;
       if (rafId !== null) cancelAnimationFrame(rafId);
       ro.disconnect();
       window.removeEventListener("resize", onResize);
