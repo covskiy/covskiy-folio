@@ -200,8 +200,10 @@ interface CorpusIndex {
 }
 
 // ё → е до разбиения: «чёрных» и «черных» — одно слово на обеих сторонах.
+// Глобальный regex, а не replaceAll (ES2021): цель сборки Apps Script понижает
+// синтаксис, но не встроенные методы — здесь нечего зависеть от версии V8.
 function words(text: string): string[] {
-  return text.toLowerCase().replaceAll("ё", "е").match(WORD_RE) ?? [];
+  return text.toLowerCase().replace(/ё/g, "е").match(WORD_RE) ?? [];
 }
 
 // Один фильтр для вопроса и для записей: стоп-слова и короткий шум вырезаются
