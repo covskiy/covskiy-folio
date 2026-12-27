@@ -9,6 +9,7 @@
     "dev:function": "node bot/dev/dev-function.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "bot:build": "vite build --config gas/build.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "npm run build && node node_modules/@playwright/test/cli.js test",

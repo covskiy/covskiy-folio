@@ -528,7 +528,10 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
 
 // Дефолтная сборка из поимённых экспортов модулей: api/bot.ts импортирует
 // handler напрямую, тесты приходят со своими фейками через createTelegramWebhookHandler.
-export const handleTelegramWebhook = createTelegramWebhookHandler({
+// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
+// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть — вместе с
+// ним ушёл бы и createTypingLoop с setTimeout, которого в Apps Script нет.
+export const handleTelegramWebhook = /*#__PURE__*/ createTelegramWebhookHandler({
   store: { getHistory, appendHistory, clearHistory, isSeen, markSeen },
   brain: { answer },
   tg: { sendMessage, sendChatAction, answerCallbackQuery, editMessageText },

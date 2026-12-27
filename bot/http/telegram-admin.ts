@@ -170,7 +170,9 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
 // handler напрямую, тесты приходят со своими фейками через createTelegramAdminHandler.
 // Инстанс LLM-транспорта собирается здесь (не на модуле): env резолвится внутри
 // на каждый вызов, так что Redeploy с новыми LLM_* работает без пересборки.
-export const handleTelegramAdmin = createTelegramAdminHandler({
+// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
+// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть.
+export const handleTelegramAdmin = /*#__PURE__*/ createTelegramAdminHandler({
   config,
   llm: createLlm(),
   tg: { getWebhookInfo, setWebhook },

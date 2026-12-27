@@ -182,7 +182,9 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
 
 // Дефолтная сборка из поимённых экспортов модулей: api/bot.ts импортирует
 // handler напрямую, тесты приходят со своими фейками через createWebChatHandler.
-export const handleWebChat = createWebChatHandler({
+// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
+// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть.
+export const handleWebChat = /*#__PURE__*/ createWebChatHandler({
   brain: { answer },
   limit: hitRateLimit,
   knowledge: rootKnowledge,
