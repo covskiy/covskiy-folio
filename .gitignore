@@ -36,6 +36,10 @@ playwright-report/
 agent/
 .claude/
 
+# Firebase: кеш деплоя хостинга и сборка Apps Script
+.firebase/
+.gas-dist/
+
 # Vercel и секреты: значения остаются в Vercel и локальном .env.local
 .vercel/
 .env

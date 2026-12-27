@@ -12,11 +12,12 @@ const root = dirname(fileURLToPath(import.meta.url));
 // (только корня мало — страницы кейсов лежат в works/). Каталоги без
 // сборочных страниц и служебные — мимо.
 const SKIP_DIRS = new Set([
+  ".firebase",
+  ".gas-dist",
   ".git",
   ".github",
   ".husky",
   ".tmp",
-  ".vercel",
   ".vscode",
   ".zcode",
   ".agents",
