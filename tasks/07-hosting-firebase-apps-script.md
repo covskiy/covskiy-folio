@@ -301,23 +301,24 @@ URL веб-приложения Apps Script.
 Цель: `https://covskiy.ru` открывается из РФ. Клиентский код этап не трогает.
 Справка до Этапа 3 на вопрос отвечает системным сообщением об ошибке.
 
-**Статус на 27.12.2026: в работе — шаг 6, дальше — 7–10.** Сделаны шаги 0, 3,
-4, 5 (коммиты `79d2a0d`, `c073f3d`, `79d604e`, `1212b25` в
-`hostingGoogleFirebase`, не запушены). Шаг 6 ждёт шагов 1–2 владельца и
-явного подтверждения на деплой. Несакоммиченные правки владельца (`.gitignore`
-→ `*_win/`, `*_win.json`; удалённый `skills-lock.json`) в коммиты этапа не
-входят.
+**Статус на 27.12.2026: в работе — шаг 6, дальше — 7–10.** Сделаны шаги 0–5
+(коммиты `79d2a0d`, `c073f3d`, `79d604e`, `1212b25`, `2264623` в
+`hostingGoogleFirebase`, не запушены). Шаг 6 ждёт явного подтверждения на
+деплой. Несакоммиченные правки владельца (`.gitignore` → `*_win/`,
+`*_win.json`; изменённый `skills-lock.json` и новые каталоги скилов в
+`.agents/skills/`) в коммиты этапа не входят.
 
 0. (А) **Сделано 27.12.** Страховка: `scripts/check-docs-links.mjs` пропускает
    каталоги по точному имени (`node_modules`), поэтому вернувшаяся в дерево
    `_win`-копия снова заблокирует pre-commit (288 ошибок). Пропускать по
    префиксу `node_modules*`; туда же `.gas-dist` и `.firebase`. Копию в дерево
    не возвращать; префикс вместо постфикса не годится (§3).
-1. (В) Проект Firebase на тарифе Spark. Аутентификация CLI в WSL:
-   `firebase login --no-localhost` — ссылку открыть в браузере Windows, код
+1. (В) **Сделано 27.12.** Проект Firebase на тарифе Spark. Аутентификация CLI в
+   WSL: `firebase login --no-localhost` — ссылку открыть в браузере Windows, код
    вставить в терминал.
-2. (В) Сервис-аккаунт с ролью «Firebase Hosting Admin», его JSON — в секрет
-   GitHub `FIREBASE_SERVICE_ACCOUNT`.
+2. (В) **Сделано 27.12** (`firebase init hosting:github`, как вышло — ниже).
+   Сервис-аккаунт с ролью «Firebase Hosting Admin», его JSON — в секрет GitHub
+   `FIREBASE_SERVICE_ACCOUNT`.
 3. (А) **Сделано 27.12.** `firebase.json` и `.firebaserc`: `public: dist`,
    `trailingSlash: false`, заголовки и редиректы по §10. В `SKIP_DIRS` в
    `vite.config.ts`, `.oxlintrc.json`, `.oxfmtrc.jsonc`: убрать `.vercel`,
@@ -347,10 +348,9 @@ URL веб-приложения Apps Script.
 
 **Отклонения и уточнения к плану (27.12)**
 
-- Шаг 1.1, до выполнения: `.firebaserc` и `deploy-hosting.yml` содержат ID
-  проекта `covskiy-folio` (из плана — `covskiy-folio.web.app`). ID проектов
-  глобально уникальны; если он занят — заменить в обоих файлах.
-- Шаг 1.2, до выполнения: одной роли «Firebase Hosting Admin» мало. Канонический
+- Шаг 1.1: ID проекта `covskiy-folio` подтверждён по `projects:list` — совпал
+  с `.firebaserc` и `deploy-hosting.yml`, править нечего.
+- Шаг 1.2, по ролям: одной роли «Firebase Hosting Admin» мало. Канонический
   список `firebase init hosting:github` (firebase-tools,
   `src/init/features/hosting/github.ts`) выдаёт шесть ролей. Для этого проекта
   нужны три: Firebase Hosting Admin, API Keys Viewer (CLI-деплой), Service
@@ -359,6 +359,21 @@ URL веб-приложения Apps Script.
   Functions); Firebase Authentication Admin только убирает предупреждение
   preview-деплоя про домен Auth — ошибка там ловится (`syncAuthState` в
   `hosting-channel-deploy.js`).
+- Шаг 1.2, как сделано: аккаунт, роли и секрет создала команда
+  `firebase init hosting:github` — под Windows: её вход в GitHub открывает
+  браузер через `open`, в WSL это Chrome из WSLg без логина. Итог:
+  сервис-аккаунт `github-action-1444668447` с каноническими шестью ролями,
+  секрет `FIREBASE_SERVICE_ACCOUNT_COVSKIY_FOLIO` (имя команде не задать —
+  поэтому `deploy-hosting.yml` читает его, коммит `2264623`). Написанный ею
+  `firebase-hosting-pull-request.yml` удалён как дубликат, переписанный ею же
+  `firebase.json` восстановлен (по смыслу не менялся).
+- Шаг 1.2, первая попытка падала с «404 Unknown service account» — это
+  маскировка: в новом проекте выключен IAM API, а ошибку создания аккаунта CLI
+  подменяет ошибкой списка ключей ещё не существующего аккаунта.
+  `iam.googleapis.com` включён вызовом Service Usage. На будущее: у аккаунта
+  два ключа (команда дошла до ключа дважды; в секрете — ключ последнего
+  запуска) и шесть ролей вместо трёх нужных — лишний ключ и лишние роли снять
+  после первого успешного прогона Action.
 - Шаг 1.3, сверено: заголовки прод применяет из всех подходящих правил по
   порядку объявления — ответ контрибьютора в firebase-tools #9467 (11.2025),
   эмулятор ведёт себя так же. Поэтому конфиг — зеркало `vercel.json`, без
@@ -579,8 +594,8 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
 ## 14. Сводка шагов владельца (по порядку)
 
 1. Проект Firebase на Spark; `firebase login --no-localhost`.
-2. Сервис-аккаунт «Firebase Hosting Admin» → секрет GitHub
-   `FIREBASE_SERVICE_ACCOUNT`.
+2. Сервис-аккаунт для деплоя и секрет GitHub — командой
+   `firebase init hosting:github` (секрет `FIREBASE_SERVICE_ACCOUNT_COVSKIY_FOLIO`).
 3. Курьер `get`: убедиться, что вебхук не на `covskiy.ru`; при необходимости —
    `post`.
 4. Консоль Firebase: домены `covskiy.ru` и `www.covskiy.ru` с перенаправлением
