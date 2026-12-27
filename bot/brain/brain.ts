@@ -1,7 +1,9 @@
 import { createLlm } from "../llm/index.js";
 import { log as rootLog, type Logger } from "../log.js";
 // Управляющие ручки (окно истории, порог dumb-ответа) — env-слайс brain из config.
-import { config } from "../config.js";
+// Дефолтный config — process.env; на Apps Script конфиг строится из Script
+// Properties и приходит через deps (план tasks/07, §5).
+import { config as rootConfig, type AppConfig } from "../config.js";
 import { systemPrompt } from "./prompt.js";
 import { toPlainText } from "./plain-text.js";
 import { rankKnowledge, type SearchHit } from "./search.js";
@@ -90,6 +92,9 @@ export interface BrainDeps {
   prompt?: typeof systemPrompt;
   /** Поиск по справке; по умолчанию rankKnowledge из brain/search.ts. */
   search?: typeof rankKnowledge;
+  /** Конфиг ручек brain (HISTORY_WINDOW, DUMB_SCORE_THRESHOLD); по умолчанию
+   *  дефолтный config из config.ts (process.env). */
+  config?: AppConfig;
 }
 
 // ── Единая точка входа для вебчата и Telegram ──────────────────────
@@ -108,6 +113,7 @@ export function createBrain(deps: BrainDeps = {}) {
   const knowledge = deps.knowledge ?? rootKnowledge;
   const promptFn = deps.prompt ?? systemPrompt;
   const search = deps.search ?? rankKnowledge;
+  const cfg = deps.config ?? rootConfig;
 
   // Подсказки dumb-fallback — «что спросить дальше»: до 2 near-miss (лучшие
   // попадания ниже порога), затем гарантированный контакт (запись с
@@ -117,7 +123,7 @@ export function createBrain(deps: BrainDeps = {}) {
   // UI-слой: вопрос и история не нужны, knowledge берётся из замыкания deps.
   function pickSuggestions(hits: SearchHit[], entries: KnowledgeItem[]): BrainSuggestion[] {
     const near = hits
-      .filter((hit) => hit.score < config.brain.dumbScoreThreshold)
+      .filter((hit) => hit.score < cfg.brain.dumbScoreThreshold)
       .slice(0, 2)
       .map((hit) => hit.item);
 
@@ -183,7 +189,7 @@ export function createBrain(deps: BrainDeps = {}) {
     function dumbAnswer(entries: KnowledgeItem[]): BrainAnswer {
       const hits: SearchHit[] = search(question, entries);
       const best = hits[0];
-      if (best && best.score >= config.brain.dumbScoreThreshold) {
+      if (best && best.score >= cfg.brain.dumbScoreThreshold) {
         return { text: formatHit(best.item), mode: "dumb" };
       }
       const suggestions = pickSuggestions(hits, entries);
@@ -211,7 +217,7 @@ export function createBrain(deps: BrainDeps = {}) {
     // остаются только ошибки транспорта — «LLM недоступен» в catch говорит
     // ровно то, что случилось.
     const recent = history
-      .slice(-config.brain.historyWindow)
+      .slice(-cfg.brain.historyWindow)
       .map(({ role, content }) => ({ role, content }));
     try {
       return {

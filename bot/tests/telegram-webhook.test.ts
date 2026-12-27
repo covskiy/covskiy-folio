@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTelegramWebhookHandler } from "../http/telegram-webhook";
+import { createConfig, type AppConfig } from "../config";
 import type { KnowledgeItem } from "../brain/knowledge";
 import type { ChatMessage } from "../store";
 import type { Logger } from "../log";
@@ -83,6 +84,8 @@ interface HarnessOptions {
   entries?: KnowledgeItem[];
   /** Справка недоступна (load() → null). */
   noKnowledge?: boolean;
+  /** Конфиг обработчика (секрет, TTL маркера); не задан — дефолтный из env. */
+  config?: AppConfig;
 }
 
 interface Harness {
@@ -215,7 +218,15 @@ function makeHarness(options: HarnessOptions = {}): Harness {
     load: vi.fn(() => (options.noKnowledge ? null : (options.entries ?? KNOWLEDGE_ENTRIES))),
   };
 
-  const handle = createTelegramWebhookHandler({ store, brain, tg, log, limit, knowledge });
+  const handle = createTelegramWebhookHandler({
+    store,
+    brain,
+    tg,
+    log,
+    limit,
+    knowledge,
+    ...(options.config ? { config: options.config } : {}),
+  });
   return { handle, events, history, seen, store, brain, tg, limit, knowledge, log };
 }
 
@@ -247,6 +258,22 @@ describe("handleTelegramWebhook", () => {
     const { handle } = makeHarness();
     const res = await handle(updateWithText("/start"));
     expect(res.status).toBe(401);
+  });
+
+  it("config через deps: секрет и TTL маркера — из переданного конфига, env не участвует", async () => {
+    // env пуст: без инъекции был бы 401 (тест выше). Так конфиг приходит
+    // из Script Properties на Apps Script.
+    const { handle, store } = makeHarness({
+      config: createConfig({
+        TELEGRAM_WEBHOOK_SECRET: SECRET,
+        TELEGRAM_SEEN_TTL_SECONDS: "120",
+      }),
+    });
+
+    const res = await handle(updateWithText("вопрос", 777));
+
+    expect(res.status).toBe(200);
+    expect(store.markSeen).toHaveBeenCalledWith("tg:seen:777", 120);
   });
 
   it("/start → приветствие с inline-кнопками по uiTopics: chip-записи не первые в массиве", async () => {

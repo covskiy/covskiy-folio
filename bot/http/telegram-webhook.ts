@@ -1,6 +1,7 @@
 // config — готовый типизированный слайс telegram (секрет trim'нутый);
-// дефолтный инстанс для рантайма.
-import { config } from "../config.js";
+// дефолтный инстанс для рантайма (process.env). На Apps Script конфиг строится
+// из Script Properties и приходит через deps.
+import { config, type AppConfig } from "../config.js";
 import { log as rootLog, type Logger } from "../log.js";
 import { answer, type Brain } from "../brain/brain.js";
 // Текст помощи — общий источник на оба канала (brain/help.ts), а не локальная
@@ -112,6 +113,9 @@ export interface TelegramWebhookHandlerDeps {
   limit: (bucket: string) => Promise<boolean>;
   /** Источник справки: кнопки /start, /about и восстановление вопроса кнопки. */
   knowledge: Pick<KnowledgeStore, "load">;
+  /** Конфиг: секрет вебхука и TTL маркера дедупликации; по умолчанию дефолтный
+   *  config из config.ts (process.env). */
+  config?: AppConfig;
 }
 
 /**
@@ -124,6 +128,7 @@ export interface TelegramWebhookHandlerDeps {
  */
 export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
   const { store, brain, tg, log, limit, knowledge } = deps;
+  const cfg = deps.config ?? config;
 
   // Кнопки /start — те же uiTopics, что чипсы вебчата: один состав на оба канала.
   // Кнопка несёт стабильный id записи (callback_data ограничен 64 байтами, slug
@@ -344,7 +349,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
    */
   async function handleTelegramWebhook(request: Request): Promise<Response> {
     // Проверяем, что запрос пришёл действительно от Telegram (секрет задаётся в setWebhook)
-    const expected = config.telegram.webhookSecret;
+    const expected = cfg.telegram.webhookSecret;
     if (!expected || request.headers.get(SECRET_HEADER) !== expected) {
       return Response.json({ ok: false }, { status: 401 });
     }
@@ -387,7 +392,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
         await handleCallbackQuery(callback);
         // Маркер только после успешной обработки: если она бросила — маркера нет,
         // и повтор дойдёт до LLM.
-        if (seenKey) await store.markSeen(seenKey, config.telegram.seenTtlSeconds);
+        if (seenKey) await store.markSeen(seenKey, cfg.telegram.seenTtlSeconds);
       } catch (error) {
         log.error(
           "telegram-webhook",
@@ -432,7 +437,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
         } else {
           log.debug("telegram-webhook", `чат ${chatId}: статус бота → ${status}`);
         }
-        if (seenKey) await store.markSeen(seenKey, config.telegram.seenTtlSeconds);
+        if (seenKey) await store.markSeen(seenKey, cfg.telegram.seenTtlSeconds);
       } catch (error) {
         log.error(
           "telegram-webhook",
@@ -457,7 +462,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
         }
         // Маркер после успешной обработки (см. комментарий к дедупликации выше):
         // бросок dispatch — маркера нет, Telegram повторит и дойдёт до LLM.
-        if (seenKey) await store.markSeen(seenKey, config.telegram.seenTtlSeconds);
+        if (seenKey) await store.markSeen(seenKey, cfg.telegram.seenTtlSeconds);
         log.debug("telegram-webhook", `ответ отправлен в ${message.chat.id}`);
       } catch (error) {
         log.error("telegram-webhook", error instanceof Error ? error.message : String(error));

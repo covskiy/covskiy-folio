@@ -131,6 +131,28 @@ describe("answer: LLM-ветка", () => {
     expect(messages[2]).toMatchObject({ content: "сообщение 13" });
     expect(messages[3]).toMatchObject({ role: "user", content: "текущий вопрос" });
   });
+
+  it("config через deps: HISTORY_WINDOW берётся из переданного конфига, а не из env", async () => {
+    // env говорит «10», инъекция — «2»: побеждает инъекция. Так конфиг приходит
+    // из Script Properties на Apps Script, где process.env нет.
+    vi.stubEnv("HISTORY_WINDOW", "10");
+    const llm = fakeLlm(async () => "Ок");
+    const { answer: brainAnswer } = createBrain({
+      llm,
+      knowledge: fakeKnowledge(),
+      config: createConfig({ HISTORY_WINDOW: "2" }),
+    });
+
+    const history = Array.from({ length: 14 }, (_, i): ChatMessage => ({
+      role: i % 2 === 0 ? "user" : "assistant",
+      content: `сообщение ${i}`,
+    }));
+    await brainAnswer("текущий вопрос", history);
+
+    const messages = (llm.chat as ReturnType<typeof vi.fn>).mock.calls[0][0] as LlmMessage[];
+    expect(messages).toHaveLength(4);
+    expect(messages[1]).toMatchObject({ content: "сообщение 12" });
+  });
 });
 
 describe("answer: dumb-режим (fallback)", () => {
