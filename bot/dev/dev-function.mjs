@@ -1,18 +1,22 @@
 /**
- * Локальный dev-адаптер Vercel Function — поднимает функцию без `vercel dev`:
- * на этой машине тот падает EPERM на symlink в кэше билдеров (Windows).
+ * Локальный dev-адаптер — поднимает бота без `vercel dev`: на этой машине тот
+ * падает EPERM на symlink в кэше билдеров (Windows), а с уходом на Firebase
+ * Hosting функции Vercel больше нет.
  *
- * Что делает: компилирует api/bot.ts + bot/ в .tmp/dev-function (нативный
- * Node-лоадер, как на Vercel — ловит забытые .js-расширения), копирует туда
- * контент (bot/brain/knowledge.json, bot/brain/prompts/ — tsc за импортами
- * json/md не идёт, без копии prompt.ts упадёт ENOENT), поднимает node:http
- * на порту 3000 (vite proxy уже смотрит на 3000) и на каждый запрос зовёт
- * default.fetch. Не деплоится: живёт в bot/dev/, вне api/.
+ * Что делает: компилирует bot/dev/entry.ts (сборка бота через createBot) +
+ * bot/ в .tmp/dev-function нативным tsc — нативный Node-лоадер, как у функции
+ * Vercel, ловит забытые .js-расширения; копирует туда контент
+ * (bot/brain/knowledge.json, bot/brain/prompts/ — tsc за импортами json/md не
+ * идёт, без копии prompt.ts упадёт ENOENT); поднимает node:http на порту 3000
+ * (vite proxy смотрит туда) и на каждый запрос зовёт default.fetch.
+ * Не деплоится: живёт в bot/dev/, вне api/.
+ *
+ * Хранилище — порт в памяти (история и счётчики до рестарта адаптера); реальный
+ * Upstash подключается адресом в env, см. bot/dev/entry.ts.
  *
  * Порт: 3000 (под vite proxy), переопределяется env DEV_FUNCTION_PORT.
  * Env: опционально читает .env.local (уже выставленные переменные не
- * перекрывает); нет файла — работает без env, тогда сработает fail-open
- * store / dumb-режим brain.
+ * перекрывает); нет файла — работает без env, тогда сработает dumb-режим brain.
  *
  * Запуск: npm run dev:function.
  *
@@ -32,11 +36,11 @@ const OUT_DIR = join(ROOT, ".tmp", "dev-function");
 const PORT = Number(process.env.DEV_FUNCTION_PORT) || 3000; // 3000 — под vite proxy
 
 // ── env: .env.local опционален; нет файла — просто пустые env,
-// тогда сработает fail-open store / dumb-режим brain.
+// тогда сработает dumb-режим brain.
 function loadEnvFile() {
   const envPath = join(ROOT, ".env.local");
   if (!existsSync(envPath)) {
-    console.warn("[dev-function] .env.local не найден — работаю без env (fail-open/dumb)");
+    console.warn("[dev-function] .env.local не найден — работаю без env (dumb-режим)");
     return;
   }
   for (const line of readFileSync(envPath, "utf8").split(/\r?\n/)) {
@@ -59,57 +63,23 @@ function loadEnvFile() {
     process.env[key] ??= value;
   }
   console.warn("[dev-function] env загружен из .env.local");
+  // Адрес старой заглушки Upstash (профиль 3 прежнего .env.example): с портом
+  // в памяти (bot/dev/entry.ts) переменные для этого не нужны, а адрес теперь
+  // мешает — адаптер ходит в несуществующий Redis и остаётся без истории и
+  // лимитера. Значение не секрет (литерал из документации), файл не правим.
+  if (process.env.UPSTASH_REDIS_REST_URL?.startsWith("http://upstash.fake")) {
+    console.warn(
+      "[dev-function] UPSTASH_REDIS_REST_URL=http://upstash.fake — заглушка убрана: " +
+        "история и лимитер держатся в памяти и без переменных; убери пару " +
+        "UPSTASH_REDIS_REST_* из .env.local",
+    );
+  }
 }
 
-// ── Fake Upstash: in-memory заглушка REST-эндпоинта ─────────────────
-// Активируется парой UPSTASH_REDIS_REST_URL=http://upstash.fake (+ любой
-// токен) в .env.local. Зачем: ручные тесты не должны тратить запросы
-// бесплатного тарифа реального Upstash и зависеть от сети. Подменяется
-// только fetch на адрес заглушки — llama.cpp и Telegram API идут своим
-// ходом. История живёт в памяти процесса и умирает с рестартом адаптера.
-function installFakeUpstash() {
-  const fakeUrl = process.env.UPSTASH_REDIS_REST_URL ?? "";
-  if (!fakeUrl.startsWith("http://upstash.fake")) return;
-  const db = new Map(); // key -> { value, expiresAt: number | null }
-  const alive = (entry) => entry && (entry.expiresAt === null || entry.expiresAt > Date.now());
-
-  const realFetch = globalThis.fetch;
-  globalThis.fetch = async (input, init) => {
-    const url = typeof input === "string" ? input : input.url;
-    if (!url.startsWith(fakeUrl)) return realFetch(input, init);
-    let command;
-    try {
-      command = JSON.parse(init?.body ?? "[]");
-    } catch {
-      return Response.json({ error: "fake upstash: битый JSON команды" }, { status: 400 });
-    }
-    const [op, key, value, exMode, exSeconds] = command;
-    let result = null;
-    if (op === "ping") result = "PONG";
-    else if (op === "get") result = alive(db.get(key)) ? db.get(key).value : null;
-    else if (op === "set") {
-      db.set(key, {
-        value,
-        expiresAt: exMode === "EX" ? Date.now() + Number(exSeconds) * 1000 : null,
-      });
-      result = "OK";
-    } else if (op === "del") {
-      result = db.delete(key) ? 1 : 0;
-    } else if (op === "ttl") {
-      const entry = db.get(key);
-      result = alive(entry) ? Math.round((entry.expiresAt - Date.now()) / 1000) : -2;
-    } else {
-      return Response.json({ error: `fake upstash: команда ${op} не поддержана` }, { status: 400 });
-    }
-    console.warn(`[dev-function][fake-upstash] ${JSON.stringify(command).slice(0, 120)}`);
-    return Response.json({ result });
-  };
-  console.warn("[dev-function] Upstash-заглушка активна (in-memory; история до рестарта адаптера)");
-}
-
-// ── Компиляция: вход один — api/bot.ts, импорты в bot/ tsc подтягивает сам
-// (каталог «bot» как root file tsc 7 не резолвит). --ignoreConfig обязателен:
-// иначе tsc 7 ошибкой TS5112 требует его при файлах на CLI.
+// ── Компиляция: вход один — bot/dev/entry.ts, импорты в bot/ tsc подтягивает
+// сам (каталог «bot» как root file tsc 7 не резолвит). --ignoreConfig обязателен:
+// иначе tsc 7 ошибкой TS5112 требует его при файлах на CLI. --rootDir фиксирует
+// раскладку: bot/ → корень артефакта (dev/entry.js, brain/prompt.js).
 function compile() {
   rmSync(OUT_DIR, { recursive: true, force: true });
   mkdirSync(dirname(OUT_DIR), { recursive: true });
@@ -118,9 +88,11 @@ function compile() {
   const command = [
     "npx tsc",
     "--ignoreConfig",
-    "api/bot.ts",
+    "bot/dev/entry.ts",
     "--outDir",
     OUT_DIR,
+    "--rootDir",
+    "bot",
     "--module",
     "nodenext",
     "--moduleResolution",
@@ -138,17 +110,15 @@ function compile() {
   if (result.status !== 0) {
     throw new Error(`tsc завершился с кодом ${result.status}`);
   }
-  // Вне api/ создаётся свой package.json: .tmp наследует "type": "module" от
-  // корня, но делаем каталог самодостаточным — меньше сюрпризов при переносе.
+  // .tmp наследует "type": "module" от корня, но делаем каталог
+  // самодостаточным — меньше сюрпризов при переносе.
   writeFileSync(join(OUT_DIR, "package.json"), '{"type":"module"}\n');
   // Контент промта: tsc трясёт только .ts-импорты; json/md в артефакт
   // попадают только явным копированием — кладём рядом со скомпилированным
-  // bot/brain/prompt.js, откуда он читается литеральным new URL.
-  cpSync(
-    join(ROOT, "bot", "brain", "knowledge.json"),
-    join(OUT_DIR, "bot", "brain", "knowledge.json"),
-  );
-  cpSync(join(ROOT, "bot", "brain", "prompts"), join(OUT_DIR, "bot", "brain", "prompts"), {
+  // brain/prompt.js, откуда он читается литеральным new URL.
+  mkdirSync(join(OUT_DIR, "brain"), { recursive: true });
+  cpSync(join(ROOT, "bot", "brain", "knowledge.json"), join(OUT_DIR, "brain", "knowledge.json"));
+  cpSync(join(ROOT, "bot", "brain", "prompts"), join(OUT_DIR, "brain", "prompts"), {
     recursive: true,
   });
 }
@@ -186,10 +156,9 @@ async function callHandler(handler, req) {
 
 function main() {
   loadEnvFile();
-  installFakeUpstash();
   compile();
 
-  import(pathToFileURL(join(OUT_DIR, "api", "bot.js")).href).then((handler) => {
+  import(pathToFileURL(join(OUT_DIR, "dev", "entry.js")).href).then((handler) => {
     const server = createServer(async (req, res) => {
       try {
         const response = await callHandler(handler, req);
