@@ -675,9 +675,9 @@ Script API включён, логин clasp в WSL есть), скрипт ав�
 
 Цель: справка и бот работают на Apps Script, Vercel больше не нужен.
 
-**Статус на 28.12.2026, 03:50: в работе — шаг 3.3, шаги 3.1–3.2 сделаны.**
+**Статус на 28.12.2026, 04:50: в работе — шаг 3.6, шаги 3.1–3.5 сделаны.**
 Коммиты этапа не запушены (ветка впереди `github/hostingGoogleFirebase`);
-640 тестов зелёные.
+778 тестов зелёные; `npm run bot:build` собирает и проверяет `.gas-dist/Code.js`.
 
 1. (А) **Сделано 28.12.** Швы в `bot/` — по коммиту на шов, поведение
    дефолтных сборок Vercel не изменилось:
@@ -700,16 +700,43 @@ Script API включён, логин clasp в WSL есть), скрипт ав�
    `PUT` + `if-none-match: *`; `ping` — `GET /bot.json?shallow=true`; адрес
    базы и токен приходят резолверами в deps. `7f4eee9` —
    `bot/dev/memory-port.ts`: порт в памяти для локального dev.
-3. (А) `gas/`: `entry.ts` с маршрутизацией по `?route=` и переносом ключа в
-   заголовок; шим `fetch`; полифилы; Script Properties → env; контент
-   вшивается сборкой.
-4. (А) Сборка Vite в режиме lib (уже в зависимостях) → один `Code.js`;
-   проверка, что в выходе нет `import`, `export` и `node:`; `doGet` и `doPost`
-   выставляются на `globalThis`. `@types/google-apps-script` — в
-   devDependencies.
-5. (А) Тесты адаптера в vitest с фейковыми `UrlFetchApp`,
-   `PropertiesService`, `ContentService`; `vitest.config.ts` включает
-   `gas/tests`.
+3. (А) **Сделано 28.12.** `gas/` — по модулю на коммит: `b6d9cf0` —
+   `sync-promise.ts` (синхронный Promise, `runSync`: подмена глобала на
+   время запроса); `fce32e8` — `shims.ts` (URL, Headers, Request, Response,
+   AbortSignal, `console.debug`); `31df826` — `fetch.ts` (шим над
+   `UrlFetchApp`); `79b66af` — `content.ts` (`?raw`-контент, читатель по
+   pathname) и `env.ts` (Script Properties → конфиг); `80ca583` —
+   `createBot` в `bot/assembly.ts`; `ecf34ff` — `sweep` в `bot/rtdb.ts`;
+   `d02a4e0` — `router.ts` (`?route=`, ключ из URL/тела → заголовок
+   секрета), `entry.ts` (`doGet`/`doPost`/`cleanup`/`installTriggers`) и
+   `appsscript.json`. Попутно: `d60afa9` — `replaceAll` → `replace` в
+   `bot/brain/search.ts` (ES2021), `dc1afb8` — у `UrlFetchApp` нет
+   `getResponseText`, тело читается через `getContentText` (поймали
+   официальные типы).
+4. (А) **Сделано 28.12.** `da91853` — `@types/google-apps-script` в
+   devDependencies (действует только в `gas/tsconfig.json`, `npm run
+   typecheck` проверяет и `gas/`). `6b9a242` — `gas/build.config.ts`: lib
+   iife с именем `covskiyBot`, цель `es2016`, стабы `node:fs`/`node:process`
+   (`gas/stubs/`), `import.meta.url` в `bot/brain` заменён фиктивной базой с
+   путём файла, футер с точками входа верхнего уровня, копия манифеста,
+   `publicDir: false`; `npm run bot:build` → `.gas-dist/Code.js` (185 КБ).
+   `67fae95` — проверка пучка (`gas/check-bundle.ts` + CLI
+   `scripts/check-gas-bundle.mjs` в цепочке `bot:build`): нет `import`/
+   `export`/`require`, нативного `async`, `?.`/`??`, глобалов браузера и
+   Node, методов новее ES2020, data: URL; точки входа, `SyncPromise` и
+   понижение `async` на месте. Отклонение от формулировки шага: `doGet`/
+   `doPost` выставляются не на `globalThis` из кода, а футером сборки как
+   объявления верхнего уровня — веб-приложение ищет функции по имени среди
+   объявлений скрипта.
+5. (А) **Сделано 28.12.** `43e8798` — `gas/tests/bundle.test.ts`: `Code.js`
+   собирается в память тем же конфигом и исполняется в пустом контексте
+   `vm` (без Node, браузера и таймеров) с фейковыми `UrlFetchApp`,
+   `PropertiesService`, `ScriptApp`, `ContentService`, `console`; сеть —
+   фейки REST Realtime Database, Bot API и LLM. 18 сценариев: бутстрап и
+   вопрос веб-справки (промт из бандла), часовой порог, апдейт Telegram с
+   историей и дедупликацией, админ-действия (ключ вебхука в логе закрыт),
+   уборка, триггер, восстановление глобала `Promise`. Первый прогон нашёл
+   дефект шима URL — `df48d61`.
 6. (А) Роутер из `api/bot.ts` переезжает в `bot/dev/`; в `vite.config.ts`
    убрать детектор `PORT` — прокси `/api` включён всегда.
 7. (А) Клиент: `VITE_BOT_ENDPOINT` — умолчание `/api/faq` (dev и e2e без
@@ -772,6 +799,31 @@ Script API включён, логин clasp в WSL есть), скрипт ав�
   двоеточиями проверяется в смоук 3.10.
 - `.clasp.json` появляется на шаге 3.9–3.10 вместе с рабочим скриптом: до
   этого деплоить нечего.
+- **Шим URL не нормализовал «./» (найдено тестом пучка, `df48d61`).**
+  `new URL("./knowledge.json", база)` давал `/bot/brain/./knowledge.json`;
+  читатель сборки опознаёт файлы по pathname — справка была недоступна
+  («Справка временно недоступна», чипсы пустые). В vitest `URL` нативный,
+  поэтому юнит-тесты `gas/content.ts` это пропускали; видит только
+  исполняемый пучок. Отсюда правило: шимы проверяются тестом пучка, а не
+  только своими юнит-тестами.
+- Цель сборки `es2016` — подтверждена владельцем 28.12. В бандле остаются
+  генераторы и помощник `_asyncToGenerator`, нативных `async`/`await` нет
+  (проверяет `check-bundle`). Встроенные методы не полифилятся: `replaceAll`
+  заменён вручную. Таймер (`setTimeout` в `sleep`) остаётся в бандле как
+  дефолт `createTypingLoop` фабрики обработчика: контракт фабрики не
+  менялся (на дефолт опираются тесты), а `entry.ts` передаёт
+  `createTypingOnce` — на Apps Script эта ветка недостижима, и в тесте
+  пучка её вызов упал бы (в контексте нет `setTimeout`).
+- `/*#__PURE__*/` на дефолтных сборках обработчиков (`bot/http/*.ts`):
+  вызовы уровня модуля иначе не выкинуть из пучка, а они тянут дефолтные
+  инстансы (store, лимитер). Для Vercel это комментарий, поведение то же.
+- `incr` на пустом ключе: порт пишет `if-match` с ETag пустого значения,
+  если база отдала его на `GET`, иначе `if-none-match: *`. Проба 2.5
+  проверяла `if-match` только на непустом пути; форма с ETag пустого
+  значения — в смоук 3.10 (признак проблемы — warn «счётчик не записан за 3
+  попытки»; лимит при этом fail-open, бот отвечает).
+- `scripts/check-gas-bundle.mjs` импортирует `gas/check-bundle.ts`
+  напрямую: Node 24 снимает типы сам (в проекте только erasable-синтаксис).
 
 Ворота этапа: справка отвечает на `https://covskiy.ru`, бот отвечает,
 `getWebhookInfo` чистый.
@@ -879,16 +931,19 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
   нативно (593 теста за 14 с). Правила колонки «Windows» из `AGENTS.md` в
   силе: без поллинга, гасить `node` через `Stop-Process`. Тулчейн из WSL
   (путь `/mnt/c/...`) после переустановки не работает до обратной `npm ci`.
-  Побочный эффект переустановки — переписанный `package-lock.json` (не
-  закоммичен): из ~900 записей вырезаны `resolved`/`integrity`, новые
-  прописаны с `http://registry.localhost:4873/` (локальный реестр; в
-  `~/.npmrc` для него только токены, действующий registry — npmjs). В коммит
-  не попадает (lint-staged файл не трогает). Перед добавлением зависимостей
-  (шаг 3.4) локфайл восстановить из git и ставить через чистый реестр —
-  иначе в историю уйдут localhost-адреса. `node_modules.json` в корне —
-  байт-в-байт копия коммитнутого локфайла (untracked, `.gitignore` его не
-  игнорирует), хукам не мешает. Git-идентичность на Windows задана
-  глобально, `-c user.name=…` не нужен.
+  Побочный эффект переустановки — переписанный `package-lock.json`: из
+  ~900 записей вырезаны `resolved`/`integrity`, новые прописаны с
+  `http://registry.localhost:4873/` (локальный реестр; в `~/.npmrc` для
+  него только токены, действующий registry — npmjs). **Разобрано 28.12,
+  04:10:** переписанный локфайл сохранён в
+  `.tmp/package-lock.owner-2026-12-28.json`, в дереве восстановлен из git;
+  `@types/google-apps-script` добавлен через `--package-lock-only` против
+  npmjs (+8 строк в локфайле, `da91853`), каталог в `node_modules` распакован
+  из tarball вручную. `node_modules.json` в корне — байт-в-байт копия
+  коммитнутого локфайла — мешал `format:check` (oxfmt хотел его
+  переформатировать), перенесён в `.tmp/node_modules.json`; нужен ли он —
+  решает владелец. Git-идентичность на Windows задана глобально,
+  `-c user.name=…` не нужен. Node 24.21, npm 12.2.
 - `docs:check` и `format:check` проходят. `_win`-копии в дерево не возвращать:
   `scripts/check-docs-links.mjs` заходит в них (Этап 1, шаг 0), а префикс
   вместо постфикса ломает `.gitignore` и сборщик Vite (§3).
