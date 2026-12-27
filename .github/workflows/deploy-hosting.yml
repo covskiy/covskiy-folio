@@ -1,7 +1,8 @@
 # Деплой статики на Firebase Hosting (конфиг — firebase.json, сборка — dist/).
 # Push в main выпускает живой канал; pull_request в main — канал preview с тем же
 # конфигом: действие пишет URL канала в check и комментарием в PR, канал живёт
-# 7 дней. Секрет — JSON сервис-аккаунта проекта (FIREBASE_SERVICE_ACCOUNT).
+# 7 дней. Секрет с ключом сервис-аккаунта, роли и сам аккаунт создала команда
+# `firebase init hosting:github` — она же дала секрету имя.
 # firebase-tools действием ставится само через npx: в зависимостях проекта его нет.
 name: deploy-hosting
 
@@ -40,7 +41,7 @@ jobs:
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_COVSKIY_FOLIO }}
           projectId: covskiy-folio
           # live — только push в main. Для PR пусто: действие само держит канал
           # вида pr<номер>-<ветка>, URL стабилен, пока жив PR
