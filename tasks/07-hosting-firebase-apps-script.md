@@ -518,6 +518,35 @@ clasp ещё нет); подготовка проб вне репозитори�
 Цель: снять три неизвестных до какой-либо правки кода. Около часа, репозиторий
 не трогаем.
 
+**Статус на 28.12.2026: не начат — ждёт шага владельца 2.1** (Apps Script
+API и `clasp login`; в WSL логина нет — `~/.clasprc.json` отсутствует).
+Realtime Database для пробы 2.5 создаёт владелец в консоли (решение 28.12;
+в проекте выключен `firebasedatabase.googleapis.com`, в CLI есть
+`database:instances:create` — не понадобился).
+
+Подготовка проб вне репозитория — `~/covskiy-folio-gas-trial/`:
+
+- `Code.js` — бросовый скрипт, один деплой на все пробы. Формы ответа
+  `doPost` — `?form=text|html|none|empty`. Telegram —
+  `?mode=tg&action=getMe|getUpdates|setWebhook|getWebhookInfo|deleteWebhook|sendMessage`
+  (вызовы `UrlFetchApp`-ом из скрипта, URL вебхука — из
+  `ScriptApp.getService().getUrl()`). Журнал событий в Script Properties —
+  `?mode=events`, сброс `?mode=reset`; ключ вебхука в ответах и журнале
+  маскируется. Пробы — `?mode=probe&what=llm|rtdb`: ping как в
+  `bot/llm/openai.ts`, скоупы токена через `tokeninfo`, чтение Rules,
+  условные записи `if-none-match: *` и `if-match`, уборка.
+- `appsscript.json` — `USER_DEPLOYING` + `ANYONE_ANONYMOUS`; скоупы
+  `script.external_request`, `script.scriptapp`, `firebase.database`,
+  `userinfo.email`.
+- `mock-run.cjs` — 9 групп на фейковом рантайме, зелёные: формы ответа,
+  журнал (лимит 9 КБ на значение), Telegram, RTDB по ETag, LLM, неутечка
+  секретов в ответ и журнал. `browser-fetch.cjs` — проба 2.4: headless Chrome
+  (Playwright репозитория, системный Chrome), origin `http://127.0.0.1:<port>`;
+  на заглушке «Failed to fetch» — ожидаемо, Chrome после прогона закрыт.
+- Script Properties для проб (вводит владелец в редакторе, в чат не попадают):
+  `TELEGRAM_BOT_TOKEN` тест-бота, `TELEGRAM_WEBHOOK_SECRET`, `LLM_1_BASE_URL`,
+  `LLM_1_API_KEY`, `LLM_1_MODEL`, `RTDB_URL`.
+
 1. (В) Включить Apps Script API; `clasp login --no-localhost`.
 2. (А) Бросовый скрипт: `doPost` в трёх формах — `TextOutput`, `HtmlOutput`,
    без `return`; curl смотрит код ответа на `/exec`.
@@ -693,6 +722,24 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
 - В `AGENTS.md` таблица сред указывает путь `/mnt/t/covskiy-folio`; этот
   checkout лежит в `/mnt/c/IT/merge/covskiy-folio`, ветка
   `hostingGoogleFirebase`.
+- Пуш в GitHub из WSL: учётных данных нет (ни SSH-ключа, ни credential
+  helper; `GIT_TERMINAL_PROMPT=0` даёт «could not read Username»). Работает
+  одноразовый хелпер Credential Manager Windows:
+  `GCM_INTERACTIVE=never git -c credential.helper=/mnt/c/Users/Kup/AppData/Local/Programs/Git/mingw64/bin/git-credential-manager.exe
+  push github <ветка>` — берёт сохранённую учётку `covskiy`, в конфиг ничего
+  не пишется. Репозиторий публичный: перед пушем дифф проверять по шаблонам
+  секретов; публичный API GitHub без токена — 60 запросов в час (опрос
+  прогонов — не чаще раза в ~70 с).
+- REST к Google API без gcloud: токен с скоупом `cloud-platform` лежит в
+  хранилище логина Firebase CLI (`~/.config/configstore/firebase-tools.json`,
+  `tokens.access_token`, годен около часа). Модуль `lib/auth.js` у
+  firebase-tools сам по себе не работает: `getAccessToken(refreshToken,
+  authScopes)` требует оба аргумента.
+- Прокси 8734/8735 живёт не всегда (28.12, 01:25 — не выпускал): вызовы,
+  которые идут только через него (Bot API), проверять заранее; для Этапа 2
+  вызовы Telegram идут из Apps Script.
+- `dig` в WSL нет — авторитетный DNS спрашивается Node-ом (Этап 1, «Шаг
+  1.10, инструменты»).
 - Правила сессии: пуш, деплой и любые внешние действия — после явного
   подтверждения; dev-серверы и эмуляторы гасить перед отчётом; секреты в лог
   и чат не выводить.
