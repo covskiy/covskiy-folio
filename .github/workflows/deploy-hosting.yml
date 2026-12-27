@@ -1,0 +1,49 @@
+# Деплой статики на Firebase Hosting (конфиг — firebase.json, сборка — dist/).
+# Push в main выпускает живой канал; pull_request в main — канал preview с тем же
+# конфигом: действие пишет URL канала в check и комментарием в PR, канал живёт
+# 7 дней. Секрет с ключом сервис-аккаунта, роли и сам аккаунт создала команда
+# `firebase init hosting:github` — она же дала секрету имя.
+# firebase-tools действием ставится само через npx: в зависимостях проекта его нет.
+name: deploy-hosting
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# checks и pull-requests нужны действию на PR (check с URL канала и комментарий);
+# на push они не используются, но права у workflow общие на оба события.
+permissions:
+  checks: write
+  contents: read
+  pull-requests: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  hosting:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_COVSKIY_FOLIO }}
+          projectId: covskiy-folio
+          # live — только push в main. Для PR пусто: действие само держит канал
+          # вида pr<номер>-<ветка>, URL стабилен, пока жив PR
+          channelId: ${{ github.event_name == 'push' && 'live' || '' }}
+          expires: 7d

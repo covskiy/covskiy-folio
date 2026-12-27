@@ -5,12 +5,13 @@ import process from "node:process";
 const root = process.cwd();
 const skippedDirectories = new Set([
   ".agents",
+  ".firebase",
+  ".gas-dist",
   ".git",
   ".tmp",
   ".vercel",
   ".zcode",
   "dist",
-  "node_modules",
   "test-results",
 ]);
 
@@ -40,7 +41,12 @@ const oldRelativeDocs = [
 function walk(directory, files = []) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     if (entry.isDirectory()) {
-      if (skippedDirectories.has(entry.name)) continue;
+      // node_modules — по префиксу, а не по точному имени: платформенная копия
+      // каталога (node_modules_win, паттерн .gitignore *_win/) несёт свои README,
+      // и обход даёт сотни ложных «нет файла».
+      if (entry.name.startsWith("node_modules") || skippedDirectories.has(entry.name)) {
+        continue;
+      }
       walk(path.join(directory, entry.name), files);
     } else if (entry.name.endsWith(".md")) {
       files.push(path.join(directory, entry.name));

@@ -8,10 +8,11 @@
     "agent/**",
     ".zcode/**",
     ".claude/**",
+    ".firebase/**",
+    ".gas-dist/**",
     "dist/**",
     "node_modules/**",
     ".tmp/**",
-    ".vercel/**",
     "package-lock.json",
     "test-results/**",
     "playwright-report/**"
