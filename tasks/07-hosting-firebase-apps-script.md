@@ -296,30 +296,38 @@ URL веб-приложения Apps Script.
 Порядок выбран так, чтобы сайт ожил первым: хостинг и домен не зависят от
 бэкенда. Исполнители: (В) — владелец, (А) — агент.
 
-### Этап 1 — Firebase Hosting и домен
+### Этап 1 — Firebase Hosting и домен — **в работе** (27.12)
 
 Цель: `https://covskiy.ru` открывается из РФ. Клиентский код этап не трогает.
 Справка до Этапа 3 на вопрос отвечает системным сообщением об ошибке.
 
-0. (А) Страховка: `scripts/check-docs-links.mjs` пропускает каталоги по точному
-   имени (`node_modules`), поэтому вернувшаяся в дерево `_win`-копия снова
-   заблокирует pre-commit (288 ошибок). Пропускать по префиксу `node_modules*`;
-   туда же `.gas-dist` и `.firebase`. Копию в дерево не возвращать; префикс
-   вместо постфикса не годится (§3).
+**Статус на 27.12.2026: в работе — шаг 6, дальше — 7–10.** Сделаны шаги 0, 3,
+4, 5 (коммиты `79d2a0d`, `c073f3d`, `79d604e`, `1212b25` в
+`hostingGoogleFirebase`, не запушены). Шаг 6 ждёт шагов 1–2 владельца и
+явного подтверждения на деплой. Несакоммиченные правки владельца (`.gitignore`
+→ `*_win/`, `*_win.json`; удалённый `skills-lock.json`) в коммиты этапа не
+входят.
+
+0. (А) **Сделано 27.12.** Страховка: `scripts/check-docs-links.mjs` пропускает
+   каталоги по точному имени (`node_modules`), поэтому вернувшаяся в дерево
+   `_win`-копия снова заблокирует pre-commit (288 ошибок). Пропускать по
+   префиксу `node_modules*`; туда же `.gas-dist` и `.firebase`. Копию в дерево
+   не возвращать; префикс вместо постфикса не годится (§3).
 1. (В) Проект Firebase на тарифе Spark. Аутентификация CLI в WSL:
    `firebase login --no-localhost` — ссылку открыть в браузере Windows, код
    вставить в терминал.
 2. (В) Сервис-аккаунт с ролью «Firebase Hosting Admin», его JSON — в секрет
    GitHub `FIREBASE_SERVICE_ACCOUNT`.
-3. (А) `firebase.json` и `.firebaserc`: `public: dist`, `trailingSlash: false`,
-   заголовки и редиректы по §10. В `SKIP_DIRS` в `vite.config.ts`,
-   `.oxlintrc.json`, `.oxfmtrc.jsonc`: убрать `.vercel`, добавить `.firebase/`,
-   `.gas-dist/`.
-4. (А) Workflow `.github/workflows/deploy-hosting.yml`: push в `main` →
+3. (А) **Сделано 27.12.** `firebase.json` и `.firebaserc`: `public: dist`,
+   `trailingSlash: false`, заголовки и редиректы по §10. В `SKIP_DIRS` в
+   `vite.config.ts`, `.oxlintrc.json`, `.oxfmtrc.jsonc`: убрать `.vercel`,
+   добавить `.firebase/`, `.gas-dist/`.
+4. (А) **Сделано 27.12.** Workflow
+   `.github/workflows/deploy-hosting.yml`: push в `main` →
    `npm ci` → `npm run build` → `FirebaseExtended/action-hosting-deploy`; PR —
    preview-канал на 7 дней. Курьерский `telegram-setup.yml` пока оставить.
-5. (А) Проверка без деплоя: `firebase emulators:start --only hosting` —
-   заголовки, 404, редиректы.
+5. (А) **Сделано 27.12.** Проверка без деплоя:
+   `firebase emulators:start --only hosting` — заголовки, 404, редиректы.
 6. (А) Деплой в preview-канал, сверка с §10 по curl.
 7. (В) Проверить текущий URL вебхука (курьер, действие `get`). Если он на
    `covskiy.ru` — перерегистрировать действием `post`: он ставит
@@ -336,6 +344,32 @@ URL веб-приложения Apps Script.
 10. (А) Финальная проверка: DNS → `199.36.158.100`, `https://covskiy.ru/` 200,
     `https://www.covskiy.ru/` → 308 на apex, сертификат валиден, таблица §10
     зелёная, сайт открывается из РФ.
+
+**Отклонения и уточнения к плану (27.12)**
+
+- Шаг 1.1, до выполнения: `.firebaserc` и `deploy-hosting.yml` содержат ID
+  проекта `covskiy-folio` (из плана — `covskiy-folio.web.app`). ID проектов
+  глобально уникальны; если он занят — заменить в обоих файлах.
+- Шаг 1.2, до выполнения: одной роли «Firebase Hosting Admin» мало. Канонический
+  список `firebase init hosting:github` (firebase-tools,
+  `src/init/features/hosting/github.ts`) выдаёт шесть ролей. Для этого проекта
+  нужны три: Firebase Hosting Admin, API Keys Viewer (CLI-деплой), Service
+  Usage Consumer (проверка включения Hosting API, firebase-tools ≥ 15.34.1).
+  Не нужны: Cloud Run Viewer и Cloud Functions Developer (нет rewrites в Run и
+  Functions); Firebase Authentication Admin только убирает предупреждение
+  preview-деплоя про домен Auth — ошибка там ловится (`syncAuthState` в
+  `hosting-channel-deploy.js`).
+- Шаг 1.3, сверено: заголовки прод применяет из всех подходящих правил по
+  порядку объявления — ответ контрибьютора в firebase-tools #9467 (11.2025),
+  эмулятор ведёт себя так же. Поэтому конфиг — зеркало `vercel.json`, без
+  повторов общих заголовков в частных правилах.
+- Шаг 1.3, расхождение с таблицей §10: в эмуляторе `/about` и `/works` без
+  редиректа — 404, а не 200 (в проде проверяется на шаге 1.6). Явный редирект
+  308 перекрывает оба случая.
+- Шаг 1.4, детали: прод-деплой действие делает только при буквальном
+  `channelId: live`, поэтому для push в `main` подставляется `live`, для PR
+  поле пустое — действие само именует канал `pr<номер>-<ветка>`. `checkout@v7`,
+  `setup-node@v7`, Node 24.
 
 Ворота этапа: сайт доступен.
 
@@ -503,7 +537,11 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
   вместо постфикса ломает `.gitignore` и сборщик Vite (§3).
 - `firebase-tools` и `@google/clasp` — глобально в WSL или через `npx`, не в
   зависимостях проекта: тяжёлые, с нативными частями, лишний игрок в истории
-  с бинарниками под платформу.
+  с бинарниками под платформу. Проверено на `npx firebase-tools@16.0.1` —
+  кеш npx лежит вне дерева.
+- В WSL git-идентичность не задана (глобальный конфиг Windows отсюда не виден):
+  коммит — с `-c user.name=… -c user.email=…`, идентичность берётся из истории
+  репозитория (`git log`); глобальный конфиг не правится.
 - В `AGENTS.md` таблица сред указывает путь `/mnt/t/covskiy-folio`; этот
   checkout лежит в `/mnt/c/IT/merge/covskiy-folio`, ветка
   `hostingGoogleFirebase`.
