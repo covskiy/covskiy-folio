@@ -532,3 +532,111 @@ describe("rtdb: ping", () => {
     expect(result.reason).toContain("нет ответа");
   });
 });
+
+describe("rtdb: sweep — уборка протухшего, к которому никто не обратится", () => {
+  const listing = {
+    "rate:web:hour": true,
+    "tg:seen:1": true,
+    "chat:tg:5": true,
+    "chat:tg:6": true,
+    "other:1": true,
+  };
+  const values: Record<string, unknown> = {
+    "rate:web:hour": envelope(21, NOW - 1000),
+    "tg:seen:1": envelope("1", NOW + 1000),
+    "chat:tg:5": envelope("история", NOW - 1),
+    "chat:tg:6": envelope("история", NOW + 1000),
+  };
+  const PREFIXES = ["rate:", "tg:seen:", "chat:tg:"];
+
+  /** Стенд: список корня — listing, значения — values, ETag по ключу. */
+  function makeSweep(onDelete: () => Response = () => rest(200)) {
+    return makePort((call) => {
+      if (call.method === "GET" && call.url.endsWith("/bot.json?shallow=true")) {
+        return rest(200, listing);
+      }
+      if (call.method === "GET") {
+        const key = decodeURIComponent(call.url.split("/").pop() ?? "").replace(/\.json$/, "");
+        return rest(200, values[key], `etag-${key}`);
+      }
+      if (call.method === "DELETE") return onDelete();
+      return rest(200);
+    });
+  }
+
+  it("протухшие ключи заданных префиксов удаляются по if-match, живые не трогаются", async () => {
+    const { port, calls, warns } = makeSweep();
+
+    await expect(port.sweep(PREFIXES)).resolves.toBe(2);
+
+    const deletes = calls.filter((call) => call.method === "DELETE");
+    expect(deletes.map((call) => call.url)).toEqual([keyUrl("rate:web:hour"), keyUrl("chat:tg:5")]);
+    expect(deletes.map((call) => call.headers["if-match"])).toEqual([
+      "etag-rate:web:hour",
+      "etag-chat:tg:5",
+    ]);
+    expect(warns).toEqual([]);
+  });
+
+  it("ключи вне префиксов не читаются: один список корня + чтения только своих", async () => {
+    const { port, calls } = makeSweep();
+
+    await port.sweep(PREFIXES);
+
+    const reads = calls.filter((call) => call.method === "GET").map((call) => call.url);
+    expect(reads).toHaveLength(5);
+    expect(reads[0]).toBe(`${DB_URL}/bot.json?shallow=true`);
+    expect(reads.some((url) => url.includes("other"))).toBe(false);
+  });
+
+  it("412 на удалении — ключ переписали (счётчик нового окна): не ошибка, не считается", async () => {
+    const { port, warns } = makeSweep(() =>
+      rest(412, { error: "Unable to satisfy the request conditions." }),
+    );
+
+    await expect(port.sweep(PREFIXES)).resolves.toBe(0);
+
+    expect(warns).toEqual([]);
+  });
+
+  it("пустой корень (null) → 0 без чтений", async () => {
+    const { port, calls } = makePort((call) =>
+      call.url.endsWith("/bot.json?shallow=true") ? rest(200, null) : rest(200),
+    );
+
+    await expect(port.sweep(PREFIXES)).resolves.toBe(0);
+
+    expect(calls).toHaveLength(1);
+  });
+
+  it("список корня не объект → 0 + warn corrupt", async () => {
+    const { port, warns } = makePort(() => rest(200, "строка"));
+
+    await expect(port.sweep(PREFIXES)).resolves.toBe(0);
+
+    expect(warns).toEqual(["[store] Realtime Database: список корня не объект — уборка пропущена"]);
+  });
+
+  it("не настроен → 0 без сети", async () => {
+    const { port, calls } = makePort(() => rest(200), { databaseUrl: () => undefined });
+
+    await expect(port.sweep(PREFIXES)).resolves.toBe(0);
+
+    expect(calls).toHaveLength(0);
+  });
+
+  it("не больше 500 ключей за проход: остаток ждёт следующего", async () => {
+    const many: Record<string, true> = {};
+    for (let index = 0; index < 600; index++) many[`rate:k${index}`] = true;
+    const { port, calls } = makePort((call) => {
+      if (call.url.endsWith("/bot.json?shallow=true")) return rest(200, many);
+      if (call.method === "GET") return rest(200, envelope(1, NOW - 1), "e");
+      return rest(200);
+    });
+
+    await expect(port.sweep(["rate:"])).resolves.toBe(500);
+
+    expect(calls.filter((call) => call.method === "GET")).toHaveLength(501);
+    expect(calls.filter((call) => call.method === "DELETE")).toHaveLength(500);
+  });
+});

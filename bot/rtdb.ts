@@ -23,7 +23,8 @@ import type { StoragePing, StoragePort } from "./store.js";
  *   с if-match; при 412 (кто-то записал раньше) — повтор, до трёх попыток,
  *   дальше fail-open.
  * - SET NX. PUT с if-none-match: *: 200 — записано, 412 — ключ занят.
- * Формы запросов проверены пробой tasks/07, Этап 2.5.
+ * Формы запросов проверены пробой tasks/07, Этап 2.5. Уборка протухшего, к
+ * которому никто не обратится, — sweep (его зовёт суточный триггер gas/).
  *
  * Fail-open, как у redis-rest: любая проблема даёт null / false / no-op и warn
  * через log, бот отвечает и без хранилища.
@@ -63,6 +64,10 @@ const DEFAULT_TIMEOUT_MS = 5_000;
 // хватает при короткой гонке; дольше — шторм, и там честнее fail-open.
 const INCR_ATTEMPTS = 3;
 
+// Ключей за один проход уборки: два запроса на протухший ключ (~0,3 с) —
+// 500 укладываются в лимит исполнения с запасом.
+const SWEEP_LIMIT = 500;
+
 // Пространство ключей бота в базе: `/bot/{key}.json`, ключи — прежние
 // (`chat:tg:{id}`, `tg:seen:{id}`, `rate:{bucket}`), плоские (tasks/07, §6).
 const ROOT = "bot";
@@ -94,13 +99,19 @@ function errorBody(body: string): string {
   return flat ? ` — тело: ${flat.length > 200 ? `${flat.slice(0, 200)}…` : flat}` : "";
 }
 
+/** Порт RTDB: операции StoragePort плюс уборка — её зовёт суточный триггер gas/. */
+export type RtdbPort = StoragePort & {
+  /** Удалить протухшие ключи с указанными префиксами; число удалённых. */
+  sweep(prefixes: readonly string[]): Promise<number>;
+};
+
 /**
  * Фабрика порта над Realtime Database: операции порта — в замыкании этого
  * инстанса; адрес, токен и fetch резолвятся на каждый вызов.
  * @param {RtdbPortDeps} deps - Инъекции databaseUrl/authToken/fetchImpl/log/timeoutMs/now.
- * @returns {StoragePort} Порт: get/set/setNx/del/incr/ping; fail-open, не бросает.
+ * @returns {RtdbPort} Порт: get/set/setNx/del/incr/ping/sweep; fail-open, не бросает.
  */
-export function createRtdbPort(deps: RtdbPortDeps = {}): StoragePort {
+export function createRtdbPort(deps: RtdbPortDeps = {}): RtdbPort {
   const log = deps.log ?? createLogger();
   const now = deps.now ?? Date.now;
 
@@ -369,5 +380,51 @@ export function createRtdbPort(deps: RtdbPortDeps = {}): StoragePort {
     return { ok: false, reason: "нет ответа Realtime Database (детали — в warn-логах store)" };
   }
 
-  return { get, set, setNx, del, incr, ping };
+  /**
+   * Уборка: удалить протухшие ключи с указанными префиксами. К протухшему база
+   * возвращается при первом обращении (get), но к счётчикам прошедших окон и
+   * маркерам старых апдейтов никто не обратится — их чистит суточный триггер
+   * (gas/). Один список корня (shallow, без значений), затем чтение и удаление
+   * по ETag прочитанного — свежую запись той же гонкой не снять. Ключей за проход
+   * не больше SWEEP_LIMIT, чтобы триггер не упёрся в лимит исполнения; остаток
+   * дождётся следующего.
+   * @param {readonly string[]} prefixes - Префиксы ключей (например `rate:`).
+   * @returns {Promise<number>} Число удалённых ключей; 0 при отказе транспорта.
+   */
+  async function sweep(prefixes: readonly string[]): Promise<number> {
+    const response = await request("GET", `${ROOT}.json?shallow=true`);
+    if (!response) return 0;
+    if (!response.ok) {
+      await warnStatus(response, "sweep");
+      return 0;
+    }
+    const listing = await readJson(response);
+    if (listing === null) return 0;
+    if (typeof listing !== "object") {
+      log.warnThrottled(
+        LOG_MODULE,
+        "corrupt",
+        "Realtime Database: список корня не объект — уборка пропущена",
+      );
+      return 0;
+    }
+    const keys = Object.keys(listing)
+      .filter((key) => prefixes.some((prefix) => key.startsWith(prefix)))
+      .slice(0, SWEEP_LIMIT);
+
+    let removed = 0;
+    for (const key of keys) {
+      const tagged = await readTagged(key);
+      if (!tagged?.envelope || !tagged.etag || isAlive(tagged.envelope)) continue;
+      const deletion = await request("DELETE", keyPath(key), undefined, {
+        "if-match": tagged.etag,
+      });
+      // 412 — ключ уже переписали (счётчик нового окна): живое не трогаем.
+      if (deletion?.ok) removed += 1;
+      else if (deletion && deletion.status !== 412) await warnStatus(deletion, "sweep-delete");
+    }
+    return removed;
+  }
+
+  return { get, set, setNx, del, incr, ping, sweep };
 }
