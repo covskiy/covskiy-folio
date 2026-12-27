@@ -675,12 +675,22 @@ Script API включён, логин clasp в WSL есть), скрипт ав�
 
 Цель: справка и бот работают на Apps Script, Vercel больше не нужен.
 
-1. (А) Швы в `bot/`: `timeoutMs` рядом с `signal` в трёх транспортах;
-   `config` в `BrainDeps` (сейчас `bot/brain/brain.ts` читает дефолтный
-   напрямую); фабрика лимитера с порогом на семейство бакетов и двумя
-   порогами общего счётчика веб-справки; флаг «без нейросети» в `answer()`
-   (часовой порог переводит справку в режим «офлайн-справка», §7); стратегия
-   «печатает…» как инъекция в `TelegramWebhookHandlerDeps`.
+**Статус на 28.12.2026, 03:20: в работе — шаг 3.2, шаг 3.1 сделан.** Пять
+швов шага 3.1 закоммичены, но не запушены (ветка впереди
+`github/hostingGoogleFirebase` на пять коммитов); 593 теста зелёные.
+
+1. (А) **Сделано 28.12.** Швы в `bot/` — по коммиту на шов, поведение
+   дефолтных сборок Vercel не изменилось:
+   `6e4865a` — `withTimeout(init, ms)` (`bot/fetch-timeout.ts`): `timeoutMs`
+   рядом с `signal` в `bot/llm/openai.ts` и `bot/telegram-api.ts`;
+   `1c2003f` — `config` в `BrainDeps` и `TelegramWebhookHandlerDeps`;
+   `79edbd7` — `answer(…, {llm: false})`: флаг «без нейросети»;
+   `96bf43b` — `createRateLimiter` с `webGlobalCounter`: бакетный режим как
+   раньше плюс общий счётчик `rate:web:hour` / `rate:web:day`, пороги —
+   слайс `config.webLimit` (`WEB_LLM_LIMIT_PER_HOUR`, `WEB_LIMIT_PER_DAY`);
+   `715c39e` — `TypingStrategy` в `TelegramWebhookHandlerDeps`:
+   `createTypingLoop` (дефолт, рантайм с таймерами) и `createTypingOnce`
+   (Apps Script).
 2. (А) `StoragePort`, транспорт Realtime Database, `bot/store.ts` поверх
    порта, тесты домена на фейковом порту.
 3. (А) `gas/`: `entry.ts` с маршрутизацией по `?route=` и переносом ключа в
@@ -819,6 +829,23 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
   добавлены `*_win/` и `*_win.json`. Win32-копии (`node_modules`,
   `skills-lock.json`) владелец вынес из дерева репозитория. Переустанавливать
   ничего не нужно.
+- **С 28.12, 03:10 сессия идёт на Windows** (zcode, тот же checkout
+  `C:\IT\merge\covskiy-folio`, шелл Git Bash): `node_modules` переустановлен
+  и стал win32-сборкой (`@rolldown|@oxlint|@oxfmt/binding-win32-x64-msvc`,
+  linux-биндингов в каталоге нет) — tsc, vitest, oxlint, oxfmt работают
+  нативно (593 теста за 14 с). Правила колонки «Windows» из `AGENTS.md` в
+  силе: без поллинга, гасить `node` через `Stop-Process`. Тулчейн из WSL
+  (путь `/mnt/c/...`) после переустановки не работает до обратной `npm ci`.
+  Побочный эффект переустановки — переписанный `package-lock.json` (не
+  закоммичен): из ~900 записей вырезаны `resolved`/`integrity`, новые
+  прописаны с `http://registry.localhost:4873/` (локальный реестр; в
+  `~/.npmrc` для него только токены, действующий registry — npmjs). В коммит
+  не попадает (lint-staged файл не трогает). Перед добавлением зависимостей
+  (шаг 3.4) локфайл восстановить из git и ставить через чистый реестр —
+  иначе в историю уйдут localhost-адреса. `node_modules.json` в корне —
+  байт-в-байт копия коммитнутого локфайла (untracked, `.gitignore` его не
+  игнорирует), хукам не мешает. Git-идентичность на Windows задана
+  глобально, `-c user.name=…` не нужен.
 - `docs:check` и `format:check` проходят. `_win`-копии в дерево не возвращать:
   `scripts/check-docs-links.mjs` заходит в них (Этап 1, шаг 0), а префикс
   вместо постфикса ломает `.gitignore` и сборщик Vite (§3).
