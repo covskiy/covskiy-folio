@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTelegramWebhookHandler } from "../http/telegram-webhook";
 import { createConfig, type AppConfig } from "../config";
 import type { KnowledgeItem } from "../brain/knowledge";
+import type { LimitVerdict } from "../rate-limit";
 import type { ChatMessage } from "../store";
 import type { Logger } from "../log";
 import type { TgInlineKeyboardMarkup, TgMessage } from "../telegram-api";
@@ -199,11 +200,11 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   };
 
   const counters = new Map<string, number>();
-  const limit = vi.fn(async (bucket: string): Promise<boolean> => {
+  const limit = vi.fn(async (bucket: string): Promise<LimitVerdict> => {
     events.push("limit:hit");
     const next = (counters.get(bucket) ?? 0) + 1;
     counters.set(bucket, next);
-    return next <= (options.rateLimitMax ?? Number.POSITIVE_INFINITY);
+    return { ok: next <= (options.rateLimitMax ?? Number.POSITIVE_INFINITY), llm: true };
   });
 
   const log: Logger = {

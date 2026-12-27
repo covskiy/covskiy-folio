@@ -1,7 +1,7 @@
 import { answer, type Brain } from "../brain/brain.js";
 import { HELP_TEXT_WEBCHAT } from "../brain/help.js";
 import { uiTopics, knowledge as rootKnowledge, type KnowledgeStore } from "../brain/knowledge.js";
-import { hitRateLimit } from "../rate-limit.js";
+import { hitRateLimit, type Limiter } from "../rate-limit.js";
 import type { ChatMessage } from "../store.js";
 
 // Лимит текста вопроса: совпадает с maxlength поля секции справки
@@ -66,8 +66,8 @@ function clientIp(request: Request): string {
 export interface WebChatHandlerDeps {
   /** «Мозг»: ответ на вопрос с учётом истории из запроса. */
   brain: Pick<Brain, "answer">;
-  /** Лимитер по бакету `web:{ip}`; true — запрос в пределах лимита. */
-  limit: (bucket: string) => Promise<boolean>;
+  /** Лимитер по бакету `web:{ip}`: ok — пропускать, llm — звать ли нейросеть. */
+  limit: Limiter;
   /** Источник справки для чипсов GET-ветки; null — недоступна (→ пустой список). */
   knowledge: Pick<KnowledgeStore, "load">;
 }
@@ -93,9 +93,11 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
    *
    * Стены против злоупотреблений, до парсинга тела: same-origin (чужая страница
    * не может гонять запросы из браузеров посетителей) → rate-limit по IP
-   * (см. bot/rate-limit.ts). Дальше валидация: text — непустой до 2000 символов,
-   * history — до 20 сообщений {role, content} до 4000 символов; нарушение,
-   * битый JSON или чужой метод — JSON с ok:false (400/405).
+   * (см. bot/rate-limit.ts; на Apps Script, где ни Origin, ни IP не видны, —
+   * общий счётчик с деградацией: нейросеть отключается, а не отказ). Дальше
+   * валидация: text — непустой до 2000 символов, history — до 20 сообщений
+   * {role, content} до 4000 символов; нарушение, битый JSON или чужой метод —
+   * JSON с ok:false (400/405).
    *
    * @param {Request} request - Входящий запрос функции.
    * @returns {Promise<Response>} GET → {ok, service, chips, help};
@@ -123,7 +125,10 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
     if (!sameOrigin(request)) {
       return Response.json({ ok: false, error: "Запрос с чужого источника" }, { status: 403 });
     }
-    if (!(await limit(`web:${clientIp(request)}`))) {
+    // Лимитер решает две вещи: пропускать ли вопрос и звать ли нейросеть
+    // (часовой порог общего счётчика — деградация, а не отказ).
+    const { ok, llm } = await limit(`web:${clientIp(request)}`);
+    if (!ok) {
       return Response.json(
         { ok: false, error: "Слишком много запросов — попробуй позже" },
         { status: 429 },
@@ -153,7 +158,7 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
     // История приходит с клиента: валидируем и отдаём в brain, ничего не
     // сохраняя на сервере (ни в Redis, ни в логи).
     const history = parseHistory(rawHistory);
-    const { text: reply, mode, suggestions } = await brain.answer(question, history);
+    const { text: reply, mode, suggestions } = await brain.answer(question, history, { llm });
 
     // Подсказки — UI-слой поверх текста: клиенту хватает {title} (id нужен
     // только Telegram для callback_data), в историю диалога они не идут. Поле

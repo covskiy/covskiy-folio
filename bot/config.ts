@@ -95,6 +95,20 @@ export interface RateLimitSettings {
   windowSeconds: number;
 }
 
+/**
+ * Срез общего счётчика веб-справки — для рантайма без идентификаторов
+ * посетителей (Apps Script не видит ни IP, ни Origin): env WEB_LLM_LIMIT_PER_HOUR /
+ * WEB_LIMIT_PER_DAY. Два порога — деградация вместо отказа (tasks/07, §7).
+ */
+export interface WebLimitSettings {
+  /** Вопросов в час, выше которого нейросеть не зовётся — справка отвечает
+   *  поиском по базе (дефолт 20). */
+  llmPerHour: number;
+  /** Вопросов в сутки, выше которого справка отвечает 429 до конца суток —
+   *  предохранитель квоты рантайма (дефолт 1500). */
+  perDay: number;
+}
+
 /** Срез управляющих ручек «мозга»: env HISTORY_WINDOW / DUMB_SCORE_THRESHOLD. */
 export interface BrainSettings {
   /** Реплик диалога в промте (дефолт 10). */
@@ -118,6 +132,7 @@ export interface AppConfig {
   readonly redis: RedisSettings | null;
   readonly telegram: TelegramSettings;
   readonly rateLimit: RateLimitSettings;
+  readonly webLimit: WebLimitSettings;
   readonly brain: BrainSettings;
   readonly history: HistorySettings;
   readonly logLevel: LogLevel;
@@ -156,6 +171,13 @@ const LLM_SLOT_MAX = 9;
 // при атаке порог ужесточается из дашборда Vercel + Redeploy, без коммита.
 const RATE_LIMIT_MAX_DEFAULT = 15;
 const RATE_LIMIT_WINDOW_DEFAULT_SECONDS = 3_600;
+
+// Общий счётчик веб-справки (tasks/07, §7): часовой порог 20 — четыре-пять
+// заинтересованных посетителей по четыре-пять вопросов, потолок вызовов
+// нейросети 480 в сутки; суточный 1500 — предохранитель квоты Apps Script
+// (90 мин в день, которой делится и бот), худший случай ≈ 65 минут.
+const WEB_LLM_LIMIT_PER_HOUR_DEFAULT = 20;
+const WEB_LIMIT_PER_DAY_DEFAULT = 1_500;
 
 // Управляющие ручки «мозга»: env HISTORY_WINDOW / DUMB_SCORE_THRESHOLD
 // переопределяют дефолты (10 / 0.3). Окно — баланс расхода токенов и ширины
@@ -328,6 +350,13 @@ function rateLimitSettings(env: NodeJS.ProcessEnv): RateLimitSettings {
   };
 }
 
+function webLimitSettings(env: NodeJS.ProcessEnv): WebLimitSettings {
+  return {
+    llmPerHour: num(env, "WEB_LLM_LIMIT_PER_HOUR", WEB_LLM_LIMIT_PER_HOUR_DEFAULT),
+    perDay: num(env, "WEB_LIMIT_PER_DAY", WEB_LIMIT_PER_DAY_DEFAULT),
+  };
+}
+
 function brainSettings(env: NodeJS.ProcessEnv): BrainSettings {
   return {
     historyWindow: num(env, "HISTORY_WINDOW", HISTORY_WINDOW_DEFAULT),
@@ -373,6 +402,9 @@ export function createConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     },
     get rateLimit() {
       return rateLimitSettings(env);
+    },
+    get webLimit() {
+      return webLimitSettings(env);
     },
     get brain() {
       return brainSettings(env);

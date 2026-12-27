@@ -13,7 +13,7 @@ import {
   knowledge as rootKnowledge,
   type KnowledgeStore,
 } from "../brain/knowledge.js";
-import { hitRateLimit } from "../rate-limit.js";
+import { hitRateLimit, type Limiter } from "../rate-limit.js";
 import {
   appendHistory,
   clearHistory,
@@ -109,8 +109,8 @@ export interface TelegramWebhookHandlerDeps {
   >;
   /** Логгер обработчика (деградации editMessageText, трейсы апдейтов). */
   log: Logger;
-  /** Лимитер по бакету `tg:{chatId}`; true — вопрос в пределах лимита. */
-  limit: (bucket: string) => Promise<boolean>;
+  /** Лимитер по бакету `tg:{chatId}`; ok — вопрос в пределах лимита. */
+  limit: Limiter;
   /** Источник справки: кнопки /start, /about и восстановление вопроса кнопки. */
   knowledge: Pick<KnowledgeStore, "load">;
   /** Конфиг: секрет вебхука и TTL маркера дедупликации; по умолчанию дефолтный
@@ -195,7 +195,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
   // успешной отправки — пара не сохранится) — деградация в пределах fail-open,
   // она менее заметна.
   async function answerAsQuestion(chatId: number, question: string): Promise<void> {
-    if (!(await limit(`tg:${chatId}`))) {
+    if (!(await limit(`tg:${chatId}`)).ok) {
       await tg.sendMessage(chatId, RATE_LIMIT_TEXT);
       return;
     }
