@@ -42,6 +42,8 @@ interface HarnessOptions {
   redisPing?: StoragePing;
   /** Справка недоступна (load() → null). */
   noKnowledge?: boolean;
+  /** Адрес вебхука от платформы (deps.webhookUrl). */
+  webhookUrl?: (secret: string) => string;
 }
 
 interface Harness {
@@ -53,6 +55,7 @@ interface Harness {
   llm: { ping: ReturnType<typeof vi.fn> };
   store: { ping: ReturnType<typeof vi.fn> };
   knowledge: { load: ReturnType<typeof vi.fn> };
+  log: typeof silentLog;
 }
 
 /**
@@ -96,8 +99,16 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   const knowledge = {
     load: vi.fn(() => (options.noKnowledge ? null : PROMPT_ENTRIES)),
   };
-  const handle = createTelegramAdminHandler({ config, llm, tg, store, log: silentLog, knowledge });
-  return { handle, tg, llm, store, knowledge };
+  const handle = createTelegramAdminHandler({
+    config,
+    llm,
+    tg,
+    store,
+    log: silentLog,
+    knowledge,
+    webhookUrl: options.webhookUrl,
+  });
+  return { handle, tg, llm, store, knowledge, log: silentLog };
 }
 
 afterEach(() => {
@@ -156,6 +167,35 @@ describe("handleTelegramAdmin", () => {
       secret_token: SECRET,
       allowed_updates: ["message", "callback_query", "my_chat_member"],
     });
+  });
+
+  it("POST с webhookUrl платформы: адрес из инъекции, ключ в адресе в лог не попадает", async () => {
+    const { handle, tg, log } = makeHarness({
+      secret: SECRET,
+      webhookUrl: (secret) =>
+        `https://script.google.com/macros/s/deploy/exec?route=telegram&key=${secret}`,
+    });
+
+    const res = await handle(
+      new Request(SETUP_URL, {
+        method: "POST",
+        headers: { "x-telegram-bot-api-secret-token": SECRET },
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    const expected = `https://script.google.com/macros/s/deploy/exec?route=telegram&key=${SECRET}`;
+    expect(tg.setWebhook).toHaveBeenCalledWith({
+      url: expected,
+      secret_token: SECRET,
+      allowed_updates: ["message", "callback_query", "my_chat_member"],
+    });
+    const logged = vi
+      .mocked(log.info)
+      .mock.calls.map(([, message]) => String(message))
+      .join(" | ");
+    expect(logged).toContain("key=***");
+    expect(logged).not.toContain(`key=${SECRET}`);
   });
 
   it("ошибка Telegram API → 502 с текстом", async () => {
