@@ -198,6 +198,77 @@ describe("answer: dumb-режим (fallback)", () => {
   });
 });
 
+describe("answer: флаг «без нейросети» (options.llm === false)", () => {
+  it("уверенное попадание → dumb-ответ по справке, LLM и промт не тронуты, без error", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    const prompt = vi.fn(() => "system-промт");
+    const log = makeLog();
+    const { answer: brainAnswer } = createBrain({
+      llm,
+      log,
+      prompt,
+      knowledge: fakeKnowledge(),
+    });
+
+    const result = await brainAnswer("как связаться?", [], { llm: false });
+
+    expect(result).toEqual({
+      mode: "dumb",
+      text: "Контакты\n\nСвязаться быстрее всего в Telegram.",
+    });
+    expect(llm.chat).not.toHaveBeenCalled();
+    expect(prompt).not.toHaveBeenCalled();
+    // Деградация, а не поломка: ни error, ни warn — только debug
+    expect(log.error).not.toHaveBeenCalled();
+    expect(log.warn).not.toHaveBeenCalled();
+    expect(log.warnThrottled).not.toHaveBeenCalled();
+    expect(log.debug).toHaveBeenCalledWith(
+      "brain",
+      "нейросеть отключена лимитом — отвечаю в dumb-режиме",
+    );
+  });
+
+  it("незнакомый вопрос → тот же вежливый fallback с подсказками, что и при упавшем LLM", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    // Запись с contact: true гарантирует подсказку в fallback (см. pickSuggestions).
+    const { answer: brainAnswer } = createBrain({
+      llm,
+      knowledge: fakeKnowledge([
+        ...FIXTURE_ENTRIES,
+        { id: "contact", title: "Как связаться", text: "Пишите в Telegram.", contact: true },
+      ]),
+    });
+
+    const result = await brainAnswer("когда запуск ракеты на марс?", [], { llm: false });
+
+    expect(result.mode).toBe("dumb");
+    expect(result.text).toContain("Не нашёл");
+    expect(result.suggestions).toEqual([{ id: "contact", title: "Как связаться" }]);
+    expect(llm.chat).not.toHaveBeenCalled();
+  });
+
+  it("справка недоступна → UNAVAILABLE_ANSWER: безопасный текст важнее флага", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    const { answer: brainAnswer } = createBrain({ llm, knowledge: { load: () => null } });
+
+    const result = await brainAnswer("вопрос", [], { llm: false });
+
+    expect(result.mode).toBe("dumb");
+    expect(result.text).toContain("Справка временно недоступна");
+    expect(llm.chat).not.toHaveBeenCalled();
+  });
+
+  it("флаг не задан → нейросеть зовётся как обычно", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    const { answer: brainAnswer } = createBrain({ llm, knowledge: fakeKnowledge() });
+
+    const result = await brainAnswer("как связаться?", [], {});
+
+    expect(result).toEqual({ text: "Ответ от LLM", mode: "llm" });
+    expect(llm.chat).toHaveBeenCalledOnce();
+  });
+});
+
 describe("answer: оркестрация search (инъекция)", () => {
   const ITEM = FIXTURE_ENTRIES[0];
 

@@ -37,6 +37,17 @@ export interface BrainAnswer {
   suggestions?: BrainSuggestion[];
 }
 
+/**
+ * Параметры answer — решения транспорта, а не диалога.
+ */
+export interface BrainAnswerOptions {
+  /** false — нейросеть не звать, ответ по справке (mode "dumb"). Так часовой
+   *  порог общего счётчика веб-справки на Apps Script переводит её в режим
+   *  «офлайн-справка» — деградация вместо отказа (tasks/07, §7). По умолчанию
+   *  нейросеть зовётся как обычно. */
+  llm?: boolean;
+}
+
 // Порог уверенности dumb-ответа — env DUMB_SCORE_THRESHOLD (дефолт 0.3,
 // слайс brain в config.ts). Политика brain, не поиска: rankKnowledge возвращает
 // все попадания, здесь решаем, какое считать ответом, а не подсказкой.
@@ -166,11 +177,17 @@ export function createBrain(deps: BrainDeps = {}) {
    * @param {string} question - Текущий вопрос пользователя.
    * @param {ChatMessage[]} [history=[]] - Предыдущие сообщения диалога (уже
    *   достанные из store); в промт идут последние HISTORY_WINDOW (дефолт 10).
+   * @param {BrainAnswerOptions} [options] - `llm: false` — без нейросети, ответ
+   *   по справке тем же dumb-путём, что и деградации ниже.
    * @returns {Promise<BrainAnswer>} Текст ответа и mode: 'llm' | 'dumb'; для
    *   dumb-fallback — ещё suggestions (подсказки следующего вопроса), у остальных
    *   режимов поля нет.
    */
-  async function answer(question: string, history: ChatMessage[] = []): Promise<BrainAnswer> {
+  async function answer(
+    question: string,
+    history: ChatMessage[] = [],
+    options: BrainAnswerOptions = {},
+  ): Promise<BrainAnswer> {
     // question — текущий вопрос пользователя, history — предыдущие сообщения
     // диалога (уже достанные из store; оба канала передают её, см. вебчат и
     // bot/http/telegram-webhook.ts).
@@ -198,6 +215,14 @@ export function createBrain(deps: BrainDeps = {}) {
         mode: "dumb",
         ...(suggestions.length > 0 ? { suggestions } : {}),
       };
+    }
+
+    // Нейросеть отключена лимитом — та же деградация без сети и без сборки
+    // промта. Уровень debug: событие ожидаемое, при шторме строка шла бы на
+    // каждый вопрос, а error/warn означали бы поломку, которой нет.
+    if (options.llm === false) {
+      log.debug("brain", "нейросеть отключена лимитом — отвечаю в dumb-режиме");
+      return dumbAnswer(entries);
     }
 
     // Сборка промта — отдельно от try транспорта: systemPrompt() валидирует
