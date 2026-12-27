@@ -4,6 +4,11 @@
 // (bot/dev/mock-telegram-api.mjs), на прод не задавать.
 import { config } from "./config.js";
 import type { AppConfig } from "./config.js";
+import { withTimeout } from "./fetch-timeout.js";
+
+// Таймаут одного вызова Bot API. Лежит рядом с signal (withTimeout): нативный
+// fetch берёт его из сигнала, шим fetch в Apps Script — из поля timeoutMs.
+const TG_CALL_TIMEOUT_MS = 10_000;
 
 /**
  * Транспорт Bot API — единственное место, где код ходит в Telegram
@@ -133,12 +138,17 @@ export function createTelegramApi(deps: TelegramApiDeps = {}) {
     const token = tg.botToken;
     if (!token) throw new Error("TELEGRAM_BOT_TOKEN не задан");
 
-    const response = await (deps.fetchImpl ?? fetch)(`${tg.apiRoot}/bot${token}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(10_000),
-    });
+    const response = await (deps.fetchImpl ?? fetch)(
+      `${tg.apiRoot}/bot${token}/${method}`,
+      withTimeout(
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        },
+        TG_CALL_TIMEOUT_MS,
+      ),
+    );
 
     const data = (await response.json()) as {
       ok: boolean;
