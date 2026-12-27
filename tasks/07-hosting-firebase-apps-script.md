@@ -675,9 +675,9 @@ Script API включён, логин clasp в WSL есть), скрипт ав�
 
 Цель: справка и бот работают на Apps Script, Vercel больше не нужен.
 
-**Статус на 28.12.2026, 03:20: в работе — шаг 3.2, шаг 3.1 сделан.** Пять
-швов шага 3.1 закоммичены, но не запушены (ветка впереди
-`github/hostingGoogleFirebase` на пять коммитов); 593 теста зелёные.
+**Статус на 28.12.2026, 03:50: в работе — шаг 3.3, шаги 3.1–3.2 сделаны.**
+Коммиты этапа не запушены (ветка впереди `github/hostingGoogleFirebase`);
+640 тестов зелёные.
 
 1. (А) **Сделано 28.12.** Швы в `bot/` — по коммиту на шов, поведение
    дефолтных сборок Vercel не изменилось:
@@ -691,8 +691,15 @@ Script API включён, логин clasp в WSL есть), скрипт ав�
    `715c39e` — `TypingStrategy` в `TelegramWebhookHandlerDeps`:
    `createTypingLoop` (дефолт, рантайм с таймерами) и `createTypingOnce`
    (Apps Script).
-2. (А) `StoragePort`, транспорт Realtime Database, `bot/store.ts` поверх
-   порта, тесты домена на фейковом порту.
+2. (А) **Сделано 28.12.** `2d2ed86` — `StoragePort` (`get`, `set`, `setNx`,
+   `del`, `incr`, `ping`) в `bot/store.ts`, домен поверх порта, тесты домена
+   на фейковом порту; `RedisPing` → `StoragePing`. `c2c259a` —
+   `bot/rtdb.ts`: конверт `{value, expiresAt}` вместо TTL (протухшее
+   удаляется при чтении, по его же ETag); `incr` — чтение с ETag → запись с
+   `if-match`, при 412 повтор до трёх попыток, дальше fail-open; `setNx` —
+   `PUT` + `if-none-match: *`; `ping` — `GET /bot.json?shallow=true`; адрес
+   базы и токен приходят резолверами в deps. `7f4eee9` —
+   `bot/dev/memory-port.ts`: порт в памяти для локального dev.
 3. (А) `gas/`: `entry.ts` с маршрутизацией по `?route=` и переносом ключа в
    заголовок; шим `fetch`; полифилы; Script Properties → env; контент
    вшивается сборкой.
@@ -729,6 +736,42 @@ Script API включён, логин clasp в WSL есть), скрипт ав�
     репозитория `VITE_BOT_ENDPOINT`; Action выпускает статику.
 13. (А) `webhook-set` на рабочий URL, контрольный вопрос боту и вопрос в окно
     на `https://covskiy.ru`.
+
+**Отклонения и находки к плану (Этап 3)**
+
+- **Микрозадачи в Apps Script (найдено 28.12, ~03:45 — до правок `gas/`).**
+  План исходил из того, что синхронного шима `fetch` достаточно: обработчики
+  `async`, но каждый `await` уступает микрозадачу, а рантайм выполняет
+  микрозадачи только после возврата `doGet`/`doPost` (документация V8:
+  «The runtime processes the microtask queue after the current call stack
+  clears»; `doPost`, возвращающий Promise, падает с «returned value is not a
+  supported return type» — clasp #470). Для Telegram это не мешает (прямой
+  200), для веб-маршрута — блокер: тело ответа собирается из результата
+  обработчика, которого на момент возврата ещё нет. Решение: обработчики не
+  меняются, синхронность даёт сборка — (1) цель сборки `es2016`: Vite 8
+  понижает `async` до генератора с помощником, который берёт `Promise` из
+  глобала (`new Promise`, `Promise.resolve(u).then(…)` — проверено пробой
+  сборки); (2) на время обработки запроса `globalThis.Promise` подменяется
+  синхронной реализацией (`gas/sync-promise.ts`), после — восстанавливается;
+  (3) точки входа — обычные функции, читают результат синхронно. Проверяется
+  тестом собранного `Code.js` в `vm` с фейковыми глобалами (шаг 3.5);
+  переносимость самой подмены в рантайме — смоук 3.10. Если смоук её не
+  подтвердит — план пересогласовывается (запасной вариант — синхронный слой
+  обработчиков, это уже правка `bot/`).
+- Дефолтный порт в `store.ts` до Этапа 4 — `createRedisRestPort` над прежним
+  `redis-rest.ts`: сборка Vercel (`api/bot.ts` и дефолтные сборки обработчиков)
+  работает без правок. В Этапе 4, вместе с `api/` и `redis-rest.ts`, дефолтные
+  сборки уходят: остаются две явные сборки платформ — Apps Script (`gas/`) и
+  dev (`bot/dev/`).
+- `setNx` в RTDB не разбирает «ключ занят, но протух»: дедупликация всегда
+  читает ключ перед записью (`isSeen` → `get`), а чтение протухшего его
+  удаляет. Суточная уборка (`rate:*`, `tg:seen:*`, `chat:tg:*` с истёкшим
+  сроком) — суточный триггер в `gas/`.
+- Путь ключа в базе — `encodeURIComponent` (двоеточия уходят в `%3A`), как в
+  REST-транспорте официального JS-SDK; проба 2.5 писала в корень, ключ с
+  двоеточиями проверяется в смоук 3.10.
+- `.clasp.json` появляется на шаге 3.9–3.10 вместе с рабочим скриптом: до
+  этого деплоить нечего.
 
 Ворота этапа: справка отвечает на `https://covskiy.ru`, бот отвечает,
 `getWebhookInfo` чистый.
@@ -927,8 +970,10 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
 
 - Apps Script: [квоты](https://developers.google.com/apps-script/guides/services/quotas),
   [веб-приложения](https://developers.google.com/apps-script/guides/web),
+  [рантайм V8 — микрозадачи после возврата](https://developers.google.com/apps-script/guides/v8-runtime),
   [UrlFetchApp](https://developers.google.com/apps-script/reference/url-fetch/url-fetch-app),
   [Cache](https://developers.google.com/apps-script/reference/cache/cache)
+- [clasp #470 — doGet/doPost не могут вернуть Promise](https://github.com/google/clasp/issues/470)
 - Firebase: [тарифы](https://firebase.google.com/pricing),
   [Firestore — тарифы](https://firebase.google.com/docs/firestore/pricing),
   [конфигурация Hosting](https://firebase.google.com/docs/hosting/full-config),
