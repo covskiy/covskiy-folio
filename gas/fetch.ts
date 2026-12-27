@@ -20,9 +20,10 @@ import { HeadersShim, ResponseShim, type HeadersInitLike } from "./shims.js";
 /** Ответ UrlFetchApp — подмножество, нужное шиму. */
 export interface UrlFetchResponse {
   getResponseCode(): number;
-  /** Имена — как прислал сервер; повторные заголовки приходят массивом. */
-  getAllHeaders(): Record<string, string | string[]>;
-  getResponseText(): string;
+  /** Имена — как прислал сервер; повторные заголовки приходят массивом.
+   *  Тип — object, как у API: форму проверяет HeadersShim. */
+  getAllHeaders(): object;
+  getContentText(): string;
 }
 
 /** Параметры, которые шим выставляет на UrlFetchApp.fetch. */
@@ -87,9 +88,9 @@ export function createFetch(app: UrlFetchAppLike): FetchShim {
       timeoutSeconds: toSeconds(init?.timeoutMs),
     });
     return Promise.resolve(
-      new ResponseShim(response.getResponseText(), {
+      new ResponseShim(response.getContentText(), {
         status: response.getResponseCode(),
-        headers: response.getAllHeaders(),
+        headers: response.getAllHeaders() as Record<string, string | string[]>,
       }),
     );
   };

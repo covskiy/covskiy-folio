@@ -13,7 +13,7 @@ function httpResponse(status: number, body = "", headers: Record<string, string 
   const response: UrlFetchResponse = {
     getResponseCode: () => status,
     getAllHeaders: () => headers,
-    getResponseText: () => body,
+    getContentText: () => body,
   };
   return response;
 }
