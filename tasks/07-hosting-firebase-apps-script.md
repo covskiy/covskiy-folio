@@ -517,10 +517,11 @@ apex — ещё нет (подробности ниже, «Шаг 1.9»); веб
 Цель: снять три неизвестных до какой-либо правки кода. Около часа, репозиторий
 не трогаем.
 
-**Статус на 28.12.2026, 02:00: в работе — скрипт создан и задеплоен, ждёт
-авторизации владельцем в редакторе (без неё веб-приложение отвечает 403),
-дальше — свойства скрипта и пробы 2.2–2.5.** Шаг 2.1 сделан 28.12 (Apps Script
-API включён, логин clasp в WSL есть). Realtime Database для пробы 2.5 создаёт
+**Статус на 28.12.2026, 02:15: в работе — шаги 2.1, 2.2, 2.4 сделаны; ждут
+2.3 (решение владельца по боту, токен в свойствах скрипта) и 2.5 (свойства
+LLM, база).** Шаг 2.1 сделан 28.12 (Apps Script API включён, логин clasp в WSL
+есть), скрипт авторизован владельцем в 02:05. Realtime Database для пробы 2.5
+создаёт
 владелец в консоли (решение 28.12; в проекте был выключен
 `firebasedatabase.googleapis.com` — к 01:45 включился, инстанса ещё нет; в CLI
 есть `database:instances:create` — не понадобился).
@@ -591,15 +592,40 @@ API включён, логин clasp в WSL есть). Realtime Database для 
   удалять REST-ом `DELETE …/deployments/<id>` по ID из списка (переписанный
   вручную ID даёт 400).
 
-1. (В) Включить Apps Script API; `clasp login --no-localhost`.
-2. (А) Бросовый скрипт: `doPost` в трёх формах — `TextOutput`, `HtmlOutput`,
-   без `return`; curl смотрит код ответа на `/exec`.
+1. (В) **Сделано 28.12.** Включить Apps Script API; `clasp login --no-localhost`.
+2. (А) **Сделано 28.12** — прямой 200 дают `HtmlOutput` и ответ без `return`,
+   `TextOutput` — 302 (результаты ниже). Бросовый скрипт: `doPost` в трёх
+   формах — `TextOutput`, `HtmlOutput`, без `return`; curl смотрит код ответа
+   на `/exec`.
 3. (А) Telegram: `setWebhook` на `/exec?route=telegram&key=…` тест-бота,
    сообщение, затем `getWebhookInfo` (`last_error_message`,
    `pending_update_count`) и лог Executions.
-4. (А) Браузерный `fetch` с чужого origin: GET и POST `text/plain` через 302.
+4. (А) **Сделано 28.12** — GET и POST `text/plain` проходят, `application/json`
+   и `HtmlOutput` — нет (результаты ниже). Браузерный `fetch` с чужого origin:
+   GET и POST `text/plain` через 302.
 5. (А) `UrlFetchApp` до Bot API, LLM-эндпоинта и Realtime Database (токен,
    условная запись, скоупы в `appsscript.json`).
+
+**Результаты проб (28.12, деплой `AKfycbwou…` @6)**
+
+- 2.2, curl (`probe-forms.sh`). Первый ответ на POST: `TextOutput` (JSON и
+  пустой) — **302** на
+  `script.googleusercontent.com/macros/echo?user_content_key=…`, с
+  `Access-Control-Allow-Origin: *` и пустым телом, за ним 200 с телом;
+  `HtmlOutput` — **200** сразу (HTML-обёртка Apps Script с iframe-песочницей,
+  7,5 КБ); без `return` — **200** сразу (страница 5,5 КБ «Ошибка. Скрипт был
+  выполнен, но ничего не возвратил.»). GET `/exec` — 302 → 200 JSON. Вывод для
+  Этапа 3: маршруту `telegram` `doPost` ничего не возвращает — Telegram
+  получает прямой 2xx; ответ браузеру (JSON) идёт только через `TextOutput`
+  и 302.
+- 2.4, headless Chrome (системный, Playwright репозитория), origin
+  `http://127.0.0.1:<port>`. GET — 200, `type: cors`, 1,5 с. POST `text/plain`
+  (строка без заголовков; с явным `Content-Type: text/plain;charset=UTF-8` —
+  так же) — цепочка POST 302 → GET 200, итог 200, `type: cors`, тело — JSON
+  ответа `doPost`, 1,3–1,7 с. Контроль: `application/json` — «Failed to
+  fetch» (preflight без CORS-заголовка), `HtmlOutput` — «Failed to fetch»
+  (нет `Access-Control-Allow-Origin`). Значит для Этапа 3: POST всегда
+  `text/plain` (шаг 3.7), `HtmlOutput` — только для Telegram.
 
 Ворота этапа: найдена форма ответа с кодом 200 для Telegram; CORS работает;
 все внешние вызовы проходят. Иначе — фолбэки §13, и план пересогласовывается
