@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { createConfig } from "../config";
 import { createLogger, type Logger } from "../log";
-import { createRedisRest, type RedisRestDeps } from "../redis-rest";
+import { createRedisRest, createRedisRestPort, type RedisRestDeps } from "../redis-rest";
 
 // Транспорт тестируется через инъекцию config/fetchImpl/log — без vi.stubGlobal:
 // подменяется только то, что объявлено в deps, глобальное состояние не трогаем.
@@ -393,5 +393,108 @@ describe("deps: резолв на вызов, а не при создании ф
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(REDIS_URL);
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer late-token");
+  });
+});
+
+// Порт — то, что видит домен (store.ts); здесь проверяется только перевод
+// операций порта в команды REST, семантика самих команд — блоками выше.
+describe("createRedisRestPort: StoragePort над REST-транспортом", () => {
+  /** Порт с дефолтной парой и fetch-моком, отвечающим ok(result) на любой запрос. */
+  function makePort(result: unknown, overrides: Partial<RedisRestDeps> = {}) {
+    const fetchMock = vi.fn(async () => ok(result));
+    const port = createRedisRestPort({
+      config: createConfig({
+        UPSTASH_REDIS_REST_URL: REDIS_URL,
+        UPSTASH_REDIS_REST_TOKEN: "test-token",
+      }),
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      log: createLogger({ out: { warn: () => {} } }),
+      ...overrides,
+    });
+    return { port, fetchMock };
+  }
+
+  /** Тело POST-запроса N-го вызова fetch-мока (команда или pipeline). */
+  function sentBody(fetchMock: ReturnType<typeof vi.fn>, call = 0): unknown {
+    const init = (fetchMock.mock.calls[call] as unknown as [string, RequestInit])[1];
+    return JSON.parse(String(init.body));
+  }
+
+  it("get: строка из result → строка; не-строка (ключа нет) → null", async () => {
+    const { port } = makePort("значение");
+    await expect(port.get("k")).resolves.toBe("значение");
+
+    await expect(makePort(null).port.get("k")).resolves.toBeNull();
+  });
+
+  it("set → [set, key, value, EX, ttl]", async () => {
+    const { port, fetchMock } = makePort("OK");
+
+    await port.set("chat:tg:1", "abc", 60);
+
+    expect(sentBody(fetchMock)).toEqual(["set", "chat:tg:1", "abc", "EX", "60"]);
+  });
+
+  it("setNx → [set, key, value, EX, ttl, NX]: «OK» → true, ключ занят (null) → false", async () => {
+    const written = makePort("OK");
+    await expect(written.port.setNx("tg:seen:1", "1", 3600)).resolves.toBe(true);
+    expect(sentBody(written.fetchMock)).toEqual(["set", "tg:seen:1", "1", "EX", "3600", "NX"]);
+
+    await expect(makePort(null).port.setNx("tg:seen:1", "1", 3600)).resolves.toBe(false);
+  });
+
+  it("del → [del, key]", async () => {
+    const { port, fetchMock } = makePort(1);
+
+    await port.del("chat:tg:1");
+
+    expect(sentBody(fetchMock)).toEqual(["del", "chat:tg:1"]);
+  });
+
+  it("incr → pipeline [incr, key] + [expire, key, ttl, NX]; значение — из ответа", async () => {
+    const fetchMock = vi.fn(
+      async () => new Response(JSON.stringify([{ result: 3 }, { result: 1 }])),
+    );
+    const { port } = makePort(null, { fetchImpl: fetchMock as unknown as typeof fetch });
+
+    await expect(port.incr("rate:tg:1", 3600)).resolves.toBe(3);
+
+    expect(sentBody(fetchMock)).toEqual([
+      ["incr", "rate:tg:1"],
+      ["expire", "rate:tg:1", "3600", "NX"],
+    ]);
+  });
+
+  it("fail-open: сеть упала → get/incr null, setNx false, set/del не бросают", async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new Error("ECONNREFUSED");
+    });
+    const { port } = makePort(null, { fetchImpl: fetchMock as unknown as typeof fetch });
+
+    await expect(port.get("k")).resolves.toBeNull();
+    await expect(port.incr("rate:1", 60)).resolves.toBeNull();
+    await expect(port.setNx("k", "1", 60)).resolves.toBe(false);
+    await expect(port.set("k", "v", 60)).resolves.toBeUndefined();
+    await expect(port.del("k")).resolves.toBeUndefined();
+  });
+
+  it("ping: PONG → ok:true с latencyMs; нет ответа → ok:false с причиной PONG", async () => {
+    const pong = await makePort("PONG").port.ping();
+    expect(pong.ok).toBe(true);
+    expect(typeof pong.latencyMs).toBe("number");
+
+    const silent = await makePort(null).port.ping();
+    expect(silent.ok).toBe(false);
+    expect(silent.reason).toContain("PONG");
+  });
+
+  it("ping без пары в config → «не настроен», fetch не зовётся", async () => {
+    const { port, fetchMock } = makePort("PONG", { config: createConfig({}) });
+
+    await expect(port.ping()).resolves.toEqual({
+      ok: false,
+      reason: "не настроен: UPSTASH_REDIS_REST_* / KV_REST_API_* отсутствуют",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

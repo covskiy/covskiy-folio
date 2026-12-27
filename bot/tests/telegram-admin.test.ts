@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTelegramAdminHandler } from "../http/telegram-admin";
 import { createConfig } from "../config";
 import { createLlm, type LlmPing } from "../llm/index";
-import { createStore, type RedisPing, type Store } from "../store";
+import { createStore, type StoragePing, type Store } from "../store";
 import { createTelegramApi, type TelegramApi, type TgWebhookInfo } from "../telegram-api";
 import type { KnowledgeItem } from "../brain/knowledge";
 import type { Logger } from "../log";
@@ -39,7 +39,7 @@ interface HarnessOptions {
   /** Если задан: tg-фейк бросает ошибку с этим текстом (502). */
   tgError?: string;
   llmPing?: LlmPing;
-  redisPing?: RedisPing;
+  redisPing?: StoragePing;
   /** Справка недоступна (load() → null). */
   noKnowledge?: boolean;
 }
@@ -76,7 +76,7 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   };
   const store = {
     ping: vi.fn(
-      async (): Promise<RedisPing> =>
+      async (): Promise<StoragePing> =>
         options.redisPing ?? {
           ok: false,
           reason: "не настроен: UPSTASH_REDIS_REST_* / KV_REST_API_* отсутствуют",
@@ -242,7 +242,7 @@ describe("handleTelegramAdmin: разделы health и prompt", () => {
       getWebhookInfo: vi.fn(async (): Promise<TgWebhookInfo> => WEBHOOK_RESULT),
       setWebhook: vi.fn(async (): Promise<boolean> => true),
     };
-    const store = { ping: vi.fn(async (): Promise<RedisPing> => ({ ok: true, latencyMs: 7 })) };
+    const store = { ping: vi.fn(async (): Promise<StoragePing> => ({ ok: true, latencyMs: 7 })) };
 
     const handle = createTelegramAdminHandler({
       config: createConfig({ TELEGRAM_WEBHOOK_SECRET: SECRET }),
