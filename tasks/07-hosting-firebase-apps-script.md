@@ -311,11 +311,10 @@ URL веб-приложения Apps Script.
 сертификата. Сайт стоит на `https://covskiy-folio.web.app`; DNS `covskiy.ru`
 переключён на Firebase, сертификат `www.covskiy.ru` выпущен, сертификат
 apex — ещё нет (подробности ниже, «Шаг 1.9»); вебхук бота — на
-`covskiy-folio.vercel.app`. Этап 2 — после шага владельца 2.1 (в WSL логина
-clasp ещё нет); подготовка проб вне репозитория готова (Этап 2).
-Несакоммиченной осталась правка владельца `.gitignore` (`*_win/`,
-`*_win.json`); скилы Firebase CLI и `skills-lock.json` закоммичены
-(`70fedf6`).
+`covskiy-folio.vercel.app`. Этап 2 — в работе: скрипт проб создан, ждёт
+авторизации владельца (Этап 2). Несакоммиченной осталась правка владельца
+`.gitignore` (`*_win/`, `*_win.json`); скилы Firebase CLI и `skills-lock.json`
+закоммичены (`70fedf6`).
 
 0. (А) **Сделано 27.12.** Страховка: `scripts/check-docs-links.mjs` пропускает
    каталоги по точному имени (`node_modules`), поэтому вернувшаяся в дерево
@@ -518,34 +517,79 @@ clasp ещё нет); подготовка проб вне репозитори�
 Цель: снять три неизвестных до какой-либо правки кода. Около часа, репозиторий
 не трогаем.
 
-**Статус на 28.12.2026: не начат — ждёт шага владельца 2.1** (Apps Script
-API и `clasp login`; в WSL логина нет — `~/.clasprc.json` отсутствует).
-Realtime Database для пробы 2.5 создаёт владелец в консоли (решение 28.12;
-в проекте выключен `firebasedatabase.googleapis.com`, в CLI есть
-`database:instances:create` — не понадобился).
+**Статус на 28.12.2026, 02:00: в работе — скрипт создан и задеплоен, ждёт
+авторизации владельцем в редакторе (без неё веб-приложение отвечает 403),
+дальше — свойства скрипта и пробы 2.2–2.5.** Шаг 2.1 сделан 28.12 (Apps Script
+API включён, логин clasp в WSL есть). Realtime Database для пробы 2.5 создаёт
+владелец в консоли (решение 28.12; в проекте был выключен
+`firebasedatabase.googleapis.com` — к 01:45 включился, инстанса ещё нет; в CLI
+есть `database:instances:create` — не понадобился).
 
-Подготовка проб вне репозитория — `~/covskiy-folio-gas-trial/`:
+Подготовка проб вне репозитория — `~/covskiy-folio-gas-trial/` (`script/` —
+то, что уходит в Apps Script; остальные файлы — стенды):
 
-- `Code.js` — бросовый скрипт, один деплой на все пробы. Формы ответа
+- `script/Code.js` — бросовый скрипт, один деплой на все пробы. Формы ответа
   `doPost` — `?form=text|html|none|empty`. Telegram —
   `?mode=tg&action=getMe|getUpdates|setWebhook|getWebhookInfo|deleteWebhook|sendMessage`
   (вызовы `UrlFetchApp`-ом из скрипта, URL вебхука — из
   `ScriptApp.getService().getUrl()`). Журнал событий в Script Properties —
   `?mode=events`, сброс `?mode=reset`; ключ вебхука в ответах и журнале
-  маскируется. Пробы — `?mode=probe&what=llm|rtdb`: ping как в
-  `bot/llm/openai.ts`, скоупы токена через `tokeninfo`, чтение Rules,
+  маскируется, текст и сырой апдейт Telegram в журнал не пишутся (только
+  длина; `LOG_TEXT=1` включает). Пробы — `?mode=probe&what=llm|rtdb`: ping как
+  в `bot/llm/openai.ts`, скоупы токена через `tokeninfo`, чтение Rules,
   условные записи `if-none-match: *` и `if-match`, уборка.
-- `appsscript.json` — `USER_DEPLOYING` + `ANYONE_ANONYMOUS`; скоупы
+- `script/appsscript.json` — `USER_DEPLOYING` + `ANYONE_ANONYMOUS`; скоупы
   `script.external_request`, `script.scriptapp`, `firebase.database`,
-  `userinfo.email`.
-- `mock-run.cjs` — 9 групп на фейковом рантайме, зелёные: формы ответа,
-  журнал (лимит 9 КБ на значение), Telegram, RTDB по ETag, LLM, неутечка
-  секретов в ответ и журнал. `browser-fetch.cjs` — проба 2.4: headless Chrome
-  (Playwright репозитория, системный Chrome), origin `http://127.0.0.1:<port>`;
-  на заглушке «Failed to fetch» — ожидаемо, Chrome после прогона закрыт.
+  `userinfo.email`. Копия — `trial-src/` (`clasp create` затирает манифест).
+- `mock-run.cjs` — 10 групп на фейковом рантайме, зелёные: формы ответа,
+  журнал (лимит 9 КБ на значение, без текста сообщений), Telegram, RTDB по
+  ETag, LLM, неутечка секретов в ответ и журнал. `probe-forms.sh` — проба 2.2
+  curl-ом (без `-X`, чтобы после 302 перейти на GET, как браузер).
+  `browser-fetch.cjs` — проба 2.4: headless Chrome (Playwright репозитория,
+  системный Chrome), origin `http://127.0.0.1:<port>`; на заглушке «Failed to
+  fetch» — ожидаемо, Chrome после прогона закрыт.
 - Script Properties для проб (вводит владелец в редакторе, в чат не попадают):
-  `TELEGRAM_BOT_TOKEN` тест-бота, `TELEGRAM_WEBHOOK_SECRET`, `LLM_1_BASE_URL`,
+  `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `LLM_1_BASE_URL`,
   `LLM_1_API_KEY`, `LLM_1_MODEL`, `RTDB_URL`.
+
+Находки по clasp 3.4.1 и Apps Script (28.12, до проб):
+
+- Скрипт: `~/covskiy-folio-gas-trial/script/.clasp.json`, ID
+  `1BygoGv2fkrfQURW5Vh_Z9BHcD-PpCcFwJfqP11J-AS7BHOACirt6f5RR`; рабочий деплой
+  `AKfycbwou2E-ECti7fx7I7zc7piN8gg55xUyjepWKJdW3oqR-74nwYvpjTknJBJGFtgMYJ2yPA`.
+- `clasp list` ходит в Google Drive (`drive/v3/files`) и падает с «Request had
+  insufficient authentication scopes», если право на Drive не выдано при
+  входе (владелец выдал только `script.*` и почту). Для `create`, `push`,
+  `deploy` Drive не нужен — перелогин не требуется. Проверять включение Apps
+  Script API прямым вызовом
+  `GET script.googleapis.com/v1/projects/<id>/content`: ресурс называется
+  `projects`, на `/v1/scripts` фронтенд Google даёт HTML-404. Подробный лог
+  clasp — `DEBUG='*clasp*,clasp:*'`; в нём есть заголовки авторизации, вывод
+  фильтровать.
+- `clasp create` отказывается только при существующем `.clasp.json`; после
+  создания затягивает стартовый `appsscript.json` поверх локального.
+- `clasp push` при изменённом манифесте без `--force` спрашивает
+  подтверждение, в неинтерактивном шелле получает «нет» и пишет «Skipping
+  push.» — всегда `push --force`.
+- Поле манифеста — `webapp` (строчными): `webApp` сервер отвергает («Invalid
+  manifest: unknown fields»); подсказка `clasp create --type webapp` называет
+  `webApp` — ошибка clasp.
+- Деплой, созданный через API, получает URL из **ID деплоя**, а не скрипта:
+  `https://script.google.com/macros/s/<deploymentId>/exec`; адрес
+  `/macros/s/<scriptId>/exec` отвечает 404. `push` + `deploy -i <id>` (он же
+  `update-deployment`) переводят деплой на новую версию, URL не меняется.
+- Точка входа лежит в верхнем поле `entryPoints` объекта деплоя (`GET
+  …/deployments/<id>`), не в `deploymentConfig`; в списке деплоев её нет.
+  `access` и `executeAs` — внутри `webApp.entryPointConfig`.
+- Деплой, созданный при стартовом манифесте (без `webapp`), точку входа не
+  получает, и смена версии её не добавляет — удалить и создать заново.
+- Веб-приложение отвечает 403 «Доступ закрыт… Нет доступа» всем посетителям,
+  пока владелец не авторизовал скрипт в редакторе: авторизация из шага 3.9
+  нужна уже на Этапе 2. Деплой через API авторизации не требует и не
+  проверяет.
+- `delete-deployment` не имеет `--force` и в неинтерактивном шелле не удаляет;
+  удалять REST-ом `DELETE …/deployments/<id>` по ID из списка (переписанный
+  вручную ID даёт 400).
 
 1. (В) Включить Apps Script API; `clasp login --no-localhost`.
 2. (А) Бросовый скрипт: `doPost` в трёх формах — `TextOutput`, `HtmlOutput`,
