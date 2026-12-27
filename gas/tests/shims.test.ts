@@ -110,6 +110,26 @@ describe("URLShim: относительный адрес и ошибки", () =>
     expect(new URLShim("telegram-setup", base).pathname).toBe("/macros/s/deploy/telegram-setup");
   });
 
+  it("точечные сегменты нормализуются как у нативного URL", () => {
+    // bot/brain строит new URL("./файл", import.meta.url); в сборке Apps Script
+    // базой служит фиктивный адрес файла, и читатель опознаёт файл по pathname.
+    // Без нормализации получался «каталог/./файл» — справка была недоступна.
+    const file = "https://gas.invalid/bot/brain/prompt.ts";
+    const relative = [
+      "./knowledge.json",
+      "./prompts/00-persona.md",
+      "../rtdb.ts",
+      "./prompts/../../x.md",
+      "../../../x",
+      "./",
+      "..",
+    ];
+
+    for (const path of relative) {
+      expect(new URLShim(path, file).pathname, path).toBe(new URL(path, file).pathname);
+    }
+  });
+
   it("без схемы и без базы — TypeError; база при абсолютном адресе не нужна", () => {
     expect(() => new URLShim("exec")).toThrow(TypeError);
     expect(() => new URLShim("не адрес", base)).not.toThrow();

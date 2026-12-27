@@ -7,7 +7,8 @@
  *
  * Объём — минимум, которого требует код bot/, без запаса «на всякий случай»:
  * - URL: origin, pathname, search, hash, searchParams.get (sameOrigin в
- *   webchat, ветвление по section в админ-маршруте);
+ *   webchat, ветвление по section в админ-маршруте), относительный адрес с
+ *   точечными сегментами (new URL("./файл", import.meta.url) в bot/brain);
  * - Headers: get без учёта регистра;
  * - Request: method, url, headers, text/json;
  * - Response: status, ok, headers, text/json и статический Response.json().
@@ -59,6 +60,25 @@ function decodeForm(value: string): string {
   } catch {
     return value;
   }
+}
+
+// Точечные сегменты пути — как у нативного URL: «.» пропускается, «..» снимает
+// каталог, выше корня не подняться. Нужно при разрешении относительного адреса:
+// new URL("./файл", база) иначе давал бы «каталог/./файл», и читатель сборки
+// Apps Script не опознал бы файл по pathname.
+function normalizePath(path: string): string {
+  const segments: string[] = [];
+  for (const segment of path.split("/")) {
+    if (segment === ".") continue;
+    if (segment === "..") {
+      if (segments.length > 1) segments.pop();
+      continue;
+    }
+    segments.push(segment);
+  }
+  const normalized = segments.join("/");
+  // Точечный сегмент последним сохраняет следящий слэш: «a/.» → «a/».
+  return /\/\.{1,2}$/.test(path) && !normalized.endsWith("/") ? `${normalized}/` : normalized;
 }
 
 /**
@@ -127,10 +147,10 @@ export class URLSearchParamsShim {
 }
 
 /**
- * URL — разбор абсолютного адреса; относительный приписывается к базе
- * (без нормализации точечных сегментов). Абсолютный адрес не требует базы:
- * сборщик переписывает new URL("./файл", import.meta.url) в data:-адрес с
- * пустой базой, и это выражение на уровне модуля не должно ронить загрузку.
+ * URL — разбор абсолютного адреса; относительный приписывается к базе с
+ * нормализацией точечных сегментов. Абсолютный адрес не требует базы:
+ * сборщик подставляет в new URL("./файл", import.meta.url) фиктивную базу с
+ * путём файла, и это выражение на уровне модуля не должно ронять загрузку.
  */
 export class URLShim {
   readonly protocol: string;
@@ -159,6 +179,7 @@ export class URLShim {
         const directory = root.pathname.slice(0, root.pathname.lastIndexOf("/") + 1);
         pathname = directory + pathname;
       }
+      pathname = normalizePath(pathname);
     }
     const authorityText = authority?.slice(2) ?? "";
     const at = authorityText.lastIndexOf("@");
