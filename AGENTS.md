@@ -317,8 +317,8 @@ connection refused.
   Значения — только в Vercel и локальном `.env.local`, в git и чат не попадают.
 - Env запекается в деплой: после правки переменных — Redeploy. `.env.local`
   наверх не синхронизируется.
-- `vercel dev` сломан (петля `/api` → vite → vercel): детектор `PORT` в
-  `vite.config.ts` обязателен, локально пользоваться `dev:function`.
+- `vercel dev` сломан (петля `/api` → vite → vercel), локально пользоваться
+  `dev:function`: прокси `/api` в `vite.config.ts` включён всегда.
 - Бот на preview-URL не тестировать, не вернув webhook на прод; при нужде —
   Ignored Build Step только на production.
 
