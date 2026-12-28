@@ -1,17 +1,10 @@
-// config — готовый типизированный слайс telegram (секрет trim'нутый);
-// дефолтный инстанс для рантайма.
-import { config, type AppConfig } from "../config.js";
-import { createLlm, type Llm } from "../llm/index.js";
-import { log as rootLog, type Logger } from "../log.js";
+import type { AppConfig } from "../config.js";
+import type { Llm } from "../llm/index.js";
+import type { Logger } from "../log.js";
 import { systemPrompt } from "../brain/prompt.js";
-import { knowledge as rootKnowledge, type KnowledgeStore } from "../brain/knowledge.js";
-import { ping as pingRedis, type Store } from "../store.js";
-import {
-  getWebhookInfo,
-  setWebhook,
-  type TelegramApi,
-  type TgWebhookInfo,
-} from "../telegram-api.js";
+import type { KnowledgeStore } from "../brain/knowledge.js";
+import type { Store } from "../store.js";
+import type { TelegramApi, TgWebhookInfo } from "../telegram-api.js";
 
 // Админ-маршрут: регистрация и диагностика Telegram-вебхука, health бота,
 // просмотр собранного промта. Защищён тем же секретом, что и вебхук; без
@@ -19,8 +12,7 @@ import {
 const SECRET_HEADER = "x-telegram-bot-api-secret-token";
 
 /**
- * Зависимости обработчика админ-маршрута — точки инъекции для тестов; дефолтная
- * сборка handleTelegramAdmin берёт дефолтные инстансы config/llm/tg/store/log.
+ * Зависимости обработчика админ-маршрута — точки инъекции для сборок и тестов.
  */
 export interface TelegramAdminHandlerDeps {
   /** Конфиг; секрет читается на КАЖДЫЙ запрос через config.telegram — ленивые геттеры держат vi.stubEnv-совместимость. */
@@ -29,14 +21,14 @@ export interface TelegramAdminHandlerDeps {
   llm: Pick<Llm, "ping">;
   /** Слайс транспорта Bot API: диагностика и установка вебхука. */
   tg: Pick<TelegramApi, "getWebhookInfo" | "setWebhook">;
-  /** Слайс хранилища для пункта health (PING Redis). */
+  /** Слайс хранилища для пункта health (PING базы). */
   store: Pick<Store, "ping">;
   /** Логгер обработчика (поломка конфигурации, результат setWebhook). */
   log: Logger;
   /** Источник справки для пункта ?section=prompt. */
   knowledge: Pick<KnowledgeStore, "load">;
   /** Адрес вебхука для POST; по умолчанию — `${origin запроса}/api/telegram`
-   *  (сборка Vercel). Платформа, где запрос не несёт origin (Apps Script),
+   *  (локальный dev). Платформа, где запрос не несёт origin (Apps Script),
    *  передаёт свой: URL веб-приложения с маршрутом и ключом. */
   webhookUrl?: (secret: string) => string;
 }
@@ -81,7 +73,7 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
   /**
    * Обработчик /api/telegram-setup — админ-маршрут владельца:
    * GET без section — диагностика вебхука (getWebhookInfo),
-   * GET ?section=health — health LLM, Redis и Telegram (параллельно),
+   * GET ?section=health — health LLM, хранилища и Telegram (параллельно),
    * GET ?section=prompt — собранный system-промт,
    * POST — установка вебхука на текущий origin (setWebhook).
    *
@@ -90,7 +82,7 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
    * не подтверждает своё существование). Ошибка Telegram API — 502 с текстом.
    *
    * Env: TELEGRAM_WEBHOOK_SECRET (обязателен); для health — слоты
-   * LLM_1_*…LLM_9_* и UPSTASH_REDIS_REST_URL/TOKEN.
+   * LLM_1_*…LLM_9_* и параметры хранилища платформы.
    *
    * @param {Request} request - Входящий запрос функции.
    * @returns {Promise<Response>} JSON; коды: 200, 404 (секрет отсутствует/неверен), 405, 502.
@@ -115,8 +107,8 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
 
     try {
       if (request.method === "GET") {
-        // Ветвление по query-параметру: маршрут адресуется одним путём
-        // (/api/telegram-setup), подпути через vercel.json не заводим.
+        // Ветвление по query-параметру: маршрут адресуется одним путём,
+        // подпути не заводим.
         const section = new URL(request.url).searchParams.get("section");
         if (section === "health") return await healthResponse();
         if (section === "prompt") {
@@ -165,18 +157,3 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
 
   return handleTelegramAdmin;
 }
-
-// Дефолтная сборка из поимённых экспортов модулей: api/bot.ts импортирует
-// handler напрямую, тесты приходят со своими фейками через createTelegramAdminHandler.
-// Инстанс LLM-транспорта собирается здесь (не на модуле): env резолвится внутри
-// на каждый вызов, так что Redeploy с новыми LLM_* работает без пересборки.
-// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
-// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть.
-export const handleTelegramAdmin = /*#__PURE__*/ createTelegramAdminHandler({
-  config,
-  llm: createLlm(),
-  tg: { getWebhookInfo, setWebhook },
-  store: { ping: pingRedis },
-  log: rootLog,
-  knowledge: rootKnowledge,
-});

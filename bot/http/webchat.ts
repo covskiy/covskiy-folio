@@ -1,7 +1,7 @@
-import { answer, type Brain } from "../brain/brain.js";
+import type { Brain } from "../brain/brain.js";
 import { HELP_TEXT_WEBCHAT } from "../brain/help.js";
-import { uiTopics, knowledge as rootKnowledge, type KnowledgeStore } from "../brain/knowledge.js";
-import { hitRateLimit, type Limiter } from "../rate-limit.js";
+import { uiTopics, type KnowledgeStore } from "../brain/knowledge.js";
+import type { Limiter } from "../rate-limit.js";
 import type { ChatMessage } from "../store.js";
 
 // Лимит текста вопроса: совпадает с maxlength поля секции справки
@@ -40,17 +40,16 @@ function parseHistory(value: unknown): ChatMessage[] {
 // и на preview-деплоях, и в локальных dev-режимах — vite-прокси должен
 // сохранять клиентский Host (в vite.config.ts задано changeOrigin: false:
 // шорткат-форма прокси молча форсирует changeOrigin: true и переписывает
-// Host на таргет, что ломало все браузерные POST локально), vercel dev
-// раздаёт сайт и /api с одного origin.
+// Host на таргет, что ломало все браузерные POST локально).
 function sameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   return !origin || origin === new URL(request.url).origin;
 }
 
-// IP для лимитера: x-real-ip выставляет прокси Vercel и клиент подделать его
-// не может; x-forwarded-for может нести клиентскую цепочку — только запасным.
-// На Vercel оба всегда есть; «unknown» — бакет для экзотики без заголовков,
-// такие клиенты делят одно окно (безопасно, просто теснее).
+// IP для лимитера: x-real-ip выставляет прокси и клиент подделать его не может;
+// x-forwarded-for может нести клиентскую цепочку — только запасным.
+// «unknown» — бакет для экзотики без заголовков, такие клиенты делят одно окно
+// (безопасно, просто теснее).
 function clientIp(request: Request): string {
   return (
     request.headers.get("x-real-ip") ??
@@ -60,8 +59,7 @@ function clientIp(request: Request): string {
 }
 
 /**
- * Зависимости обработчика вебчата — точки инъекции для тестов; дефолтная
- * сборка handleWebChat берёт дефолтные инстансы store/brain/rate-limit.
+ * Зависимости обработчика вебчата — точки инъекции для сборок и тестов.
  */
 export interface WebChatHandlerDeps {
   /** «Мозг»: ответ на вопрос с учётом истории из запроса. */
@@ -89,7 +87,7 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
    * помощи — статическую константу из brain/help.ts, не зависящую от справки:
    * она отдаётся всегда, кнопка «?» обязана работать и в offline-режиме.
    * POST {text, history} — ответ «мозга»; история приходит от клиента
-   * (sessionStorage), сервер её не хранит и не пишет в Redis.
+   * (sessionStorage), сервер её не хранит.
    *
    * Стены против злоупотреблений, до парсинга тела: same-origin (чужая страница
    * не может гонять запросы из браузеров посетителей) → rate-limit по IP
@@ -156,7 +154,7 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
     }
 
     // История приходит с клиента: валидируем и отдаём в brain, ничего не
-    // сохраняя на сервере (ни в Redis, ни в логи).
+    // сохраняя на сервере.
     const history = parseHistory(rawHistory);
     const { text: reply, mode, suggestions } = await brain.answer(question, history, { llm });
 
@@ -179,13 +177,3 @@ export function createWebChatHandler(deps: WebChatHandlerDeps) {
 
   return handleWebChat;
 }
-
-// Дефолтная сборка из поимённых экспортов модулей: api/bot.ts импортирует
-// handler напрямую, тесты приходят со своими фейками через createWebChatHandler.
-// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
-// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть.
-export const handleWebChat = /*#__PURE__*/ createWebChatHandler({
-  brain: { answer },
-  limit: hitRateLimit,
-  knowledge: rootKnowledge,
-});

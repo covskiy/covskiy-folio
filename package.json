@@ -2,7 +2,7 @@
   "name": "covskiy-folio",
   "version": "0.1.0",
   "private": true,
-  "description": "Сайт-визитка (MPA на Vite) + Vercel Function: вебчат и Telegram-бот на едином «мозге»-справочнике",
+  "description": "Сайт-визитка (MPA на Vite, Firebase Hosting) + вебчат и Telegram-бот на Google Apps Script с общим «мозгом»-справочником",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -39,7 +39,6 @@
     "oxfmt": "^0.76.0",
     "oxlint": "^1.91.0",
     "typescript": "^7.0.2",
-    "vercel": "^65.10.0",
     "vite": "^8.3.5",
     "vitest": "^5.1.0"
   }

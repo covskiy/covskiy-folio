@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createConfig } from "../config";
 import { createStore, type StoragePing, type StoragePort, type StoreDeps } from "../store";
 
 // Домен тестируется через фейковый порт — без vi.stubGlobal и без сети:
@@ -293,20 +292,9 @@ describe("store: ping (health-check)", () => {
 
     await expect(store.ping()).resolves.toEqual({ ok: false, reason: "нет ответа" });
   });
-
-  it("без port в deps — дефолтный порт над Upstash: без пары в env «не настроен», без сети", async () => {
-    const store = createStore({ config: createConfig({}) });
-
-    const result = await store.ping();
-
-    expect(result).toEqual({
-      ok: false,
-      reason: "не настроен: UPSTASH_REDIS_REST_* / KV_REST_API_* отсутствуют",
-    });
-  });
 });
 
-describe("store: фабрика и дефолтный инстанс", () => {
+describe("store: фабрика", () => {
   it("два инстанса с разными портами не мешают друг другу (запись уходит только в свой порт)", async () => {
     const first = makeStore();
     const second = makeStore();
@@ -323,18 +311,8 @@ describe("store: фабрика и дефолтный инстанс", () => {
   });
 
   it("помощники ключей формируют префиксы chat:tg / tg:seen", () => {
-    const store = createStore();
+    const { store } = makeStore();
     expect(store.tgKey(42)).toBe("chat:tg:42");
     expect(store.tgSeenKey(987654)).toBe("tg:seen:987654");
-  });
-
-  it("дефолтные экспорты — те же доменные операции (поимённый переэкспорт)", async () => {
-    const store = await import("../store");
-    // Чистые помощники доступны без сети и env — этого достаточно, чтобы
-    // убедиться, что переэкспорт жив; сетевые ветки дефолтного инстанса
-    // покрывают тесты webchat/telegram-webhook/telegram-admin.
-    expect(typeof store.appendHistory).toBe("function");
-    expect(typeof store.incrCounter).toBe("function");
-    expect(typeof store.ping).toBe("function");
   });
 });

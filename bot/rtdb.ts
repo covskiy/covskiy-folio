@@ -12,8 +12,8 @@ import type { StoragePing, StoragePort } from "./store.js";
  * REST API базы: `GET/PUT/DELETE {databaseUrl}/bot/{key}.json` под Bearer-токеном
  * со скоупом firebase.database (Apps Script: ScriptApp.getOAuthToken()).
  * Никакой доменной логики: ключи приходят готовыми, история и лимитер живут в
- * store.ts. Разделение то же, что у redis-rest: store.ts читается как «как
- * устроена история», а не «как устроена база».
+ * store.ts: store.ts читается как «как устроена история», а не «как устроена
+ * база».
  *
  * Чего нет в базе и как это закрыто здесь:
  * - TTL. Срок лежит в значении — конверт {value, expiresAt}; протухшее
@@ -26,8 +26,8 @@ import type { StoragePing, StoragePort } from "./store.js";
  * Формы запросов проверены пробой tasks/07, Этап 2.5. Уборка протухшего, к
  * которому никто не обратится, — sweep (его зовёт суточный триггер gas/).
  *
- * Fail-open, как у redis-rest: любая проблема даёт null / false / no-op и warn
- * через log, бот отвечает и без хранилища.
+ * Fail-open: любая проблема даёт null / false / no-op и warn через log,
+ * бот отвечает и без хранилища.
  *
  * Транспорт не читает env: адрес базы и токен приходят резолверами (deps) и
  * берутся заново на каждый вызов — Apps Script подкладывает Script Properties
@@ -57,7 +57,7 @@ export interface RtdbPortDeps {
 // в docs/bot/manual.md и runbook завязаны на этот префикс.
 const LOG_MODULE = "store";
 
-// Дефолт таймаута одного запроса — как у redis-rest.
+// Дефолт таймаута одного запроса.
 const DEFAULT_TIMEOUT_MS = 5_000;
 
 // Попытки записи счётчика: каждая — чтение с ETag и запись по нему. Три
@@ -93,7 +93,7 @@ interface Tagged {
 }
 
 // Тело ошибки базы диагностически ценно («Permission denied», «quota exceeded»)
-// и секретов не содержит — в warn идёт сжатый сниппет, как в redis-rest.
+// и секретов не содержит — в warn идёт сжатый сниппет.
 function errorBody(body: string): string {
   const flat = body.replace(/\s+/g, " ").trim();
   return flat ? ` — тело: ${flat.length > 200 ? `${flat.slice(0, 200)}…` : flat}` : "";

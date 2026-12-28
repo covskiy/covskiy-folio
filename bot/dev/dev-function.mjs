@@ -1,18 +1,13 @@
 /**
- * Локальный dev-адаптер — поднимает бота без `vercel dev`: на этой машине тот
- * падает EPERM на symlink в кэше билдеров (Windows), а с уходом на Firebase
- * Hosting функции Vercel больше нет.
+ * Локальный dev-адаптер — поднимает бота на node:http без Apps Script и без
+ * деплоя: компилирует bot/dev/entry.ts (сборка бота через createBot) + bot/
+ * в .tmp/dev-function нативным tsc — нативный Node-лоадер ловит забытые
+ * .js-расширения; копирует туда контент (bot/brain/knowledge.json,
+ * bot/brain/prompts/ — tsc за импортами json/md не идёт, без копии prompt.ts
+ * упадёт ENOENT); поднимает сервер на порту 3000 (vite proxy смотрит туда)
+ * и на каждый запрос зовёт default из bot/dev/router.ts.
  *
- * Что делает: компилирует bot/dev/entry.ts (сборка бота через createBot) +
- * bot/ в .tmp/dev-function нативным tsc — нативный Node-лоадер, как у функции
- * Vercel, ловит забытые .js-расширения; копирует туда контент
- * (bot/brain/knowledge.json, bot/brain/prompts/ — tsc за импортами json/md не
- * идёт, без копии prompt.ts упадёт ENOENT); поднимает node:http на порту 3000
- * (vite proxy смотрит туда) и на каждый запрос зовёт default.fetch.
- * Не деплоится: живёт в bot/dev/, вне api/.
- *
- * Хранилище — порт в памяти (история и счётчики до рестарта адаптера); реальный
- * Upstash подключается адресом в env, см. bot/dev/entry.ts.
+ * Хранилище — порт в памяти (история и счётчики до рестарта адаптера).
  *
  * Порт: 3000 (под vite proxy), переопределяется env DEV_FUNCTION_PORT.
  * Env: опционально читает .env.local (уже выставленные переменные не
@@ -50,7 +45,7 @@ function loadEnvFile() {
     if (eq <= 0) continue;
     const key = trimmed.slice(0, eq).trim();
     let value = trimmed.slice(eq + 1).trim();
-    // Кавычки vercel env pull / ручных правок снимаем.
+    // Кавычки ручных правок снимаем.
     if (
       (value.startsWith('"') && value.endsWith('"')) ||
       (value.startsWith("'") && value.endsWith("'"))
@@ -63,17 +58,6 @@ function loadEnvFile() {
     process.env[key] ??= value;
   }
   console.warn("[dev-function] env загружен из .env.local");
-  // Адрес старой заглушки Upstash (профиль 3 прежнего .env.example): с портом
-  // в памяти (bot/dev/entry.ts) переменные для этого не нужны, а адрес теперь
-  // мешает — адаптер ходит в несуществующий Redis и остаётся без истории и
-  // лимитера. Значение не секрет (литерал из документации), файл не правим.
-  if (process.env.UPSTASH_REDIS_REST_URL?.startsWith("http://upstash.fake")) {
-    console.warn(
-      "[dev-function] UPSTASH_REDIS_REST_URL=http://upstash.fake — заглушка убрана: " +
-        "история и лимитер держатся в памяти и без переменных; убери пару " +
-        "UPSTASH_REDIS_REST_* из .env.local",
-    );
-  }
 }
 
 // ── Компиляция: вход один — bot/dev/entry.ts, импорты в bot/ tsc подтягивает

@@ -2,37 +2,15 @@
 // дефолтный инстанс для рантайма (process.env). На Apps Script конфиг строится
 // из Script Properties и приходит через deps.
 import { config, type AppConfig } from "../config.js";
-import { log as rootLog, type Logger } from "../log.js";
-import { answer, type Brain } from "../brain/brain.js";
+import type { Logger } from "../log.js";
+import type { Brain } from "../brain/brain.js";
 // Текст помощи — общий источник на оба канала (brain/help.ts), а не локальная
 // константа: вебчат и Telegram не должны разъезжаться формулировками.
 import { HELP_TEXT_TELEGRAM } from "../brain/help.js";
-import {
-  ID_PATTERN_SOURCE,
-  uiTopics,
-  knowledge as rootKnowledge,
-  type KnowledgeStore,
-} from "../brain/knowledge.js";
-import { hitRateLimit, type Limiter } from "../rate-limit.js";
-import {
-  appendHistory,
-  clearHistory,
-  getHistory,
-  isSeen,
-  markSeen,
-  tgKey,
-  tgSeenKey,
-  type Store,
-} from "../store.js";
-import {
-  answerCallbackQuery,
-  editMessageText,
-  sendChatAction,
-  sendMessage,
-  type TelegramApi,
-  type TgInlineKeyboardMarkup,
-  type TgMessage,
-} from "../telegram-api.js";
+import { ID_PATTERN_SOURCE, uiTopics, type KnowledgeStore } from "../brain/knowledge.js";
+import type { Limiter } from "../rate-limit.js";
+import { tgKey, tgSeenKey, type Store } from "../store.js";
+import type { TelegramApi, TgInlineKeyboardMarkup, TgMessage } from "../telegram-api.js";
 
 const SECRET_HEADER = "x-telegram-bot-api-secret-token";
 
@@ -94,8 +72,7 @@ interface TgUpdate {
 }
 
 /**
- * Зависимости обработчика вебхука — точки инъекции для тестов; дефолтная
- * сборка handleTelegramWebhook берёт дефолтные инстансы store/brain/tg/log.
+ * Зависимости обработчика вебхука — точки инъекции для сборок и тестов.
  */
 export interface TelegramWebhookHandlerDeps {
   /** Слайс хранилища: история диалога и дедупликация апдейтов. */
@@ -150,7 +127,7 @@ function sleep(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * Повторяющийся индикатор «печатает…» — для рантайма с таймерами (Vercel, dev).
+ * Повторяющийся индикатор «печатает…» — для рантайма с таймерами (локальный dev).
  * Один sendChatAction Telegram держит ~5 с, а цепочка LLM отвечает до
  * LLM_TOTAL_TIMEOUT_MS — без повторов посетитель большую часть ожидания смотрит
  * на мёртвый чат. Цикл живёт параллельно основному потоку и гасится функцией
@@ -226,11 +203,12 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
   }
 
   // Единый поток для свободного текста и нажатой кнопки: лимит чата → индикатор
-  // «печатает…» → история из Redis → ответ brain → отправка → пара вопрос/ответ
-  // в историю. Лимитер до истории: шторм вопросов одного чата дешевле остановить
-  // до похода в Redis/LLM. Бакет по chatId: атакующему нужны N аккаунтов на N
-  // параллельных потоков, а Telegram сам душит массовые аккаунты. Fail-open
-  // store — без Redis лимит не срабатывает. Команды (/start /help /reset /about)
+  // «печатает…» → история из хранилища → ответ brain → отправка → пара
+  // вопрос/ответ в историю. Лимитер до истории: шторм вопросов одного чата
+  // дешевле остановить до похода в хранилище/LLM. Бакет по chatId: атакующему
+  // нужны N аккаунтов на N параллельных потоков, а Telegram сам душит
+  // массовые аккаунты. Fail-open store — без хранилища лимит не срабатывает.
+  // Команды (/start /help /reset /about)
   // лимит не тратят: это действия интерфейса без LLM.
   //
   // Порядок «отправить → записать» сознателен: если отправка упала, в историю не
@@ -384,8 +362,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
    * Апдейты без текста (фото, стикеры) грациозно игнорируются.
    *
    * Env: TELEGRAM_WEBHOOK_SECRET (без него все запросы — 401); остальные —
-   * через bot/config.ts: TELEGRAM_BOT_TOKEN, UPSTASH_REDIS_REST_URL/TOKEN
-   * (fail-open без Redis).
+   * через bot/config.ts: TELEGRAM_BOT_TOKEN, RTDB_URL (fail-open без базы).
    *
    * @param {Request} request - Входящий запрос функции.
    * @returns {Promise<Response>} JSON {ok:true}; 401 при неверном/отсутствующем секрете.
@@ -415,7 +392,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
     //
     // Дедупликация до hitRateLimit (лимитер внутри answerAsQuestion): иначе
     // повтор съедает хит лимита, и пользователь получает «слишком много
-    // вопросов» из-за доставки одного сообщения. isSeen fail-open — без Redis
+    // вопросов» из-за доставки одного сообщения. isSeen fail-open — без базы
     // дедупликация просто отключается.
     const seenKey = typeof update.update_id === "number" ? tgSeenKey(update.update_id) : null;
     if (seenKey && (await store.isSeen(seenKey))) {
@@ -466,7 +443,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
     // Блокировка/разблокировка бота (Telegram присылает статус самого бота).
     // Это не реплика диалога: Telegram API не трогаем, лимит и историю ответов
     // не используем. Полезное действие одно — заблокированный чат чистим:
-    // хвост диалога мёртвого чата не должен доживать в Redis до конца TTL.
+    // хвост диалога мёртвого чата не должен доживать в базе до конца TTL.
     const myChatMember = update.my_chat_member;
     if (myChatMember) {
       try {
@@ -525,17 +502,3 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
 
   return handleTelegramWebhook;
 }
-
-// Дефолтная сборка из поимённых экспортов модулей: api/bot.ts импортирует
-// handler напрямую, тесты приходят со своими фейками через createTelegramWebhookHandler.
-// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
-// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть — вместе с
-// ним ушёл бы и createTypingLoop с setTimeout, которого в Apps Script нет.
-export const handleTelegramWebhook = /*#__PURE__*/ createTelegramWebhookHandler({
-  store: { getHistory, appendHistory, clearHistory, isSeen, markSeen },
-  brain: { answer },
-  tg: { sendMessage, sendChatAction, answerCallbackQuery, editMessageText },
-  log: rootLog,
-  limit: hitRateLimit,
-  knowledge: rootKnowledge,
-});

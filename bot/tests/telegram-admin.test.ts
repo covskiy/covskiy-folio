@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTelegramAdminHandler } from "../http/telegram-admin";
 import { createConfig } from "../config";
 import { createLlm, type LlmPing } from "../llm/index";
+import { createRtdbPort } from "../rtdb";
 import { createStore, type StoragePing, type Store } from "../store";
 import { createTelegramApi, type TelegramApi, type TgWebhookInfo } from "../telegram-api";
 import type { KnowledgeItem } from "../brain/knowledge";
@@ -82,7 +83,7 @@ function makeHarness(options: HarnessOptions = {}): Harness {
       async (): Promise<StoragePing> =>
         options.redisPing ?? {
           ok: false,
-          reason: "не настроен: UPSTASH_REDIS_REST_* / KV_REST_API_* отсутствуют",
+          reason: "не настроен: нет адреса базы Realtime Database или токена",
         },
     ),
   };
@@ -318,7 +319,10 @@ describe("handleTelegramAdmin: разделы health и prompt", () => {
     });
     const emptyConfig = createConfig({});
     const llm = createLlm({ config: emptyConfig, fetchImpl: guard as unknown as typeof fetch });
-    const store: Pick<Store, "ping"> = createStore({ config: emptyConfig });
+    const store: Pick<Store, "ping"> = createStore({
+      port: createRtdbPort({}),
+      config: emptyConfig,
+    });
     const tg: Pick<TelegramApi, "getWebhookInfo" | "setWebhook"> = createTelegramApi({
       config: emptyConfig,
     });

@@ -1,5 +1,5 @@
-// Rate-limit «мозга» против выжигания квот (Ollama free / Upstash free / Vercel
-// Hobby / Apps Script): каждый вопрос — расход LLM-токенов и команд хранилища,
+// Rate-limit «мозга» против выжигания квот (Ollama free / Apps Script free):
+// каждый вопрос — расход LLM-токенов и команд хранилища,
 // без лимита цикл curl сжигает недельную квоту за часы. Фиксированное окно в
 // хранилище: дёшево (один инкремент на бакет) и без состояния в рантайме.
 // Парсинг и дефолты порогов (RATE_LIMIT_MAX / RATE_LIMIT_WINDOW_SECONDS,
@@ -11,7 +11,6 @@
 
 import { config, type AppConfig } from "./config.js";
 import { log, type Logger } from "./log.js";
-import { incrCounter } from "./store.js";
 
 /**
  * Решение лимитера по одному запросу.
@@ -45,7 +44,7 @@ export interface RateLimiterDeps {
   /** true — веб-справка считает вопросы общим счётчиком без идентификаторов
    *  (Apps Script не видит ни IP, ни Origin): часовой порог отключает
    *  нейросеть, суточный — отказ. По умолчанию false: бакет `web:{ip}` с общим
-   *  порогом rateLimit (Vercel, dev). */
+   *  порогом rateLimit (локальный dev). */
   webGlobalCounter?: boolean;
 }
 
@@ -112,6 +111,3 @@ export function createRateLimiter(deps: RateLimiterDeps): Limiter {
     return { ok, llm: true };
   };
 }
-
-/** Дефолтный инстанс: счётчик из store, бакетный режим (Vercel, dev). */
-export const hitRateLimit: Limiter = createRateLimiter({ incr: incrCounter });
