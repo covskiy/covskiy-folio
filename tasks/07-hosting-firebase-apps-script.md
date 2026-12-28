@@ -1060,3 +1060,241 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
 - CORS в Apps Script: [greenflux](https://blog.greenflux.us/so-you-want-to-send-json-to-a-google-apps-script-web-app)
 - Telegram и 302: [Stack Overflow](https://stackoverflow.com/questions/69769477/error-302-moved-temporarily-in-test-as-add-on-mode-telegram),
   [Google Groups «302 Redirect Blues»](https://groups.google.com/g/google-apps-script-community/c/WALz_3rw7u4)
+
+## 16. ТЗ для следующей сессии (передача 28.12.2026, 06:00)
+
+Этот раздел — рабочая инструкция: читать первым, остальной файл — справочник.
+Рассчитан на исполнителя без памяти о прошлых сессиях: делать по порядку,
+после каждого шага — контроль, при расхождении с планом — стоп и доклад
+владельцу, а не своя выдумка.
+
+### 16.1 Стартовый промпт для новой сессии (скопировать целиком)
+
+```text
+Продолжи реализацию плана tasks/07-hosting-firebase-apps-script.md (миграция
+с Vercel на Firebase Hosting + Google Apps Script), ветка hostingGoogleFirebase.
+Начни с §16 этого файла — там ТЗ, порядок шагов и грабли; остальное — справочник.
+Затем git status --short и git log --oneline -15.
+Внешние действия (пуш, деплой, правка скриптов в Google, удаление) — только
+после моего явного подтверждения; --no-verify не пользоваться; секреты из
+.env.local в лог и чат не выводить (проверять только «задан / не задан»).
+Докладывай по фактам: что сделано, что проверено, что ждёт моего решения.
+```
+
+### 16.2 Состояние на момент передачи
+
+- Сделано: Этап 1, шаги 0–9 (шаг 10 ждёт сертификат apex); Этап 2 полностью;
+  Этап 3, шаги 3.1–3.8 (последние коммиты `67c41f1`, `01800b8`, `5070791`).
+- Проверено перед передачей: 799 юнит-тестов, полный e2e — 91 из 91,
+  format, docs, lint, typecheck — зелёные; `npm run bot:build` собирает
+  `.gas-dist/Code.js` и проходит проверку пучка.
+- Не запушено: 34 коммита (ветка впереди `github/hostingGoogleFirebase`).
+- Рабочая копия чистая, кроме `.gitignore` владельца (`*_win/`, `*_win.json`) —
+  не трогать и не коммитить.
+- Сертификат apex `covskiy.ru` не выпущен (проверено 28.12, 06:00: сервер
+  показывает запасной `*.firebaseapp.com`) — шаг 1.10 ждёт.
+
+### 16.3 Среда и грабли (проверено в сессии 28.12)
+
+- Windows, Git Bash, checkout `C:\IT\merge\covskiy-folio`, `node_modules`
+  win32, Node 24.21. Правила `AGENTS.md` в силе.
+- clasp есть только в WSL: логин `~/.clasprc.json` и пакет 3.4.1 — в Ubuntu
+  (пользователь `wkup`), на Windows нет ни того, ни другого. Запуск из
+  Windows: `wsl.exe -e bash -ic '…'` (нужен `-ic`: Node стоит через nvm, в
+  неинтерактивном шелле его нет). `npx --no-install @google/clasp` там
+  отказывает («missing packages and no YES option») — звать файл напрямую:
+  `node ~/.npm/_npx/3428ec35f65c839f/node_modules/@google/clasp/build/src/index.js <команда>`.
+  Флаги команд сверять по `--help` перед первым запуском, не по памяти.
+- Папка проб Этапа 2 в WSL: `~/covskiy-folio-gas-trial/` (`script/` — пробный
+  скрипт с `.clasp.json`, `probe-forms.sh`, `browser-fetch.cjs`, `call.sh`,
+  `courier.cjs`, `mock-run.cjs`, `sa-cleanup.cjs`) — готовые образцы вызовов.
+- Git Bash портит шаблоны, начинающиеся с «/»: ставить `MSYS_NO_PATHCONV=1`.
+- commitlint: заголовок начинается с русской строчной после префикса, ≤72
+  символа, строки тела ≤100. Новые файлы перед коммитом — `npx oxfmt --write
+  <файлы>`, иначе падает format:check. Хук на каждый коммит гоняет все тесты
+  (~15 с): вывод писать в `.tmp/commit-*.log`, смотреть `grep -E "Tests |✖|
+  problem"`. Хук упал — читать лог и чинить причину.
+- Линтер строг к мелочам: например, `/^abc-/.test(x)` → `x.startsWith("abc-")`.
+- `playwright.config.ts` имеет `reuseExistingServer: true`: забытый preview на
+  4173 даст e2e по старой сборке. Перед e2e порт должен быть свободен.
+- Серверы гасить перед отчётом: `PID=$(netstat -ano | grep -E "[:.]3000\s+.*LISTENING"
+  | awk '{print $NF}' | head -1); MSYS_NO_PATHCONV=1 taskkill /F /PID $PID`
+  (то же для 4173 и 5173). Два `node.exe` `oxlint --lsp` / `oxfmt --lsp` — LSP
+  редактора, не трогать. `gh` на Windows не установлен.
+- В `.env.local` осталась пара `UPSTASH_REDIS_REST_URL=http://upstash.fake` с
+  токеном: адаптер при старте предупреждает, файл не трогать.
+
+### 16.4 Найдено при передаче — в плане выше этого нет
+
+1. **Action не передаёт `VITE_BOT_ENDPOINT`.** `.github/workflows/deploy-hosting.yml`
+   собирает статику (`npm run build`) без этой переменной: сайт в проде
+   уйдёт с умолчанием `/api/faq`, которого на Firebase нет. До шага 3.12
+   добавить в шаг сборки `env: VITE_BOT_ENDPOINT: ${{ vars.VITE_BOT_ENDPOINT }}`.
+   Это код, а не действие в консоли.
+2. **Команды `package.json` не написаны.** Есть только `bot:build`. Нужны
+   `bot:push`, `bot:deploy` (обновление рабочего деплоя), `bot:release`
+   (= build + push + deploy), `bot:admin` (админ-маршрут, ключ из
+   `.env.local`). Где они живут с учётом «clasp только в WSL» — решение
+   владельца, до него не делать.
+3. **`.clasp.json` рабочего скрипта не создан.** Вариант размещения
+   (в `gas/` с `rootDir` на `.gas-dist/`, либо рядом с产物) не проверен
+   командой — предложить владельцу, проверить на пробном.
+4. Мелочь из §3: путь WSL в таблице `AGENTS.md` не этот checkout.
+
+### 16.5 Порядок работы
+
+| №   | Кто | Шаг                                          | Контроль                                    |
+| --- | --- | -------------------------------------------- | ------------------------------------------- |
+| A   | В   | 3.9: Script Properties и авторизация         | в логе нет «не заданы свойства скрипта»     |
+| B   | А   | 3.10: push, тест-деплой, смоук по §16.6      | три проверки смоука пройдены                |
+| C   | А   | 3.11: Telegram на тест-URL                   | `getWebhookInfo` без ошибок и очереди       |
+| D   | В   | 3.12: рабочий деплой, переменная репозитория | Action собрал с адресом бота                |
+| E   | А   | 3.13: вебхук на рабочий URL, контроль        | бот и окно на `https://covskiy.ru` отвечают |
+| F   | В   | слияние PR №4 в `main`                       | Action выпустил live                        |
+| G   | А   | Этап 4, шаги 1–4 и 6 (чистка, docs, прогон)  | цепочка зелёная, e2e 91/91                  |
+| H   | В   | Этап 4, шаг 5 (удалить проект Vercel)        | —                                           |
+| I   | А   | 1.10: финальная проверка домена              | таблица §10 зелёная                         |
+
+Script Properties (шаг A) — имена как в `.env.example`, обязательны:
+`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `RTDB_URL`
+(`https://covskiy-folio-default-rtdb.europe-west1.firebasedatabase.app`),
+`LLM_1_BASE_URL`, `LLM_1_MODEL`, `LLM_1_API_KEY`; пороги — `WEB_LLM_LIMIT_PER_HOUR=20`,
+`WEB_LIMIT_PER_DAY=1500`. Остальные ключи — по желанию, дефолты в `bot/config.ts`.
+Значения владелец вводит в редакторе сам, в чат не попадают.
+
+Шаг B — по порядку, каждая команда — после разрешения владельца:
+
+1. В Windows: `npm run bot:build` — свежий `.gas-dist/Code.js`.
+2. Создать рабочий скрипт (не пробный): `create` → `push --force` (иначе
+   подтверждение в неинтерактивном шелле даёт «Skipping push») → `deploy`.
+   URL деплоя строится из ID деплоя: `https://script.google.com/macros/s/<deploymentId>/exec`.
+3. Установить суточный триггер уборки: функцию `installTriggers` один раз из
+   редактора (или `clasp run`).
+4. Смоук (адрес `$URL`, ключ — `TELEGRAM_WEBHOOK_SECRET` из `.env.local`, не
+   печатать):
+
+```bash
+# бутстрап: JSON с чипсами и текстом помощи
+curl -sS -L -m 30 "$URL"
+# вопрос: JSON ответа, поле ok: true; в Executions нет ошибок
+curl -sS -L -m 60 -H "Content-Type: text/plain" --data-binary '{"text":"как связаться","history":[]}' "$URL"
+# health: статус бота, нейросети и базы
+curl -sS -L -m 60 -H "Content-Type: text/plain" --data-binary "{\"key\":\"$KEY\",\"action\":\"health\"}" "$URL?route=admin"
+```
+
+Смоук подтверждает три вещи, которые локально не проверить: подмену
+`globalThis.Promise` в настоящем рантайме, запись счётчика на пустой ключ,
+ключи с двоеточиями (`%3A`). Признак сбоя счётчика — warn «счётчик не записан
+за 3 попытки» в Executions. Ответ без нейросети на 21-м вопросе: для пробы
+временно поставить `WEB_LLM_LIMIT_PER_HOUR=1`, затем вернуть 20.
+
+Шаг C: `webhook-set` ключом админ-маршрута на тест-URL, затем `/start`,
+вопрос, кнопка, `/reset`; критерий — `getWebhookInfo` без `last_error_message`,
+`pending_update_count: 0`, в Executions нет повторов одного `update_id`.
+
+Шаг D: рабочий деплой (`clasp create-deployment`): ключ — `<deploymentId>` из списка
+деплоев (`clasp list`). Переменная репозитория `VITE_BOT_ENDPOINT` → `https://script.google.com/macros/s/<deploymentId>/exec`.
+Action `deploy-hosting.yml` обновить: после `npm run build` добавить
+`env: VITE_BOT_ENDPOINT: ${{ vars.VITE_BOT_ENDPOINT }}`.
+
+Шаг E: `webhook-set` на рабочий URL, контрольный вопрос боту и вопрос в окно на
+`https://covskiy.ru`. Критерий — бот и окно отвечают, в Executions нет ошибок.
+
+Шаг F: слияние PR №4 в `main` (через GitHub UI, Action выпустит live с обновлённым
+`VITE_BOT_ENDPOINT`). Контроль — сайт на `https://covskiy-folio.web.app` и `https://covskiy.ru` открывается из РФ.
+
+Шаг G: Этап 4, шаги 1–4 и 6 (чистка, документация, прогон):
+
+- удалить `api/`, `vercel.json`, `.vercel/`, `bot/redis-rest.ts`,
+  `bot/tests/redis-rest.test.ts`, `bot/tests/api-router.test.ts`,
+  `.github/workflows/telegram-setup.yml`;
+- убрать дефолтный Upstash-порт из `bot/store.ts` (строка с
+  `deps.port ?? createRedisRestPort`) и дефолтные экспорты `handleWebChat`,
+  `handleTelegramWebhook`, `handleTelegramAdmin` (`/*#__PURE__*/` в
+  `bot/http/*.ts`);
+- тесты `bot/tests/webchat.test.ts`, `telegram-webhook.test.ts`,
+  `telegram-admin.test.ts` перевести на фабрики `create*Handler` с фейками;
+- `public/robots.txt`: убрать `Disallow: /api/`;
+- `scripts/check-docs-links.mjs`: в устаревшие ссылки — `vercel.json`,
+  `api/bot.ts`;
+- документация по списку Этап 4, шаг 3, у каждого — `last-reviewed`;
+- полный прогон: цепочка pre-commit, `npm run build`, `npm run test:e2e`.
+
+Шаг H: Этап 4, шаг 5 (удалить проект Vercel). Зависимости: Marketplace-база
+Upstash уйдёт с ним, домены в Vercel отпадут сами.
+
+Шаг I: финальная проверка домена по таблице §10:
+
+- `/` — 200, `/about`, `/works` — 308 → `.html`, `/about/` — 308,
+  `/www` — 308 → `https://covskiy.ru`;
+- заголовки: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
+  `Permissions-Policy`, `HSTS`, `Cache-Control`, `X-Robots-Tag` (2 вида);
+- сертификат apex выпущен, таблица зелёная.
+
+### 16.6 Что нельзя без слова владельца
+
+- пуш (34 коммита), слияние PR №4, любой деплой, правка или удаление скриптов в Google,
+- `--no-verify`, правка `.env.local`, коммит `.gitignore` владельца,
+- правка данных заставки (`src/anim/splash/`), стиля кода руками,
+- правка `bot/brain/brain.ts` ради текста;
+- вопрос не находится — синоним в `keywords`, не алгоритм `bot/brain/search.ts`;
+- «починить» упавший смоук подгонкой теста или шима без доклада: смоук не
+  подтверждает подмену Promise — стоп, план пересогласовывается.
+
+### 16.7 Ждёт решения владельца
+
+- пуш и слияние PR №4;
+- удалить пробный скрипт `1BygoGv2…` (в свойствах токен рабочего бота);
+- убрать пару `upstash.fake` из `.env.local`;
+- локфайл: `.tmp/package-lock.owner-2026-12-28.json` и `.tmp/node_modules.json`
+  (нужен ли второй — решать владельцу);
+- где живут clasp-команды (Windows после `clasp login --no-localhost` или WSL)
+  и где лежит `.clasp.json` рабочего скрипта.
+
+### 16.8 Диаграммы
+
+```mermaid
+flowchart LR
+  classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
+  classDef wait fill:#fff3cd,stroke:#8a6d00,color:#000
+  classDef next fill:#cde4f7,stroke:#1f5fa8,color:#000
+  subgraph D["Сделано"]
+    E1["Этап 1, шаги 0–9"]:::done --> E2["Этап 2, проба"]:::done --> E3["Этап 3, шаги 3.1–3.8"]:::done
+  end
+  E3 --> A["3.9 свойства скрипта (владелец)"]:::next
+  A --> B["3.10 push, тест-деплой, смоук"] --> C["3.11 Telegram на тест-URL"]
+  C --> D2["3.12 рабочий деплой (владелец)"] --> E["3.13 вебхук и контроль на covskiy.ru"]
+  E --> F["PR №4 в main"] --> G["Этап 4, чистка и документация"]
+  G --> H["1.10 проверка домена"]:::wait
+```
+
+```mermaid
+sequenceDiagram
+  participant U as Посетитель
+  participant H as Firebase Hosting
+  participant C as Ленивый чанк окна
+  participant G as Apps Script
+  participant B as bot
+  participant L as LLM и Realtime Database
+  U->>H: GET страницы
+  H-->>U: HTML, общий чанк без кода окна
+  Note over U,C: до клика ни одного запроса к боту
+  U->>C: клик по плашке, динамический импорт
+  C-->>U: JS и CSS окна, вспышки нет
+  U->>G: POST text/plain, адрес из VITE_BOT_ENDPOINT
+  G->>B: doGet и doPost через runSync
+  B->>L: общий счётчик, затем ответ нейросети
+  B-->>G: JSON с полем ok
+  G-->>U: 302, затем 200 с JSON
+```
+
+```mermaid
+flowchart TD
+  S["Смоук 3.10"] --> P{"Подмена Promise работает, ответ собран?"}
+  P -- нет --> STOP["Стоп: доклад владельцу, план пересогласовывается"]
+  P -- да --> K{"Счётчик записан, warn нет?"}
+  K -- нет --> STOP
+  K -- да --> Q{"Ключ с двоеточиями записан в базе?"}
+  Q -- нет --> STOP
+  Q -- да --> OK["Смоук пройден, дальше шаг 3.11"]
+```
