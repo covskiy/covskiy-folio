@@ -2,7 +2,8 @@
 
 Инструкции для AI-агентов в этом репозитории. README.md — про проект для
 человека; здесь — правила работы. Репозиторий объединяет статический сайт
-(портфолио) и серверную часть: вебчат и Telegram-бот на одной Vercel Function.
+(портфолио) и серверную часть: вебчат и Telegram-бот на веб-приложении Google
+Apps Script.
 
 ## Среда: две машины, один репозиторий
 
@@ -40,16 +41,19 @@ MPA: корневые `*.html` (корень = URL-структура, вход�
 CSS: слои `reset, constants, tokens, base, components, pages` (порядок объявлен
 в `src/css/layers.css`); классы — для стилей, `data-*` — для JS-хуков.
 
-Сервер: `api/bot.ts` — единственная Vercel Function (роутер по pathname);
-обработчики и «мозг» — в `bot/`. Веб-справка: в разметке главных страниц лежит
-только приглашение `<div class="faq-invite" data-faq-invite>Нейросправка</div>`;
+Сервер: веб-приложение Apps Script (`gas/` — точка входа `doGet`/`doPost`,
+маршрут по `?route=`: `web`, `telegram`, `admin`); платформенно-независимое
+ядро — в `bot/`, состояние — в Firebase Realtime Database (`bot/rtdb.ts` поверх
+`bot/store.ts`). Веб-справка: в разметке главных страниц лежит только
+приглашение `<div class="faq-invite" data-faq-invite>Нейросправка</div>`;
 `src/pages/common.ts` по `onPageReady()` из `src/anim/gate.ts` (гейт заставки)
 обогащает его до плашки (`src/chat/chat-invite-mount.ts`), а окно справки
 приезжает ленивым чанком по первому клику (`src/chat/chat-window.ts` вместе со
 своим CSS): до клика в общем бандле нет ни кода окна, ни адреса бота
-(`VITE_BOT_ENDPOINT`, по умолчанию `/api/faq`), и нет запросов — это держит
-`e2e/chat-lazy-chunk.spec.ts`. Стили обёрнуты в `@layer components` и используют токены сайта. Движение окна и диалога описано
-в `docs/site/specs/chat-motion.md`, плашка-приглашение — в
+(`VITE_BOT_ENDPOINT`, по умолчанию `/api/faq` в dev/e2e), и нет запросов — это
+держит `e2e/chat-lazy-chunk.spec.ts`. Стили обёрнуты в `@layer components` и
+используют токены сайта. Движение окна и диалога описано в
+`docs/site/specs/chat-motion.md`, плашка-приглашение — в
 `docs/site/specs/chat-invite.md`. Старые заглушки `src/main.ts` /
 `src/style.css` не используются — год в футере выставляет `common.ts`.
 
@@ -129,19 +133,22 @@ Debug-подсветка границ компонентов (свойства, 
 ## Команды
 
 - `npm run dev` — dev-сервер (5173); `/api` проксируется на 3000.
-- `npm run dev:function` — функция локально на 3000 (`bot/dev/`, env из
-  `.env.local`); замена сломанного `vercel dev`. Запускать вместе с `dev`.
+- `npm run dev:function` — локальный бэкенд на 3000 (`bot/dev/`, env из
+  `.env.local`, хранилище в памяти). Запускать вместе с `dev`.
 - `npm run build` — `tsc --noEmit && vite build`; `npm run preview` — раздача
   `dist/`. `/api` preview проксирует на 3000, как dev-сервер (наследует
   `server.proxy`): отвечает, только когда запущена `dev:function`.
+- `npm run bot:build` — сборка `.gas-dist/Code.js` (`gas/build.config.ts`) и
+  проверка пучка (`scripts/check-gas-bundle.mjs`).
 - `npm run lint` — oxlint (категория correctness, конфиг `.oxlintrc.json`).
 - `npm run format` / `npm run format:check` — oxfmt (Prettier-совместимые
   дефолты: 80 символов, двойные кавычки, 2 пробела; конфиг `.oxfmtrc.jsonc`).
 - `npm run docs:check` — ссылки, якоря, front matter, устаревшие пути.
-- `npm run typecheck` — `tsc --noEmit`.
+- `npm run typecheck` — `tsc --noEmit` для `src`/`bot` + `tsc --noEmit -p gas`.
 - `npm run test:e2e` — build + preview + Playwright (e2e; системный Chrome).
-- `npm run test` — vitest: тесты анимаций сайта и тесты бота из `bot/tests/`
-  (конфиг — `vitest.config.ts`, среда node, jsdom — докблоком).
+- `npm run test` — vitest: тесты анимаций сайта, тесты бота из `bot/tests/` и
+  тесты gas из `gas/tests/` (конфиг — `vitest.config.ts`, среда node, jsdom —
+  докблоком).
 - `npm run gen:works` — пересоздать страницы кейсов из `scripts/works-data.json`.
 
 Эквиваленты для Windows (zcode; в WSL — левая колонка):
@@ -293,40 +300,71 @@ Vite видит правки сам.
 пробовать через прокси. Если прокси не поднят — порты молчат, `curl` даёт
 connection refused.
 
-## Сервер (api/ и bot/)
+## Сервер (gas/ и bot/)
 
-- Функция одна: `api/bot.ts` — только роутер по pathname. Новая логика — в
-  `bot/`, новый маршрут — ветка switch + обработчик в `bot/` (+ rewrites в
-  `vercel.json`). Общий код держим вне `api/`: Vercel деплоит каждый файл
-  `api/` отдельной функцией.
-- Относительные импорты в `api/` и `bot/` — **только с расширением `.js`**
-  (`"./brain.js"`). Vercel грузит функцию голым Node-лоадером: без расширения
-  прод падает с 500 `ERR_MODULE_NOT_FOUND`, а локально vite/vitest/tsc этого
-  не поймать. Проверка перед релизом — нативным Node-лоадером.
+- `bot/` — платформенно-независимое ядро: обработчики `bot/http/*`, «мозг»
+  `bot/brain/*`, домен памяти `bot/store.ts`, порт `bot/rtdb.ts`. Новая логика
+  живёт в `bot/`, новая платформа — шов сборки с инъекциями (`gas/` или
+  `bot/dev/`).
+- `gas/entry.ts` — точки входа `doGet`/`doPost`, `gas/router.ts` выбирает
+  обработчик по `?route=` (`web`, `telegram`, `admin`). В Apps Script нет
+  `fetch`, `URL`, `Headers`, `Request`/`Response`, таймеров и `process`:
+  полифилы живут в `gas/shims.ts`, шим `fetch` над `UrlFetchApp` — в
+  `gas/fetch.ts`, конфиг из Script Properties — в `gas/env.ts`. Асинхронная
+  цепочка выполняется синхронно через `runSync` (`gas/sync-promise.ts`):
+  `doPost` обязан вернуть `TextOutput` сразу.
+- Доступ к базе — `ScriptApp.getOAuthToken()` со скоупом `firebase.database`
+  (`gas/appsscript.json`), токен и `RTDB_URL` резолвятся на каждый вызов.
+  Ключи `/bot/{key}.json`, TTL в конверте `{value, expiresAt}`, протухшее
+  чистит суточный триггер `cleanup` (ставится вручную из редактора функцией
+  `installTriggers`).
+- Относительные импорты в `bot/` — **только с расширением `.js`**
+  (`"./brain.js"`): dev-адаптер грузит их нативным Node-лоадером, без
+  расширения локально падает `ERR_MODULE_NOT_FOUND`. Проверка перед релизом —
+  `npm run dev:function`.
 - `process` в серверном коде — только через `import process from "node:process"`,
   не как глобал: типы не должны зависеть от резолва `types` в tsconfig.
+  В сборке GAS `node:process` и `node:fs` подменяются стабами
+  (`gas/stubs/`).
 - Литеральные пути в `new URL("./knowledge.json", import.meta.url)` и
-  `new URL("./prompts/*.md", import.meta.url)` не трогать: node-file-trace
-  включает их в артефакт только в таком виде.
+  `new URL("./prompts/*.md", import.meta.url)` не трогать: сборка GAS подменяет
+  базу этих URL и вшивает содержимое файлов в `.gas-dist/Code.js`.
 - Тесты не ходят в сеть: `fetch` подменяется через `vi.stubGlobal`
-  (см. `bot/tests/`).
+  (см. `bot/tests/`, `gas/tests/`).
 - Контент справки — `bot/brain/knowledge.json`, промты — `bot/brain/prompts/*.md`,
   тексты помощи — `bot/brain/help.ts`; не править `bot/brain/brain.ts` ради
   текста. Вопрос не находится — сначала добавить синоним в `keywords`, не
   менять алгоритм `bot/brain/search.ts`.
 
-## Платформа (Vercel)
+## Платформа (Firebase Hosting + Apps Script)
 
-- Hobby-план, Fluid compute; functions в корневом `api/`, `vercel.json` — только
-  rewrites (`/api/faq`, `/api/telegram`, `/api/telegram-setup` → `/api/bot`).
+- Статика: Firebase Hosting, проект `covskiy-folio`, `firebase.json`
+  (`public: dist`, `trailingSlash: false`, редиректы `/about`, `/works`,
+  заголовки; HSTS ставит Hosting сам) и `.firebaserc`. Домен `covskiy.ru`,
+  `www.covskiy.ru` → 301 на apex.
+- GitHub Action `.github/workflows/deploy-hosting.yml`: push в `main` собирает
+  `npm run build` с `VITE_BOT_ENDPOINT: ${{ vars.VITE_BOT_ENDPOINT }}` и
+  публикует канал `live`; `pull_request` — preview-канал на 7 дней.
+- Бэкенд: standalone-скрипт `covskiy-folio-bot`, `.clasp.json` в корне
+  (`rootDir: ".gas-dist"`), исходники в `gas/`. clasp 3.4.1 запускать из
+  каноничного пути `C:/IT/merge/covskiy-folio` (регистр `C:\it` ломает
+  проверку symlink); `clasp push --force`, `clasp create-deployment
+  --versionNumber N --description ...`, `clasp list-deployments`. `clasp logs`
+  и `scripts.run` через API не работают (скрипт без GCP-проекта) — логи
+  Executions смотреть в редакторе. Обновление справки/промта = пересборка и
+  новый деплой Apps Script, а не просто push.
 - Env: полный reference — `docs/shared/env.md`; шаблон — `.env.example`.
-  Значения — только в Vercel и локальном `.env.local`, в git и чат не попадают.
-- Env запекается в деплой: после правки переменных — Redeploy. `.env.local`
-  наверх не синхронизируется.
-- `vercel dev` сломан (петля `/api` → vite → vercel), локально пользоваться
-  `dev:function`: прокси `/api` в `vite.config.ts` включён всегда.
-- Бот на preview-URL не тестировать, не вернув webhook на прод; при нужде —
-  Ignored Build Step только на production.
+  Прод-значения — Script Properties Apps Script (применяются на следующем
+  исполнении, без деплоя), локальные — `.env.local`, в git и чат не попадают.
+  В `.env.local` прод-секреты не синхронизируются.
+- Хранилище: Firebase Realtime Database `europe-west1`, Rules закрыты,
+  доступ только серверным токеном; fail-open без базы.
+- dev и e2e по-прежнему используют `/api/faq` как дефолтный same-origin
+  endpoint (`VITE_BOT_ENDPOINT` не задан) через vite-прокси на dev-адаптер —
+  это не прод-платформа, описание прокси и `changeOrigin: false` сохранять.
+- Код HTTP-ответа Apps Script не передаёт: браузер всегда видит 200, признак
+  ошибки — поле `ok` в JSON. Вебхук Telegram защищён ключом в URL (`?key=`) и
+  перерегистрируется после смены `TELEGRAM_WEBHOOK_SECRET`.
 
 ## Коммиты
 

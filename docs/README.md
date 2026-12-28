@@ -3,7 +3,7 @@ title: Документация проекта
 kind: index
 status: actual
 audience: owner
-last-reviewed: 2026-12-21
+last-reviewed: 2026-12-28
 ---
 
 # Документация
@@ -125,15 +125,16 @@ format:check → docs:check → lint → typecheck → test
 
 - [README.md](../README.md) — проект, команды, обзор структуры.
 - [docs/shared/local-dev.md](shared/local-dev.md) — локальный запуск, `.env.local`,
-  llama.cpp, проверки, `vercel dev`.
+  llama.cpp, проверки.
 - [docs/bot/manual.md](bot/manual.md) — мануал владельца бота и сайта-визитки:
   контент, веб-справка, Telegram, дебаг.
 - [docs/bot/architecture.md](bot/architecture.md) — как устроен бот, LLM, память,
-  деградации, Vercel-грабли.
-- [docs/shared/deploy.md](shared/deploy.md) — первый деплой GitHub → Vercel → Telegram.
+  деградации, грабли Apps Script.
+- [docs/shared/deploy.md](shared/deploy.md) — деплой GitHub → Firebase Hosting +
+  Apps Script → Telegram.
 - [docs/bot/telegram.md](bot/telegram.md) — создание бота, секрет, webhook.
 - [docs/bot/telegram-webhook-runbook.md](bot/telegram-webhook-runbook.md) —
-  регистрация/диагностика webhook, socks5, Actions `telegram-setup`.
+  регистрация/диагностика webhook, socks5.
 
 ## Сайт
 
@@ -167,21 +168,21 @@ format:check → docs:check → lint → typecheck → test
 
 ## Один источник истины
 
-| Факт                            | Где править                                                                                           |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Контент бота                    | `bot/brain/knowledge.json`; контракт полей — `docs/bot/manual.md` §5.1                                |
-| Runtime-промт бота              | `bot/brain/prompts/*.md`; `{{KNOWLEDGE}}` в `20-knowledge.md`                                         |
-| Тексты помощи                   | `bot/brain/help.ts`                                                                                   |
-| Команды                         | `package.json`; сводки в README / AGENTS / manual ссылаются, не копируют факты                        |
-| Env                             | `bot/config.ts`, `.env.example`, Vercel; reference — `docs/shared/env.md`, рецепты — deploy/local-dev |
-| `allowed_updates`, `setWebhook` | `bot/http/telegram-admin.ts`; runbook + telegram + architecture описывают, не расходятся              |
-| `data-*`-хуки                   | `src/anim/README.md`; порядок инициализации — `docs/site/specs/boot-order.md`                         |
-| Заставка                        | `docs/site/specs/splash.md` + `src/anim/splash/`                                                      |
-| Движение окна чата              | `docs/site/specs/chat-motion.md` + `src/chat/`                                                        |
-| Плашка-приглашение чата         | `docs/site/specs/chat-invite.md` + `src/chat/chat-invite.ts`                                          |
-| Страница 404                    | `docs/site/specs/404.md` + `src/anim/not-found.ts`, `src/assets/404.svg`                              |
-| Ассеты                          | `docs/site/assets.md`; исходники `openpencil/`, экспорт `public/`, `src/assets/`                      |
-| Тесты                           | `vitest.config.ts`, `playwright.config.ts`, `e2e/`, `bot/tests/`, `src/**/*.test.ts`                  |
+| Факт                            | Где править                                                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Контент бота                    | `bot/brain/knowledge.json`; контракт полей — `docs/bot/manual.md` §5.1                                           |
+| Runtime-промт бота              | `bot/brain/prompts/*.md`; `{{KNOWLEDGE}}` в `20-knowledge.md`                                                    |
+| Тексты помощи                   | `bot/brain/help.ts`                                                                                              |
+| Команды                         | `package.json`; сводки в README / AGENTS / manual ссылаются, не копируют факты                                   |
+| Env                             | `bot/config.ts`, `.env.example`, Script Properties; reference — `docs/shared/env.md`, рецепты — deploy/local-dev |
+| `allowed_updates`, `setWebhook` | `bot/http/telegram-admin.ts`; runbook + telegram + architecture описывают, не расходятся                         |
+| `data-*`-хуки                   | `src/anim/README.md`; порядок инициализации — `docs/site/specs/boot-order.md`                                    |
+| Заставка                        | `docs/site/specs/splash.md` + `src/anim/splash/`                                                                 |
+| Движение окна чата              | `docs/site/specs/chat-motion.md` + `src/chat/`                                                                   |
+| Плашка-приглашение чата         | `docs/site/specs/chat-invite.md` + `src/chat/chat-invite.ts`                                                     |
+| Страница 404                    | `docs/site/specs/404.md` + `src/anim/not-found.ts`, `src/assets/404.svg`                                         |
+| Ассеты                          | `docs/site/assets.md`; исходники `openpencil/`, экспорт `public/`, `src/assets/`                                 |
+| Тесты                           | `vitest.config.ts`, `playwright.config.ts`, `e2e/`, `bot/tests/`, `src/**/*.test.ts`                             |
 
 ## История и поставляемое
 
