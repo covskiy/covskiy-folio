@@ -17,7 +17,13 @@
     нативный window.scrollTo по формуле field-accounting.spec.ts
     (скролл пина = offsetLeft панели − offsetLeft трека). */
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { assertConsoleClean, captureConsole, gotoHome, openFaqWindow } from "./helpers";
+import {
+  assertConsoleClean,
+  captureConsole,
+  gotoHome,
+  openFaqWindow,
+  warmFaqWindow,
+} from "./helpers";
 
 const BOOTSTRAP = {
   ok: true,
@@ -258,8 +264,10 @@ test.describe("Окно чата — причал плашки", () => {
       expect(state.winHidden).toBe(true);
     });
 
-    await test.step("When: клик по приглашению", async () => {
-      await page.locator("[data-faq-invite-button]").click();
+    await test.step("When: клик по приглашению — первое открытие грузит чанк окна", async () => {
+      // Код окна приезжает ленивым чанком по первому клику (chat-invite-mount.ts):
+      // окно ждём после клика, а не ждём, что оно есть синхронно.
+      await openFaqWindow(page);
     });
 
     await test.step("Then: плашка скрыта, состояние доступности согласовано", async () => {
@@ -297,11 +305,13 @@ test.describe("Окно чата — причал плашки", () => {
   test("Когда клик по плашке — тело подъезжает снизу и встаёт на место", async ({ page }) => {
     await givenHome(page);
 
-    await test.step("Given: история на Главе II, плашка на месте", async () => {
+    await test.step("Given: история на Главе II, плашка на месте, чанк окна прогружен", async () => {
       await givenChapter2(page);
+      await warmFaqWindow(page);
     });
 
-    // Клик и замер — одна задача страницы: первый кадр ставится синхронно.
+    // Клик и замер — одна задача страницы: чанк уже здесь, первый кадр
+    // ставится синхронно.
     const firstTop = await test.step("When: клик по приглашению", () =>
       page.evaluate(() => {
         document.querySelector<HTMLElement>("[data-faq-invite-button]")!.click();
@@ -327,13 +337,15 @@ test.describe("Окно чата — причал плашки", () => {
   test("Когда клик по плашке — первый кадр окна лежит на её прямоугольнике", async ({ page }) => {
     await givenHome(page);
 
-    await test.step("Given: история на Главе II, плашка на месте", async () => {
+    await test.step("Given: история на Главе II, плашка на месте, чанк окна прогружен", async () => {
       await givenChapter2(page);
+      await warmFaqWindow(page);
     });
 
     // Первый кадр разворачивания ставится синхронно в обработчике клика
     // (chat-window-motion.ts). Клик и замер — одна задача страницы: rAF между
-    // ними не протикает, замер снят до первого тика твина.
+    // ними не протикает, замер снят до первого тика твина. Первое открытие
+    // грузит чанк и потому асинхронно — оно прогрето в Given.
     const first = await test.step("When: клик по приглашению", () =>
       page.evaluate(() => {
         const invite = document.querySelector<HTMLElement>("[data-faq-invite]")!;
@@ -347,7 +359,7 @@ test.describe("Окно чата — причал плашки", () => {
           ];
         };
         const before = box(invite);
-        // окно монтируется в обработчике клика — ищем его уже после клика
+        // окно открывается в обработчике клика — первый кадр уже здесь
         invite.querySelector<HTMLElement>(".faq-invite-button")!.click();
         const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
         return { before, after: box(win) };
@@ -898,8 +910,11 @@ test.describe("Окно чата — reduced-motion", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await givenHome(page);
 
-    await test.step("Given: reduced-motion, история на Главе II", async () => {
+    await test.step("Given: reduced-motion, история на Главе II, чанк окна прогружен", async () => {
       await givenChapter2(page);
+      // «Сразу» здесь — про твин: первое открытие грузит чанк и асинхронно по
+      // построению, поэтому меряется повторное, синхронное в клике.
+      await warmFaqWindow(page);
     });
 
     await test.step("When: клик по приглашению", async () => {

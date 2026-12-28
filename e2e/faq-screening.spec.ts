@@ -8,7 +8,7 @@
     Прогон против build + preview; /api/faq подменён через page.route —
     тесты не ходят в сеть, консоль остаётся чистой. */
 import { expect, test, type Page } from "@playwright/test";
-import { assertConsoleClean, captureConsole, gotoHome } from "./helpers";
+import { assertConsoleClean, captureConsole, dockFaqInvite, gotoHome } from "./helpers";
 
 const BOOTSTRAP = {
   ok: true,
@@ -35,25 +35,6 @@ const givenHome = async (page: Page): Promise<void> => {
   await expect(page.locator("[data-faq-invite]")).toHaveCount(1);
 };
 
-/** Given: приглашение въехало на причал Главы II (главная, десктоп 1440×900) —
-    клик по нему должен быть настоящим, а не вызовом обработчика. */
-const givenInviteOnDock = async (page: Page): Promise<void> => {
-  await page.evaluate(() => {
-    const panel = document.querySelector<HTMLElement>('[data-section="home-works"]')!;
-    const track = document.querySelector<HTMLElement>("[data-horizontal-track]")!;
-    window.scrollTo(0, panel.offsetLeft - track.offsetLeft);
-  });
-  await expect
-    .poll(
-      async () => {
-        const box = await page.locator("[data-faq-invite]").boundingBox();
-        return box ? [Math.round(box.x + box.width), Math.round(box.y)] : null;
-      },
-      { timeout: 5_000 },
-    )
-    .toEqual([1250, 864]);
-};
-
 test("Когда главная загружена — до клика нет формы, поля, запросов к /api и localStorage", async ({
   page,
 }) => {
@@ -69,6 +50,8 @@ test("Когда главная загружена — до клика нет ф
     expect(urls.length).toBeGreaterThan(0);
     for (const url of urls) expect(new URL(url).origin).toBe(origin);
     expect(pathsOf(urls).filter((path) => path.startsWith("/api"))).toEqual([]);
+    // Код и стили окна — ленивый чанк: до клика страница его не запрашивает.
+    expect(pathsOf(urls).filter((path) => path.includes("/assets/chat-window"))).toEqual([]);
   });
 
   await test.step("Then: окна справки в DOM нет — ни поля, ни формы", async () => {
@@ -95,7 +78,7 @@ test("Когда кликнули по приглашению — секция �
 
   await test.step("Given: главная страница загружена, приглашение на причале", async () => {
     await givenHome(page);
-    await givenInviteOnDock(page);
+    await dockFaqInvite(page);
   });
 
   await test.step("When: клик по приглашению", async () => {
