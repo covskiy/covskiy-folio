@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTelegramAdminHandler } from "../http/telegram-admin";
 import { createConfig } from "../config";
 import { createLlm, type LlmPing } from "../llm/index";
-import { createStore, type RedisPing, type Store } from "../store";
+import { createStore, type StoragePing, type Store } from "../store";
 import { createTelegramApi, type TelegramApi, type TgWebhookInfo } from "../telegram-api";
 import type { KnowledgeItem } from "../brain/knowledge";
 import type { Logger } from "../log";
@@ -39,9 +39,11 @@ interface HarnessOptions {
   /** Если задан: tg-фейк бросает ошибку с этим текстом (502). */
   tgError?: string;
   llmPing?: LlmPing;
-  redisPing?: RedisPing;
+  redisPing?: StoragePing;
   /** Справка недоступна (load() → null). */
   noKnowledge?: boolean;
+  /** Адрес вебхука от платформы (deps.webhookUrl). */
+  webhookUrl?: (secret: string) => string;
 }
 
 interface Harness {
@@ -53,6 +55,7 @@ interface Harness {
   llm: { ping: ReturnType<typeof vi.fn> };
   store: { ping: ReturnType<typeof vi.fn> };
   knowledge: { load: ReturnType<typeof vi.fn> };
+  log: typeof silentLog;
 }
 
 /**
@@ -76,7 +79,7 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   };
   const store = {
     ping: vi.fn(
-      async (): Promise<RedisPing> =>
+      async (): Promise<StoragePing> =>
         options.redisPing ?? {
           ok: false,
           reason: "не настроен: UPSTASH_REDIS_REST_* / KV_REST_API_* отсутствуют",
@@ -96,8 +99,16 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   const knowledge = {
     load: vi.fn(() => (options.noKnowledge ? null : PROMPT_ENTRIES)),
   };
-  const handle = createTelegramAdminHandler({ config, llm, tg, store, log: silentLog, knowledge });
-  return { handle, tg, llm, store, knowledge };
+  const handle = createTelegramAdminHandler({
+    config,
+    llm,
+    tg,
+    store,
+    log: silentLog,
+    knowledge,
+    webhookUrl: options.webhookUrl,
+  });
+  return { handle, tg, llm, store, knowledge, log: silentLog };
 }
 
 afterEach(() => {
@@ -156,6 +167,35 @@ describe("handleTelegramAdmin", () => {
       secret_token: SECRET,
       allowed_updates: ["message", "callback_query", "my_chat_member"],
     });
+  });
+
+  it("POST с webhookUrl платформы: адрес из инъекции, ключ в адресе в лог не попадает", async () => {
+    const { handle, tg, log } = makeHarness({
+      secret: SECRET,
+      webhookUrl: (secret) =>
+        `https://script.google.com/macros/s/deploy/exec?route=telegram&key=${secret}`,
+    });
+
+    const res = await handle(
+      new Request(SETUP_URL, {
+        method: "POST",
+        headers: { "x-telegram-bot-api-secret-token": SECRET },
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    const expected = `https://script.google.com/macros/s/deploy/exec?route=telegram&key=${SECRET}`;
+    expect(tg.setWebhook).toHaveBeenCalledWith({
+      url: expected,
+      secret_token: SECRET,
+      allowed_updates: ["message", "callback_query", "my_chat_member"],
+    });
+    const logged = vi
+      .mocked(log.info)
+      .mock.calls.map(([, message]) => String(message))
+      .join(" | ");
+    expect(logged).toContain("key=***");
+    expect(logged).not.toContain(`key=${SECRET}`);
   });
 
   it("ошибка Telegram API → 502 с текстом", async () => {
@@ -242,7 +282,7 @@ describe("handleTelegramAdmin: разделы health и prompt", () => {
       getWebhookInfo: vi.fn(async (): Promise<TgWebhookInfo> => WEBHOOK_RESULT),
       setWebhook: vi.fn(async (): Promise<boolean> => true),
     };
-    const store = { ping: vi.fn(async (): Promise<RedisPing> => ({ ok: true, latencyMs: 7 })) };
+    const store = { ping: vi.fn(async (): Promise<StoragePing> => ({ ok: true, latencyMs: 7 })) };
 
     const handle = createTelegramAdminHandler({
       config: createConfig({ TELEGRAM_WEBHOOK_SECRET: SECRET }),

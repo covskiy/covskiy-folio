@@ -131,6 +131,28 @@ describe("answer: LLM-ветка", () => {
     expect(messages[2]).toMatchObject({ content: "сообщение 13" });
     expect(messages[3]).toMatchObject({ role: "user", content: "текущий вопрос" });
   });
+
+  it("config через deps: HISTORY_WINDOW берётся из переданного конфига, а не из env", async () => {
+    // env говорит «10», инъекция — «2»: побеждает инъекция. Так конфиг приходит
+    // из Script Properties на Apps Script, где process.env нет.
+    vi.stubEnv("HISTORY_WINDOW", "10");
+    const llm = fakeLlm(async () => "Ок");
+    const { answer: brainAnswer } = createBrain({
+      llm,
+      knowledge: fakeKnowledge(),
+      config: createConfig({ HISTORY_WINDOW: "2" }),
+    });
+
+    const history = Array.from({ length: 14 }, (_, i): ChatMessage => ({
+      role: i % 2 === 0 ? "user" : "assistant",
+      content: `сообщение ${i}`,
+    }));
+    await brainAnswer("текущий вопрос", history);
+
+    const messages = (llm.chat as ReturnType<typeof vi.fn>).mock.calls[0][0] as LlmMessage[];
+    expect(messages).toHaveLength(4);
+    expect(messages[1]).toMatchObject({ content: "сообщение 12" });
+  });
 });
 
 describe("answer: dumb-режим (fallback)", () => {
@@ -173,6 +195,77 @@ describe("answer: dumb-режим (fallback)", () => {
 
     expect(result.mode).toBe("dumb");
     expect(result.text).toContain("Не нашёл");
+  });
+});
+
+describe("answer: флаг «без нейросети» (options.llm === false)", () => {
+  it("уверенное попадание → dumb-ответ по справке, LLM и промт не тронуты, без error", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    const prompt = vi.fn(() => "system-промт");
+    const log = makeLog();
+    const { answer: brainAnswer } = createBrain({
+      llm,
+      log,
+      prompt,
+      knowledge: fakeKnowledge(),
+    });
+
+    const result = await brainAnswer("как связаться?", [], { llm: false });
+
+    expect(result).toEqual({
+      mode: "dumb",
+      text: "Контакты\n\nСвязаться быстрее всего в Telegram.",
+    });
+    expect(llm.chat).not.toHaveBeenCalled();
+    expect(prompt).not.toHaveBeenCalled();
+    // Деградация, а не поломка: ни error, ни warn — только debug
+    expect(log.error).not.toHaveBeenCalled();
+    expect(log.warn).not.toHaveBeenCalled();
+    expect(log.warnThrottled).not.toHaveBeenCalled();
+    expect(log.debug).toHaveBeenCalledWith(
+      "brain",
+      "нейросеть отключена лимитом — отвечаю в dumb-режиме",
+    );
+  });
+
+  it("незнакомый вопрос → тот же вежливый fallback с подсказками, что и при упавшем LLM", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    // Запись с contact: true гарантирует подсказку в fallback (см. pickSuggestions).
+    const { answer: brainAnswer } = createBrain({
+      llm,
+      knowledge: fakeKnowledge([
+        ...FIXTURE_ENTRIES,
+        { id: "contact", title: "Как связаться", text: "Пишите в Telegram.", contact: true },
+      ]),
+    });
+
+    const result = await brainAnswer("когда запуск ракеты на марс?", [], { llm: false });
+
+    expect(result.mode).toBe("dumb");
+    expect(result.text).toContain("Не нашёл");
+    expect(result.suggestions).toEqual([{ id: "contact", title: "Как связаться" }]);
+    expect(llm.chat).not.toHaveBeenCalled();
+  });
+
+  it("справка недоступна → UNAVAILABLE_ANSWER: безопасный текст важнее флага", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    const { answer: brainAnswer } = createBrain({ llm, knowledge: { load: () => null } });
+
+    const result = await brainAnswer("вопрос", [], { llm: false });
+
+    expect(result.mode).toBe("dumb");
+    expect(result.text).toContain("Справка временно недоступна");
+    expect(llm.chat).not.toHaveBeenCalled();
+  });
+
+  it("флаг не задан → нейросеть зовётся как обычно", async () => {
+    const llm = fakeLlm(async () => "Ответ от LLM");
+    const { answer: brainAnswer } = createBrain({ llm, knowledge: fakeKnowledge() });
+
+    const result = await brainAnswer("как связаться?", [], {});
+
+    expect(result).toEqual({ text: "Ответ от LLM", mode: "llm" });
+    expect(llm.chat).toHaveBeenCalledOnce();
   });
 });
 

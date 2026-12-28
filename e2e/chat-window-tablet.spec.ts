@@ -7,7 +7,7 @@
     геометрия окна и порядок состояний.
     Прогон против build + preview; /api/faq подменён (helpers.ts). */
 import { expect, test, type Page } from "@playwright/test";
-import { assertConsoleClean, captureConsole, gotoHome } from "./helpers";
+import { assertConsoleClean, captureConsole, gotoHome, warmFaqWindow } from "./helpers";
 
 test.use({
   viewport: { width: 1024, height: 768 },
@@ -318,6 +318,9 @@ test("Когда клавиатура поднялась в первые кад�
 }) => {
   await givenHome(page);
   let tops: number[] = [];
+  await test.step("Given: чанк окна прогружен — первое открытие грузит его и потому асинхронно", async () => {
+    await warmFaqWindow(page);
+  });
   await test.step("When: тап по приглашению, сразу фокус в поле и клавиатура 418px; кадры разворачивания", async () => {
     await page.tap("[data-faq-invite-button]");
     tops = await page.evaluate(

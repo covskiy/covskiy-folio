@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatAnchor } from "./chat-window-motion";
 import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
 import { KEYBOARD_SETTLE_MS } from "./chat-keyboard";
-import { initFaqInvite, isInFrame, isLogAtEnd, layerReveal, topLayerIndex } from "./chat-window";
+import { initFaqInvite } from "./chat-invite-mount";
+import * as windowModule from "./chat-window";
+import { isInFrame, isLogAtEnd, layerReveal, topLayerIndex } from "./chat-window";
 import {
   CHAT_INVITE_ICON_CHAT,
   CHAT_INVITE_ICON_HEAD,
@@ -11,7 +13,9 @@ import {
 } from "./chat-invite-icon";
 
 /** Окно справки — причал плашки. Секция монтируется лениво: в HTML лежит только
-    приглашение, окно и поле появляются по первому клику. Движение подменяется:
+    приглашение, окно и поле появляются по первому клику. В этих тестах модуль
+    окна передаётся плашке сразу (загрузчик без обещания) — проверяется само
+    окно; путь ленивой загрузки — chat-invite-mount.test.ts. Движение подменяется:
     GSAP в jsdom не гоняем (docs/shared/testing.md §1), фейк сворачивания вызывает
     onComplete синхронно. Сеть — заглушка fetch. */
 
@@ -138,7 +142,7 @@ beforeEach(() => {
   logMotion.initRail.mockReturnValue(logMotion.teardownRail);
   logMotion.progress.mockImplementation(() => logMotion.finish);
   // Приглашение обогащается на page-ready — секция окна ещё не смонтирована.
-  teardown = initFaqInvite();
+  teardown = initFaqInvite(() => windowModule);
 });
 
 afterEach(() => {

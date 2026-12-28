@@ -35,6 +35,15 @@ export interface TelegramAdminHandlerDeps {
   log: Logger;
   /** Источник справки для пункта ?section=prompt. */
   knowledge: Pick<KnowledgeStore, "load">;
+  /** Адрес вебхука для POST; по умолчанию — `${origin запроса}/api/telegram`
+   *  (сборка Vercel). Платформа, где запрос не несёт origin (Apps Script),
+   *  передаёт свой: URL веб-приложения с маршрутом и ключом. */
+  webhookUrl?: (secret: string) => string;
+}
+
+// Ключ вебхука в адресе (Apps Script) — секрет: в лог идёт маска.
+function maskWebhookKey(url: string): string {
+  return url.replace(/([?&]key=)[^&]+/, "$1***");
 }
 
 /**
@@ -129,8 +138,10 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
         return Response.json({ ok: true, webhook });
       }
       if (request.method === "POST") {
-        const origin = new URL(request.url).origin;
-        const url = `${origin}/api/telegram`;
+        // Адрес вебхука: платформа знает, по какому URL она принимает апдейты.
+        const url = deps.webhookUrl
+          ? deps.webhookUrl(secret)
+          : `${new URL(request.url).origin}/api/telegram`;
         const result = await tg.setWebhook({
           url,
           secret_token: secret,
@@ -140,7 +151,7 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
           // (POST /api/telegram-setup), деплой сам её не делает.
           allowed_updates: ["message", "callback_query", "my_chat_member"],
         });
-        log.info("telegram-admin", `вебхук установлен: ${url}`);
+        log.info("telegram-admin", `вебхук установлен: ${maskWebhookKey(url)}`);
         return Response.json({ ok: true, result });
       }
       return Response.json({ ok: false, error: "Method Not Allowed" }, { status: 405 });
@@ -159,7 +170,9 @@ export function createTelegramAdminHandler(deps: TelegramAdminHandlerDeps) {
 // handler напрямую, тесты приходят со своими фейками через createTelegramAdminHandler.
 // Инстанс LLM-транспорта собирается здесь (не на модуле): env резолвится внутри
 // на каждый вызов, так что Redeploy с новыми LLM_* работает без пересборки.
-export const handleTelegramAdmin = createTelegramAdminHandler({
+// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
+// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть.
+export const handleTelegramAdmin = /*#__PURE__*/ createTelegramAdminHandler({
   config,
   llm: createLlm(),
   tg: { getWebhookInfo, setWebhook },

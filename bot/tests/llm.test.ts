@@ -655,6 +655,8 @@ describe("createOpenAiAdapter", () => {
       max_tokens: 512,
     });
     expect(init?.signal).toBeInstanceOf(AbortSignal);
+    // Таймаут рядом с signal — шим fetch в Apps Script читает его из timeoutMs.
+    expect((init as RequestInit & { timeoutMs?: number }).timeoutMs).toBe(900);
   });
 
   it("chat: без apiKey заголовка Authorization нет", async () => {
@@ -705,6 +707,8 @@ describe("createOpenAiAdapter", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toBe("http://adapter.test/v1/models");
     expect(init?.method).toBeUndefined(); // GET, не тратит токены
+    // Проба несёт таймаут рядом с signal — как chat.
+    expect((init as RequestInit & { timeoutMs?: number }).timeoutMs).toBe(500);
   });
 
   it("probe с ключом: публичный /models не вызывается — сразу минимальный chat с Bearer", async () => {

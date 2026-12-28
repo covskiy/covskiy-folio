@@ -1,7 +1,9 @@
 import { createLlm } from "../llm/index.js";
 import { log as rootLog, type Logger } from "../log.js";
 // Управляющие ручки (окно истории, порог dumb-ответа) — env-слайс brain из config.
-import { config } from "../config.js";
+// Дефолтный config — process.env; на Apps Script конфиг строится из Script
+// Properties и приходит через deps (план tasks/07, §5).
+import { config as rootConfig, type AppConfig } from "../config.js";
 import { systemPrompt } from "./prompt.js";
 import { toPlainText } from "./plain-text.js";
 import { rankKnowledge, type SearchHit } from "./search.js";
@@ -33,6 +35,17 @@ export interface BrainAnswer {
   mode: "llm" | "dumb";
   /** Варианты следующего вопроса; только для dumb-fallback (см. pickSuggestions). */
   suggestions?: BrainSuggestion[];
+}
+
+/**
+ * Параметры answer — решения транспорта, а не диалога.
+ */
+export interface BrainAnswerOptions {
+  /** false — нейросеть не звать, ответ по справке (mode "dumb"). Так часовой
+   *  порог общего счётчика веб-справки на Apps Script переводит её в режим
+   *  «офлайн-справка» — деградация вместо отказа (tasks/07, §7). По умолчанию
+   *  нейросеть зовётся как обычно. */
+  llm?: boolean;
 }
 
 // Порог уверенности dumb-ответа — env DUMB_SCORE_THRESHOLD (дефолт 0.3,
@@ -90,6 +103,9 @@ export interface BrainDeps {
   prompt?: typeof systemPrompt;
   /** Поиск по справке; по умолчанию rankKnowledge из brain/search.ts. */
   search?: typeof rankKnowledge;
+  /** Конфиг ручек brain (HISTORY_WINDOW, DUMB_SCORE_THRESHOLD); по умолчанию
+   *  дефолтный config из config.ts (process.env). */
+  config?: AppConfig;
 }
 
 // ── Единая точка входа для вебчата и Telegram ──────────────────────
@@ -108,6 +124,7 @@ export function createBrain(deps: BrainDeps = {}) {
   const knowledge = deps.knowledge ?? rootKnowledge;
   const promptFn = deps.prompt ?? systemPrompt;
   const search = deps.search ?? rankKnowledge;
+  const cfg = deps.config ?? rootConfig;
 
   // Подсказки dumb-fallback — «что спросить дальше»: до 2 near-miss (лучшие
   // попадания ниже порога), затем гарантированный контакт (запись с
@@ -117,7 +134,7 @@ export function createBrain(deps: BrainDeps = {}) {
   // UI-слой: вопрос и история не нужны, knowledge берётся из замыкания deps.
   function pickSuggestions(hits: SearchHit[], entries: KnowledgeItem[]): BrainSuggestion[] {
     const near = hits
-      .filter((hit) => hit.score < config.brain.dumbScoreThreshold)
+      .filter((hit) => hit.score < cfg.brain.dumbScoreThreshold)
       .slice(0, 2)
       .map((hit) => hit.item);
 
@@ -160,11 +177,17 @@ export function createBrain(deps: BrainDeps = {}) {
    * @param {string} question - Текущий вопрос пользователя.
    * @param {ChatMessage[]} [history=[]] - Предыдущие сообщения диалога (уже
    *   достанные из store); в промт идут последние HISTORY_WINDOW (дефолт 10).
+   * @param {BrainAnswerOptions} [options] - `llm: false` — без нейросети, ответ
+   *   по справке тем же dumb-путём, что и деградации ниже.
    * @returns {Promise<BrainAnswer>} Текст ответа и mode: 'llm' | 'dumb'; для
    *   dumb-fallback — ещё suggestions (подсказки следующего вопроса), у остальных
    *   режимов поля нет.
    */
-  async function answer(question: string, history: ChatMessage[] = []): Promise<BrainAnswer> {
+  async function answer(
+    question: string,
+    history: ChatMessage[] = [],
+    options: BrainAnswerOptions = {},
+  ): Promise<BrainAnswer> {
     // question — текущий вопрос пользователя, history — предыдущие сообщения
     // диалога (уже достанные из store; оба канала передают её, см. вебчат и
     // bot/http/telegram-webhook.ts).
@@ -183,7 +206,7 @@ export function createBrain(deps: BrainDeps = {}) {
     function dumbAnswer(entries: KnowledgeItem[]): BrainAnswer {
       const hits: SearchHit[] = search(question, entries);
       const best = hits[0];
-      if (best && best.score >= config.brain.dumbScoreThreshold) {
+      if (best && best.score >= cfg.brain.dumbScoreThreshold) {
         return { text: formatHit(best.item), mode: "dumb" };
       }
       const suggestions = pickSuggestions(hits, entries);
@@ -192,6 +215,14 @@ export function createBrain(deps: BrainDeps = {}) {
         mode: "dumb",
         ...(suggestions.length > 0 ? { suggestions } : {}),
       };
+    }
+
+    // Нейросеть отключена лимитом — та же деградация без сети и без сборки
+    // промта. Уровень debug: событие ожидаемое, при шторме строка шла бы на
+    // каждый вопрос, а error/warn означали бы поломку, которой нет.
+    if (options.llm === false) {
+      log.debug("brain", "нейросеть отключена лимитом — отвечаю в dumb-режиме");
+      return dumbAnswer(entries);
     }
 
     // Сборка промта — отдельно от try транспорта: systemPrompt() валидирует
@@ -211,7 +242,7 @@ export function createBrain(deps: BrainDeps = {}) {
     // остаются только ошибки транспорта — «LLM недоступен» в catch говорит
     // ровно то, что случилось.
     const recent = history
-      .slice(-config.brain.historyWindow)
+      .slice(-cfg.brain.historyWindow)
       .map(({ role, content }) => ({ role, content }));
     try {
       return {

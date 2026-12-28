@@ -3,7 +3,7 @@ title: Мануал владельца
 kind: guide
 status: actual
 audience: owner
-last-reviewed: 2026-12-21
+last-reviewed: 2026-12-28
 ---
 
 # Мануал владельца
@@ -553,19 +553,19 @@ npm run dev        # открыть http://localhost:5173
 
 1. **env**: читает `.env.local` из корня, если есть (кавычки снимает; уже
    выставленные переменные не перекрывает). Нет файла — работает с пустыми env:
-   store уйдёт в fail-open, brain — в dumb. Так что «без env тоже можно» — просто
-   увидишь офлайн-режим.
-2. **компиляция**: чистит `.tmp/dev-function` и компилирует туда `api/bot.ts`
-   вместе со всеми импортами из `bot/` (`npx tsc --ignoreConfig api/bot.ts …
-   --module nodenext`). Рантайм — нативный Node-лоадер, как на Vercel, поэтому
-   забытые `.js`-расширения в импортах ловятся локально.
-3. **контент**: копирует в артефакт `bot/brain/knowledge.json` и `bot/brain/prompts/` —
+   brain уйдёт в dumb, а хранилище живое и без env — порт в памяти (см. ниже).
+2. **компиляция**: чистит `.tmp/dev-function` и компилирует туда
+   `bot/dev/entry.ts` (сборка бота через `createBot`) вместе со всеми импортами
+   из `bot/` (`npx tsc --ignoreConfig bot/dev/entry.ts … --module nodenext`).
+   Рантайм — нативный Node-лоадер, как на Vercel, поэтому забытые `.js`-
+   расширения в импортах ловятся локально.
+3. **контент**: копирует в артефакт `brain/knowledge.json` и `brain/prompts/` —
    tsc за собой json/md не тянет, без копии упали бы с `ENOENT` читающие их
    `knowledge.ts` (json) и `prompt.ts` (md).
 4. **сервер**: поднимает `node:http` на `127.0.0.1:3000` (переопределяется env
    `DEV_FUNCTION_PORT`) и на каждый запрос конвертирует node req ↔ Request,
-   зовёт `default.fetch`, возвращает Response. Ошибка обработчика — 500 и лог
-   `[dev-function]`, сервер не умирает.
+   прогоняет через роутер `bot/dev/router.ts`, возвращает Response. Ошибка
+   обработчика — 500 и лог `[dev-function]`, сервер не умирает.
 
 Проверка без браузера (Git Bash):
 
@@ -701,9 +701,9 @@ LLM_1_MODEL=my-model
 
 # Память диалогов (Upstash). База из Vercel Marketplace привозит переменные
 # KV_REST_API_URL/TOKEN сама после vercel env pull; для базы с upstash.com
-# вписывай UPSTASH_REDIS_REST_URL/TOKEN. Для тестов без облака — профиль 3
-# из .env.example: UPSTASH_REDIS_REST_URL=http://upstash.fake (in-memory
-# заглушка адаптера). Пусто → stateless (fail-open).
+# вписывай UPSTASH_REDIS_REST_URL/TOKEN. Локально без облака ничего не задавай:
+# dev-адаптер без адреса Upstash держит историю в памяти. Пусто → stateless
+# (fail-open).
 # UPSTASH_REDIS_REST_URL=
 # UPSTASH_REDIS_REST_TOKEN=
 

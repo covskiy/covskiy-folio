@@ -1,6 +1,7 @@
 // config — готовый типизированный слайс telegram (секрет trim'нутый);
-// дефолтный инстанс для рантайма.
-import { config } from "../config.js";
+// дефолтный инстанс для рантайма (process.env). На Apps Script конфиг строится
+// из Script Properties и приходит через deps.
+import { config, type AppConfig } from "../config.js";
 import { log as rootLog, type Logger } from "../log.js";
 import { answer, type Brain } from "../brain/brain.js";
 // Текст помощи — общий источник на оба канала (brain/help.ts), а не локальная
@@ -12,7 +13,7 @@ import {
   knowledge as rootKnowledge,
   type KnowledgeStore,
 } from "../brain/knowledge.js";
-import { hitRateLimit } from "../rate-limit.js";
+import { hitRateLimit, type Limiter } from "../rate-limit.js";
 import {
   appendHistory,
   clearHistory,
@@ -108,10 +109,91 @@ export interface TelegramWebhookHandlerDeps {
   >;
   /** Логгер обработчика (деградации editMessageText, трейсы апдейтов). */
   log: Logger;
-  /** Лимитер по бакету `tg:{chatId}`; true — вопрос в пределах лимита. */
-  limit: (bucket: string) => Promise<boolean>;
+  /** Лимитер по бакету `tg:{chatId}`; ok — вопрос в пределах лимита. */
+  limit: Limiter;
   /** Источник справки: кнопки /start, /about и восстановление вопроса кнопки. */
   knowledge: Pick<KnowledgeStore, "load">;
+  /** Конфиг: секрет вебхука и TTL маркера дедупликации; по умолчанию дефолтный
+   *  config из config.ts (process.env). */
+  config?: AppConfig;
+  /** Стратегия индикатора «печатает…»; по умолчанию цикл с повторами
+   *  (createTypingLoop) — для рантайма с таймерами. */
+  typing?: TypingStrategy;
+}
+
+/**
+ * Стратегия индикатора «печатает…»: запускает показ до похода в историю и
+ * нейросеть и возвращает функцию остановки — вызывающий зовёт её в finally.
+ * Шов между рантаймами: с таймерами живёт цикл с повторами (createTypingLoop),
+ * без таймеров (Apps Script) — один sendChatAction (createTypingOnce).
+ */
+export type TypingStrategy = (chatId: number) => () => void;
+
+/** Транспорт, достаточный для индикатора. */
+type TypingTransport = Pick<TelegramApi, "sendChatAction">;
+
+// Сон, прерываемый abort: typing-цикл гасится сразу после ответа, а не
+// досыпает свои 4.5 с после него. setTimeout в цикле, а не setInterval:
+// после abort не остаётся живых таймеров.
+function sleep(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+/**
+ * Повторяющийся индикатор «печатает…» — для рантайма с таймерами (Vercel, dev).
+ * Один sendChatAction Telegram держит ~5 с, а цепочка LLM отвечает до
+ * LLM_TOTAL_TIMEOUT_MS — без повторов посетитель большую часть ожидания смотрит
+ * на мёртвый чат. Цикл живёт параллельно основному потоку и гасится функцией
+ * остановки (abort) после отправки ответа; сбои sendChatAction — косметика.
+ * Осознанно без await на цикле: зависший in-flight sendChatAction (tgCall даёт
+ * ему 10 с) не должен задерживать возврат 2xx Telegram'у — цикл безотказный,
+ * жить ему осталось недолго.
+ * @param {TypingTransport} tg - Транспорт с sendChatAction.
+ * @returns {TypingStrategy} (chatId) → функция остановки.
+ */
+export function createTypingLoop(tg: TypingTransport): TypingStrategy {
+  async function refreshTyping(chatId: number, signal: AbortSignal): Promise<void> {
+    while (!signal.aborted) {
+      try {
+        await tg.sendChatAction(chatId, "typing");
+      } catch {
+        // Индикатор — косметика, не повод терять ответ.
+      }
+      await sleep(TYPING_REFRESH_MS, signal);
+    }
+  }
+
+  return function typing(chatId: number): () => void {
+    const controller = new AbortController();
+    void refreshTyping(chatId, controller.signal);
+    return () => controller.abort();
+  };
+}
+
+/**
+ * Один sendChatAction перед ответом — для рантайма без таймеров и
+ * параллельности (Apps Script: UrlFetchApp блокирует, таймеров нет): статус
+ * держится ~5 с, повторять его нечем. Сбой — косметика, остановка — no-op.
+ * @param {TypingTransport} tg - Транспорт с sendChatAction.
+ * @returns {TypingStrategy} (chatId) → функция остановки.
+ */
+export function createTypingOnce(tg: TypingTransport): TypingStrategy {
+  return function typing(chatId: number): () => void {
+    void Promise.resolve(tg.sendChatAction(chatId, "typing")).catch(() => {
+      // Индикатор — косметика, не повод терять ответ.
+    });
+    return () => {};
+  };
 }
 
 /**
@@ -124,6 +206,8 @@ export interface TelegramWebhookHandlerDeps {
  */
 export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
   const { store, brain, tg, log, limit, knowledge } = deps;
+  const cfg = deps.config ?? config;
+  const typing = deps.typing ?? createTypingLoop(tg);
 
   // Кнопки /start — те же uiTopics, что чипсы вебчата: один состав на оба канала.
   // Кнопка несёт стабильный id записи (callback_data ограничен 64 байтами, slug
@@ -141,41 +225,6 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
     };
   }
 
-  // Сон, прерываемый abort: typing-цикл гасится сразу после ответа, а не
-  // досыпает свои 4.5 с после него. setTimeout в цикле, а не setInterval:
-  // после abort не остаётся живых таймеров.
-  function sleep(ms: number, signal: AbortSignal): Promise<void> {
-    return new Promise((resolve) => {
-      const timer = setTimeout(resolve, ms);
-      signal.addEventListener(
-        "abort",
-        () => {
-          clearTimeout(timer);
-          resolve();
-        },
-        { once: true },
-      );
-    });
-  }
-
-  // Повторяющийся индикатор «печатает…»: один sendChatAction Telegram держит
-  // ~5 с, а цепочка LLM отвечает до LLM_TOTAL_TIMEOUT_MS — без повторов
-  // посетитель большую часть ожидания смотрит на мёртвый чат. Цикл живёт
-  // параллельно основному потоку и гасится abort'ом после отправки ответа;
-  // сбои sendChatAction — косметика. Осознанно без await на цикле: зависший
-  // in-flight sendChatAction (tgCall даёт ему 10 с) не должен задерживать
-  // возврат 2xx Telegram'у — цикл безотказный, жить ему осталось недолго.
-  async function refreshTyping(chatId: number, signal: AbortSignal): Promise<void> {
-    while (!signal.aborted) {
-      try {
-        await tg.sendChatAction(chatId, "typing");
-      } catch {
-        // Индикатор — косметика, не повод терять ответ.
-      }
-      await sleep(TYPING_REFRESH_MS, signal);
-    }
-  }
-
   // Единый поток для свободного текста и нажатой кнопки: лимит чата → индикатор
   // «печатает…» → история из Redis → ответ brain → отправка → пара вопрос/ответ
   // в историю. Лимитер до истории: шторм вопросов одного чата дешевле остановить
@@ -190,14 +239,13 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
   // успешной отправки — пара не сохранится) — деградация в пределах fail-open,
   // она менее заметна.
   async function answerAsQuestion(chatId: number, question: string): Promise<void> {
-    if (!(await limit(`tg:${chatId}`))) {
+    if (!(await limit(`tg:${chatId}`)).ok) {
       await tg.sendMessage(chatId, RATE_LIMIT_TEXT);
       return;
     }
-    // Индикатор «печатает…» до похода в Redis/LLM; статус обновляется циклом
-    // refreshTyping (см. её комментарий), гасится после отправки ответа.
-    const typingDone = new AbortController();
-    refreshTyping(chatId, typingDone.signal);
+    // Индикатор «печатает…» до похода в store/LLM; гасится функцией остановки
+    // в finally — и после отправки ответа, и при сбое любого шага.
+    const stopTyping = typing(chatId);
     try {
       const key = tgKey(chatId);
       const history = await store.getHistory(key);
@@ -220,7 +268,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
         { role: "assistant", content: reply },
       ]);
     } finally {
-      typingDone.abort();
+      stopTyping();
     }
   }
 
@@ -344,7 +392,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
    */
   async function handleTelegramWebhook(request: Request): Promise<Response> {
     // Проверяем, что запрос пришёл действительно от Telegram (секрет задаётся в setWebhook)
-    const expected = config.telegram.webhookSecret;
+    const expected = cfg.telegram.webhookSecret;
     if (!expected || request.headers.get(SECRET_HEADER) !== expected) {
       return Response.json({ ok: false }, { status: 401 });
     }
@@ -387,7 +435,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
         await handleCallbackQuery(callback);
         // Маркер только после успешной обработки: если она бросила — маркера нет,
         // и повтор дойдёт до LLM.
-        if (seenKey) await store.markSeen(seenKey, config.telegram.seenTtlSeconds);
+        if (seenKey) await store.markSeen(seenKey, cfg.telegram.seenTtlSeconds);
       } catch (error) {
         log.error(
           "telegram-webhook",
@@ -432,7 +480,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
         } else {
           log.debug("telegram-webhook", `чат ${chatId}: статус бота → ${status}`);
         }
-        if (seenKey) await store.markSeen(seenKey, config.telegram.seenTtlSeconds);
+        if (seenKey) await store.markSeen(seenKey, cfg.telegram.seenTtlSeconds);
       } catch (error) {
         log.error(
           "telegram-webhook",
@@ -457,7 +505,7 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
         }
         // Маркер после успешной обработки (см. комментарий к дедупликации выше):
         // бросок dispatch — маркера нет, Telegram повторит и дойдёт до LLM.
-        if (seenKey) await store.markSeen(seenKey, config.telegram.seenTtlSeconds);
+        if (seenKey) await store.markSeen(seenKey, cfg.telegram.seenTtlSeconds);
         log.debug("telegram-webhook", `ответ отправлен в ${message.chat.id}`);
       } catch (error) {
         log.error("telegram-webhook", error instanceof Error ? error.message : String(error));
@@ -480,7 +528,10 @@ export function createTelegramWebhookHandler(deps: TelegramWebhookHandlerDeps) {
 
 // Дефолтная сборка из поимённых экспортов модулей: api/bot.ts импортирует
 // handler напрямую, тесты приходят со своими фейками через createTelegramWebhookHandler.
-export const handleTelegramWebhook = createTelegramWebhookHandler({
+// /*#__PURE__*/ — для сборки Apps Script (gas/build.config.ts): там константа
+// не нужна, а вызов уровня модуля без пометки из пучка не выкинуть — вместе с
+// ним ушёл бы и createTypingLoop с setTimeout, которого в Apps Script нет.
+export const handleTelegramWebhook = /*#__PURE__*/ createTelegramWebhookHandler({
   store: { getHistory, appendHistory, clearHistory, isSeen, markSeen },
   brain: { answer },
   tg: { sendMessage, sendChatAction, answerCallbackQuery, editMessageText },

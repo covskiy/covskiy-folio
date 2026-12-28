@@ -3,6 +3,9 @@ import { createLogger, type Logger } from "./log.js";
 // config — готовый типизированный слайс redis; дефолтный инстанс для рантайма.
 import { config } from "./config.js";
 import type { AppConfig } from "./config.js";
+// Тип порта — контракт домена (store.ts); транспорт реализует его командами
+// REST. Импорт только типа: рантайм-ребро одно (store → redis-rest), цикла нет.
+import type { StoragePing, StoragePort } from "./store.js";
 
 /**
  * Транспорт Upstash Redis REST API — единственное место, где код ходит в
@@ -185,5 +188,67 @@ export function createRedisRest(deps: RedisRestDeps = {}) {
   return { command, pipeline };
 }
 
-/** Тип инстанса транспорта — структурная подмена в тестах и в StoreDeps (store.ts). */
+/** Тип инстанса транспорта — структурная подмена в тестах. */
 export type RedisRest = ReturnType<typeof createRedisRest>;
+
+/**
+ * Порт StoragePort над REST-транспортом Upstash — сборка Vercel и dev, пока
+ * хранилище не переехало на Realtime Database (tasks/07: Этап 4 снимает файл
+ * вместе с Vercel). Домен (store.ts) видит только методы порта; каждая
+ * операция — одна команда или pipeline с прежней семантикой:
+ * - setNx — SET … EX … NX: «OK», только если ключа не было;
+ * - incr — INCR + EXPIRE NX одним pipeline: окно стартует с первого хита;
+ * - ping отличает «не настроен» (нет пары в config) от «нет ответа».
+ * Fail-open наследуется от command/pipeline: null вместо throw.
+ * @param {RedisRestDeps} deps - Инъекции config/fetchImpl/log/timeoutMs; без аргументов —
+ *   глобальный fetch и дефолтный config (process.env).
+ * @returns {StoragePort} Порт: get/set/setNx/del/incr/ping.
+ */
+export function createRedisRestPort(deps: RedisRestDeps = {}): StoragePort {
+  const redis = createRedisRest(deps);
+
+  return {
+    async get(key: string): Promise<string | null> {
+      const result = await redis.command(["get", key]);
+      return typeof result === "string" ? result : null;
+    },
+
+    async set(key: string, value: string, ttlSeconds: number): Promise<void> {
+      await redis.command(["set", key, value, "EX", String(ttlSeconds)]);
+    },
+
+    async setNx(key: string, value: string, ttlSeconds: number): Promise<boolean> {
+      const result = await redis.command(["set", key, value, "EX", String(ttlSeconds), "NX"]);
+      return result === "OK";
+    },
+
+    async del(key: string): Promise<void> {
+      await redis.command(["del", key]);
+    },
+
+    async incr(key: string, ttlSeconds: number): Promise<number | null> {
+      // EXPIRE NX: TTL только если его нет — окно стартует с первого хита и не скользит.
+      const results = await redis.pipeline([
+        ["incr", key],
+        ["expire", key, String(ttlSeconds), "NX"],
+      ]);
+      const value = results?.[0];
+      return typeof value === "number" ? value : null;
+    },
+
+    async ping(): Promise<StoragePing> {
+      // Отсутствие пары — не сбой, а честный результат «не настроен»; сеть не трогаем.
+      if (!(deps.config ?? config).redis) {
+        return {
+          ok: false,
+          reason: "не настроен: UPSTASH_REDIS_REST_* / KV_REST_API_* отсутствуют",
+        };
+      }
+      const startedAt = Date.now();
+      const result = await redis.command(["ping"]);
+      if (result === "PONG") return { ok: true, latencyMs: Date.now() - startedAt };
+      // Транспорт глотает детали (сеть / не-200 / ошибка в ответе) — они в warn-логах.
+      return { ok: false, reason: "нет ответа PONG (детали — в warn-логах store)" };
+    },
+  };
+}

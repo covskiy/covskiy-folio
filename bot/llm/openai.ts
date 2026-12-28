@@ -1,3 +1,4 @@
+import { withTimeout } from "../fetch-timeout.js";
 import type { LlmProviderSettings } from "../config.js";
 import type { LlmAdapter, LlmAdapterDeps, LlmMessage, LlmProbe } from "./types.js";
 
@@ -32,20 +33,25 @@ export function createOpenAiAdapter(deps: LlmAdapterDeps = {}): LlmAdapter {
     // Резолв на вызов: подмена глобального fetch после импорта видна.
     const doFetch = deps.fetchImpl ?? fetch;
 
-    const response = await doFetch(`${settings.baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(settings.apiKey ? { Authorization: `Bearer ${settings.apiKey}` } : {}),
-      },
-      body: JSON.stringify({
-        model: settings.model,
-        messages,
-        temperature: 0.3,
-        max_tokens: opts.maxTokens,
-      }),
-      signal: AbortSignal.timeout(opts.timeoutMs),
-    });
+    const response = await doFetch(
+      `${settings.baseUrl}/chat/completions`,
+      withTimeout(
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(settings.apiKey ? { Authorization: `Bearer ${settings.apiKey}` } : {}),
+          },
+          body: JSON.stringify({
+            model: settings.model,
+            messages,
+            temperature: 0.3,
+            max_tokens: opts.maxTokens,
+          }),
+        },
+        opts.timeoutMs,
+      ),
+    );
 
     if (!response.ok) {
       throw new Error(`LLM endpoint вернул ${response.status}`);
@@ -75,9 +81,10 @@ export function createOpenAiAdapter(deps: LlmAdapterDeps = {}): LlmAdapter {
 
     if (!settings.apiKey) {
       try {
-        const response = await doFetch(`${settings.baseUrl}/models`, {
-          signal: AbortSignal.timeout(opts.timeoutMs),
-        });
+        const response = await doFetch(
+          `${settings.baseUrl}/models`,
+          withTimeout({}, opts.timeoutMs),
+        );
         if (response.ok) return { ok: true, detail: "GET /models" };
       } catch {
         // /models может не существовать или провайдер лежит — пробуем сам endpoint.
@@ -85,17 +92,22 @@ export function createOpenAiAdapter(deps: LlmAdapterDeps = {}): LlmAdapter {
     }
 
     try {
-      const response = await doFetch(`${settings.baseUrl}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", ...headers },
-        // max_tokens: 1 — ping не должен стоить генерации.
-        body: JSON.stringify({
-          model: settings.model,
-          messages: [{ role: "user", content: "ping" }],
-          max_tokens: 1,
-        }),
-        signal: AbortSignal.timeout(opts.timeoutMs),
-      });
+      const response = await doFetch(
+        `${settings.baseUrl}/chat/completions`,
+        withTimeout(
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...headers },
+            // max_tokens: 1 — ping не должен стоить генерации.
+            body: JSON.stringify({
+              model: settings.model,
+              messages: [{ role: "user", content: "ping" }],
+              max_tokens: 1,
+            }),
+          },
+          opts.timeoutMs,
+        ),
+      );
       if (response.ok) {
         return { ok: true, detail: "POST /chat/completions (минимальный запрос)" };
       }

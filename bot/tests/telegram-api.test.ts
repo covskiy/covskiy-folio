@@ -78,4 +78,18 @@ describe("telegram-api: tgCall при ok:false", () => {
 
     await expect(api.sendMessage(42, "привет")).rejects.toThrow("TELEGRAM_BOT_TOKEN не задан");
   });
+
+  it("init несёт timeoutMs рядом с signal: шим fetch в Apps Script читает таймаут из него", async () => {
+    const fetchImpl = vi.fn(
+      async (_url: string | URL | Request, _init?: RequestInit): Promise<Response> =>
+        okResponse({ ok: true, result: { message_id: 1, chat: { id: 42 } } }),
+    );
+    const api = createTelegramApi({ config: apiConfig, fetchImpl });
+
+    await api.sendMessage(42, "привет");
+
+    const init = fetchImpl.mock.calls[0][1] as RequestInit & { timeoutMs?: number };
+    expect(init.timeoutMs).toBe(10_000);
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
 });

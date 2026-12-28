@@ -1,7 +1,6 @@
 import { readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import process from "node:process";
 import { defineConfig } from "vite";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -60,14 +59,10 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-    // vercel dev спавнит vite на случайном внутреннем порту и передаёт его через PORT;
-    // vite сам её не читает — без этого vercel dev падает с "Failed to detect a server"
-    port: Number(process.env.PORT) || 5173,
-    // Прокси нужен только автономному vite (npm run dev: 5173 → функция на 3000).
-    // Под vercel dev CLI сам раздаёт /api — прокси замыкает петлю
-    // vercel:3000 → vite → vercel:3000: заголовки x-vercel-* растут с каждым
-    // кругом до 431, POST с телом роняет обвязку (read ECONNRESET).
-    // PORT — маркер «vite заспавнен vercel dev».
+    port: 5173,
+    // /api → dev-адаптер (npm run dev:function, порт 3000). Прокси включён
+    // всегда: vercel dev не используется (петля /api → vite → vercel), так что
+    // детектор PORT из-под него не нужен (tasks/07, шаг 3.6).
     //
     // Форма объекта с changeOrigin: false обязательна: шорткат-форма
     // (строка-таргет) молча форсирует changeOrigin: true (vite proxyMiddleware),
@@ -75,8 +70,6 @@ export default defineConfig({
     // вебчата сравнивает Origin с origin request.url, который dev-адаптер
     // собирает из Host: с переписанным Host любой браузерный POST локально
     // получал 403 «Запрос с чужого источника» (curl без Origin не ловился).
-    proxy: process.env.PORT
-      ? undefined
-      : { "/api": { target: "http://127.0.0.1:3000", changeOrigin: false } },
+    proxy: { "/api": { target: "http://127.0.0.1:3000", changeOrigin: false } },
   },
 });

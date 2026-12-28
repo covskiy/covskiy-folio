@@ -44,9 +44,11 @@ CSS: слои `reset, constants, tokens, base, components, pages` (порядо�
 обработчики и «мозг» — в `bot/`. Веб-справка: в разметке главных страниц лежит
 только приглашение `<div class="faq-invite" data-faq-invite>Нейросправка</div>`;
 `src/pages/common.ts` по `onPageReady()` из `src/anim/gate.ts` (гейт заставки)
-обогащает его до плашки, а окно справки монтируется уже по первому клику
-(до клика в DOM нет ни поля, ни кнопок, и нет запросов к `/api/faq`); стили
-обёрнуты в `@layer components` и используют токены сайта. Движение окна и диалога описано
+обогащает его до плашки (`src/chat/chat-invite-mount.ts`), а окно справки
+приезжает ленивым чанком по первому клику (`src/chat/chat-window.ts` вместе со
+своим CSS): до клика в общем бандле нет ни кода окна, ни адреса бота
+(`VITE_BOT_ENDPOINT`, по умолчанию `/api/faq`), и нет запросов — это держит
+`e2e/chat-lazy-chunk.spec.ts`. Стили обёрнуты в `@layer components` и используют токены сайта. Движение окна и диалога описано
 в `docs/site/specs/chat-motion.md`, плашка-приглашение — в
 `docs/site/specs/chat-invite.md`. Старые заглушки `src/main.ts` /
 `src/style.css` не используются — год в футере выставляет `common.ts`.
@@ -66,7 +68,11 @@ CSS: слои `reset, constants, tokens, base, components, pages` (порядо�
 заставка в общем чанке с GSAP стартовала бы после библиотек, ровно тогда,
 когда она не нужна. Стили и шрифты — в статическом графе (`styles.ts`):
 `build.cssCodeSplit` отдаёт CSS асинхронного чанка в рантайме, а это
-вспышка неоформленного текста и фолбэк шрифта.
+вспышка неоформленного текста и фолбэк шрифта. Исключение — CSS модуля,
+который сам приезжает ленивым чанком и монтируется только после его прихода
+(окно справки: `chat-window.css` импортирован в `src/chat/chat-window.ts`):
+preload-хелпер Vite грузит CSS чанка раньше его кода, вспышки нет — держит
+`e2e/chat-lazy-chunk.spec.ts`.
 
 ### Заставка (splash)
 
@@ -317,8 +323,8 @@ connection refused.
   Значения — только в Vercel и локальном `.env.local`, в git и чат не попадают.
 - Env запекается в деплой: после правки переменных — Redeploy. `.env.local`
   наверх не синхронизируется.
-- `vercel dev` сломан (петля `/api` → vite → vercel): детектор `PORT` в
-  `vite.config.ts` обязателен, локально пользоваться `dev:function`.
+- `vercel dev` сломан (петля `/api` → vite → vercel), локально пользоваться
+  `dev:function`: прокси `/api` в `vite.config.ts` включён всегда.
 - Бот на preview-URL не тестировать, не вернув webhook на прод; при нужде —
   Ignored Build Step только на production.
 

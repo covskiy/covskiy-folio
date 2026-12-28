@@ -22,15 +22,19 @@
 // модуля (unit-тесты его подменяют).
 //
 // Логика диалога: история аккумулируется на клиенте в sessionStorage
-// (faq-history.ts) и при каждом вопросе уходит вместе с текстом в POST /api/faq;
-// сервер ничего не хранит. Бутстрап (чипсы + текст помощи) запрашивается
-// GET /api/faq лениво — только после первого клика по приглашению;
+// (faq-history.ts) и при каждом вопросе уходит вместе с текстом в POST адреса
+// бота; сервер ничего не хранит. Бутстрап (чипсы + текст помощи) запрашивается
+// GET того же адреса лениво — только после первого клика по приглашению;
 // /help и /start — локально, без POST; ошибка сети — системным сообщением.
+//
+// Модуль приезжает ленивым чанком по первому клику (chat-invite-mount.ts),
+// вместе со своими стилями: импорт CSS здесь, а не в pages/styles.ts.
 //
 // Экранная клавиатура (планшет) — chat-keyboard.ts: окно поднято над ней и,
 // если над ней не помещается, урезано по высоте; переменные снимаются по
 // концу сворачивания. На таче поле не фокусируется само: клавиатуру
 // поднимает только тап по полю.
+import "./chat-window.css";
 import { askChat, fetchChatBootstrap, type ChatBootstrap, type ChatChip } from "./chat-api";
 import { clearFaqHistory, loadFaqHistory, saveFaqHistory, type FaqMessage } from "./faq-history";
 // Единый источник текста помощи на оба канала: bot/brain/help.ts — модуль без
@@ -40,11 +44,8 @@ import { HELP_TEXT_WEBCHAT_FALLBACK } from "../../bot/brain/help.js";
 import { prefersReducedMotion, scaleUnit } from "../anim/motion";
 import { setScrollLocked } from "../anim/scroll-lock";
 import { collapseChatInviteGlyph } from "./chat-invite";
-import {
-  CHAT_INVITE_ICON_CHAT,
-  CHAT_INVITE_ICON_HEAD,
-  CHAT_INVITE_ICON_VIEWBOX,
-} from "./chat-invite-icon";
+import { FAQ_WINDOW_ID } from "./chat-invite-mount";
+import { CHAT_INVITE_ICON_CHAT, CHAT_INVITE_ICON_VIEWBOX } from "./chat-invite-icon";
 import {
   clearChatLog,
   enterChips,
@@ -87,9 +88,6 @@ import {
 const GREETING =
   "Привет! Я справка этого сайта — отвечу на вопросы о владельце. Спроси что-нибудь 🙂";
 const ERROR_TEXT = "Не получилось связаться с сервером. Попробуй ещё раз чуть позже.";
-
-/** id окна: на него смотрит aria-controls кнопки плашки. */
-const WINDOW_ID = "faq-window";
 
 /** Окно меняет геометрию и движение на границе 767/768. */
 const MOBILE_CHAT_QUERY = "(max-width: 767px)";
@@ -171,66 +169,27 @@ function measureCssPx(host: HTMLElement, property: string): number {
   return value;
 }
 
+// Секция окна — одна на страницу: монтируется при первом открытии, дальше
+// переиспользуется (закрытие сворачивает, а не разбирает окно).
+let section: ReturnType<typeof mountFaqSection> | null = null;
+
 /**
- * Точка входа секции справки (общий boot, по `page-ready`):
- * в HTML уже лежит `<div class="faq-invite" data-faq-invite>Нейросправка</div>`.
- * Здесь этот же узел обогащается до прежней плашки (5 слоёв темы, глиф,
- * доступная роль) — новый узел не создаётся, якорь причала остаётся тем же.
- * Окно, поле ввода и запросы к /api/faq не существуют до первого клика.
- * Возвращает teardown (pagehide).
+ * Открыть окно справки из плашки: при первом вызове монтирует секцию, затем
+ * разворачивает окно из прямоугольника плашки «сейчас». Синхронно: первый кадр
+ * ставится в стеке вызывающего обработчика (инвариант I4 chat-motion.md —
+ * для первого клика это момент прихода ленивого чанка, chat-invite-mount.ts).
+ * @param {HTMLElement} inviteEl - Плашка (якорь причала).
+ * @param {HTMLElement} inviteButtonEl - Кнопка плашки (aria-expanded, data-faq-open).
  */
-export function initFaqInvite(): () => void {
-  const inviteEl = document.querySelector<HTMLElement>("[data-faq-invite]");
-  if (!inviteEl) return () => {};
+export function openFaqWindow(inviteEl: HTMLElement, inviteButtonEl: HTMLElement): void {
+  section ??= mountFaqSection(inviteEl, inviteButtonEl);
+  section.open();
+}
 
-  const inviteLayer = (ariaHidden: boolean): string => `
-      <span class="faq-invite-layer"${ariaHidden ? ' aria-hidden="true"' : ""}>
-        <span class="faq-invite-label">
-          <svg
-            class="faq-invite-icon"
-            data-faq-invite-icon
-            viewBox="${CHAT_INVITE_ICON_VIEWBOX}"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="${CHAT_INVITE_ICON_HEAD}" fill="currentColor" />
-          </svg>
-          <span class="faq-invite-text">Нейросправка</span>
-        </span>
-      </span>`;
-  inviteEl.innerHTML = `
-    <div
-      class="faq-invite-button"
-      data-faq-invite-button
-      role="button"
-      tabindex="0"
-      aria-label="Нейросправка"
-      aria-expanded="false"
-      aria-controls="${WINDOW_ID}"
-    >${inviteLayer(false)}${inviteLayer(true).repeat(4)}</div>
-  `;
-
-  const inviteButtonEl = inviteEl.querySelector<HTMLElement>(".faq-invite-button")!;
-  let section: ReturnType<typeof mountFaqSection> | null = null;
-  const activate = (): void => {
-    // Первый кадр ставится синхронно в обработчике клика: окно создаётся
-    // здесь же, до await (инвариант I4 из chat-motion.md).
-    section ??= mountFaqSection(inviteEl, inviteButtonEl);
-    section.open();
-  };
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    activate();
-  };
-  inviteButtonEl.addEventListener("click", activate);
-  inviteButtonEl.addEventListener("keydown", onKeyDown);
-
-  return () => {
-    inviteButtonEl.removeEventListener("click", activate);
-    inviteButtonEl.removeEventListener("keydown", onKeyDown);
-    section?.destroy();
-  };
+/** Разобрать окно (pagehide): no-op, если окно не монтировалось. */
+export function destroyFaqWindow(): void {
+  section?.destroy();
+  section = null;
 }
 
 /** Секция окна справки: подложка mobile-шторки и окно диалога. Монтируется
@@ -243,7 +202,7 @@ function mountFaqSection(inviteEl: HTMLElement, inviteButtonEl: HTMLElement) {
   // Селекторы из JS — только data-*; классы — стили.
   const windowEl = document.createElement("section");
   windowEl.className = "faq-window";
-  windowEl.id = WINDOW_ID;
+  windowEl.id = FAQ_WINDOW_ID;
   windowEl.setAttribute("data-faq-window", "");
   windowEl.setAttribute("data-lenis-prevent", "");
   windowEl.setAttribute("aria-label", "Нейросправка");

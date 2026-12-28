@@ -55,12 +55,48 @@ export async function openMenu(page: Page): Promise<void> {
 }
 
 /** Открыть окно справки: клик по приглашению и ожидание монтирования секции.
-    Секция монтируется лениво — до первого клика окна в DOM нет, поэтому
+    Секция монтируется лениво — до первого клика окна в DOM нет (его код и
+    стили приезжают чанком по первому клику, chat-invite-mount.ts), поэтому
     клик идёт по обогащённому узлу приглашения `[data-faq-invite-button]`
-    (это div с ролью кнопки, а не <button>). */
+    (это div с ролью кнопки, а не <button>), а окно ждётся после клика. */
 export async function openFaqWindow(page: Page): Promise<void> {
   await page.locator("[data-faq-invite-button]").click();
   await expect(page.locator("[data-faq-window]")).toHaveCount(1);
+}
+
+/** Прогрузить чанк окна до сценария: первое открытие грузит чанк и потому
+    асинхронно по построению, последующие — синхронны в клике, и их первый
+    кадр можно мерить в той же задаче страницы (инвариант I4). Открывает окно,
+    ждёт конца разворачивания, сворачивает обратно (Escape): окно остаётся
+    смонтированным закрытым, диалог пуст. */
+export async function warmFaqWindow(page: Page): Promise<void> {
+  const window = page.locator("[data-faq-window]");
+  await openFaqWindow(page);
+  await expect(window).not.toHaveAttribute("hidden", "");
+  await expect.poll(async () => (await window.getAttribute("style")) ?? "").toBe("");
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await window.getAttribute("style")) ?? "").toBe("");
+  await expect(window).toHaveAttribute("hidden", "");
+}
+
+/** Пригнать приглашение к причалу Главы II (главная, десктоп 1440×900): на
+    Hero плашка за правой кромкой, клик по ней должен быть настоящим, а не
+    вызовом обработчика. Ждёт координат причала — правый край 1250, верх 864. */
+export async function dockFaqInvite(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const panel = document.querySelector<HTMLElement>('[data-section="home-works"]')!;
+    const track = document.querySelector<HTMLElement>("[data-horizontal-track]")!;
+    window.scrollTo(0, panel.offsetLeft - track.offsetLeft);
+  });
+  await expect
+    .poll(
+      async () => {
+        const box = await page.locator("[data-faq-invite]").boundingBox();
+        return box ? [Math.round(box.x + box.width), Math.round(box.y)] : null;
+      },
+      { timeout: 5_000 },
+    )
+    .toEqual([1250, 864]);
 }
 
 /** Клик по пункту меню с нужным href (ссылки меню — data-nav-item). */

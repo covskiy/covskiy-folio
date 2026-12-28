@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createWebChatHandler } from "../http/webchat";
 import { HELP_TEXT_WEBCHAT } from "../brain/help";
 import type { KnowledgeItem } from "../brain/knowledge";
+import type { LimitVerdict } from "../rate-limit";
 import type { ChatMessage } from "../store";
 
 const URL = "http://localhost/api/faq";
@@ -23,6 +24,9 @@ interface HarnessOptions {
   suggestions?: Array<{ id: string; title: string }>;
   /** Порог фейкового лимитера на один бакет (по умолчанию — без лимита). */
   rateLimitMax?: number;
+  /** Решение лимитера про нейросеть (по умолчанию true); false — как часовой
+   *  порог общего счётчика: brain получает { llm: false }. */
+  llmAllowed?: boolean;
   /** Записи справки для GET-чипсов (по умолчанию — фикстура из 5 записей). */
   entries?: KnowledgeItem[];
   /** Справка недоступна (load() → null). */
@@ -47,6 +51,7 @@ function makeHarness(options: HarnessOptions = {}): Harness {
       async (
         _question: string,
         _history: ChatMessage[] = [],
+        _options?: { llm?: boolean },
       ): Promise<{
         text: string;
         mode: "llm" | "dumb";
@@ -60,10 +65,13 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   };
 
   const counters = new Map<string, number>();
-  const limit = vi.fn(async (bucket: string): Promise<boolean> => {
+  const limit = vi.fn(async (bucket: string): Promise<LimitVerdict> => {
     const next = (counters.get(bucket) ?? 0) + 1;
     counters.set(bucket, next);
-    return next <= (options.rateLimitMax ?? Number.POSITIVE_INFINITY);
+    return {
+      ok: next <= (options.rateLimitMax ?? Number.POSITIVE_INFINITY),
+      llm: options.llmAllowed ?? true,
+    };
   });
 
   // Дефолтная фикстура: первая запись без пометки chip — позиция в массиве
@@ -147,7 +155,7 @@ describe("handleWebChat: POST", () => {
       text: "Ответ ассистента",
       mode: "llm",
     });
-    expect(brain.answer).toHaveBeenCalledWith("вопрос", []);
+    expect(brain.answer).toHaveBeenCalledWith("вопрос", [], { llm: true });
   });
 
   it("история из запроса уходит в brain; сервер её не сохраняет", async () => {
@@ -157,7 +165,19 @@ describe("handleWebChat: POST", () => {
       { role: "assistant", content: "Ответ" },
     ];
     await handle(post({ text: "второй вопрос", history }));
-    expect(brain.answer).toHaveBeenCalledWith("второй вопрос", history);
+    expect(brain.answer).toHaveBeenCalledWith("второй вопрос", history, { llm: true });
+  });
+
+  it("лимитер сказал «без нейросети» → brain получает { llm: false }, отказом не отвечает", async () => {
+    // Деградация вместо отказа (tasks/07, §7): часовой порог общего счётчика.
+    const { handle, brain, limit } = makeHarness({ llmAllowed: false, mode: "dumb" });
+
+    const res = await handle(post({ text: "вопрос" }));
+
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ ok: true, mode: "dumb" });
+    expect(limit).toHaveBeenCalledWith("web:unknown");
+    expect(brain.answer).toHaveBeenCalledWith("вопрос", [], { llm: false });
   });
 
   it("history валидируется: только role/content, кап 20 сообщений и 4000 символов", async () => {
@@ -190,7 +210,7 @@ describe("handleWebChat: POST", () => {
       expect(res.status).toBe(200);
     }
     expect(brain.answer).toHaveBeenCalledTimes(4);
-    expect(brain.answer).toHaveBeenLastCalledWith("вопрос", []);
+    expect(brain.answer).toHaveBeenLastCalledWith("вопрос", [], { llm: true });
   });
 
   it("dumb-fallback с подсказками → suggestions только {title} (без id)", async () => {

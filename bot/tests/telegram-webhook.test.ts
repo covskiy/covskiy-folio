@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createTelegramWebhookHandler } from "../http/telegram-webhook";
+import {
+  createTelegramWebhookHandler,
+  createTypingOnce,
+  type TypingStrategy,
+} from "../http/telegram-webhook";
+import { createConfig, type AppConfig } from "../config";
 import type { KnowledgeItem } from "../brain/knowledge";
+import type { LimitVerdict } from "../rate-limit";
 import type { ChatMessage } from "../store";
 import type { Logger } from "../log";
 import type { TgInlineKeyboardMarkup, TgMessage } from "../telegram-api";
@@ -83,6 +89,10 @@ interface HarnessOptions {
   entries?: KnowledgeItem[];
   /** Справка недоступна (load() → null). */
   noKnowledge?: boolean;
+  /** Конфиг обработчика (секрет, TTL маркера); не задан — дефолтный из env. */
+  config?: AppConfig;
+  /** Стратегия индикатора «печатает…»; не задана — цикл с повторами. */
+  typing?: TypingStrategy;
 }
 
 interface Harness {
@@ -196,11 +206,11 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   };
 
   const counters = new Map<string, number>();
-  const limit = vi.fn(async (bucket: string): Promise<boolean> => {
+  const limit = vi.fn(async (bucket: string): Promise<LimitVerdict> => {
     events.push("limit:hit");
     const next = (counters.get(bucket) ?? 0) + 1;
     counters.set(bucket, next);
-    return next <= (options.rateLimitMax ?? Number.POSITIVE_INFINITY);
+    return { ok: next <= (options.rateLimitMax ?? Number.POSITIVE_INFINITY), llm: true };
   });
 
   const log: Logger = {
@@ -215,7 +225,16 @@ function makeHarness(options: HarnessOptions = {}): Harness {
     load: vi.fn(() => (options.noKnowledge ? null : (options.entries ?? KNOWLEDGE_ENTRIES))),
   };
 
-  const handle = createTelegramWebhookHandler({ store, brain, tg, log, limit, knowledge });
+  const handle = createTelegramWebhookHandler({
+    store,
+    brain,
+    tg,
+    log,
+    limit,
+    knowledge,
+    ...(options.config ? { config: options.config } : {}),
+    ...(options.typing ? { typing: options.typing } : {}),
+  });
   return { handle, events, history, seen, store, brain, tg, limit, knowledge, log };
 }
 
@@ -247,6 +266,22 @@ describe("handleTelegramWebhook", () => {
     const { handle } = makeHarness();
     const res = await handle(updateWithText("/start"));
     expect(res.status).toBe(401);
+  });
+
+  it("config через deps: секрет и TTL маркера — из переданного конфига, env не участвует", async () => {
+    // env пуст: без инъекции был бы 401 (тест выше). Так конфиг приходит
+    // из Script Properties на Apps Script.
+    const { handle, store } = makeHarness({
+      config: createConfig({
+        TELEGRAM_WEBHOOK_SECRET: SECRET,
+        TELEGRAM_SEEN_TTL_SECONDS: "120",
+      }),
+    });
+
+    const res = await handle(updateWithText("вопрос", 777));
+
+    expect(res.status).toBe(200);
+    expect(store.markSeen).toHaveBeenCalledWith("tg:seen:777", 120);
   });
 
   it("/start → приветствие с inline-кнопками по uiTopics: chip-записи не первые в массиве", async () => {
@@ -425,6 +460,33 @@ describe("handleTelegramWebhook", () => {
     }
   });
 
+  it("стратегия «печатает…» инжектируется: старт до brain с chatId, остановка после ответа", async () => {
+    vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", SECRET);
+    const stop = vi.fn();
+    const typing = vi.fn((_chatId: number): (() => void) => stop);
+    const { handle, brain, tg } = makeHarness({ typing });
+
+    await handle(updateWithText("вопрос", 5));
+
+    expect(typing).toHaveBeenCalledWith(42);
+    expect(stop).toHaveBeenCalledOnce();
+    // Стратегия запускается до вопроса к brain
+    expect(typing.mock.invocationCallOrder[0]).toBeLessThan(
+      brain.answer.mock.invocationCallOrder[0],
+    );
+    // Дефолтный цикл не запускался: индикатор — только инъецированная стратегия
+    expect(tg.sendChatAction).not.toHaveBeenCalled();
+  });
+
+  it("сбой отправки ответа → стратегия всё равно остановлена (finally)", async () => {
+    vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", SECRET);
+    const stop = vi.fn();
+    const { handle } = makeHarness({ typing: () => stop, replySendFailsText: "ответ brain" });
+
+    await handle(updateWithText("вопрос", 6));
+
+    expect(stop).toHaveBeenCalledOnce();
+  });
   it("dumb-fallback с подсказками → sendMessage получает inline-клавиатуру с ask:{id}", async () => {
     vi.stubEnv("TELEGRAM_WEBHOOK_SECRET", SECRET);
     const { handle, tg } = makeHarness({
@@ -844,5 +906,31 @@ describe("handleTelegramWebhook: дедупликация по update_id", () =>
     // Маркер недоступен → дедупликация отключена, обе доставки отработали целиком
     expect(brain.answer).toHaveBeenCalledTimes(2);
     expect(tg.sendMessage).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("createTypingOnce (Apps Script: без таймеров)", () => {
+  it("один sendChatAction «typing» на запуск; остановка — no-op", async () => {
+    const sendChatAction = vi.fn(async () => true);
+    const typing = createTypingOnce({ sendChatAction });
+
+    const stop = typing(42);
+    await Promise.resolve();
+
+    expect(sendChatAction).toHaveBeenCalledExactlyOnceWith(42, "typing");
+    expect(() => stop()).not.toThrow();
+    expect(sendChatAction).toHaveBeenCalledOnce();
+  });
+
+  it("сбой sendChatAction проглатывается — индикатор косметика", async () => {
+    const sendChatAction = vi.fn(async () => {
+      throw new Error("Telegram sendChatAction failed");
+    });
+    const typing = createTypingOnce({ sendChatAction });
+
+    expect(() => typing(42)).not.toThrow();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(sendChatAction).toHaveBeenCalledOnce();
   });
 });

@@ -4,7 +4,7 @@
     chat-window-tablet.spec.ts); поведение браузера проверяется на устройстве.
     Прогон против build + preview; /api/faq подменён (helpers.ts). */
 import { expect, test, type Page } from "@playwright/test";
-import { assertConsoleClean, captureConsole, gotoHome } from "./helpers";
+import { assertConsoleClean, captureConsole, gotoHome, warmFaqWindow } from "./helpers";
 
 test.use({
   viewport: { width: 390, height: 844 },
@@ -250,9 +250,13 @@ test.describe("плашка и шторка", () => {
   test("первый кадр шторки за кромкой, окно — 390×844", async ({ page }) => {
     await givenHome(page);
     await givenWorks(page);
+    // Код окна приезжает ленивым чанком по первому клику (chat-invite-mount.ts):
+    // первое открытие асинхронно по построению — прогружаем, дальше клик
+    // открывает синхронно, и первый кадр меряется в той же задаче страницы.
+    await warmFaqWindow(page);
 
     const first = await page.evaluate(() => {
-      // окно монтируется в обработчике клика — ищем его уже после клика
+      // окно открывается в обработчике клика — первый кадр уже здесь
       document.querySelector<HTMLElement>("[data-faq-invite-button]")!.click();
       const win = document.querySelector<HTMLElement>("[data-faq-window]")!;
       const r = win.getBoundingClientRect();

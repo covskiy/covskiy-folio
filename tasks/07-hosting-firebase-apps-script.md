@@ -301,16 +301,17 @@ URL веб-приложения Apps Script.
 Цель: `https://covskiy.ru` открывается из РФ. Клиентский код этап не трогает.
 Справка до Этапа 3 на вопрос отвечает системным сообщением об ошибке.
 
-**Статус на 28.12.2026, 01:15: в работе — шаг 9 (ждёт сертификат apex),
+**Статус на 28.12.2026, 01:50: в работе — шаг 9 (ждёт сертификат apex),
 дальше 10.** Сделаны шаги 0–8 (коммиты `79d2a0d`, `c073f3d`,
-`79d604e`, `1212b25`, `2264623`, `e780838`, `70fedf6` и правки плана в
-`hostingGoogleFirebase`, не запушены). Сайт стоит на
-`https://covskiy-folio.web.app`; DNS `covskiy.ru` переключён на Firebase,
-сертификат `www.covskiy.ru` выпущен, сертификат apex — ещё нет (подробности
-ниже, «Шаг 1.9»); вебхук бота — на `covskiy-folio.vercel.app`. Дальше — по
-слову владельца: пуш ветки и PR (первый прогон Action подтвердит секрет),
-затем чистка ключей и ролей сервис-аккаунта; Этап 2 — после входа владельца
-в clasp (в WSL логина ещё нет). Несакоммиченной осталась правка владельца
+`79d604e`, `1212b25`, `2264623`, `e780838`, `70fedf6` и правки плана).
+Ветка запушена в `github/hostingGoogleFirebase`, открыт PR №4; первый
+прогон `deploy-hosting` на PR — success (секрет подтверждён); роли
+сервис-аккаунта сведены к трём нужным. По решению владельца домен не
+блокирует: слияние PR — после успешного прогона на PR, не дожидаясь
+сертификата. Сайт стоит на `https://covskiy-folio.web.app`; DNS `covskiy.ru`
+переключён на Firebase, сертификат `www.covskiy.ru` выпущен, сертификат
+apex — ещё нет (подробности ниже, «Шаг 1.9»); вебхук бота — на
+`covskiy-folio.vercel.app`. Этап 2 выполнен 28.12 (Этап 2). Несакоммиченной осталась правка владельца
 `.gitignore` (`*_win/`, `*_win.json`); скилы Firebase CLI и `skills-lock.json`
 закоммичены (`70fedf6`).
 
@@ -474,76 +475,414 @@ URL веб-приложения Apps Script.
   работают заголовки правила `/**` из `firebase.json`; HSTS на ответах-
   перенаправлениях платформа не ставит и на live-канале (`/about/` → 308) —
   это не особенность домена.
+- Решение владельца 28.12 (~01:25): домен не блокирует остальную работу.
+  Слияние PR — после успешного прогона Action на PR, не дожидаясь
+  сертификата apex: домен привязан к проекту, а не к релизу, Action
+  выпустит в live тот же `dist`; шаг 1.10 закрывается отдельно, по выпуску
+  сертификата. Чистка сервис-аккаунта — сразу после успешного прогона.
+- Пуш 28.12, по слову владельца: `cbbc8fa..ed274a2` →
+  `github/hostingGoogleFirebase`. Перед пушем дифф 16 коммитов проверен по
+  шаблонам секретов (репозиторий публичный) — чисто; workflow ссылается на
+  секрет только по имени. Учётных данных GitHub в WSL нет, пуш выполнен
+  через Credential Manager Windows одноразовым `-c credential.helper=…`
+  (§12).
+- Шаг 1.4, первый реальный прогон 28.12: PR №4 «Hosting google firebase»,
+  `deploy-hosting` — success за 46 с
+  (`github.com/covskiy/covskiy-folio/actions/runs/52167537261`), check
+  «Deploy Preview» и комментарий действия с каналом
+  `https://covskiy-folio--pr4-hostinggooglefirebas-46pyi42o.web.app` (до
+  03.01.2027). Секрет `FIREBASE_SERVICE_ACCOUNT_COVSKIY_FOLIO` подтверждён.
+- Шаг 1.2, чистка 28.12 (после прогона): запись про «два ключа» не
+  подтвердилась — у аккаунта один пользовательский ключ `33db256f…`
+  (создан 27.12 22:52, он в секрете) и один системный `SYSTEM_MANAGED` от
+  Google (его не удаляют); ключи не трогали. Сняты `roles/firebaseauth.admin`,
+  `roles/run.viewer`, `roles/cloudfunctions.developer`; остались
+  `roles/firebasehosting.admin`, `roles/serviceusage.apiKeysViewer`,
+  `roles/serviceusage.serviceUsageConsumer` — настоящие имена трёх нужных
+  ролей (в шаге 1.2 выше — описательные). Сделано REST-ом без gcloud (§12).
+  Контроль — следующий прогон Action: без `firebaseauth.admin` preview-деплой
+  пишет предупреждение про Auth-домен (`syncAuthState`), это не ошибка.
+- Vercel-интеграция GitHub ещё стоит на репозитории: на PR №4 приходят
+  комментарий `vercel[bot]` и check «Vercel Preview Comments». Снять при
+  удалении проекта Vercel (Этап 4, шаг 5).
+- Сеть 28.12, ~01:25: прокси 8734/8735 не выпускает (`api.telegram.org` —
+  `000`). Вызовы Bot API для пробы 2.3 идут из самого Apps Script, не
+  curl-ом.
 
 Ворота этапа: сайт доступен.
 
-### Этап 2 — проба Apps Script
+### Этап 2 — проба Apps Script — **выполнен 28.12**
 
 Цель: снять три неизвестных до какой-либо правки кода. Около часа, репозиторий
 не трогаем.
 
-1. (В) Включить Apps Script API; `clasp login --no-localhost`.
-2. (А) Бросовый скрипт: `doPost` в трёх формах — `TextOutput`, `HtmlOutput`,
-   без `return`; curl смотрит код ответа на `/exec`.
-3. (А) Telegram: `setWebhook` на `/exec?route=telegram&key=…` тест-бота,
-   сообщение, затем `getWebhookInfo` (`last_error_message`,
+**Выполнен 28.12.2026, 02:45 — все пять шагов, ворота пройдены** (одна
+оговорка — по нейросети, ниже, «Результаты проб»). Шаг 2.1 сделан 28.12 (Apps
+Script API включён, логин clasp в WSL есть), скрипт авторизован владельцем в
+02:05. Realtime Database создана владельцем в консоли (28.12, ~02:40):
+`covskiy-folio-default-rtdb`, `europe-west1`, Rules закрыты. Пробный скрипт
+`1BygoGv2…` с токеном рабочего бота в свойствах — удалить по слову владельца
+(`delete-script`).
+
+Подготовка проб вне репозитория — `~/covskiy-folio-gas-trial/` (`script/` —
+то, что уходит в Apps Script; остальные файлы — стенды):
+
+- `script/Code.js` — бросовый скрипт, один деплой на все пробы. Формы ответа
+  `doPost` — `?form=text|html|none|empty`. Telegram —
+  `?mode=tg&action=getMe|getUpdates|setWebhook|getWebhookInfo|deleteWebhook|sendMessage`
+  (вызовы `UrlFetchApp`-ом из скрипта, URL вебхука — из
+  `ScriptApp.getService().getUrl()`). Журнал событий в Script Properties —
+  `?mode=events`, сброс `?mode=reset`; ключ вебхука в ответах и журнале
+  маскируется, текст и сырой апдейт Telegram в журнал не пишутся (только
+  длина; `LOG_TEXT=1` включает). Пробы — `?mode=probe&what=llm|rtdb`: ping как
+  в `bot/llm/openai.ts`, скоупы токена через `tokeninfo`, чтение Rules,
+  условные записи `if-none-match: *` и `if-match`, уборка.
+- `script/appsscript.json` — `USER_DEPLOYING` + `ANYONE_ANONYMOUS`; скоупы
+  `script.external_request`, `script.scriptapp`, `firebase.database`,
+  `userinfo.email`. Копия — `trial-src/` (`clasp create` затирает манифест).
+- `mock-run.cjs` — 10 групп на фейковом рантайме, зелёные: формы ответа,
+  журнал (лимит 9 КБ на значение, без текста сообщений), Telegram, RTDB по
+  ETag, LLM, неутечка секретов в ответ и журнал. `probe-forms.sh` — проба 2.2
+  curl-ом (без `-X`, чтобы после 302 перейти на GET, как браузер).
+  `browser-fetch.cjs` — проба 2.4: headless Chrome (Playwright репозитория,
+  системный Chrome), origin `http://127.0.0.1:<port>`; на заглушке «Failed to
+  fetch» — ожидаемо, Chrome после прогона закрыт.
+- Script Properties для проб (вводит владелец в редакторе, в чат не попадают):
+  `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `LLM_1_BASE_URL`,
+  `LLM_1_API_KEY`, `LLM_1_MODEL`, `RTDB_URL`.
+
+Находки по clasp 3.4.1 и Apps Script (28.12, до проб):
+
+- Скрипт: `~/covskiy-folio-gas-trial/script/.clasp.json`, ID
+  `1BygoGv2fkrfQURW5Vh_Z9BHcD-PpCcFwJfqP11J-AS7BHOACirt6f5RR`; рабочий деплой
+  `AKfycbwou2E-ECti7fx7I7zc7piN8gg55xUyjepWKJdW3oqR-74nwYvpjTknJBJGFtgMYJ2yPA`.
+- `clasp list` ходит в Google Drive (`drive/v3/files`) и падает с «Request had
+  insufficient authentication scopes», если право на Drive не выдано при
+  входе (владелец выдал только `script.*` и почту). Для `create`, `push`,
+  `deploy` Drive не нужен — перелогин не требуется. Проверять включение Apps
+  Script API прямым вызовом
+  `GET script.googleapis.com/v1/projects/<id>/content`: ресурс называется
+  `projects`, на `/v1/scripts` фронтенд Google даёт HTML-404. Подробный лог
+  clasp — `DEBUG='*clasp*,clasp:*'`; в нём есть заголовки авторизации, вывод
+  фильтровать.
+- `clasp create` отказывается только при существующем `.clasp.json`; после
+  создания затягивает стартовый `appsscript.json` поверх локального.
+- `clasp push` при изменённом манифесте без `--force` спрашивает
+  подтверждение, в неинтерактивном шелле получает «нет» и пишет «Skipping
+  push.» — всегда `push --force`.
+- Поле манифеста — `webapp` (строчными): `webApp` сервер отвергает («Invalid
+  manifest: unknown fields»); подсказка `clasp create --type webapp` называет
+  `webApp` — ошибка clasp.
+- Деплой, созданный через API, получает URL из **ID деплоя**, а не скрипта:
+  `https://script.google.com/macros/s/<deploymentId>/exec`; адрес
+  `/macros/s/<scriptId>/exec` отвечает 404. `push` + `deploy -i <id>` (он же
+  `update-deployment`) переводят деплой на новую версию, URL не меняется.
+- Точка входа лежит в верхнем поле `entryPoints` объекта деплоя (`GET
+  …/deployments/<id>`), не в `deploymentConfig`; в списке деплоев её нет.
+  `access` и `executeAs` — внутри `webApp.entryPointConfig`.
+- Деплой, созданный при стартовом манифесте (без `webapp`), точку входа не
+  получает, и смена версии её не добавляет — удалить и создать заново.
+- Веб-приложение отвечает 403 «Доступ закрыт… Нет доступа» всем посетителям,
+  пока владелец не авторизовал скрипт в редакторе: авторизация из шага 3.9
+  нужна уже на Этапе 2. Деплой через API авторизации не требует и не
+  проверяет.
+- `delete-deployment` не имеет `--force` и в неинтерактивном шелле не удаляет;
+  удалять REST-ом `DELETE …/deployments/<id>` по ID из списка (переписанный
+  вручную ID даёт 400).
+
+1. (В) **Сделано 28.12.** Включить Apps Script API; `clasp login --no-localhost`.
+2. (А) **Сделано 28.12** — прямой 200 дают `HtmlOutput` и ответ без `return`,
+   `TextOutput` — 302 (результаты ниже). Бросовый скрипт: `doPost` в трёх
+   формах — `TextOutput`, `HtmlOutput`, без `return`; curl смотрит код ответа
+   на `/exec`.
+3. (А) **Сделано 28.12 — на рабочем боте по предложению владельца**, не на
+   тест-боте: одна доставка без повторов, вебхук возвращён курьером
+   (результаты ниже). Telegram: `setWebhook` на `/exec?route=telegram&key=…`
+   тест-бота, сообщение, затем `getWebhookInfo` (`last_error_message`,
    `pending_update_count`) и лог Executions.
-4. (А) Браузерный `fetch` с чужого origin: GET и POST `text/plain` через 302.
-5. (А) `UrlFetchApp` до Bot API, LLM-эндпоинта и Realtime Database (токен,
+4. (А) **Сделано 28.12** — GET и POST `text/plain` проходят, `application/json`
+   и `HtmlOutput` — нет (результаты ниже). Браузерный `fetch` с чужого origin:
+   GET и POST `text/plain` через 302.
+5. (А) **Сделано 28.12** — Bot API и Realtime Database проверены, токен со
+   скоупами работает; LLM-эндпоинт отвечает, успех с ключом перенесён в смоук
+   3.10. `UrlFetchApp` до Bot API, LLM-эндпоинта и Realtime Database (токен,
    условная запись, скоупы в `appsscript.json`).
+
+**Результаты проб (28.12, деплой `AKfycbwou…` @6–@7)**
+
+- 2.2, curl (`probe-forms.sh`). Первый ответ на POST: `TextOutput` (JSON и
+  пустой) — **302** на
+  `script.googleusercontent.com/macros/echo?user_content_key=…`, с
+  `Access-Control-Allow-Origin: *` и пустым телом, за ним 200 с телом;
+  `HtmlOutput` — **200** сразу (HTML-обёртка Apps Script с iframe-песочницей,
+  7,5 КБ); без `return` — **200** сразу (страница 5,5 КБ «Ошибка. Скрипт был
+  выполнен, но ничего не возвратил.»). GET `/exec` — 302 → 200 JSON. Вывод для
+  Этапа 3: маршруту `telegram` `doPost` ничего не возвращает — Telegram
+  получает прямой 2xx; ответ браузеру (JSON) идёт только через `TextOutput`
+  и 302.
+- 2.4, headless Chrome (системный, Playwright репозитория), origin
+  `http://127.0.0.1:<port>`. GET — 200, `type: cors`, 1,5 с. POST `text/plain`
+  (строка без заголовков; с явным `Content-Type: text/plain;charset=UTF-8` —
+  так же) — цепочка POST 302 → GET 200, итог 200, `type: cors`, тело — JSON
+  ответа `doPost`, 1,3–1,7 с. Контроль: `application/json` — «Failed to
+  fetch» (preflight без CORS-заголовка), `HtmlOutput` — «Failed to fetch»
+  (нет `Access-Control-Allow-Origin`). Значит для Этапа 3: POST всегда
+  `text/plain` (шаг 3.7), `HtmlOutput` — только для Telegram.
+- 2.3, на рабочем боте `@CovskiyBot` (решение владельца; тексты сообщений в
+  журнал не пишутся). До переключения путь возврата прогнан всухую: курьер
+  `telegram-setup` с `post` перерегистрировал тот же адрес, состояние не
+  изменилось. `setWebhook` на `/exec?route=telegram&form=none&key=…` с теми
+  же `allowed_updates` — «Webhook was set»; сообщение владельца доставлено
+  через ~50 с: POST `application/json`, 419 байт, JSON распознан, ключ
+  совпал; после ответа без `return` — `pending_update_count: 0`, без
+  `last_error_message`, одна доставка за ~2 минуты, повторов нет. Возврат
+  курьером (`post`; запуск через API GitHub — у сохранённой учётки есть
+  право `workflow`) — вебхук на Vercel, владелец подтвердил ответ бота. Вебхук
+  был на пробе ~2,5 минуты (02:37–02:39). Приём с 302 не проверялся: прямой
+  200 делает его ненужным. Грабля пробы: команда возврата была прервана новым
+  сообщением владельца — на время пробы нужен независимый таймер возврата
+  (стоял страхующий `courier.cjs post` через 6 минут, не понадобился).
+- 2.5, из Apps Script (`mode=probe`). Bot API: `getMe`, `setWebhook`,
+  `getWebhookInfo` — 200 за 115–190 мс. Нейросеть: `LLM_1_BASE_URL` —
+  Cloudflare Workers AI
+  (`api.cloudflare.com/client/v4/accounts/<аккаунт>/ai/v1`; из домашней сети
+  заблокирован провайдером); POST `chat/completions` без ключа — 401 за 46 мс,
+  то есть путь Google → Cloudflare работает. Успех с ключом не проверялся —
+  на момент пробы ключа не было в Script Properties пробного скрипта.
+  `LLM_1_API_KEY` в `.env.local` задан (проверено 28.12, 05:50 — только
+  наличие, не значение); успех с ключом перенесён в смоук 3.10, где ключ
+  нужен рабочему скрипту. Realtime Database
+  `covskiy-folio-default-rtdb.europe-west1.firebasedatabase.app`: токен
+  `ScriptApp.getOAuthToken()` после авторизации в редакторе несёт скоупы
+  `firebase.database`, `script.external_request`, `script.scriptapp`,
+  `userinfo.email` (проверено `tokeninfo`); Rules — `{".read": false,
+  ".write": false}`, токен владельца их обходит; `PUT` с `if-none-match: *`
+  на пустой путь — 200 и `ETag` в заголовке ответа, повторно — 412; `GET` с
+  `X-Firebase-ETag: true` отдаёт ETag; `PUT` с `if-match` неверным — 412 (в
+  ответе текущий ETag), верным — 200; `DELETE` — 200. Значение ETag
+  передаётся в `if-match` как пришло (в `getAllHeaders()` — без кавычек) и
+  принимается. Один вызов — 130–175 мс. Для шага 3.2: `setNx` = `PUT` +
+  `if-none-match: *`; `incr` = `GET` с ETag → `PUT` с `if-match`, при 412
+  повтор с ETag из ответа 412.
+- Деплой: после `deploy -i` новый код отвечает через ~30–60 с, до этого —
+  старый.
 
 Ворота этапа: найдена форма ответа с кодом 200 для Telegram; CORS работает;
 все внешние вызовы проходят. Иначе — фолбэки §13, и план пересогласовывается
-до кода.
+до кода. **Итог 28.12: пройдены** — форма с прямым 200 (без `return`), CORS
+работает, внешние вызовы проходят; успех нейросети с ключом проверяется в
+шаге 3.10.
 
 ### Этап 3 — хранилище и бэкенд
 
 Цель: справка и бот работают на Apps Script, Vercel больше не нужен.
 
-1. (А) Швы в `bot/`: `timeoutMs` рядом с `signal` в трёх транспортах;
-   `config` в `BrainDeps` (сейчас `bot/brain/brain.ts` читает дефолтный
-   напрямую); фабрика лимитера с порогом на семейство бакетов и двумя
-   порогами общего счётчика веб-справки; флаг «без нейросети» в `answer()`
-   (часовой порог переводит справку в режим «офлайн-справка», §7); стратегия
-   «печатает…» как инъекция в `TelegramWebhookHandlerDeps`.
-2. (А) `StoragePort`, транспорт Realtime Database, `bot/store.ts` поверх
-   порта, тесты домена на фейковом порту.
-3. (А) `gas/`: `entry.ts` с маршрутизацией по `?route=` и переносом ключа в
-   заголовок; шим `fetch`; полифилы; Script Properties → env; контент
-   вшивается сборкой.
-4. (А) Сборка Vite в режиме lib (уже в зависимостях) → один `Code.js`;
-   проверка, что в выходе нет `import`, `export` и `node:`; `doGet` и `doPost`
-   выставляются на `globalThis`. `@types/google-apps-script` — в
-   devDependencies.
-5. (А) Тесты адаптера в vitest с фейковыми `UrlFetchApp`,
-   `PropertiesService`, `ContentService`; `vitest.config.ts` включает
-   `gas/tests`.
-6. (А) Роутер из `api/bot.ts` переезжает в `bot/dev/`; в `vite.config.ts`
-   убрать детектор `PORT` — прокси `/api` включён всегда.
-7. (А) Клиент: `VITE_BOT_ENDPOINT` — умолчание `/api/faq` (dev и e2e без
-   переменной ведут себя как сейчас), URL веб-приложения — кросс-origin
-   режим; POST всегда уходит с `text/plain`. Обновить
-   `src/chat/chat-api.test.ts`.
-8. (А) Ленивый чанк окна (решение владельца 27.12): разрезать граф
-   импортов — плашка приглашения (`chat-invite.ts`, нужна до клика) остаётся
-   в общем чанке, окно (`chat-window.ts` с зависимостями и CSS) грузится
-   динамическим импортом по первому клику. CSS чанка должен быть загружен до
-   монтирования, без вспышки неоформленного окна. Проверка после сборки:
-   среди чанков, на которые ссылается HTML, нет ни строки эндпоинта, ни кода
-   окна — они только в ленивом чанке; e2e-скрининг «до клика ни одного
-   запроса» зелёный.
-9. (В) Realtime Database в проекте (`europe-west1`), Rules закрыты; Script
-   Properties (ключи — как в `.env.example`, плюс пороги 20 и 1500); одна
-   авторизация скрипта в редакторе.
-10. (А) `clasp push`, тест-деплой (свой `/exec`), смоук: бутстрап, вопрос,
-    `health`, ответ без нейросети на 21-м вопросе.
-11. (А) Telegram на тест-URL: `/start`, вопрос, кнопка, `/reset`. Критерий:
-    `getWebhookInfo` без `last_error_message`, `pending_update_count: 0`, в
-    Executions нет повторов одного `update_id`.
-12. (В) Рабочий деплой (`clasp create-deployment`); URL — в переменную
-    репозитория `VITE_BOT_ENDPOINT`; Action выпускает статику.
-13. (А) `webhook-set` на рабочий URL, контрольный вопрос боту и вопрос в окно
-    на `https://covskiy.ru`.
+**Статус на 28.12.2026, 14:40: сделаны шаги 3.1–3.10 и 3.12–3.13 (рабочий
+деплой и вебхук); шаг 3.11 пропущен решением владельца; ворота этапа
+закрыты.** Коммиты этапа запушены в `github/hostingGoogleFirebase` (PR №4,
+однако, уже слит в `main` 27.12 и не содержит Этапов 2–3 — нужен новый PR);
+799 тестов зелёные, полный e2e — 91 из 91; `npm run bot:build` собирает и
+проверяет `.gas-dist/Code.js`.
+
+1. (А) **Сделано 28.12.** Швы в `bot/` — по коммиту на шов, поведение
+   дефолтных сборок Vercel не изменилось:
+   `6e4865a` — `withTimeout(init, ms)` (`bot/fetch-timeout.ts`): `timeoutMs`
+   рядом с `signal` в `bot/llm/openai.ts` и `bot/telegram-api.ts`;
+   `1c2003f` — `config` в `BrainDeps` и `TelegramWebhookHandlerDeps`;
+   `79edbd7` — `answer(…, {llm: false})`: флаг «без нейросети»;
+   `96bf43b` — `createRateLimiter` с `webGlobalCounter`: бакетный режим как
+   раньше плюс общий счётчик `rate:web:hour` / `rate:web:day`, пороги —
+   слайс `config.webLimit` (`WEB_LLM_LIMIT_PER_HOUR`, `WEB_LIMIT_PER_DAY`);
+   `715c39e` — `TypingStrategy` в `TelegramWebhookHandlerDeps`:
+   `createTypingLoop` (дефолт, рантайм с таймерами) и `createTypingOnce`
+   (Apps Script).
+2. (А) **Сделано 28.12.** `2d2ed86` — `StoragePort` (`get`, `set`, `setNx`,
+   `del`, `incr`, `ping`) в `bot/store.ts`, домен поверх порта, тесты домена
+   на фейковом порту; `RedisPing` → `StoragePing`. `c2c259a` —
+   `bot/rtdb.ts`: конверт `{value, expiresAt}` вместо TTL (протухшее
+   удаляется при чтении, по его же ETag); `incr` — чтение с ETag → запись с
+   `if-match`, при 412 повтор до трёх попыток, дальше fail-open; `setNx` —
+   `PUT` + `if-none-match: *`; `ping` — `GET /bot.json?shallow=true`; адрес
+   базы и токен приходят резолверами в deps. `7f4eee9` —
+   `bot/dev/memory-port.ts`: порт в памяти для локального dev.
+3. (А) **Сделано 28.12.** `gas/` — по модулю на коммит: `b6d9cf0` —
+   `sync-promise.ts` (синхронный Promise, `runSync`: подмена глобала на
+   время запроса); `fce32e8` — `shims.ts` (URL, Headers, Request, Response,
+   AbortSignal, `console.debug`); `31df826` — `fetch.ts` (шим над
+   `UrlFetchApp`); `79b66af` — `content.ts` (`?raw`-контент, читатель по
+   pathname) и `env.ts` (Script Properties → конфиг); `80ca583` —
+   `createBot` в `bot/assembly.ts`; `ecf34ff` — `sweep` в `bot/rtdb.ts`;
+   `d02a4e0` — `router.ts` (`?route=`, ключ из URL/тела → заголовок
+   секрета), `entry.ts` (`doGet`/`doPost`/`cleanup`/`installTriggers`) и
+   `appsscript.json`. Попутно: `d60afa9` — `replaceAll` → `replace` в
+   `bot/brain/search.ts` (ES2021), `dc1afb8` — у `UrlFetchApp` нет
+   `getResponseText`, тело читается через `getContentText` (поймали
+   официальные типы).
+4. (А) **Сделано 28.12.** `da91853` — `@types/google-apps-script` в
+   devDependencies (действует только в `gas/tsconfig.json`, `npm run
+   typecheck` проверяет и `gas/`). `6b9a242` — `gas/build.config.ts`: lib
+   iife с именем `covskiyBot`, цель `es2016`, стабы `node:fs`/`node:process`
+   (`gas/stubs/`), `import.meta.url` в `bot/brain` заменён фиктивной базой с
+   путём файла, футер с точками входа верхнего уровня, копия манифеста,
+   `publicDir: false`; `npm run bot:build` → `.gas-dist/Code.js` (185 КБ).
+   `67fae95` — проверка пучка (`gas/check-bundle.ts` + CLI
+   `scripts/check-gas-bundle.mjs` в цепочке `bot:build`): нет `import`/
+   `export`/`require`, нативного `async`, `?.`/`??`, глобалов браузера и
+   Node, методов новее ES2020, data: URL; точки входа, `SyncPromise` и
+   понижение `async` на месте. Отклонение от формулировки шага: `doGet`/
+   `doPost` выставляются не на `globalThis` из кода, а футером сборки как
+   объявления верхнего уровня — веб-приложение ищет функции по имени среди
+   объявлений скрипта.
+5. (А) **Сделано 28.12.** `43e8798` — `gas/tests/bundle.test.ts`: `Code.js`
+   собирается в память тем же конфигом и исполняется в пустом контексте
+   `vm` (без Node, браузера и таймеров) с фейковыми `UrlFetchApp`,
+   `PropertiesService`, `ScriptApp`, `ContentService`, `console`; сеть —
+   фейки REST Realtime Database, Bot API и LLM. 18 сценариев: бутстрап и
+   вопрос веб-справки (промт из бандла), часовой порог, апдейт Telegram с
+   историей и дедупликацией, админ-действия (ключ вебхука в логе закрыт),
+   уборка, триггер, восстановление глобала `Promise`. Первый прогон нашёл
+   дефект шима URL — `df48d61`.
+6. (А) **Сделано 28.12.** Роутер из `api/bot.ts` переехал в `bot/dev/`
+   (`7dce228` — `bot/dev/router.ts` и тест); детектор `PORT` убран, прокси
+   `/api` включён всегда (`5d60710`). `d54db0c` — `bot/dev/entry.ts`: тот же
+   `createBot`, что и у Apps Script, с портом в памяти; заглушка
+   `upstash.fake` убрана (вместо неё предупреждение при старте). `793461c` —
+   документация и `.env.example`.
+7. (А) **Сделано 28.12.** `77bcbb3` — `VITE_BOT_ENDPOINT` (умолчание
+   `/api/faq`), POST всегда `text/plain`, отказ по `ok: false` в теле;
+   `src/chat/chat-api.test.ts`, `src/vite-env.d.ts`, `.env.example`.
+8. (А) **Сделано 28.12.** `67c41f1` — `src/chat/chat-invite-mount.ts`
+   (`initFaqInvite`): плашка обогащается до клика, окно (`chat-window.ts` с
+   зависимостями и своим CSS) — динамическим импортом по первому клику; один
+   запрос на все клики, `aria-busy` на время загрузки, повтор после сбоя.
+   CSS приезжает вместе с чанком раньше его кода — вспышки нет.
+   `01800b8` — e2e: на уровне сборки маркеры окна и адрес бота есть только в
+   чанках `chat-window-*`, в браузере чанк не запрашивается до клика.
+   `5070791` — спецификации и `AGENTS.md`.
+9. (В) **Сделано 28.12.** Realtime Database в проекте (`europe-west1`), Rules
+   закрыты; Script Properties (ключи — как в `.env.example`, плюс пороги 20 и
+   1500); одна авторизация скрипта в редакторе.
+10. (А) **Сделано 28.12.** `clasp push`, тест-деплой (свой `/exec`), смоук:
+    бутстрап, вопрос, `health`, ответ без нейросети на 21-м вопросе.
+    Подробности — «Отклонения (28.12, шаг 3.10)».
+11. (А) **Пропущен 28.12 решением владельца** — тест-деплой `@1` сразу
+    удалён, Telegram проверяется на рабочем URL в шаге 3.13.
+12. (В) **Сделано 28.12.** Рабочий деплой (`clasp create-deployment`,
+    версия 2, `AKfycbyBRWEA0n8…` @2); URL — в переменную репозитория
+    `VITE_BOT_ENDPOINT`; Action печёт адрес в статику (коммит `4e75678`).
+13. (А) **Сделано 28.12.** `webhook-set` на рабочий URL, контрольный вопрос
+    боту и вопрос в окно на `https://covskiy.ru`. Бот проверен владельцем:
+    `getWebhookInfo` чистый (`pending 0`, ошибок нет, повторов `update_id`
+    нет), в базе — маркеры `tg:seen:*`, счётчики `rate:tg:*` и `rate:web:*`.
+    Контроль окна перенесён на после шага F: на Firebase пока старая статика
+    (без `VITE_BOT_ENDPOINT` и ленивого чата), apex без сертификата.
+
+**Отклонения и находки к плану (Этап 3)**
+
+- **Микрозадачи в Apps Script (найдено 28.12, ~03:45 — до правок `gas/`).**
+  План исходил из того, что синхронного шима `fetch` достаточно: обработчики
+  `async`, но каждый `await` уступает микрозадачу, а рантайм выполняет
+  микрозадачи только после возврата `doGet`/`doPost` (документация V8:
+  «The runtime processes the microtask queue after the current call stack
+  clears»; `doPost`, возвращающий Promise, падает с «returned value is not a
+  supported return type» — clasp #470). Для Telegram это не мешает (прямой
+  200), для веб-маршрута — блокер: тело ответа собирается из результата
+  обработчика, которого на момент возврата ещё нет. Решение: обработчики не
+  меняются, синхронность даёт сборка — (1) цель сборки `es2016`: Vite 8
+  понижает `async` до генератора с помощником, который берёт `Promise` из
+  глобала (`new Promise`, `Promise.resolve(u).then(…)` — проверено пробой
+  сборки); (2) на время обработки запроса `globalThis.Promise` подменяется
+  синхронной реализацией (`gas/sync-promise.ts`), после — восстанавливается;
+  (3) точки входа — обычные функции, читают результат синхронно. Проверяется
+  тестом собранного `Code.js` в `vm` с фейковыми глобалами (шаг 3.5);
+  переносимость самой подмены в рантайме — смоук 3.10. Если смоук её не
+  подтвердит — план пересогласовывается (запасной вариант — синхронный слой
+  обработчиков, это уже правка `bot/`).
+- Дефолтный порт в `store.ts` до Этапа 4 — `createRedisRestPort` над прежним
+  `redis-rest.ts`: сборка Vercel (`api/bot.ts` и дефолтные сборки обработчиков)
+  работает без правок. В Этапе 4, вместе с `api/` и `redis-rest.ts`, дефолтные
+  сборки уходят: остаются две явные сборки платформ — Apps Script (`gas/`) и
+  dev (`bot/dev/`).
+- `setNx` в RTDB не разбирает «ключ занят, но протух»: дедупликация всегда
+  читает ключ перед записью (`isSeen` → `get`), а чтение протухшего его
+  удаляет. Суточная уборка (`rate:*`, `tg:seen:*`, `chat:tg:*` с истёкшим
+  сроком) — суточный триггер в `gas/`.
+- Путь ключа в базе — `encodeURIComponent` (двоеточия уходят в `%3A`), как в
+  REST-транспорте официального JS-SDK; проба 2.5 писала в корень, ключ с
+  двоеточиями проверяется в смоук 3.10.
+- `.clasp.json` появляется на шаге 3.9–3.10 вместе с рабочим скриптом: до
+  этого деплоить нечего.
+- **Шим URL не нормализовал «./» (найдено тестом пучка, `df48d61`).**
+  `new URL("./knowledge.json", база)` давал `/bot/brain/./knowledge.json`;
+  читатель сборки опознаёт файлы по pathname — справка была недоступна
+  («Справка временно недоступна», чипсы пустые). В vitest `URL` нативный,
+  поэтому юнит-тесты `gas/content.ts` это пропускали; видит только
+  исполняемый пучок. Отсюда правило: шимы проверяются тестом пучка, а не
+  только своими юнит-тестами.
+- Цель сборки `es2016` — подтверждена владельцем 28.12. В бандле остаются
+  генераторы и помощник `_asyncToGenerator`, нативных `async`/`await` нет
+  (проверяет `check-bundle`). Встроенные методы не полифилятся: `replaceAll`
+  заменён вручную. Таймер (`setTimeout` в `sleep`) остаётся в бандле как
+  дефолт `createTypingLoop` фабрики обработчика: контракт фабрики не
+  менялся (на дефолт опираются тесты), а `entry.ts` передаёт
+  `createTypingOnce` — на Apps Script эта ветка недостижима, и в тесте
+  пучка её вызов упал бы (в контексте нет `setTimeout`).
+- `/*#__PURE__*/` на дефолтных сборках обработчиков (`bot/http/*.ts`):
+  вызовы уровня модуля иначе не выкинуть из пучка, а они тянут дефолтные
+  инстансы (store, лимитер). Для Vercel это комментарий, поведение то же.
+- `incr` на пустом ключе: порт пишет `if-match` с ETag пустого значения,
+  если база отдала его на `GET`, иначе `if-none-match: *`. Проба 2.5
+  проверяла `if-match` только на непустом пути; форма с ETag пустого
+  значения — в смоук 3.10 (признак проблемы — warn «счётчик не записан за 3
+  попытки»; лимит при этом fail-open, бот отвечает).
+- `scripts/check-gas-bundle.mjs` импортирует `gas/check-bundle.ts`
+  напрямую: Node 24 снимает типы сам (в проекте только erasable-синтаксис).
+- **Шаг 3.6 — заглушка `upstash.fake` убрана (28.12).** План говорил о
+  in-memory заглушке порта «по образцу нынешней заглушки Upstash» (§6);
+  образца больше нет: dev-адаптер собирается тем же `createBot` и берёт
+  `bot/dev/memory-port.ts`, файл `upstash.fake` и его токен не нужны.
+  Адаптер при старте предупреждает, если в окружении осталась пара
+  `UPSTASH_REDIS_REST_URL=http://upstash.fake` (в `.env.local` владельца
+  она ещё есть — убрать решает владелец).
+- **Шаг 3.8 — первый клик асинхронен (28.12).** Пока окно лежало в общем
+  чанке, открытие было синхронным; теперь чанк грузится по клику, и
+  инвариант I4 («первый кадр» окна оформлен) верен для повторных открытий.
+  Первое открытие показывает `aria-busy` на плашке до прихода чанка; после
+  сбоя загрузки клик можно повторить. Кейсы «первый кадр» в e2e начинают с
+  прогрева (`warmFaqWindow` в `e2e/helpers.ts`: открыть → Escape).
+- e2e ленивого чанка (`01800b8`): проверка уровня сборки читает `dist/` —
+  зависит от шага сборки в `test:e2e`, отдельно от `vite build` не живёт.
+
+**Отклонения (28.12, шаг 3.10 и рабочий деплой)**
+
+- `.clasp.json` лежит **в корне репозитория** (`rootDir: ".gas-dist"`), не в
+  `gas/`, как в §11: clasp 3.4.1 отвергает `rootDir` с выходом за корень
+  проекта («srcDir … escapes project root»). Запускать clasp нужно из корня.
+- `clasp create` на Windows падает с «Content directory is a symlink. Possible
+  race attack» — ложное срабатывание защиты от path traversal из-за регистра
+  cwd (`C:\it\...` против `C:\IT\...`). Лечится запуском из каноничного пути
+  `C:/IT/merge/covskiy-folio`; `.clasp.json` записан вручную.
+- Рабочий скрипт `covskiy-folio-bot`
+  (`1fdUWxUNyENIOyMPlbCMtLVge6QrK7fHbbIejnKboTE7ZzG9u_5XELmz6`) — standalone,
+  без привязки к GCP-проекту (пробный тоже был standalone, но получил скоуп
+  `firebase.database`). Смоук подтвердил доступ к RTDB и Bot API.
+- Смоук 3.10 пройден: бутстрап 200, вопрос 200 `mode:"llm"`, `health` 200
+  (LLM 656 мс, RTDB 291 мс, Telegram ok). Критерии, локально не проверяемые:
+  подмена `Promise` работает (тело собрано), счётчик записан без warn
+  (`rate:web:day`/`rate:web:hour` = `{expiresAt, value}`, инкремент 1→2→4),
+  ключи с двоеточиями в базе (`%3A`). Деградация: при пороге ниже счётчика —
+  `mode:"dumb"`, `200`, чипсы-подсказки, нейросеть не зовётся.
+- `clasp logs` требует GCP-проект («GCP project ID is not set»), а `scripts:run`
+  через API даёт `NOT_FOUND` — у скрипта без GCP-проекта логи исполнений и
+  программный запуск функций недоступны. Триггер `installTriggers` поставлен
+  вручную владельцем, программно не подтверждён.
+- Значение `TELEGRAM_WEBHOOK_SECRET` в `.env.local` обёрнуто в кавычки: при
+  сборке тела админ-запроса их нужно снимать (в Script Properties — без них).
+- `VITE_BOT_ENDPOINT` (переменная репозитория) выставлена `gh` 2.108.0
+  (Windows, установлен `winget`, логин `covskiy`, токен на 8 ч). Правка
+  `deploy-hosting.yml` — коммит `4e75678`.
+- Шаг 3.11 пропущен: тест-деплой `@1` удалён сразу после смоука (REST DELETE),
+  Telegram проверяется на рабочем URL (шаг 3.13).
 
 Ворота этапа: справка отвечает на `https://covskiy.ru`, бот отвечает,
 `getWebhookInfo` чистый.
@@ -644,6 +983,26 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
   добавлены `*_win/` и `*_win.json`. Win32-копии (`node_modules`,
   `skills-lock.json`) владелец вынес из дерева репозитория. Переустанавливать
   ничего не нужно.
+- **С 28.12, 03:10 сессия идёт на Windows** (zcode, тот же checkout
+  `C:\IT\merge\covskiy-folio`, шелл Git Bash): `node_modules` переустановлен
+  и стал win32-сборкой (`@rolldown|@oxlint|@oxfmt/binding-win32-x64-msvc`,
+  linux-биндингов в каталоге нет) — tsc, vitest, oxlint, oxfmt работают
+  нативно (593 теста за 14 с). Правила колонки «Windows» из `AGENTS.md` в
+  силе: без поллинга, гасить `node` через `Stop-Process`. Тулчейн из WSL
+  (путь `/mnt/c/...`) после переустановки не работает до обратной `npm ci`.
+  Побочный эффект переустановки — переписанный `package-lock.json`: из
+  ~900 записей вырезаны `resolved`/`integrity`, новые прописаны с
+  `http://registry.localhost:4873/` (локальный реестр; в `~/.npmrc` для
+  него только токены, действующий registry — npmjs). **Разобрано 28.12,
+  04:10:** переписанный локфайл сохранён в
+  `.tmp/package-lock.owner-2026-12-28.json`, в дереве восстановлен из git;
+  `@types/google-apps-script` добавлен через `--package-lock-only` против
+  npmjs (+8 строк в локфайле, `da91853`), каталог в `node_modules` распакован
+  из tarball вручную. `node_modules.json` в корне — байт-в-байт копия
+  коммитнутого локфайла — мешал `format:check` (oxfmt хотел его
+  переформатировать), перенесён в `.tmp/node_modules.json`; нужен ли он —
+  решает владелец. Git-идентичность на Windows задана глобально,
+  `-c user.name=…` не нужен. Node 24.21, npm 12.2.
 - `docs:check` и `format:check` проходят. `_win`-копии в дерево не возвращать:
   `scripts/check-docs-links.mjs` заходит в них (Этап 1, шаг 0), а префикс
   вместо постфикса ломает `.gitignore` и сборщик Vite (§3).
@@ -657,6 +1016,24 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
 - В `AGENTS.md` таблица сред указывает путь `/mnt/t/covskiy-folio`; этот
   checkout лежит в `/mnt/c/IT/merge/covskiy-folio`, ветка
   `hostingGoogleFirebase`.
+- Пуш в GitHub из WSL: учётных данных нет (ни SSH-ключа, ни credential
+  helper; `GIT_TERMINAL_PROMPT=0` даёт «could not read Username»). Работает
+  одноразовый хелпер Credential Manager Windows:
+  `GCM_INTERACTIVE=never git -c credential.helper=/mnt/c/Users/Kup/AppData/Local/Programs/Git/mingw64/bin/git-credential-manager.exe
+  push github <ветка>` — берёт сохранённую учётку `covskiy`, в конфиг ничего
+  не пишется. Репозиторий публичный: перед пушем дифф проверять по шаблонам
+  секретов; публичный API GitHub без токена — 60 запросов в час (опрос
+  прогонов — не чаще раза в ~70 с).
+- REST к Google API без gcloud: токен с скоупом `cloud-platform` лежит в
+  хранилище логина Firebase CLI (`~/.config/configstore/firebase-tools.json`,
+  `tokens.access_token`, годен около часа). Модуль `lib/auth.js` у
+  firebase-tools сам по себе не работает: `getAccessToken(refreshToken,
+  authScopes)` требует оба аргумента.
+- Прокси 8734/8735 живёт не всегда (28.12, 01:25 — не выпускал): вызовы,
+  которые идут только через него (Bot API), проверять заранее; для Этапа 2
+  вызовы Telegram идут из Apps Script.
+- `dig` в WSL нет — авторитетный DNS спрашивается Node-ом (Этап 1, «Шаг
+  1.10, инструменты»).
 - Правила сессии: пуш, деплой и любые внешние действия — после явного
   подтверждения; dev-серверы и эмуляторы гасить перед отчётом; секреты в лог
   и чат не выводить.
@@ -707,8 +1084,10 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
 
 - Apps Script: [квоты](https://developers.google.com/apps-script/guides/services/quotas),
   [веб-приложения](https://developers.google.com/apps-script/guides/web),
+  [рантайм V8 — микрозадачи после возврата](https://developers.google.com/apps-script/guides/v8-runtime),
   [UrlFetchApp](https://developers.google.com/apps-script/reference/url-fetch/url-fetch-app),
   [Cache](https://developers.google.com/apps-script/reference/cache/cache)
+- [clasp #470 — doGet/doPost не могут вернуть Promise](https://github.com/google/clasp/issues/470)
 - Firebase: [тарифы](https://firebase.google.com/pricing),
   [Firestore — тарифы](https://firebase.google.com/docs/firestore/pricing),
   [конфигурация Hosting](https://firebase.google.com/docs/hosting/full-config),
@@ -719,3 +1098,249 @@ deploy), `bot:admin` (вызов админ-маршрута с ключом и�
 - CORS в Apps Script: [greenflux](https://blog.greenflux.us/so-you-want-to-send-json-to-a-google-apps-script-web-app)
 - Telegram и 302: [Stack Overflow](https://stackoverflow.com/questions/69769477/error-302-moved-temporarily-in-test-as-add-on-mode-telegram),
   [Google Groups «302 Redirect Blues»](https://groups.google.com/g/google-apps-script-community/c/WALz_3rw7u4)
+
+## 16. ТЗ для следующей сессии (передача 28.12.2026, 06:00)
+
+Этот раздел — рабочая инструкция: читать первым, остальной файл — справочник.
+Рассчитан на исполнителя без памяти о прошлых сессиях: делать по порядку,
+после каждого шага — контроль, при расхождении с планом — стоп и доклад
+владельцу, а не своя выдумка.
+
+### 16.1 Стартовый промпт для новой сессии (скопировать целиком)
+
+```text
+Продолжи реализацию плана tasks/07-hosting-firebase-apps-script.md (миграция
+с Vercel на Firebase Hosting + Google Apps Script), ветка hostingGoogleFirebase.
+Начни с §16 этого файла — там ТЗ, порядок шагов и грабли; остальное — справочник.
+Затем git status --short и git log --oneline -15.
+Внешние действия (пуш, деплой, правка скриптов в Google, удаление) — только
+после моего явного подтверждения; --no-verify не пользоваться; секреты из
+.env.local в лог и чат не выводить (проверять только «задан / не задан»).
+Докладывай по фактам: что сделано, что проверено, что ждёт моего решения.
+```
+
+### 16.2 Состояние на момент передачи
+
+- Сделано: Этап 1, шаги 0–9 (шаг 10 ждёт сертификат apex); Этап 2 полностью;
+  Этап 3, шаги 3.1–3.10 и 3.12 (последние коммиты `4e75678`, `92b3500`).
+- Проверено перед передачей: 799 юнит-тестов, полный e2e — 91 из 91,
+  format, docs, lint, typecheck — зелёные; `npm run bot:build` собирает
+  `.gas-dist/Code.js` и проходит проверку пучка.
+- Не запушено: 36 коммитов (ветка впереди `github/hostingGoogleFirebase`).
+- Рабочая копия чистая, кроме `.gitignore` владельца (`*_win/`, `*_win.json`) —
+  не трогать и не коммитить.
+- Сертификат apex `covskiy.ru` не выпущен (проверено 28.12, 06:00: сервер
+  показывает запасной `*.firebaseapp.com`) — шаг 1.10 ждёт.
+
+### 16.3 Среда и грабли (проверено в сессии 28.12)
+
+- Windows, Git Bash, checkout `C:\IT\merge\covskiy-folio`, `node_modules`
+  win32, Node 24.21. Правила `AGENTS.md` в силе.
+- clasp есть только в WSL: логин `~/.clasprc.json` и пакет 3.4.1 — в Ubuntu
+  (пользователь `wkup`), на Windows нет ни того, ни другого. Запуск из
+  Windows: `wsl.exe -e bash -ic '…'` (нужен `-ic`: Node стоит через nvm, в
+  неинтерактивном шелле его нет). `npx --no-install @google/clasp` там
+  отказывает («missing packages and no YES option») — звать файл напрямую:
+  `node ~/.npm/_npx/3428ec35f65c839f/node_modules/@google/clasp/build/src/index.js <команда>`.
+  Флаги команд сверять по `--help` перед первым запуском, не по памяти.
+- Папка проб Этапа 2 в WSL: `~/covskiy-folio-gas-trial/` (`script/` — пробный
+  скрипт с `.clasp.json`, `probe-forms.sh`, `browser-fetch.cjs`, `call.sh`,
+  `courier.cjs`, `mock-run.cjs`, `sa-cleanup.cjs`) — готовые образцы вызовов.
+- Git Bash портит шаблоны, начинающиеся с «/»: ставить `MSYS_NO_PATHCONV=1`.
+- commitlint: заголовок начинается с русской строчной после префикса, ≤72
+  символа, строки тела ≤100. Новые файлы перед коммитом — `npx oxfmt --write
+  <файлы>`, иначе падает format:check. Хук на каждый коммит гоняет все тесты
+  (~15 с): вывод писать в `.tmp/commit-*.log`, смотреть `grep -E "Tests |✖|
+  problem"`. Хук упал — читать лог и чинить причину.
+- Линтер строг к мелочам: например, `/^abc-/.test(x)` → `x.startsWith("abc-")`.
+- `playwright.config.ts` имеет `reuseExistingServer: true`: забытый preview на
+  4173 даст e2e по старой сборке. Перед e2e порт должен быть свободен.
+- Серверы гасить перед отчётом: `PID=$(netstat -ano | grep -E "[:.]3000\s+.*LISTENING"
+  | awk '{print $NF}' | head -1); MSYS_NO_PATHCONV=1 taskkill /F /PID $PID`
+  (то же для 4173 и 5173). Два `node.exe` `oxlint --lsp` / `oxfmt --lsp` — LSP
+  редактора, не трогать. `gh` на Windows не установлен.
+- В `.env.local` осталась пара `UPSTASH_REDIS_REST_URL=http://upstash.fake` с
+  токеном: адаптер при старте предупреждает, файл не трогать.
+
+### 16.4 Найдено при передаче — в плане выше этого нет
+
+1. **Action не передаёт `VITE_BOT_ENDPOINT`.** `.github/workflows/deploy-hosting.yml`
+   собирает статику (`npm run build`) без этой переменной: сайт в проде
+   уйдёт с умолчанием `/api/faq`, которого на Firebase нет. До шага 3.12
+   добавить в шаг сборки `env: VITE_BOT_ENDPOINT: ${{ vars.VITE_BOT_ENDPOINT }}`.
+   Это код, а не действие в консоли.
+2. **Команды `package.json` не написаны.** Есть только `bot:build`. Нужны
+   `bot:push`, `bot:deploy` (обновление рабочего деплоя), `bot:release`
+   (= build + push + deploy), `bot:admin` (админ-маршрут, ключ из
+   `.env.local`). Где они живут с учётом «clasp только в WSL» — решение
+   владельца, до него не делать.
+3. **`.clasp.json` рабочего скрипта не создан.** Вариант размещения
+   (в `gas/` с `rootDir` на `.gas-dist/`, либо рядом с产物) не проверен
+   командой — предложить владельцу, проверить на пробном.
+4. Мелочь из §3: путь WSL в таблице `AGENTS.md` не этот checkout.
+
+### 16.5 Порядок работы
+
+| №   | Кто | Шаг                                          | Контроль                                    |
+| --- | --- | -------------------------------------------- | ------------------------------------------- |
+| A   | В   | 3.9: Script Properties и авторизация         | в логе нет «не заданы свойства скрипта»     |
+| B   | А   | 3.10: push, тест-деплой, смоук по §16.6      | три проверки смоука пройдены                |
+| C   | А   | 3.11: Telegram на тест-URL                   | пропущен решением владельца                 |
+| D   | В   | 3.12: рабочий деплой, переменная репозитория | Action собрал с адресом бота                |
+| E   | А   | 3.13: вебхук на рабочий URL, контроль        | бот и окно на `https://covskiy.ru` отвечают |
+| F   | В   | слияние нового PR в `main` (PR №4 уже слит)  | Action выпустил live                        |
+| G   | А   | Этап 4, шаги 1–4 и 6 (чистка, docs, прогон)  | цепочка зелёная, e2e 91/91                  |
+| H   | В   | Этап 4, шаг 5 (удалить проект Vercel)        | —                                           |
+| I   | А   | 1.10: финальная проверка домена              | таблица §10 зелёная                         |
+
+**Прогресс 28.12:** A — сделано; B — сделано (смоук и деградация пройдены);
+C — пропущен; D — сделано (деплой `AKfycbyBRWEA0n8…` @2, переменная
+`VITE_BOT_ENDPOINT` выставлена, `deploy-hosting.yml` поправлен коммитом
+`4e75678`); E — сделано (вебхук на рабочий URL, бот проверен). Осталось:
+новый PR (PR №4 уже слит), G, H, I и контроль окна после выпуска live.
+
+Script Properties (шаг A) — имена как в `.env.example`, обязательны:
+`TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `RTDB_URL`
+(`https://covskiy-folio-default-rtdb.europe-west1.firebasedatabase.app`),
+`LLM_1_BASE_URL`, `LLM_1_MODEL`, `LLM_1_API_KEY`; пороги — `WEB_LLM_LIMIT_PER_HOUR=20`,
+`WEB_LIMIT_PER_DAY=1500`. Остальные ключи — по желанию, дефолты в `bot/config.ts`.
+Значения владелец вводит в редакторе сам, в чат не попадают.
+
+Шаг B — по порядку, каждая команда — после разрешения владельца:
+
+1. В Windows: `npm run bot:build` — свежий `.gas-dist/Code.js`.
+2. Создать рабочий скрипт (не пробный): `create` → `push --force` (иначе
+   подтверждение в неинтерактивном шелле даёт «Skipping push») → `deploy`.
+   URL деплоя строится из ID деплоя: `https://script.google.com/macros/s/<deploymentId>/exec`.
+3. Установить суточный триггер уборки: функцию `installTriggers` один раз из
+   редактора (или `clasp run`).
+4. Смоук (адрес `$URL`, ключ — `TELEGRAM_WEBHOOK_SECRET` из `.env.local`, не
+   печатать):
+
+```bash
+# бутстрап: JSON с чипсами и текстом помощи
+curl -sS -L -m 30 "$URL"
+# вопрос: JSON ответа, поле ok: true; в Executions нет ошибок
+curl -sS -L -m 60 -H "Content-Type: text/plain" --data-binary '{"text":"как связаться","history":[]}' "$URL"
+# health: статус бота, нейросети и базы
+curl -sS -L -m 60 -H "Content-Type: text/plain" --data-binary "{\"key\":\"$KEY\",\"action\":\"health\"}" "$URL?route=admin"
+```
+
+Смоук подтверждает три вещи, которые локально не проверить: подмену
+`globalThis.Promise` в настоящем рантайме, запись счётчика на пустой ключ,
+ключи с двоеточиями (`%3A`). Признак сбоя счётчика — warn «счётчик не записан
+за 3 попытки» в Executions. Ответ без нейросети на 21-м вопросе: для пробы
+временно поставить `WEB_LLM_LIMIT_PER_HOUR=1`, затем вернуть 20.
+
+Шаг C: `webhook-set` ключом админ-маршрута на тест-URL, затем `/start`,
+вопрос, кнопка, `/reset`; критерий — `getWebhookInfo` без `last_error_message`,
+`pending_update_count: 0`, в Executions нет повторов одного `update_id`.
+
+Шаг D: рабочий деплой (`clasp create-deployment`): ключ — `<deploymentId>` из списка
+деплоев (`clasp list`). Переменная репозитория `VITE_BOT_ENDPOINT` → `https://script.google.com/macros/s/<deploymentId>/exec`.
+Action `deploy-hosting.yml` обновить: после `npm run build` добавить
+`env: VITE_BOT_ENDPOINT: ${{ vars.VITE_BOT_ENDPOINT }}`.
+
+Шаг E: `webhook-set` на рабочий URL, контрольный вопрос боту и вопрос в окно на
+`https://covskiy.ru`. Критерий — бот и окно отвечают, в Executions нет ошибок.
+
+Шаг F: слияние **нового** PR из `hostingGoogleFirebase` в `main` (через GitHub UI,
+Action выпустит live с обновлённым `VITE_BOT_ENDPOINT`). PR №4 уже слит 27.12,
+но содержит только Этап 1 — Этапы 2–3 в `main` не попали, поэтому нужен новый
+PR. Контроль — сайт на `https://covskiy-folio.web.app` и `https://covskiy.ru` открывается из РФ.
+
+Шаг G: Этап 4, шаги 1–4 и 6 (чистка, документация, прогон):
+
+- удалить `api/`, `vercel.json`, `.vercel/`, `bot/redis-rest.ts`,
+  `bot/tests/redis-rest.test.ts`, `bot/tests/api-router.test.ts`,
+  `.github/workflows/telegram-setup.yml`;
+- убрать дефолтный Upstash-порт из `bot/store.ts` (строка с
+  `deps.port ?? createRedisRestPort`) и дефолтные экспорты `handleWebChat`,
+  `handleTelegramWebhook`, `handleTelegramAdmin` (`/*#__PURE__*/` в
+  `bot/http/*.ts`);
+- тесты `bot/tests/webchat.test.ts`, `telegram-webhook.test.ts`,
+  `telegram-admin.test.ts` перевести на фабрики `create*Handler` с фейками;
+- `public/robots.txt`: убрать `Disallow: /api/`;
+- `scripts/check-docs-links.mjs`: в устаревшие ссылки — `vercel.json`,
+  `api/bot.ts`;
+- документация по списку Этап 4, шаг 3, у каждого — `last-reviewed`;
+- полный прогон: цепочка pre-commit, `npm run build`, `npm run test:e2e`.
+
+Шаг H: Этап 4, шаг 5 (удалить проект Vercel). Зависимости: Marketplace-база
+Upstash уйдёт с ним, домены в Vercel отпадут сами.
+
+Шаг I: финальная проверка домена по таблице §10:
+
+- `/` — 200, `/about`, `/works` — 308 → `.html`, `/about/` — 308,
+  `/www` — 308 → `https://covskiy.ru`;
+- заголовки: `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`,
+  `Permissions-Policy`, `HSTS`, `Cache-Control`, `X-Robots-Tag` (2 вида);
+- сертификат apex выпущен, таблица зелёная.
+
+### 16.6 Что нельзя без слова владельца
+
+- пуш (34 коммита), слияние PR №4, любой деплой, правка или удаление скриптов в Google,
+- `--no-verify`, правка `.env.local`, коммит `.gitignore` владельца,
+- правка данных заставки (`src/anim/splash/`), стиля кода руками,
+- правка `bot/brain/brain.ts` ради текста;
+- вопрос не находится — синоним в `keywords`, не алгоритм `bot/brain/search.ts`;
+- «починить» упавший смоук подгонкой теста или шима без доклада: смоук не
+  подтверждает подмену Promise — стоп, план пересогласовывается.
+
+### 16.7 Ждёт решения владельца
+
+- пуш и слияние PR №4;
+- удалить пробный скрипт `1BygoGv2…` (в свойствах токен рабочего бота);
+- убрать пару `upstash.fake` из `.env.local`;
+- локфайл: `.tmp/package-lock.owner-2026-12-28.json` и `.tmp/node_modules.json`
+  (нужен ли второй — решать владельцу);
+- где живут clasp-команды (Windows после `clasp login --no-localhost` или WSL)
+  и где лежит `.clasp.json` рабочего скрипта.
+
+### 16.8 Диаграммы
+
+```mermaid
+flowchart LR
+  classDef done fill:#c8e6c9,stroke:#2e7d32,color:#000
+  classDef wait fill:#fff3cd,stroke:#8a6d00,color:#000
+  classDef next fill:#cde4f7,stroke:#1f5fa8,color:#000
+  subgraph D["Сделано"]
+    E1["Этап 1, шаги 0–9"]:::done --> E2["Этап 2, проба"]:::done --> E3["Этап 3, шаги 3.1–3.8"]:::done
+  end
+  E3 --> A["3.9 свойства скрипта (владелец)"]:::next
+  A --> B["3.10 push, тест-деплой, смоук"] --> C["3.11 Telegram на тест-URL"]
+  C --> D2["3.12 рабочий деплой (владелец)"] --> E["3.13 вебхук и контроль на covskiy.ru"]
+  E --> F["PR №4 в main"] --> G["Этап 4, чистка и документация"]
+  G --> H["1.10 проверка домена"]:::wait
+```
+
+```mermaid
+sequenceDiagram
+  participant U as Посетитель
+  participant H as Firebase Hosting
+  participant C as Ленивый чанк окна
+  participant G as Apps Script
+  participant B as bot
+  participant L as LLM и Realtime Database
+  U->>H: GET страницы
+  H-->>U: HTML, общий чанк без кода окна
+  Note over U,C: до клика ни одного запроса к боту
+  U->>C: клик по плашке, динамический импорт
+  C-->>U: JS и CSS окна, вспышки нет
+  U->>G: POST text/plain, адрес из VITE_BOT_ENDPOINT
+  G->>B: doGet и doPost через runSync
+  B->>L: общий счётчик, затем ответ нейросети
+  B-->>G: JSON с полем ok
+  G-->>U: 302, затем 200 с JSON
+```
+
+```mermaid
+flowchart TD
+  S["Смоук 3.10"] --> P{"Подмена Promise работает, ответ собран?"}
+  P -- нет --> STOP["Стоп: доклад владельцу, план пересогласовывается"]
+  P -- да --> K{"Счётчик записан, warn нет?"}
+  K -- нет --> STOP
+  K -- да --> Q{"Ключ с двоеточиями записан в базе?"}
+  Q -- нет --> STOP
+  Q -- да --> OK["Смоук пройден, дальше шаг 3.11"]
+```

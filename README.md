@@ -58,7 +58,7 @@ covskiy-folio/
 │  ├─ brain/                             # brain.ts, search.ts, knowledge.json, prompts/
 │  ├─ store.ts                           # Upstash Redis, fail-open
 │  ├─ tests/                             # unit-тесты (Vitest)
-│  └─ dev/dev-function.mjs               # локальный адаптер вместо vercel dev
+│  └─ dev/                               # локальный адаптер вместо vercel dev (хранилище — в памяти)
 ├─ e2e/ + playwright.config.ts           # E2E сайта против preview-сборки
 ├─ docs/                                 # документация сайта и бота
 ├─ tasks/                                # план рефакторинга (история решений)

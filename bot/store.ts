@@ -1,19 +1,20 @@
-// Транспорт Upstash REST — в redis-rest.ts: здесь остаётся только домен —
-// история, дедупликация, лимитер, ключи. Слайс redis из config переиспользуется
-// напрямую: ping отличает «не настроен» от «нет ответа», это не fail-open,
-// а парсинг env-семейств живёт в config.ts.
-import { createRedisRest, type RedisRest } from "./redis-rest.js";
+// Транспорт — за портом StoragePort: Upstash REST (redis-rest.ts; Vercel и
+// локальный dev до Этапа 4) или Realtime Database (rtdb.ts; Apps Script). Здесь
+// остаётся только домен — история, дедупликация, лимитер, ключи: порт не знает
+// про диалоги, домен — про протокол. Следующий хостинг — новый порт, а store.ts
+// без правок (tasks/07, §6).
+import { createRedisRestPort } from "./redis-rest.js";
 // Тип инстанса логгера — структурная подмена в тестах без контрактов-файлов.
 import type { Logger } from "./log.js";
-// config — готовый типизированный слайс redis; дефолтный инстанс для рантайма.
+// config — слайс history (TTL) и источник env для дефолтного транспорта.
 import { config } from "./config.js";
 import type { AppConfig } from "./config.js";
 
 /**
- * Хранилище истории диалогов Telegram поверх Upstash Redis REST API
- * (веб-справка держит историю на клиенте и на сервер её не пишет):
- * доменные операции над ключами (TTL, капы, парсинг) без протокола транспорта.
- * Фабрика createStore — шов для тестов (фейковый redis вместо сети); дефолтный
+ * Хранилище истории диалогов Telegram поверх порта StoragePort (веб-справка
+ * держит историю на клиенте и на сервер её не пишет): доменные операции над
+ * ключами (TTL, капы, парсинг) без протокола транспорта.
+ * Фабрика createStore — шов для тестов (фейковый порт вместо сети); дефолтный
  * инстанс с поимённым переэкспортом — точка прямых импортов доменных операций.
  */
 
@@ -32,166 +33,175 @@ export interface ChatMessage {
 // «скользящее окно» активности чата.
 
 /**
- * Зависимости хранилища — точки инъекции для тестов; в рантайме createStore()
- * без аргументов (redis собирается из process.env и глобального fetch).
+ * Порт хранилища состояния — контракт домена к транспорту. Ключи — плоские
+ * строки домена (`chat:tg:{id}`, `tg:seen:{id}`, `rate:{bucket}`), срок —
+ * секундами; как хранить TTL и как сделать инкремент атомарным, решает транспорт.
+ *
+ * Fail-open — часть контракта и обязанность транспорта: любая проблема (нет
+ * настроек, сеть, не-2xx, битый ответ) даёт null / false / no-op и warn в лог,
+ * но не бросок. Домен интерпретирует null как «пусто» — бот обязан отвечать и
+ * без хранилища.
+ */
+export interface StoragePort {
+  /** Значение ключа; null — ключа нет, он протух или транспорт отказал. */
+  get(key: string): Promise<string | null>;
+  /** Записать строку со сроком жизни; отказ транспорта — no-op. */
+  set(key: string, value: string, ttlSeconds: number): Promise<void>;
+  /** Записать, только если ключа нет: true — записано; false — ключ занят или
+   *  транспорт отказал. */
+  setNx(key: string, value: string, ttlSeconds: number): Promise<boolean>;
+  /** Удалить ключ; отказ транспорта — no-op. */
+  del(key: string): Promise<void>;
+  /** Атомарный счётчик со сроком жизни окна: значение после инкремента; null —
+   *  транспорт отказал. */
+  incr(key: string, ttlSeconds: number): Promise<number | null>;
+  /** Доступность хранилища для health: ok/latencyMs при успехе, ok:false +
+   *  reason при отказе (в том числе «не настроен»). Не бросает. */
+  ping(): Promise<StoragePing>;
+}
+
+/**
+ * Результат health-check хранилища для админ-маршрута (?section=health).
+ */
+export interface StoragePing {
+  /** true — хранилище ответило. */
+  ok: boolean;
+  /** Задержка запроса health, мс. */
+  latencyMs?: number;
+  /** Причина отказа: «не настроен» (нет env/свойств) либо «нет ответа» (детали в warn-логах). */
+  reason?: string;
+}
+
+/**
+ * Зависимости хранилища — точки инъекции для тестов и сборок платформ; в
+ * рантайме Vercel createStore() без аргументов.
  */
 export interface StoreDeps {
-  /** Транспорт Upstash REST (createRedisRest); по умолчанию собирается из deps.config. */
-  redis?: RedisRest;
+  /** Транспорт; по умолчанию порт над Upstash REST (createRedisRestPort) —
+   *  сборка Vercel и dev, пока Upstash не снят (tasks/07, Этап 4). Apps Script
+   *  приходит со своим портом (rtdb.ts), локальный dev — с in-memory. */
+  port?: StoragePort;
   /** Логгер деградаций дефолтного транспорта; по умолчанию createLogger() внутри redis-rest. */
   log?: Logger;
-  // Единый источник конфигурации для дефолтного транспорта и проверки «не
-  // настроен» в ping — иначе инстанс с инжектированным config отвечал бы
-  // ping'ом из дефолтного config (process.env).
-  /** Готовый конфиг; по умолчанию дефолтный config из config.ts (process.env). */
+  /** Готовый конфиг; по умолчанию дефолтный config из config.ts (process.env):
+   *  слайс history (TTL) и env дефолтного транспорта. */
   config?: AppConfig;
 }
 
 // ── История диалога: одна JSON-строка на ключ ───────────────────────
-// Массив целиком в одном значении: атомарная запись одним SET вместо
-// нескольких RPUSH; гонки concurrent-запросов одного чата для визитки
-// не критичны (last-write-wins).
+// Массив целиком в одном значении: запись одним set вместо нескольких;
+// гонки concurrent-запросов одного чата для визитки не критичны
+// (last-write-wins).
 
 // Капы на запись: ответ LLM без max_tokens мог быть простынёй, и она легла бы
-// в Redis и в промт каждого следующего запроса (HISTORY_WINDOW режет число
+// в хранилище и в промт каждого следующего запроса (HISTORY_WINDOW режет число
 // сообщений, но не их размер) — так атаки сжигали квоту ускоряясь. Число
 // сообщений с запасом перекрывает HISTORY_WINDOW (10) из brain.ts.
 const HISTORY_MAX_MESSAGES = 20;
 const HISTORY_MAX_CONTENT_LENGTH = 4_000;
 
 /**
- * Результат health-check Redis для админ-маршрута (?section=health).
- */
-export interface RedisPing {
-  /** true — получен ответ PONG. */
-  ok: boolean;
-  /** Задержка PING→PONG в мс. */
-  latencyMs?: number;
-  /** Причина отказа: «не настроен» (нет env) либо «нет ответа PONG» (детали в warn-логах). */
-  reason?: string;
-}
-
-/**
- * Фабрика хранилища: доменные функции живут в замыкании над транспортом (как
+ * Фабрика хранилища: доменные функции живут в замыкании над портом (как
  * answer в createBrain). Fail-open: ни одна функция не бросает — гарантия
- * fail-open лежит в транспорте (redis-rest возвращает null вместо throw),
+ * fail-open лежит в транспорте (порт возвращает null / false вместо throw),
  * домен лишь интерпретирует null как «пусто».
- * @param {StoreDeps} deps - Инъекции redis/log/config; без аргументов — дефолтные
- *   redis/config.
- * @returns Доменные операции над Redis (история, дедупликация, лимитер, ping, ключи).
+ * @param {StoreDeps} deps - Инъекции port/log/config; без аргументов — дефолтный
+ *   Upstash-порт и config.
+ * @returns Доменные операции над хранилищем (история, дедупликация, лимитер, ping, ключи).
  */
 export function createStore(deps: StoreDeps = {}) {
-  // Один слайс-источник для домена (TTL истории) и проверки «не настроен»:
-  // инжектированный config в тестах виден и транспорту, и домену одинаково.
+  // Единый источник TTL истории и env дефолтного транспорта: инжектированный
+  // config в тестах виден и домену, и порту одинаково.
   const cfg = deps.config ?? config;
-  // Дефолт — инстанс рантайма; тесты приходят со своим транспортом через deps.
-  // Инжектированный config пробрасывается транспорту целиком: транспорт и ping
-  // читают ОДИН слайс redis (единый источник истины), без инъекции транспорт
-  // берёт дефолтный config сам.
-  const redis = deps.redis ?? createRedisRest({ config: deps.config, log: deps.log });
+  // Дефолт — сборка Vercel/dev; тесты и Apps Script приходят со своим портом.
+  const port = deps.port ?? createRedisRestPort({ config: deps.config, log: deps.log });
 
   /**
-   * Атомарный счётчик для rate-limit'а: INCR + EXPIRE NX одним pipeline.
-   * EXPIRE NX ставит TTL только если у ключа его ещё нет — окно стартует с первого
-   * хита и не «скользит» за каждым запросом (иначе постоянный трафик никогда
-   * не выходил бы из окна). Fail-open: проблема Redis → null (лимит пропускает).
+   * Атомарный счётчик для rate-limit'а: инкремент с TTL окна. TTL ставится
+   * только при первом попадании в окно и не «скользит» за каждым запросом
+   * (иначе постоянный трафик никогда не выходил бы из окна). Fail-open:
+   * проблема хранилища → null (лимит пропускает).
    * @param {string} key - Ключ счётчика (prefix `rate:` даёт вызывающий модуль).
    * @param {number} ttlSeconds - Длина окна в секундах.
-   * @returns {Promise<number|null>} Значение счётчика после INCR; null при недоступности Redis.
+   * @returns {Promise<number|null>} Значение счётчика после инкремента; null при недоступности.
    */
   async function incrCounter(key: string, ttlSeconds: number): Promise<number | null> {
-    const results = await redis.pipeline([
-      ["incr", key],
-      ["expire", key, String(ttlSeconds), "NX"],
-    ]);
-    const value = results?.[0];
-    return typeof value === "number" ? value : null;
+    return port.incr(key, ttlSeconds);
   }
 
   // ── Примитивы над ключами ───────────────────────────────────────
 
   /**
-   * Значение ключа Redis (GET).
-   * Env: UPSTASH_REDIS_REST_* или KV_REST_API_URL/TOKEN — см. config.redis (без них — null и warn).
-   * @param {string} key - Ключ Redis.
-   * @returns {Promise<string|null>} Значение или null: ключа нет / store недоступен (fail-open, не бросает).
+   * Значение ключа.
+   * @param {string} key - Ключ хранилища.
+   * @returns {Promise<string|null>} Значение или null: ключа нет / протух / store недоступен (fail-open, не бросает).
    */
   async function getValue(key: string): Promise<string | null> {
-    const result = await redis.command(["get", key]);
-    return typeof result === "string" ? result : null;
+    return port.get(key);
   }
 
   /**
-   * Записать значение с TTL (SET … EX) — TTL отсчитывается заново при каждой записи.
-   * @param {string} key - Ключ Redis.
+   * Записать значение с TTL — TTL отсчитывается заново при каждой записи.
+   * @param {string} key - Ключ хранилища.
    * @param {string} value - Строковое значение (для истории — JSON-строка).
    * @param {number} ttlSeconds - Время жизни ключа в секундах.
-   * @returns {Promise<void>} Ничего; при недоступности Redis — no-op (fail-open, не бросает).
+   * @returns {Promise<void>} Ничего; при недоступности хранилища — no-op (fail-open, не бросает).
    */
   async function setValue(key: string, value: string, ttlSeconds: number): Promise<void> {
-    await redis.command(["set", key, value, "EX", String(ttlSeconds)]);
+    await port.set(key, value, ttlSeconds);
   }
 
   // Дедупликация Telegram-апдейтов: Telegram — at-least-once, при не-2xx или
   // потерянном ответе он повторяет ТОТ ЖЕ JSON с тем же update_id. Повтор
   // неотличим от нового вопроса: второй вызов LLM, вторая пара в истории.
   /**
-   * Видели ли уже этот апдейт (GET маркера дедупликации).
-   * Fail-open: любая проблема Redis → false («не видели») — дедупликация
-   * улучшение, а не условие работы: бот обязан отвечать и без Redis.
+   * Видели ли уже этот апдейт (чтение маркера дедупликации).
+   * Fail-open: любая проблема хранилища → false («не видели») — дедупликация
+   * улучшение, а не условие работы: бот обязан отвечать и без хранилища.
    * @param {string} key - Ключ маркера (см. tgSeenKey).
    * @returns {Promise<boolean>} true, если маркер стоит (непустая строка — «1»).
    */
   async function isSeen(key: string): Promise<boolean> {
-    const result = await redis.command(["get", key]);
-    return typeof result === "string" && result.length > 0;
+    const marker = await port.get(key);
+    return marker !== null && marker.length > 0;
   }
 
   /**
-   * Поставить маркер «апдейт обработан» (SET … EX NX). NX — при гипотетической
-   * гонке (Telegram один апдейт параллельно не шлёт, но страховка дешёвая)
-   * не затирает существующий маркер.
+   * Поставить маркер «апдейт обработан» — только если его ещё нет (setNx):
+   * при гипотетической гонке (Telegram один апдейт параллельно не шлёт, но
+   * страховка дешёвая) не затирает существующий маркер.
    * @param {string} key - Ключ маркера (см. tgSeenKey).
    * @param {number} ttlSeconds - Время жизни маркера в секундах.
-   * @returns {Promise<void>} Ничего; при недоступности Redis — no-op (fail-open, не бросает).
+   * @returns {Promise<void>} Ничего; при недоступности хранилища — no-op (fail-open, не бросает).
    */
   async function markSeen(key: string, ttlSeconds: number): Promise<void> {
-    await redis.command(["set", key, "1", "EX", String(ttlSeconds), "NX"]);
+    await port.setNx(key, "1", ttlSeconds);
   }
 
   /**
-   * Удалить ключ (DEL).
-   * @param {string} key - Ключ Redis.
-   * @returns {Promise<void>} Ничего; при недоступности Redis — no-op (fail-open, не бросает).
+   * Удалить ключ.
+   * @param {string} key - Ключ хранилища.
+   * @returns {Promise<void>} Ничего; при недоступности хранилища — no-op (fail-open, не бросает).
    */
   async function delKey(key: string): Promise<void> {
-    await redis.command(["del", key]);
+    await port.del(key);
   }
 
   // ── Health-check для админ-маршрута ─────────────────────────────
 
   // В отличие от рабочих операций (fail-open, null и warn), здесь отсутствие
-  // env — честный диагностируемый результат «не настроен», а не сбой.
+  // настроек — честный диагностируемый результат «не настроен», а не сбой;
+  // различает их транспорт.
   /**
-   * Проверка доступности Upstash Redis командой PING.
-   * Env: UPSTASH_REDIS_REST_* или KV_REST_API_URL/TOKEN (см. config.redis).
-   * Не бросает: отсутствие пары здесь — не сбой, а честный результат ok:false.
-   * @returns {Promise<RedisPing>} ok/latencyMs при успехе, ok:false + reason при отказе.
+   * Проверка доступности хранилища.
+   * Не бросает: отсутствие настроек — не сбой, а честный результат ok:false.
+   * @returns {Promise<StoragePing>} ok/latencyMs при успехе, ok:false + reason при отказе.
    */
-  async function ping(): Promise<RedisPing> {
-    if (!cfg.redis) {
-      return { ok: false, reason: "не настроен: UPSTASH_REDIS_REST_* / KV_REST_API_* отсутствуют" };
-    }
-    const startedAt = Date.now();
-    const result = await redis.command(["ping"]);
-    if (result === "PONG") {
-      return { ok: true, latencyMs: Date.now() - startedAt };
-    }
-    // Транспорт глотает детали (сеть / не-200 / ошибка в ответе) — они в warn-логах.
-    return { ok: false, reason: "нет ответа PONG (детали — в warn-логах store)" };
+  async function ping(): Promise<StoragePing> {
+    return port.ping();
   }
 
-  // Ключи формируются из данных клиента, поэтому битое значение в Redis —
+  // Ключи формируются из данных клиента, поэтому битое значение в хранилище —
   // не повод ронять запрос: отдаём пустую историю.
   function parseHistory(raw: string | null): ChatMessage[] {
     if (!raw) return [];
@@ -213,8 +223,8 @@ export function createStore(deps: StoreDeps = {}) {
   /**
    * История диалога по ключу. Битое значение (не JSON, чужие элементы) молча
    * превращается в пустую историю: ключи формируются из данных клиента, и битое
-   * значение в Redis — не повод ронять запрос.
-   * @param {string} key - Ключ Redis (см. tgKey).
+   * значение в хранилище — не повод ронять запрос.
+   * @param {string} key - Ключ хранилища (см. tgKey).
    * @returns {Promise<ChatMessage[]>} Валидные сообщения в порядке добавления; [] при пусто/ошибке (fail-open).
    */
   async function getHistory(key: string): Promise<ChatMessage[]> {
@@ -222,18 +232,18 @@ export function createStore(deps: StoreDeps = {}) {
   }
 
   /**
-   * Дописать сообщения в конец истории: достать → дополнить → записать одним SET
+   * Дописать сообщения в конец истории: достать → дополнить → записать одним set
    * с обновлением TTL (env HISTORY_TTL_SECONDS, дефолт 24 ч). Пустой список —
-   * no-op без обращения к Redis.
+   * no-op без обращения к хранилищу.
    * Запись ограничена капами: последние 20 сообщений, каждая реплика не длиннее
-   * 4000 символов — раздутая история не забивает free-tier Redis и контекст промта.
-   * @param {string} key - Ключ Redis.
+   * 4000 символов — раздутая история не забивает базу и контекст промта.
+   * @param {string} key - Ключ хранилища.
    * @param {ChatMessage[]} messages - Сообщения для добавления в конец.
-   * @returns {Promise<void>} Ничего; при недоступности Redis — no-op (fail-open, не бросает).
+   * @returns {Promise<void>} Ничего; при недоступности хранилища — no-op (fail-open, не бросает).
    */
   async function appendHistory(key: string, messages: ChatMessage[]): Promise<void> {
     if (messages.length === 0) return;
-    // Достать → дополнить → обрезать по капам → записать одним SET с обновлением TTL.
+    // Достать → дополнить → обрезать по капам → записать одним set с обновлением TTL.
     const history = await getHistory(key);
     const capped = [...history, ...messages]
       .map(({ role, content }) => ({ role, content: content.slice(0, HISTORY_MAX_CONTENT_LENGTH) }))
@@ -243,8 +253,8 @@ export function createStore(deps: StoreDeps = {}) {
 
   /**
    * Очистить историю диалога (удалить ключ).
-   * @param {string} key - Ключ Redis.
-   * @returns {Promise<void>} Ничего; при недоступности Redis — no-op (fail-open, не бросает).
+   * @param {string} key - Ключ хранилища.
+   * @returns {Promise<void>} Ничего; при недоступности хранилища — no-op (fail-open, не бросает).
    */
   async function clearHistory(key: string): Promise<void> {
     await delKey(key);

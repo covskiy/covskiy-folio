@@ -271,6 +271,26 @@ describe("config: rateLimit", () => {
   });
 });
 
+describe("config: webLimit (общий счётчик веб-справки)", () => {
+  it("без env — дефолты 20 в час / 1500 в сутки", () => {
+    expect(createConfig({}).webLimit).toEqual({ llmPerHour: 20, perDay: 1_500 });
+  });
+
+  it("оверрайды парсятся числами", () => {
+    expect(
+      createConfig({ WEB_LLM_LIMIT_PER_HOUR: "7", WEB_LIMIT_PER_DAY: "300" }).webLimit,
+    ).toEqual({ llmPerHour: 7, perDay: 300 });
+  });
+
+  it("мусор/ноль/отрицательное — дефолт", () => {
+    for (const bad of ["abc", "0", "-1"]) {
+      expect(
+        createConfig({ WEB_LLM_LIMIT_PER_HOUR: bad, WEB_LIMIT_PER_DAY: bad }).webLimit,
+      ).toEqual({ llmPerHour: 20, perDay: 1_500 });
+    }
+  });
+});
+
 describe("config: brain", () => {
   it("без env — дефолты 10/0.3", () => {
     expect(createConfig({}).brain).toEqual({ historyWindow: 10, dumbScoreThreshold: 0.3 });
