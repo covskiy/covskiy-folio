@@ -1,12 +1,8 @@
-// Транспорт — за портом StoragePort: Upstash REST (redis-rest.ts; Vercel и
-// локальный dev до Этапа 4) или Realtime Database (rtdb.ts; Apps Script). Здесь
-// остаётся только домен — история, дедупликация, лимитер, ключи: порт не знает
-// про диалоги, домен — про протокол. Следующий хостинг — новый порт, а store.ts
-// без правок (tasks/07, §6).
-import { createRedisRestPort } from "./redis-rest.js";
-// Тип инстанса логгера — структурная подмена в тестах без контрактов-файлов.
-import type { Logger } from "./log.js";
-// config — слайс history (TTL) и источник env для дефолтного транспорта.
+// Транспорт — за портом StoragePort: Realtime Database (rtdb.ts; Apps Script)
+// или in-memory (dev/memory-port.ts; локальный dev). Здесь остаётся только
+// домен — история, дедупликация, лимитер, ключи: порт не знает про диалоги,
+// домен — про протокол. Следующий хостинг — новый порт, а store.ts без правок
+// (tasks/07, §6).
 import { config } from "./config.js";
 import type { AppConfig } from "./config.js";
 
@@ -14,8 +10,7 @@ import type { AppConfig } from "./config.js";
  * Хранилище истории диалогов Telegram поверх порта StoragePort (веб-справка
  * держит историю на клиенте и на сервер её не пишет): доменные операции над
  * ключами (TTL, капы, парсинг) без протокола транспорта.
- * Фабрика createStore — шов для тестов (фейковый порт вместо сети); дефолтный
- * инстанс с поимённым переэкспортом — точка прямых импортов доменных операций.
+ * Фабрика createStore — шов для тестов и сборок платформ (порт приходит извне).
  */
 
 /**
@@ -73,18 +68,14 @@ export interface StoragePing {
 }
 
 /**
- * Зависимости хранилища — точки инъекции для тестов и сборок платформ; в
- * рантайме Vercel createStore() без аргументов.
+ * Зависимости хранилища — точки инъекции для тестов и сборок платформ.
  */
 export interface StoreDeps {
-  /** Транспорт; по умолчанию порт над Upstash REST (createRedisRestPort) —
-   *  сборка Vercel и dev, пока Upstash не снят (tasks/07, Этап 4). Apps Script
-   *  приходит со своим портом (rtdb.ts), локальный dev — с in-memory. */
-  port?: StoragePort;
-  /** Логгер деградаций дефолтного транспорта; по умолчанию createLogger() внутри redis-rest. */
-  log?: Logger;
-  /** Готовый конфиг; по умолчанию дефолтный config из config.ts (process.env):
-   *  слайс history (TTL) и env дефолтного транспорта. */
+  /** Транспорт: Apps Script приходит с rtdb.ts, локальный dev — с in-memory,
+   *  тесты — с фейковым портом. */
+  port: StoragePort;
+  /** Готовый конфиг; по умолчанию дефолтный config из config.ts (слайс history:
+   *  TTL). */
   config?: AppConfig;
 }
 
@@ -105,16 +96,14 @@ const HISTORY_MAX_CONTENT_LENGTH = 4_000;
  * answer в createBrain). Fail-open: ни одна функция не бросает — гарантия
  * fail-open лежит в транспорте (порт возвращает null / false вместо throw),
  * домен лишь интерпретирует null как «пусто».
- * @param {StoreDeps} deps - Инъекции port/log/config; без аргументов — дефолтный
- *   Upstash-порт и config.
+ * @param {StoreDeps} deps - Инъекции port/config.
  * @returns Доменные операции над хранилищем (история, дедупликация, лимитер, ping, ключи).
  */
-export function createStore(deps: StoreDeps = {}) {
-  // Единый источник TTL истории и env дефолтного транспорта: инжектированный
-  // config в тестах виден и домену, и порту одинаково.
+export function createStore(deps: StoreDeps) {
+  // Единый источник TTL истории: config приходит от платформы или берётся
+  // дефолтным из config.ts.
   const cfg = deps.config ?? config;
-  // Дефолт — сборка Vercel/dev; тесты и Apps Script приходят со своим портом.
-  const port = deps.port ?? createRedisRestPort({ config: deps.config, log: deps.log });
+  const port = deps.port;
 
   /**
    * Атомарный счётчик для rate-limit'а: инкремент с TTL окна. TTL ставится
@@ -262,24 +251,6 @@ export function createStore(deps: StoreDeps = {}) {
 
   // ── Помощники ключей ────────────────────────────────────────────
 
-  /**
-   * Ключ истории Telegram-диалога.
-   * @param {number|string} chatId - Идентификатор чата Telegram.
-   * @returns {string} Ключ вида `chat:tg:{chatId}`.
-   */
-  function tgKey(chatId: number | string): string {
-    return `chat:tg:${chatId}`;
-  }
-
-  /**
-   * Ключ маркера дедупликации Telegram-апдейта (см. isSeen/markSeen).
-   * @param {number|string} updateId - Идентификатор апдейта Telegram.
-   * @returns {string} Ключ вида `tg:seen:{updateId}`.
-   */
-  function tgSeenKey(updateId: number | string): string {
-    return `tg:seen:${updateId}`;
-  }
-
   return {
     incrCounter,
     getValue,
@@ -296,21 +267,23 @@ export function createStore(deps: StoreDeps = {}) {
   };
 }
 
+/**
+ * Ключ истории Telegram-диалога.
+ * @param {number|string} chatId - Идентификатор чата Telegram.
+ * @returns {string} Ключ вида `chat:tg:{chatId}`.
+ */
+export function tgKey(chatId: number | string): string {
+  return `chat:tg:${chatId}`;
+}
+
+/**
+ * Ключ маркера дедупликации Telegram-апдейта (см. isSeen/markSeen).
+ * @param {number|string} updateId - Идентификатор апдейта Telegram.
+ * @returns {string} Ключ вида `tg:seen:{updateId}`.
+ */
+export function tgSeenKey(updateId: number | string): string {
+  return `tg:seen:${updateId}`;
+}
+
 /** Тип инстанса хранилища — структурная подмена в тестах. */
 export type Store = ReturnType<typeof createStore>;
-
-// Дефолтный инстанс с поимённым переэкспортом: потребители (telegram-*,
-// rate-limit) импортируют доменные операции напрямую из store.js.
-const defaultStore = createStore();
-export const incrCounter = defaultStore.incrCounter;
-export const getValue = defaultStore.getValue;
-export const setValue = defaultStore.setValue;
-export const isSeen = defaultStore.isSeen;
-export const markSeen = defaultStore.markSeen;
-export const delKey = defaultStore.delKey;
-export const ping = defaultStore.ping;
-export const getHistory = defaultStore.getHistory;
-export const appendHistory = defaultStore.appendHistory;
-export const clearHistory = defaultStore.clearHistory;
-export const tgKey = defaultStore.tgKey;
-export const tgSeenKey = defaultStore.tgSeenKey;

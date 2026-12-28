@@ -3,7 +3,7 @@ title: Telegram-бот
 kind: how-to
 status: actual
 audience: owner
-last-reviewed: 2026-12-08
+last-reviewed: 2026-12-28
 ---
 
 # Telegram-бот
@@ -25,39 +25,49 @@ last-reviewed: 2026-12-08
 node -e "console.log(crypto.randomBytes(24).toString('hex'))"
 ```
 
-Это `TELEGRAM_WEBHOOK_SECRET`: одно значение в env на Vercel, то же — параметром
-`secret_token` при setWebhook. Telegram будет присылать его в каждом запросе
-заголовком `X-Telegram-Bot-Api-Secret-Token`, а `bot/http/telegram-webhook.ts` сверяет.
+Это `TELEGRAM_WEBHOOK_SECRET`: одно значение в Script Properties Apps Script,
+то же — параметром `key` в URL вебхука и в теле админ-запроса. Apps Script
+переносит ключ в синтетический заголовок
+`X-Telegram-Bot-Api-Secret-Token`, а `bot/http/telegram-webhook.ts` сверяет его.
 
 ## 3. Регистрация webhook
 
-Основной способ — через админ-маршрут на Vercel (`bot/http/telegram-admin.ts`):
-прямого доступа к api.telegram.org не нужно (у части провайдеров он заблокирован).
+Основной способ — через админ-маршрут веб-приложения Apps Script: прямого
+доступа к api.telegram.org не нужно (у части провайдеров он заблокирован).
+Подставь URL рабочего деплоя (`<EXEC_URL>`) и секрет из `.env.local`:
 
 ```bash
-curl -X POST https://covskiy-folio.vercel.app/api/telegram-setup \
-  -H "x-telegram-bot-api-secret-token: $TELEGRAM_WEBHOOK_SECRET"
+SECRET=$(sed -n 's/^TELEGRAM_WEBHOOK_SECRET=//p' .env.local | head -n1 | sed -e 's/\r$//' -e 's/^"//' -e 's/"$//')
+
+curl -sS -X POST "<EXEC_URL>?route=admin" \
+  -H "Content-Type: text/plain" \
+  -d "{\"key\":\"$SECRET\",\"action\":\"webhook-set\"}"
 ```
 
-Маршрут сам подставит `url` вебхука (из origin запроса) и `secret_token`
-(из env Vercel), `allowed_updates: ["message", "callback_query", "my_chat_member"]`.
+Админ-обработчик сам подставит `url` вебхука
+(`<EXEC_URL>?route=telegram&key=<секрет>`) и `secret_token` (из Script
+Properties), `allowed_updates: ["message", "callback_query", "my_chat_member"]`.
 `callback_query` нужен для inline-кнопок на `/start`. Ожидаемый ответ:
 `{"ok":true,"result":true,"description":"Webhook was set"}`.
+**Код HTTP ответа Apps Script не передаёт** — всегда 200, признак ошибки
+`ok: false` в JSON.
 
-Проверка (тем же адресом, метод GET):
+Проверка (тем же адресом, `action:"webhook-get"`):
 
 ```bash
-curl https://covskiy-folio.vercel.app/api/telegram-setup \
-  -H "x-telegram-bot-api-secret-token: $TELEGRAM_WEBHOOK_SECRET"
+curl -sS -X POST "<EXEC_URL>?route=admin" \
+  -H "Content-Type: text/plain" \
+  -d "{\"key\":\"$SECRET\",\"action\":\"webhook-get\"}"
 ```
 
-Хорошо: `url` задан, `pending_update_count` маленький, нет `last_error_message`.
+Хорошо: `webhook.url` задан, `pending_update_count` маленький, нет
+`last_error_message`.
 
 Прямой вызов Bot API — если есть VPN/DPI до Telegram:
 
 ```bash
 curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
-  --data-urlencode "url=https://covskiy-folio.vercel.app/api/telegram" \
+  --data-urlencode "url=<EXEC_URL>?route=telegram&key=$TELEGRAM_WEBHOOK_SECRET" \
   --data-urlencode "secret_token=$TELEGRAM_WEBHOOK_SECRET" \
   --data-urlencode 'allowed_updates=["message","callback_query","my_chat_member"]'
 ```
@@ -69,19 +79,20 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 
 ```
 Пользователь пишет боту (или жмёт inline-кнопку на /start)
-  → Telegram делает POST на /api/telegram
-      (заголовок X-Telegram-Bot-Api-Secret-Token = наш секрет)
-  → api/bot.ts → bot/http/telegram-webhook.ts
+  → Telegram делает POST на <EXEC_URL>?route=telegram&key=<секрет>
+  → gas/entry.ts (doPost) → gas/router.ts → bot/http/telegram-webhook.ts
       сверяет секрет
       → команда (/start, /help, /reset, /about)? — ответ без записи в историю
-      → иначе: история из Redis (chat:tg:{chatId}) → brain.answer()
+      → иначе: история из Realtime Database (bot/{chat:tg:{chatId}}.json)
+        → brain.answer()
         → пара вопрос/ответ в историю → sendMessage
-  → функция отвечает Telegram 200 (иначе приедет повтор)
+  → Apps Script отвечает Telegram 200 (иначе приедет повтор)
 ```
 
-История диалога живёт в Upstash Redis (`chat:tg:{chatId}`, TTL 24 часа) —
-контекст сохраняется между сообщениями; `/reset` очищает её сразу. Fail-open:
-без Redis бот отвечает, просто без контекста.
+История диалога живёт в Firebase Realtime Database (`/bot/chat:tg:{chatId}.json`,
+TTL 24 часа в конверте `{value, expiresAt}`) — контекст сохраняется между
+сообщениями; `/reset` очищает её сразу. Fail-open: без базы бот отвечает, просто
+без контекста.
 
 Один бот обслуживает неограниченное число чатов: ответ уходит в
 `update.message.chat.id` — тот чат, откуда пришло сообщение.
@@ -96,5 +107,5 @@ curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" \
 curl "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/deleteWebhook"   # отключить
 ```
 
-После смены `TELEGRAM_WEBHOOK_SECRET` в env Vercel не забудь redeploy — иначе
-все запросы начнут получать 401.
+После смены `TELEGRAM_WEBHOOK_SECRET` в Script Properties перерегистрация
+обязательна: иначе все запросы начнут получать 401/отказ.

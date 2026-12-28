@@ -61,8 +61,8 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 5173,
     // /api → dev-адаптер (npm run dev:function, порт 3000). Прокси включён
-    // всегда: vercel dev не используется (петля /api → vite → vercel), так что
-    // детектор PORT из-под него не нужен (tasks/07, шаг 3.6).
+    // всегда: локальная разработка не зависит от платформы, детектор PORT
+    // не нужен (tasks/07, шаг 3.6).
     //
     // Форма объекта с changeOrigin: false обязательна: шорткат-форма
     // (строка-таргет) молча форсирует changeOrigin: true (vite proxyMiddleware),

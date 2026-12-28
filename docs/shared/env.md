@@ -3,20 +3,27 @@ title: Переменные окружения
 kind: reference
 status: actual
 audience: maintainer
-last-reviewed: 2026-12-08
+last-reviewed: 2026-12-28
 ---
 
 # Переменные окружения
 
 Единый reference. Точный парсинг, дефолты, опечатки в `LLM_n_*` и валидация —
-`bot/config.ts`; стартовый шаблон и локальные профили — `.env.example`;
-значения продакшена — Vercel → Settings → Environment Variables или
-`vercel env add`, локально — `.env.local`.
+`bot/config.ts`; стартовый шаблон и локальные профили — `.env.example`.
 
-Никакие секреты не коммитятся. На Vercel после правки переменных нужен
-**Redeploy**: env запекается в деплой. `.env.local` наверх не синхронизируется;
-`npx vercel env pull .env.local` тянет из облака вниз и **перезаписывает** файл.
-Локальные правки после `pull` вносить заново.
+Два источника значений, с одинаковыми именами:
+
+- **Прод (Apps Script):** Script Properties редактора скрипта `covskiy-folio-bot`
+  (Project Settings → Script Properties); читает `gas/env.ts` → `createConfig`.
+  После правки свойства новое значение видно на следующем исполнении —
+  **перевыпуск деплоя не нужен**. Список ожидаемых свойств для предупреждения
+  в логе — `EXPECTED_PROPERTIES` в `gas/env.ts`.
+- **Локально:** `.env.local` в корне (в `.gitignore`), читает `bot/dev/dev-function.mjs`.
+  Значения наверх не синхронизируются; никаких `pull`-команд из облака нет.
+
+Никакие секреты не коммитятся. Сборка статики читает отдельную переменную
+`VITE_BOT_ENDPOINT` (переменная репозитория GitHub), которая запекается в бандл
+при `npm run build`.
 
 ## LLM
 
@@ -41,48 +48,49 @@ last-reviewed: 2026-12-08
 [manual §5.4](../bot/manual.md#54-сменить-модель-или-провайдера),
 [deploy](deploy.md).
 
-## Redis / память диалога
+## Память диалога и лимиты
 
-Достаточно **одной** полной пары; без Redis бот работает stateless fail-open,
-без истории и дедупликации. Неполные пары игнорируются.
+| Переменная                  | Смысл                                                                                            | Дефолт / заметки                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `RTDB_URL`                  | Адрес Realtime Database (`https://covskiy-folio-default-rtdb.europe-west1.firebasedatabase.app`) | Только Script Properties; без него fail-open |
+| `HISTORY_TTL_SECONDS`       | TTL истории Telegram-диалога, обновляется при записи                                             | `86400` (24 ч)                               |
+| `HISTORY_WINDOW`            | Сколько последних сообщений уходит в LLM                                                         | `10`                                         |
+| `DUMB_SCORE_THRESHOLD`      | Порог confident dumb-ответа                                                                      | `0.3`                                        |
+| `TELEGRAM_SEEN_TTL_SECONDS` | TTL дедупликации Telegram update                                                                 | `3600`                                       |
+| `RATE_LIMIT_MAX`            | Максимум вопросов на окно на чат Telegram (и на IP в локальном dev)                              | `15`                                         |
+| `RATE_LIMIT_WINDOW_SECONDS` | Длина окна                                                                                       | `3600` сек                                   |
+| `WEB_LLM_LIMIT_PER_HOUR`    | Общий часовой порог веб-справки: выше — нейросеть не зовётся, ответ по базе                      | `20`                                         |
+| `WEB_LIMIT_PER_DAY`         | Общий суточный порог веб-справки: выше — отказ до конца суток                                    | `1500`                                       |
 
-| Переменные                                           | Источник                         | Приоритет / заметки                    |
-| ---------------------------------------------------- | -------------------------------- | -------------------------------------- |
-| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | База upstash.com напрямую        | Приоритет над `KV_*`, если пара полная |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN`               | Vercel Marketplace Upstash Redis | REST URL + полный токен                |
-| `KV_REST_API_READ_ONLY_TOKEN`, `KV_URL`, `REDIS_URL` | Инжектится интеграцией           | Не нужны боту                          |
-
-- `HISTORY_TTL_SECONDS` — TTL истории, по умолчанию `86400` (24 ч), обновляется
-  при записи.
-- `HISTORY_WINDOW` — сколько последних сообщений уходит в LLM, дефолт `10`.
-- `DUMB_SCORE_THRESHOLD` — порог confident dumb-ответа, дефолт `0.3`.
-- `TELEGRAM_SEEN_TTL_SECONDS` — TTL дедупликации Telegram update, дефолт `3600`.
-- `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_SECONDS` — лимит вопросов на ключ,
-  дефолты `15` / `3600` сек.
+Токен доступа к базе в Apps Script не задаётся: `ScriptApp.getOAuthToken()`
+выдаёт его со скоупом `firebase.database` из `gas/appsscript.json`. История
+веб-справки на сервере не хранится — только общий счётчик.
 
 ## Telegram
 
-- `TELEGRAM_BOT_TOKEN` — токен от @BotFather; на Vercel обязателен для бота,
-  локально для вебчата не нужен.
-- `TELEGRAM_WEBHOOK_SECRET` — общий secret для `X-Telegram-Bot-Api-Secret-Token`,
-  `setWebhook`, webhook и admin `/api/telegram-setup`.
+- `TELEGRAM_BOT_TOKEN` — токен от @BotFather; в Script Properties обязателен
+  для бота, локально для вебчата не нужен.
+- `TELEGRAM_WEBHOOK_SECRET` — общий секрет: параметр `key` в URL вебхука и в
+  теле админ-запроса, проверка в `bot/http/telegram-webhook.ts` и
+  `bot/http/telegram-admin.ts`.
 - `TELEGRAM_API_ROOT` — override Bot API root; только локальный смоук с
   `bot/dev/mock-telegram-api.mjs`, на прод не задавать; дефолт
   `https://api.telegram.org`.
 - `TELEGRAM_SEEN_TTL_SECONDS`, `HISTORY_*`, `RATE_LIMIT_*`, `DUMB_SCORE_THRESHOLD`
-  — см. «Redis / память диалога».
+  — см. «Память диалога и лимиты».
 
-После смены `TELEGRAM_WEBHOOK_SECRET` нужны Redeploy и повторная регистрация
-webhook с тем же секретом: [telegram-webhook-runbook](../bot/telegram-webhook-runbook.md).
+После смены `TELEGRAM_WEBHOOK_SECRET` нужно повторно зарегистрировать webhook
+с тем же секретом: [telegram-webhook-runbook](../bot/telegram-webhook-runbook.md).
 
-## Локальный запуск
+## Локальный запуск и сборка
 
 - `DEV_FUNCTION_PORT` — порт `npm run dev:function`, по умолчанию `3000`;
   если меняете, синхронизируйте vite proxy в `vite.config.ts`.
-- `PORT` — служебный детектор окружения Vercel / vite proxy; не задавать руками
-  для обычной локальной разработки.
-- `LOG_LEVEL` — `debug`, `info`, `warn`, `error`; дефолт `warn`; после правки
-  на Vercel — Redeploy.
-- `CHOKIDAR_USEPOLLING`, `DEV_FUNCTION_PORT`, `DEV_*` в инструкциях агентов —
-  не runtime-конфиг бота; `CHOKIDAR_USEPOLLING` нужен только для dev-server
-  в описанных WSL-сценариях.
+- `LOG_LEVEL` — `debug`, `info`, `warn`, `error`; дефолт `warn`; в Apps Script
+  меняется в Script Properties без деплоя.
+- `VITE_BOT_ENDPOINT` — build-time переменная Vite (адрес `/exec` рабочего
+  деплоя Apps Script). В репозитории задаётся как переменная GitHub Actions
+  (`vars.VITE_BOT_ENDPOINT`), в сборке Action подставляется в `npm run build`.
+  По умолчанию (в dev/e2e) используется `/api/faq` через vite-прокси.
+- `CHOKIDAR_USEPOLLING`, `DEV_*` в инструкциях агентов — не runtime-конфиг
+  бота; `CHOKIDAR_USEPOLLING` нужен только для dev-сервера в WSL-сценариях.

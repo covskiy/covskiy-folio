@@ -36,6 +36,8 @@ const oldRelativeDocs = [
   "CA-TRIGGER-JUMP.md",
   "SPLASH.md",
   "TESTING.md",
+  "vercel.json",
+  "api/bot.ts",
 ];
 
 function walk(directory, files = []) {

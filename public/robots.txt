@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /api/
 Disallow: /assets/portrait-hero-
 Disallow: /assets/portrait-about-

@@ -1,6 +1,7 @@
 # Covskiy Folio
 
-Личное портфолио: статический MPA на **Vite** + **одна** Vercel Function, которая
+Личное портфолио: статический MPA на **Vite** (Firebase Hosting, `covskiy.ru`) +
+бэкенд на **Google Apps Script** (веб-приложение `covskiy-folio-bot`), который
 обслуживает и вебчат на сайте, и Telegram-бота. Оба канала отвечают одним
 «мозгом»-справочником:
 
@@ -13,8 +14,9 @@
   с подсказками тем, среди которых гарантированно есть контакты, а помощь
   (`?` в вебчате, `/help` в Telegram) работает в любом режиме.
 
-История диалогов (вебчат и Telegram) живёт на сервере — **Upstash Redis**,
-TTL 24 часа; без Redis бот отвечает в stateless-режиме (fail-open).
+История диалогов Telegram живёт в **Firebase Realtime Database**, TTL 24 часа;
+без базы бот отвечает в stateless-режиме (fail-open). История вебчата хранится
+только в `sessionStorage` браузера, на сервере нет идентификатора посетителя.
 
 ## Сайт
 
@@ -52,21 +54,24 @@ covskiy-folio/
 │  ├─ pages/, anim/, css/, assets/, test/             # сайт
 │  ├─ chat/                              # веб-справка: плашка-приглашение и окно диалога (на mobile — шторка)
 │  └─ vite-env.d.ts                      # типы Vite
-├─ api/bot.ts                            # ЕДИНСТВЕННАЯ Vercel Function — роутер
-├─ bot/                                  # серверная логика (вне api/)
+├─ gas/                                  # точка входа Apps Script: doGet/doPost, шимы, сборка
+├─ bot/                                  # платформенно-независимое ядро
 │  ├─ http/                              # веб-справка, telegram-webhook, telegram-admin
 │  ├─ brain/                             # brain.ts, search.ts, knowledge.json, prompts/
-│  ├─ store.ts                           # Upstash Redis, fail-open
+│  ├─ store.ts                           # домен памяти диалога, fail-open
+│  ├─ rtdb.ts                            # транспорт Firebase Realtime Database
 │  ├─ tests/                             # unit-тесты (Vitest)
-│  └─ dev/                               # локальный адаптер вместо vercel dev (хранилище — в памяти)
+│  └─ dev/                               # локальный адаптер на Node (хранилище — в памяти)
 ├─ e2e/ + playwright.config.ts           # E2E сайта против preview-сборки
 ├─ docs/                                 # документация сайта и бота
-├─ tasks/                                # план рефакторинга (история решений)
-├─ .agents/skills/ + skills-lock.json    # скилы Vercel + gsap/open-pencil
+├─ tasks/                                # план переезда и история решений
+├─ .agents/skills/ + skills-lock.json    # поставляемые скилы
 ├─ AGENTS.md                             # правила работы в репозитории
 ├─ .husky/                               # pre-commit + commit-msg (commitlint)
 ├─ .oxlintrc.json / .oxfmtrc.jsonc       # конфиги oxlint/oxfmt
-├─ vercel.json                           # rewrites /api/* → /api/bot
+├─ firebase.json / .firebaserc           # Firebase Hosting (проект covskiy-folio)
+├─ .clasp.json                           # scriptId Apps Script, rootDir: .gas-dist
+├─ .github/workflows/deploy-hosting.yml  # автодеплой статики (live / preview)
 ├─ vite.config.ts / vitest.config.ts / tsconfig.json
 ├─ .env.example
 └─ package.json
@@ -77,12 +82,13 @@ covskiy-folio/
 | Команда                | Что делает                                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `npm run dev`          | vite dev-сервер (5173). Для `/api` параллельно нужен `npm run dev:function` — см. `docs/shared/local-dev.md` |
-| `npm run dev:function` | локальная функция на node:http (3000): замена сломанного `vercel dev`                                        |
+| `npm run dev:function` | локальный бэкенд на node:http (3000): `bot/dev/`, хранилище в памяти                                         |
 | `npm run build`        | проверка типов + прод-сборка MPA в `dist/`                                                                   |
 | `npm run preview`      | раздача `dist/` (статику; `/api` там нет)                                                                    |
-| `npm run test`         | unit-тесты сайта и бота (Vitest, без сети)                                                                   |
+| `npm run bot:build`    | сборка `.gas-dist/Code.js` для Apps Script + проверка пучка                                                  |
+| `npm run test`         | unit-тесты сайта, бота и gas (Vitest, без сети)                                                              |
 | `npm run test:e2e`     | сборка + Playwright против preview                                                                           |
-| `npm run typecheck`    | строгая проверка типов (`tsc --noEmit`)                                                                      |
+| `npm run typecheck`    | строгая проверка типов (`src` + `bot` + `gas`)                                                               |
 | `npm run lint`         | oxlint                                                                                                       |
 | `npm run format`       | oxfmt — форматирование файлов                                                                                |
 | `npm run format:check` | проверка форматирования (часть pre-commit хука husky)                                                        |
@@ -98,23 +104,25 @@ typecheck → test`. Пуш — только по явному подтверж�
 ## Переменные окружения
 
 Полный reference — [docs/shared/env.md](docs/shared/env.md); шаблон —
-`.env.example`. Значения задаются на Vercel и опционально в `.env.local`
-локально; секреты не коммитятся. После правки переменных на Vercel — Redeploy.
+`.env.example`. Прод-значения задаются в Script Properties Apps Script,
+локальные — в `.env.local`; секреты не коммитятся. Адрес бэкенда для статики —
+переменная репозитория `VITE_BOT_ENDPOINT` (запекается на сборке).
 
 - `LLM_1_*`…`LLM_9_*` — опциональная цепочка LLM; без неё работает dumb-режим.
-- `UPSTASH_REDIS_REST_*` или `KV_REST_API_*` — опциональная память диалога;
-  без Redis работает stateless-режим.
+- `RTDB_URL` — адрес Firebase Realtime Database; без него stateless-режим.
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` — для Telegram-бота.
+- `WEB_LLM_LIMIT_PER_HOUR`, `WEB_LIMIT_PER_DAY` — пороги веб-справки.
 
 ## Обновление справки
 
 Справка — [`bot/brain/knowledge.json`](bot/brain/knowledge.json) (массив
 `{id, title, text, keywords?, contact?, chip?, about?}` — контракт полей в
 [docs/bot/manual.md](docs/bot/manual.md), раздел «Правки контента»),
-system prompt — [`bot/brain/prompts/`](bot/brain/prompts). Поменял текст → `git push`
-→ автодеплой → и сайт, и бот отвечают по-новому. Синонимы для dumb-поиска —
-`keywords`: вопрос стабильно не находится — сначала добавь синоним, а не правь
-алгоритм (`bot/brain/search.ts`).
+system prompt — [`bot/brain/prompts/`](bot/brain/prompts). Контент вшивается в
+Apps Script: правка = `npm run bot:build` → `clasp push --force` → обновление
+рабочего деплоя (подробности — [docs/shared/deploy.md](docs/shared/deploy.md)).
+Синонимы для dumb-поиска — `keywords`: вопрос стабильно не находится — сначала
+добавь синоним, а не правь алгоритм (`bot/brain/search.ts`).
 
 ## Дальше
 
