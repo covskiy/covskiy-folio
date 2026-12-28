@@ -30,7 +30,8 @@ import "../css/components/menu.css";
 import "../css/components/transition.css";
 import "../css/components/tablet-orientation-notice.css";
 
-// Чат: плашка-приглашение home и окно (слой компонентов, токены сайта).
-// Порядок важен: токен причала --faq-dock-right объявлен в chat-home.css.
+// Чат: плашка-приглашение home и внутренние страницы (слой компонентов,
+// токены сайта). Стили окна справки сюда не входят: chat-window.css
+// импортирован в src/chat/chat-window.ts и приезжает его ленивым чанком
+// по первому клику (chat-invite-mount.ts) — до клика окна нет.
 import "../chat/chat-home.css";
-import "../chat/chat-window.css";
